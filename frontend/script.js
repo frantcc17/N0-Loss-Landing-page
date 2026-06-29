@@ -1,5 +1,5 @@
 // Cambia esta URL por la de producción cuando despliegues
-const API_BASE = 'https://n0-loss-landing-page.vercel.app/';
+const API_BASE = 'https://n0-loss-landing-page-production.up.railway.app';
 
 const state = {
   waitlistCount: 0,
