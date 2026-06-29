@@ -1,11 +1,13 @@
+// Cambia esta URL por la de producción cuando despliegues
+const API_BASE = 'https://n0-loss-landing-page.vercel.app/';
+
 const state = {
   waitlistCount: 0,
   cookieAccepted: false,
 };
 
 function initTabs() {
-  const tabs = document.querySelectorAll('.tab');
-  tabs.forEach(tab => {
+  document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => switchTab(tab.dataset.tab));
   });
 }
@@ -61,23 +63,20 @@ function initScrollButtons() {
 
 function initModals() {
   document.querySelectorAll('[data-modal-target]').forEach(button => {
-    button.addEventListener('click', () => {
-      openModal(button.dataset.modalTarget);
-    });
+    button.addEventListener('click', () => openModal(button.dataset.modalTarget));
   });
-
   document.querySelectorAll('[data-modal-close]').forEach(button => {
-    button.addEventListener('click', () => {
-      closeModal(button.closest('.modal-bg'));
-    });
+    button.addEventListener('click', () => closeModal(button.closest('.modal-bg')));
   });
-
   document.querySelectorAll('.modal-bg').forEach(overlay => {
     overlay.addEventListener('click', event => {
-      if (event.target === overlay) {
-        closeModal(overlay);
-      }
+      if (event.target === overlay) closeModal(overlay);
     });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('.modal-bg.open').forEach(closeModal);
+    }
   });
 }
 
@@ -95,30 +94,21 @@ function closeModal(modal) {
 }
 
 function initCookieBanner() {
-  const banner = document.getElementById('cookie-banner');
-  const acceptButton = document.getElementById('accept-cookies');
-  const configButton = document.getElementById('config-cookies');
+  const banner      = document.getElementById('cookie-banner');
+  const acceptBtn   = document.getElementById('accept-cookies');
+  const configBtn   = document.getElementById('config-cookies');
   const closeConfig = document.getElementById('close-cookie-config');
   const configPanel = document.getElementById('cookie-config-panel');
 
   state.cookieAccepted = localStorage.getItem('n0loss_cookie_consent') === 'true';
-  if (state.cookieAccepted) {
-    banner.classList.add('hidden');
-    return;
-  }
+  if (state.cookieAccepted) { banner.classList.add('hidden'); return; }
 
-  acceptButton.addEventListener('click', () => {
+  acceptBtn.addEventListener('click', () => {
     localStorage.setItem('n0loss_cookie_consent', 'true');
     banner.classList.add('hidden');
   });
-
-  configButton.addEventListener('click', () => {
-    configPanel.classList.toggle('hidden');
-  });
-
-  closeConfig.addEventListener('click', () => {
-    configPanel.classList.add('hidden');
-  });
+  configBtn.addEventListener('click', () => configPanel.classList.toggle('hidden'));
+  closeConfig.addEventListener('click', () => configPanel.classList.add('hidden'));
 }
 
 function initWaitlistForm() {
@@ -127,43 +117,53 @@ function initWaitlistForm() {
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const submitButton = form.querySelector('button[type="submit"]');
+
+    const submitBtn  = form.querySelector('button[type="submit"]');
     const emailInput = form.querySelector('input[name="email"]');
-    const country = form.querySelector('select[name="country"]');
-    const size = form.querySelector('select[name="size"]');
+    const country    = form.querySelector('select[name="country"]');
+    const size       = form.querySelector('select[name="size"]');
 
-    submitButton.disabled = true;
-    submitButton.textContent = 'Enviando...';
-
-    const payload = {
-      email: emailInput.value,
-      country: country.value,
-      size: size.value,
-      source: 'landing_waitlist',
-    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Enviando...';
 
     try {
-      await submitWaitlist(payload);
-      submitButton.textContent = '¡Gracias!';
-      submitButton.classList.add('btn-success');
-      state.waitlistCount += 1;
-      renderWaitlistCount();
+      const result = await submitWaitlist({
+        email:   emailInput.value,
+        country: country.value,
+        size:    size.value,
+        source:  'landing_waitlist',
+      });
+
+      submitBtn.textContent = '¡Gracias! 🎉';
+      submitBtn.classList.add('btn-success');
+
+      if (typeof result.waitlist_count === 'number') {
+        state.waitlistCount = result.waitlist_count;
+        renderWaitlistCount();
+      }
+
       form.reset();
-    } catch (error) {
-      submitButton.textContent = error.message || 'Error. Reintenta';
+
       setTimeout(() => {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Únete →';
-      }, 1800);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Únete →';
+        submitBtn.classList.remove('btn-success');
+      }, 4000);
+    } catch (error) {
+      submitBtn.textContent = error.message || 'Error. Reintenta';
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Únete →';
+      }, 2500);
     }
   });
 }
 
 async function submitWaitlist(data) {
-  const response = await fetch('http://localhost:3000/waitlist', {
-    method: 'POST',
+  const response = await fetch(`${API_BASE}/waitlist`, {
+    method:  'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    body:    JSON.stringify(data),
   });
 
   const result = await response.json().catch(() => ({}));
@@ -177,38 +177,34 @@ async function submitWaitlist(data) {
 
 async function refreshWaitlistCount() {
   try {
-    const response = await fetch('http://localhost:3000/waitlist/count');
-    const result = await response.json().catch(() => ({}));
+    const response = await fetch(`${API_BASE}/waitlist/count`);
+    const result   = await response.json().catch(() => ({}));
     if (response.ok && typeof result.count === 'number') {
       state.waitlistCount = result.count;
       renderWaitlistCount();
     }
-  } catch (error) {
-    console.error('No se pudo actualizar el contador:', error);
+  } catch (_err) {
+    console.warn('[N0Loss] Backend no disponible');
   }
 }
 
 function renderWaitlistCount() {
   const counter = document.getElementById('waitlist-count');
   if (counter) {
-    counter.textContent = `⚡ ${state.waitlistCount} personas ya están en la lista de espera`;
+    counter.textContent = `⚡ ${state.waitlistCount.toLocaleString('es-ES')} personas ya están en la lista de espera`;
   }
 }
 
 function animateStats() {
   const target = document.getElementById('spool');
   if (!target) return;
-
   let current = 0;
-  const end = 847320;
+  const end  = 847320;
   const step = Math.ceil(end / 80);
-
   const interval = setInterval(() => {
     current = Math.min(current + step, end);
     target.textContent = `$${current.toLocaleString('es-ES')}`;
-    if (current >= end) {
-      clearInterval(interval);
-    }
+    if (current >= end) clearInterval(interval);
   }, 20);
 }
 
