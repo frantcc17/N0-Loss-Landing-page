@@ -33,11 +33,10 @@ const corsOptions = {
 
 app.use(helmet());
 app.use(cors(corsOptions));
-app.options('/:any*', cors(corsOptions));
-app.use(/(.*)/, (_req, res) => {
+app.options(/(.*)/, cors(corsOptions));
+app.use((_req, res) => {
   res.status(404).json({ ok: false, message: 'Ruta no encontrada' });
 });
-
 const waitlistLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
