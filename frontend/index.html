@@ -8,14 +8,6 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Botón superior externo para el Whitepaper -->
-  <div class="top-bar">
-    <a href="https://tu-url-del-whitepaper.com" target="_blank" rel="noopener noreferrer" class="wp-top-btn">
-      <span>📄 Leer Whitepaper Oficial</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-    </a>
-  </div>
-
   <nav class="nav">
     <a href="#" class="logo">
       <div class="logo-icon" aria-hidden="true">
@@ -30,6 +22,8 @@
       <a href="#how">Cómo funciona</a>
       <a href="#security">Seguridad</a>
       <a href="#faq">FAQ</a>
+      <!-- Botón de Whitepaper integrado en la navegación clásica -->
+      <a href="https://tu-url-del-whitepaper.com" target="_blank" rel="noopener noreferrer" class="wp-nav-link">📄 Whitepaper</a>
     </div>
     <button class="btn" data-scroll="#waitlist">Lista de espera</button>
   </nav>
@@ -147,7 +141,6 @@
 
     <div class="divider"></div>
 
-    <!-- Sección Seguridad Rediseñada: Mucho más compacta manteniendo todo el contenido -->
     <section class="sec" id="security">
       <div class="eyebrow">Seguridad</div>
       <h2>Diseñado para proteger tu capital</h2>
@@ -184,7 +177,6 @@
 
     <div class="divider"></div>
 
-    <!-- Sección Equipo Compacta: Con círculos para fotos pequeñas -->
     <section class="sec team" id="team">
       <div class="eyebrow">Quiénes somos</div>
       <h2>Equipo Fundador</h2>
@@ -243,7 +235,7 @@
     <form class="form-row" id="waitlist-form">
       <input class="inp" type="email" name="email" placeholder="tu@email.com" required>
       
-      <!-- Selector Completo Global de Países -->
+      <!-- Selector completo global -->
       <select class="sel" name="country" required>
         <option value="">Selecciona tu país</option>
         <option value="AF">Afganistán</option>
@@ -453,7 +445,6 @@
     <p class="footer-copy">© 2026 N0Loss. Protege lo que construyes.</p>
   </footer>
 
-  <!-- Modales y Cookies sin cambios -->
   <div class="modal-bg" id="modal-example" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
