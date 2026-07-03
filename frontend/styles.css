@@ -36,7 +36,6 @@ button {
   border: none;
 }
 
-/* Enlace estilizado del Whitepaper en la barra de navegación */
 .wp-nav-link {
   color: var(--g) !important;
   font-weight: 700;
@@ -93,7 +92,6 @@ button {
 }
 
 .n0 { color: var(--g); }
-
 .nav-links { display: flex; align-items: center; gap: 28px; }
 
 .nav-links a,
@@ -312,52 +310,57 @@ button {
   margin-bottom: 48px;
 }
 
-.tabs {
-  display: flex;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 32px;
-}
-
-.tab {
-  flex: 1;
-  padding: 14px 20px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  background: transparent;
-  color: var(--muted);
-  transition: all .2s;
-  text-align: center;
-}
-
-.tab.active {
-  background: var(--g);
-  color: #000;
-  font-weight: 700;
-}
-
-.tc { display: none; }
-.tc.active { display: block; }
-
-.cgrid {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.ccard {
-  background: var(--card);
+/* --- NUEVOS ESTILOS: TABLA DE COMPARACIÓN COMPACTA Y INLINE --- */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 28px;
+  background: var(--card);
 }
 
-/* Seguridad Compacta */
-.compact-lead {
-  margin-bottom: 28px;
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  min-width: 650px;
 }
+
+.comparison-table th, 
+.comparison-table td {
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(0, 232, 122, 0.08);
+  line-height: 1.5;
+}
+
+.comparison-table th {
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+
+.comparison-table tr:last-child td {
+  border-bottom: none;
+}
+
+.th-bad { color: #ff6b6b; }
+.th-good { color: var(--g); background: rgba(0, 232, 122, 0.04) !important; }
+
+.comparison-table td:nth-child(2),
+.comparison-table td:nth-child(3) {
+  color: var(--muted);
+}
+
+.td-highlight {
+  color: #fff !important;
+  background: rgba(0, 232, 122, 0.03);
+  border-left: 1px solid rgba(0, 232, 122, 0.1);
+  border-right: 1px solid rgba(0, 232, 122, 0.1);
+}
+
+/* Seguridad Inline */
+.compact-lead { margin-bottom: 28px; }
 
 .sgrid-compact {
   display: grid;
@@ -388,23 +391,9 @@ button {
   margin-top: 2px;
 }
 
-.sicon-small svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--g);
-}
-
-.scard-content h4 {
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 2px;
-}
-
-.scard-content p {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.4;
-}
+.sicon-small svg { width: 16px; height: 16px; stroke: var(--g); }
+.scard-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.scard-content p { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
 .legal-block-compact {
   padding: 16px;
@@ -416,87 +405,49 @@ button {
   line-height: 1.5;
 }
 
-/* Equipo Compacto con Avatares */
+/* Equipo Compacto y Descripciones */
 .team-compact-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   margin-top: 20px;
 }
 
 .team-compact-item {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 18px;
   background: var(--card);
   border: 1px solid var(--border);
-  padding: 12px 20px;
+  padding: 18px 24px;
   border-radius: 12px;
 }
 
 .t-avatar-wrapper {
-  width: 48px;
-  height: 48px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   border: 1.5px solid var(--g);
   overflow: hidden;
   flex-shrink: 0;
   background: #111;
+  margin-top: 2px;
 }
 
 .t-avatar-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  text-indent: -10000px;
 }
 
-.t-info h3 {
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 1px;
-}
+.t-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 1px; }
+.role-text { font-size: 13px; color: var(--g); font-weight: 500; margin-bottom: 6px; }
+.t-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-.role-text {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.ccard h3 {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-
-.ccard.bad h3 { color: #ff6b6b; }
-.ccard.good h3 { color: var(--g); }
-
-.citem {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 12px;
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.cdot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.bad .cdot { background: rgba(220,50,50,.7); }
-.good .cdot { background: var(--g); }
-
-.acc {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
+/* Acordeones y FAQ */
+.acc { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
 .acc-item { border-bottom: 1px solid var(--border); }
 .acc-item:last-child { border-bottom: none; }
 
@@ -535,14 +486,7 @@ button {
 }
 
 .acc-h.open .snum { background: var(--g); color: #000; }
-
-.acc-arrow {
-  color: var(--muted);
-  font-size: 20px;
-  margin-left: auto;
-  transition: transform .3s;
-}
-
+.acc-arrow { color: var(--muted); font-size: 20px; margin-left: auto; transition: transform .3s; }
 .acc-h.open .acc-arrow { transform: rotate(45deg); }
 
 .acc-body {
@@ -589,25 +533,13 @@ button {
   text-align: left;
 }
 
-.plus {
-  font-size: 22px;
-  color: var(--g);
-  transition: transform .3s;
-  flex-shrink: 0;
-}
-
+.plus { font-size: 22px; color: var(--g); transition: transform .3s; flex-shrink: 0; }
 .faq-q.open .plus { transform: rotate(45deg); }
 
-.faq-a {
-  display: none;
-  padding-bottom: 20px;
-  font-size: 15px;
-  color: var(--muted);
-  line-height: 1.65;
-}
-
+.faq-a { display: none; padding-bottom: 20px; font-size: 15px; color: var(--muted); line-height: 1.65; }
 .faq-a.open { display: block; }
 
+/* Formulario Waitlist */
 .cta-sec {
   background: var(--card);
   border-top: 1px solid var(--border);
@@ -616,18 +548,8 @@ button {
   text-align: center;
 }
 
-.cta-sec h2 {
-  font-size: clamp(28px, 3.5vw, 40px);
-  font-weight: 700;
-  letter-spacing: -0.8px;
-  margin-bottom: 12px;
-}
-
-.cta-sec > p {
-  color: var(--muted);
-  font-size: 16px;
-  margin-bottom: 36px;
-}
+.cta-sec h2 { font-size: clamp(28px, 3.5vw, 40px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 12px; }
+.cta-sec > p { color: var(--muted); font-size: 16px; margin-bottom: 36px; }
 
 .form-row {
   display: flex;
@@ -638,8 +560,7 @@ button {
   margin: 0 auto;
 }
 
-.inp,
-.sel {
+.inp, .sel {
   background: rgba(255,255,255,.06);
   border: 1px solid var(--border);
   color: #fff;
@@ -652,17 +573,13 @@ button {
   min-width: 200px;
 }
 
-/* --- SOLUCIÓN VISIBILIDAD DE OPCIONES EN EL SELECT --- */
-.sel option {
-  background-color: #0a1410; /* Fondo oscuro del contenedor nativo */
-  color: #ffffff;            /* Tipografía blanca legible */
-}
-
+.sel option { background-color: #0a1410; color: #ffffff; }
 .inp::placeholder { color: rgba(255,255,255,.3); }
 .inp:focus, .sel:focus { border-color: var(--g); }
 
 .micro { font-size: 13px; color: var(--muted); margin-top: 14px; }
 
+/* Modales y Cookies */
 .modal-bg {
   display: none;
   position: fixed;
@@ -704,7 +621,6 @@ button {
 
 .mtable td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.05); }
 .mtable tr:last-child td { border-bottom: none; }
-
 .hl { color: var(--g); font-weight: 600; }
 
 .modal-footnote {
@@ -768,11 +684,7 @@ footer {
   box-shadow: 0 30px 60px rgba(0,0,0,.35);
 }
 
-/* --- SOLUCIÓN DE BANNER DE COOKIES EN CSS (REGLA HIDDEN) --- */
-.hidden {
-  display: none !important; /* Asegura el forzado del cierre visual */
-}
-
+.hidden { display: none !important; }
 .cookie-content { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .cookie-content p { color: var(--muted); font-size: 13px; line-height: 1.6; flex: 1 1 320px; }
 .cookie-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -782,7 +694,7 @@ footer {
   .nav { padding: 16px 20px; }
   .nav-links { display: none; }
   .hero, .sec, .cta-sec, footer { padding: 60px 20px; }
-  .cgrid, .sgrid-compact { grid-template-columns: 1fr; }
+  .sgrid-compact { grid-template-columns: 1fr; }
   .stats { flex-wrap: wrap; }
   .stat { min-width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
   .stat:last-child { border-bottom: none; }
@@ -790,4 +702,5 @@ footer {
   footer { flex-direction: column; text-align: center; padding: 28px 20px; }
   .flinks { justify-content: center; }
   .acc-body { padding-left: 28px; }
+  .team-compact-item { flex-direction: column; align-items: center; text-align: center; }
 }
