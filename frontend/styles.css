@@ -36,28 +36,19 @@ button {
   border: none;
 }
 
-.top-bar {
-  background: linear-gradient(90deg, rgba(0,232,122,0.12) 0%, rgba(0,0,0,0) 100%);
-  border-bottom: 1px solid rgba(0,232,122,0.1);
-  text-align: center;
-  padding: 8px 20px;
-}
-
-.wp-top-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--g);
-  text-decoration: none;
-  font-size: 12px;
+/* Enlace estilizado del Whitepaper en la barra de navegación */
+.wp-nav-link {
+  color: var(--g) !important;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  transition: opacity 0.2s ease;
+  border: 1px dashed rgba(0, 232, 122, 0.4);
+  padding: 4px 10px !important;
+  border-radius: 6px;
+  transition: all 0.2s ease;
 }
 
-.wp-top-btn:hover {
-  opacity: 0.8;
+.wp-nav-link:hover {
+  background: rgba(0, 232, 122, 0.1);
+  border-color: var(--g);
 }
 
 .nav {
@@ -103,7 +94,7 @@ button {
 
 .n0 { color: var(--g); }
 
-.nav-links { display: flex; gap: 28px; }
+.nav-links { display: flex; align-items: center; gap: 28px; }
 
 .nav-links a,
 .link-button {
@@ -363,7 +354,7 @@ button {
   padding: 28px;
 }
 
-/* --- ESTILOS OPTIMIZADOS PARA EL APARTADO SEGURIDAD (MÁS COMPACTO) --- */
+/* Seguridad Compacta */
 .compact-lead {
   margin-bottom: 28px;
 }
@@ -425,7 +416,7 @@ button {
   line-height: 1.5;
 }
 
-/* --- ESTILOS COMPONENTE EQUIPO CON AVATARES --- */
+/* Equipo Compacto con Avatares */
 .team-compact-list {
   display: flex;
   flex-direction: column;
@@ -526,7 +517,6 @@ button {
 }
 
 .acc-h:hover { background: rgba(255,255,255,.03); }
-
 .acc-title { flex: 1; }
 
 .snum {
@@ -564,9 +554,7 @@ button {
 }
 
 .acc-body.open { display: block; }
-
 .highlight { color: var(--g); font-weight: 600; }
-
 .modal-note { margin-top: 12px; }
 
 .see-math {
@@ -662,6 +650,12 @@ button {
   transition: border-color .2s;
   flex: 1;
   min-width: 200px;
+}
+
+/* --- SOLUCIÓN VISIBILIDAD DE OPCIONES EN EL SELECT --- */
+.sel option {
+  background-color: #0a1410; /* Fondo oscuro del contenedor nativo */
+  color: #ffffff;            /* Tipografía blanca legible */
 }
 
 .inp::placeholder { color: rgba(255,255,255,.3); }
@@ -774,11 +768,15 @@ footer {
   box-shadow: 0 30px 60px rgba(0,0,0,.35);
 }
 
+/* --- SOLUCIÓN DE BANNER DE COOKIES EN CSS (REGLA HIDDEN) --- */
+.hidden {
+  display: none !important; /* Asegura el forzado del cierre visual */
+}
+
 .cookie-content { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .cookie-content p { color: var(--muted); font-size: 13px; line-height: 1.6; flex: 1 1 320px; }
 .cookie-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .cookie-config { margin-top: 18px; padding: 16px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; }
-.hidden { display: none !important; }
 
 @media (max-width: 640px) {
   .nav { padding: 16px 20px; }
