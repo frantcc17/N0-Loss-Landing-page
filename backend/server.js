@@ -1,4 +1,4 @@
-// server.js — Backend N0Loss
+// server.js — Backend N0Loss (Compatible con Express 5)
 'use strict';
 
 require('dotenv').config();
@@ -33,10 +33,12 @@ const corsOptions = {
 
 app.use(helmet());
 app.use(cors(corsOptions));
-app.options(/(.*)/, cors(corsOptions));
-app.use((_req, res) => {
-  res.status(404).json({ ok: false, message: 'Ruta no encontrada' });
-});
+
+// CONFIGURACIÓN DE CORS PRE-FLIGHT COMPATIBLE CON EXPRESS 5
+app.options('/*splat', cors(corsOptions));
+
+app.use(express.json({ limit: '10kb' }));
+
 const waitlistLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -53,6 +55,8 @@ const globalLimiter = rateLimit({
 });
 
 app.use(globalLimiter);
+
+// --- RUTAS DE LA API ---
 
 app.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'n0loss-api', ts: new Date().toISOString() });
@@ -119,10 +123,12 @@ app.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) => {
   }
 });
 
-app.use((_req, res) => {
+// --- MANEJO DE RUTAS NO ENCONTRADAS (404) COMPATIBLE CON EXPRESS 5 ---
+app.use('/*splat', (_req, res) => {
   res.status(404).json({ ok: false, message: 'Ruta no encontrada' });
 });
 
+// --- CONTROLADOR GLOBAL DE ERRORES ---
 app.use((err, _req, res, _next) => {
   console.error('[Error global]', err.message);
   res.status(500).json({ ok: false, message: 'Error interno del servidor' });
