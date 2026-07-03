@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <meta charset="UTF-8"><!DOCTYPE html>
+<html lang="es">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>N0Loss — Protege lo que construyes</title>
@@ -22,6 +25,11 @@
       <a href="#how">Cómo funciona</a>
       <a href="#security">Seguridad</a>
       <a href="#faq">FAQ</a>
+      <!-- Nuevo botón para el Whitepaper -->
+      <a href="https://tu-enlace-al-whitepaper.com" target="_blank" class="btn-whitepaper">
+        Whitepaper 
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      </a>
     </div>
     <button class="btn" data-scroll="#waitlist">Lista de espera</button>
   </nav>
@@ -40,54 +48,65 @@
       </div>
     </section>
 
+    <!-- Métricas simplificadas solo a Rentabilidad y Fecha de sorteo -->
     <div class="stats" aria-label="Resumen de métricas">
-      <div class="stat"><div class="stat-val" id="spool">$0</div><div class="stat-label">Capital protegido</div></div>
       <div class="stat"><div class="stat-val">~5%</div><div class="stat-label">Rendimiento anual</div></div>
-      <div class="stat"><div class="stat-val">$0</div><div class="stat-label">Premios repartidos</div></div>
-      <div class="stat"><div class="stat-val">Lunes</div><div class="stat-label">Sorteo semanal</div></div>
+      <div class="stat"><div class="stat-val">Viernes</div><div class="stat-label">Sorteo semanal</div></div>
     </div>
 
     <section class="sec" id="contrast">
       <div class="eyebrow">El contraste</div>
       <h2>Una nueva forma de jugar</h2>
       <p class="lead">Las loterías tradicionales te cobran por participar. N0Loss te da la oportunidad de ganar usando tus propios ahorros.</p>
+      
       <div class="tabs" role="tablist">
+        <button class="tab" data-tab="bank" role="tab" aria-selected="false">🏦 Cuenta bancaria</button>
         <button class="tab" data-tab="bad" role="tab" aria-selected="false">🔴 Loterías tradicionales</button>
         <button class="tab active" data-tab="good" role="tab" aria-selected="true">🟢 N0Loss — la nueva forma</button>
       </div>
+
+      <!-- Nueva pestaña: Cuenta Bancaria Tradicional -->
+      <div class="tc" data-panel="bank">
+        <div class="cgrid">
+          <article class="ccard bad">
+            <h3>Pérdida por inflación</h3>
+            <div class="citem"><div class="cdot"></div><span>Intereses cercanos al 0% en la mayoría de bancos comerciales</span></div>
+            <div class="citem"><div class="cdot"></div><span>Tu poder adquisitivo disminuye año tras año de forma garantizada</span></div>
+          </article>
+          <article class="ccard bad">
+            <h3>Cero incentivos</h3>
+            <div class="citem"><div class="cdot"></div><span>Ninguna posibilidad de generar retornos significativos</span></div>
+            <div class="citem"><div class="cdot"></div><span>Tu dinero está estancado sin generar emoción ni premios</span></div>
+          </article>
+        </div>
+      </div>
+
       <div class="tc" data-panel="bad">
         <div class="cgrid">
           <article class="ccard bad">
             <h3>Pagas para perder</h3>
             <div class="citem"><div class="cdot"></div><span>Compras un boleto que probablemente pierdes</span></div>
             <div class="citem"><div class="cdot"></div><span>Si no ganas, pierdes el dinero del boleto</span></div>
-            <div class="citem"><div class="cdot"></div><span>Pérdida garantizada si no hay premio</span></div>
-            <div class="citem"><div class="cdot"></div><span>Sin acceso a tu capital tras la compra</span></div>
           </article>
           <article class="ccard bad">
             <h3>Matemáticas en tu contra</h3>
             <div class="citem"><div class="cdot"></div><span>Probabilidades de 1 en millones</span></div>
             <div class="citem"><div class="cdot"></div><span>El 60–70% va al estado o empresa</span></div>
-            <div class="citem"><div class="cdot"></div><span>No hay forma de recuperar lo invertido</span></div>
-            <div class="citem"><div class="cdot"></div><span>Pérdida real acumulada con el tiempo</span></div>
           </article>
         </div>
       </div>
+
       <div class="tc active" data-panel="good">
         <div class="cgrid">
           <article class="ccard good">
             <h3>Tu capital, siempre tuyo</h3>
             <div class="citem"><div class="cdot"></div><span>Depositas y tu capital entra completo — sin comisión</span></div>
             <div class="citem"><div class="cdot"></div><span>Retiras cuando quieras, sin permanencia</span></div>
-            <div class="citem"><div class="cdot"></div><span>Nunca puedes terminar con menos de lo que pusiste</span></div>
-            <div class="citem"><div class="cdot"></div><span>Desde 10 USDC para empezar</span></div>
           </article>
           <article class="ccard good">
             <h3>Los intereses pagan los premios</h3>
             <div class="citem"><div class="cdot"></div><span>Tu dinero genera ~5% anual en renta fija regulada</span></div>
-            <div class="citem"><div class="cdot"></div><span>El rendimiento financia los premios semanales</span></div>
-            <div class="citem"><div class="cdot"></div><span>Sorteos cada lunes — sin coste para ti</span></div>
-            <div class="citem"><div class="cdot"></div><span>Más depósito = más boletos virtuales</span></div>
+            <div class="citem"><div class="cdot"></div><span>Sorteos cada viernes — sin coste para ti</span></div>
           </article>
         </div>
       </div>
@@ -111,11 +130,11 @@
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><div class="snum">3</div><span class="acc-title">Los intereses financian los premios</span><span class="acc-arrow">+</span></button>
           <div class="acc-body">
-            El rendimiento semanal se distribuye: <strong class="highlight">60%</strong> a premios del sorteo del lunes, <strong>25%</strong> a operaciones y <strong>15%</strong> al fondo de garantía.
+            El rendimiento semanal se distribuye: <strong class="highlight">75%</strong> a premios del sorteo del viernes, <strong>10%</strong> a liquidity providers y <strong>15%</strong> a tesorería.
             <div class="modal-note">
               <button class="see-math" type="button" data-modal-target="modal-example">
                 Ver el ejemplo numérico con 100.000 USDC
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </button>
             </div>
           </div>
@@ -134,51 +153,27 @@
       <h2>Diseñado para proteger tu capital</h2>
       <p class="lead">Cada capa del protocolo está pensada para que tu dinero esté siempre seguro, auditable y disponible.</p>
       <div class="sgrid">
-        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h4>Stablecoins reguladas</h4><p>Solo activos respaldados 1:1 por dólares reales.</p></article>
-        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><h4>Renta fija auditada</h4><p>Inversiones en activos regulados de bajo riesgo, con instrumento subyacente OUSG de Ondo Finance.</p></article>
-        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div><h4>Contratos auditables</h4><p>Código abierto verificado por terceros y con informe de auditoría previsto para otoño 2026.</p></article>
-        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><h4>Fondos segregados</h4><p>Tu dinero separado de los fondos operacionales.</p></article>
-        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h4>Transparencia on-chain</h4><p>Cada movimiento verificable en tiempo real y auditable desde el registro público.</p></article>
+        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h4>Stablecoins reguladas</h4><p>Solo activos respaldados 1:1 por dólares reales.</p></article>
+        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><h4>Renta fija auditada</h4><p>Inversiones en activos regulados de bajo riesgo, con instrumento subyacente OUSG de Ondo Finance.</p></article>
+        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div><h4>Contratos auditables</h4><p>Código abierto verificado por terceros y con informe de auditoría previsto para el último trimestre de 2026.</p></article>
+        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><h4>Fondos segregados</h4><p>Tu dinero separado de los fondos operacionales.</p></article>
+        <article class="scard"><div class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><h4>Transparencia on-chain</h4><p>Cada movimiento verificable en tiempo real y auditable desde el registro público.</p></article>
       </div>
       <div class="legal-block">
         <p><strong>Jurisdicción aplicable:</strong> España / Unión Europea bajo el marco MiCA. Proyecto en fase de pruebas con estatus legal de piloto limitado a usuarios acreditados.</p>
-        <p>Los materiales aquí presentados no constituyen asesoramiento financiero. El servicio opera conforme a la normativa de protección de datos de la UE y la LOPDGDD española.</p>
       </div>
-      <div class="audit-pill">Informe de auditoría de smart contracts estimado: otoño 2026</div>
+      <div class="audit-pill">Informe de auditoría de smart contracts estimado: Último trimestre de 2026</div>
     </section>
 
     <div class="divider"></div>
 
+    <!-- Sección de Equipo Ultra-Reducida -->
     <section class="sec team" id="team">
       <div class="eyebrow">Quiénes somos</div>
       <h2>Equipo de N0Loss</h2>
-      <p class="lead">Expertos en blockchain, regulación financiera y productos de ahorro garantizado.</p>
-      <div class="team-grid">
-        <article class="team-card">
-          <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=80" alt="Perfil de estrategia financiera" loading="lazy">
-          <div>
-            <h3>Francisco Dylan Sanchez Angulo</h3>
-            <p class="role">Economista, Desarrollador Blockchain e Ingeniero de Tokenomics</p>
-            <p>Diseña la estructura de incentivos, la protección de capital y los modelos de retorno dentro del marco MiCA.</p>
-          </div>
-        </article>
-        <article class="team-card">
-          <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80" alt="Perfil de desarrollador blockchain" loading="lazy">
-          <div>
-            <h3>Guillermo Ortiz</h3>
-            <p class="role">Desarrollo Blockchain / Smart Contracts</p>
-            <p>Responsable de la arquitectura on-chain y la seguridad de los contratos inteligentes auditable.</p>
-          </div>
-        </article>
-        <article class="team-card">
-          <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=600&q=80" alt="Perfil de compliance legal" loading="lazy">
-          <div>
-            <h3>Sofía Ramos</h3>
-            <p class="role">Compliance & Regulación</p>
-            <p>Supervisa el cumplimiento MiCA, la protección de datos y la transparencia legal en España y la UE.</p>
-          </div>
-        </article>
-      </div>
+      <p class="team-inline-text">
+        Fundado por un equipo multidisciplinar compuesto por un <strong>Programador Blockchain</strong> encargado de la infraestructura on-chain, un <strong>Abogado experto en Activos Digitales</strong> que lidera el cumplimiento regulatorio bajo el marco MiCA, y <strong>yo como Desarrollador y Economista especializado en Tokenomics</strong>, encargado de diseñar los modelos de incentivos y protección de capital.
+      </p>
     </section>
 
     <div class="divider"></div>
@@ -188,18 +183,17 @@
       <h2>Lo que todo el mundo pregunta</h2>
       <div class="faq">
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Puedo perder mi dinero?</span><span class="plus">+</span></button><div class="faq-a">No. Tu capital está siempre protegido. Solo los rendimientos generados se usan para financiar los premios. Si retiras, recibes exactamente lo que depositaste.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde salen los premios?</span><span class="plus">+</span></button><div class="faq-a">De los intereses generados por el fondo total. Tu dinero se invierte en renta fija y genera ~5% anual. Ese rendimiento es lo que se reparte cada lunes en forma de premios.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde salen los premios?</span><span class="plus">+</span></button><div class="faq-a">De los intereses generados por el fondo total. Tu dinero se invierte en renta fija y genera ~5% anual. Ese rendimiento se distribuye para los sorteos semanales.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo puedo retirar?</span><span class="plus">+</span></button><div class="faq-a">Cuando quieras. No hay períodos de bloqueo ni penalizaciones. Tu capital está disponible en todo momento.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Desde cuánto puedo participar?</span><span class="plus">+</span></button><div class="faq-a">Desde 10 USDC. Cuanto mayor es tu depósito, más boletos virtuales tienes y más probabilidades de ganar el sorteo semanal.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Está regulado?</span><span class="plus">+</span></button><div class="faq-a">Sí. Los activos son instrumentos de renta fija regulados. Los contratos han sido auditados por terceros y toda la actividad es verificable on-chain.</div></div>
+        <!-- Actualización de la auditoría a Q4 de 2026 -->
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Está regulado y auditado?</span><span class="plus">+</span></button><div class="faq-a">Sí. Los activos de respaldo son instrumentos de renta fija regulados. La auditoría integral final de los smart contracts está programada para realizarse en el último trimestre de 2026.</div></div>
       </div>
     </section>
   </main>
 
   <section class="cta-sec" id="waitlist">
-    <div class="eyebrow">Lista de espera abierta</div>
     <h2>Sé de los primeros en acceder</h2>
-    <p>Sin spam. Solo actualizaciones importantes de N0Loss.</p>
     <form class="form-row" id="waitlist-form">
       <input class="inp" type="email" name="email" placeholder="tu@email.com" required>
       <select class="sel" name="country" required>
@@ -210,92 +204,35 @@
         <option>Colombia</option>
         <option>Otro</option>
       </select>
-      <select class="sel" name="size" required>
-        <option value="">¿Cuánto depositarías?</option>
-        <option>Menos de 500 USDC</option>
-        <option>500–5.000 USDC</option>
-        <option>5.000–50.000 USDC</option>
-        <option>Más de 50.000 USDC</option>
-      </select>
       <button class="btn btn-lg" type="submit">Únete →</button>
     </form>
     <p class="micro"><span id="waitlist-count">⚡ 0 personas ya están en la lista de espera</span></p>
-    <p class="micro">🔒 Sin spam. Solo actualizaciones de N0Loss.</p>
   </section>
 
   <footer>
     <a href="#" class="logo footer-logo">
       <div class="logo-icon" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00E87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00E87A" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
       </div>
       <span><span class="n0">N0</span>Loss</span>
     </a>
-    <div class="flinks">
-      <button class="link-button" data-modal-target="modal-legal">Aviso legal</button>
-      <button class="link-button" data-modal-target="modal-privacy">Política de privacidad</button>
-      <button class="link-button" data-modal-target="modal-terms">Términos de servicio</button>
-    </div>
     <p class="footer-copy">© 2026 N0Loss. Protege lo que construyes.</p>
   </footer>
 
+  <!-- Modal con Nueva Distribución Modificada (75/10/15) -->
   <div class="modal-bg" id="modal-example" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-example-title">Ejemplo real: 100.000 USDC</h3>
-      <p>Con un fondo de 100.000 USDC al 5% anual, así se distribuyen los ~5.000 USDC de rendimiento anuales y cómo interactúa el instrumento regulado OUSG.</p>
+      <p>Con un fondo de 100.000 USDC al 5% anual, así se distribuyen los ~5.000 USDC de rendimiento anuales bajo nuestro modelo:</p>
       <table class="mtable">
         <thead><tr><th>Destino</th><th>%</th><th>Anual</th><th>Semanal</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Premios (sorteo)</td><td class="hl">60%</td><td class="hl">3.000 USDC</td><td class="hl">~57,7 USDC</td></tr>
-          <tr><td>Operaciones</td><td>25%</td><td>1.250 USDC</td><td>~24,0 USDC</td></tr>
-          <tr><td>Fondo de garantía</td><td>15%</td><td>750 USDC</td><td>~14,4 USDC</td></tr>
+          <tr><td class="hl">Premios (Sorteo del Viernes)</td><td class="hl">75%</td><td class="hl">3.750 USDC</td><td class="hl">~72,1 USDC</td></tr>
+          <tr><td>Liquidity Providers</td><td>10%</td><td>500 USDC</td><td>~9,6 USDC</td></tr>
+          <tr><td>Tesorería</td><td>15%</td><td>750 USDC</td><td>~14,4 USDC</td></tr>
         </tbody>
       </table>
-      <div class="modal-footnote">
-        <p>Instrumento subyacente regulado: tokens de tesoro a corto plazo de Ondo Finance — <a href="#" class="modal-link">ficha técnica</a>.</p>
-        <p>El capital está protegido y el rendimiento se usa para financiar premios, no para incrementar la exposición a riesgo especulativo.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="modal-legal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-legal-title">
-      <button class="mclose" type="button" data-modal-close>×</button>
-      <h3 id="modal-legal-title">Aviso legal</h3>
-      <p>La información contenida en esta página se ofrece únicamente con fines informativos. N0Loss opera en fase piloto bajo jurisdicción española y se rige por la normativa MiCA.</p>
-      <p>No constituye asesoramiento financiero, fiscal ni de inversión. Cualquier decisión de uso del servicio debe basarse en el conocimiento personal del producto y sus riesgos.</p>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="modal-privacy" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-privacy-title">
-      <button class="mclose" type="button" data-modal-close>×</button>
-      <h3 id="modal-privacy-title">Política de privacidad</h3>
-      <p>Protegemos tus datos conforme al RGPD y la LOPDGDD. La información recogida se usa para gestionar tu solicitud en la lista de espera y mejorar el servicio.</p>
-      <p>No compartimos datos con terceros sin tu consentimiento explícito, salvo por obligaciones legales o por proveedores técnicos autorizados.</p>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="modal-terms" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-terms-title">
-      <button class="mclose" type="button" data-modal-close>×</button>
-      <h3 id="modal-terms-title">Términos de servicio</h3>
-      <p>El uso de N0Loss está sujeto a las condiciones del servicio. El acceso se ofrece en fase de pruebas y no garantiza rentabilidades futuras.</p>
-      <p>La plataforma no actúa como entidad de crédito. El usuario reconoce los riesgos tecnológicos de operar con productos tokenizados en blockchain.</p>
-    </div>
-  </div>
-
-  <div class="cookie-banner" id="cookie-banner" aria-live="polite">
-    <div class="cookie-content">
-      <p><strong>Cookies y consentimiento RGPD:</strong> Usamos cookies mínimas para ofrecer la experiencia y gestionar tu lista de espera. Puedes aceptar todo o ajustar tu configuración.</p>
-      <div class="cookie-actions">
-        <button class="btn btn-sm" id="accept-cookies">Aceptar todo</button>
-        <button class="btn-ghost btn-sm" id="config-cookies">Configurar</button>
-      </div>
-    </div>
-    <div class="cookie-config hidden" id="cookie-config-panel">
-      <p>Cookies estrictamente necesarias activas. No se usan datos personales sin tu consentimiento.</p>
-      <button class="btn btn-sm" id="close-cookie-config">Cerrar</button>
     </div>
   </div>
 
