@@ -5,23 +5,6 @@ const state = {
   cookieAccepted: false,
 };
 
-function initTabs() {
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
-  });
-}
-
-function switchTab(target) {
-  document.querySelectorAll('.tab').forEach(tab => {
-    const active = tab.dataset.tab === target;
-    tab.classList.toggle('active', active);
-    tab.setAttribute('aria-selected', active);
-  });
-  document.querySelectorAll('.tc').forEach(panel => {
-    panel.classList.toggle('active', panel.dataset.panel === target);
-  });
-}
-
 function initAccordions() {
   document.querySelectorAll('.acc-h').forEach(button => {
     button.addEventListener('click', () => {
@@ -195,7 +178,6 @@ function renderWaitlistCount() {
 }
 
 async function initPage() {
-  initTabs();
   initAccordions();
   initFaq();
   initScrollButtons();
