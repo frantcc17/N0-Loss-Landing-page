@@ -4,297 +4,328 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>N0Loss — Protege lo que construyes</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <nav class="nav">
-    <a href="#" class="logo">
-      <div class="logo-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00E87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-        </svg>
-      </div>
-      <span><span class="n0">N0</span>Loss</span>
+
+  <!-- ══════════ INTRO (clic para comenzar) ══════════ -->
+  <div class="intro" id="intro" aria-hidden="false">
+    <svg class="intro-symbol" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="draw-circle" cx="100" cy="100" r="72" />
+      <line class="draw-slash" x1="49" y1="151" x2="151" y2="49" />
+    </svg>
+    <div class="intro-word">N<span class="intro-zero">0</span>LOSS</div>
+    <button class="intro-start" id="intro-start" type="button">
+      <span>HAGA CLIC<br>PARA<br>COMENZAR</span>
+    </button>
+    <button class="intro-skip" id="intro-skip" type="button">saltar intro →</button>
+  </div>
+
+  <!-- ══════════ ESCENA PRINCIPAL ══════════ -->
+  <canvas id="smoke" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a href="#" class="brand" id="brand-home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <line x1="5.6" y1="18.4" x2="18.4" y2="5.6"/>
+      </svg>
+      <span class="brand-name">N<em>0</em>LOSS</span>
     </a>
-    <div class="nav-links">
-      <a href="#contrast">Comparativa</a>
-      <a href="#how">Cómo funciona</a>
-      <a href="#security">Seguridad y Respaldo</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://tu-url-del-whitepaper.com" target="_blank" rel="noopener noreferrer" class="wp-nav-link">📄 Documento Técnico</a>
+    <div class="topbar-right">
+      <a class="micro-link" href="https://tu-url-del-whitepaper.com" target="_blank" rel="noopener noreferrer">DOCUMENTO&nbsp;TÉCNICO</a>
+      <span class="micro-sep" aria-hidden="true">·</span>
+      <span class="micro-link is-live"><span class="live-dot"></span>BETA&nbsp;PRÓXIMAMENTE</span>
+      <button class="menu-btn" id="menu-open" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+        <span class="menu-btn-label">ÍNDICE</span>
+        <span class="menu-btn-lines" aria-hidden="true"><i></i><i></i></span>
+      </button>
     </div>
-    <button class="btn" data-scroll="#waitlist">Lista de espera</button>
+  </header>
+
+  <main class="stage" id="stage">
+    <p class="stage-eyebrow reveal" data-delay="0">UNA MECÁNICA DE AHORRO POR</p>
+
+    <h1 class="wordmark reveal" data-delay="1" aria-label="N0LOSS">
+      <span class="wm-letter">N</span><!--
+   --><span class="wm-symbol" aria-hidden="true">
+        <svg viewBox="0 0 200 260">
+          <ellipse class="wm-ring" cx="100" cy="130" rx="78" ry="112"/>
+          <line class="wm-slash" x1="38" y1="228" x2="162" y2="32"/>
+          <ellipse class="wm-halo" cx="100" cy="130" rx="92" ry="126"/>
+        </svg>
+      </span><!--
+   --><span class="wm-letter">L</span><!--
+   --><span class="wm-letter">O</span><!--
+   --><span class="wm-letter">S</span><!--
+   --><span class="wm-letter">S</span>
+    </h1>
+
+    <p class="letterline reveal" data-delay="2">a h o r r o &nbsp;·&nbsp; p r e m i o s &nbsp;·&nbsp; l i q u i d e z</p>
+
+    <p class="stage-desc reveal" data-delay="3">
+      Aporta tus fondos, participa en la asignación de premios de cada viernes y
+      mantén tu saldo siempre disponible. Tu capital trabaja únicamente en renta
+      fija de alta calidad: los premios se pagan con los intereses, nunca con tu dinero.
+    </p>
+
+    <!-- Widget: cuenta atrás al próximo viernes -->
+    <div class="countdown reveal" data-delay="4" id="countdown" role="timer" aria-label="Tiempo hasta el próximo reparto">
+      <span class="cd-label">PRÓXIMO&nbsp;REPARTO</span>
+      <span class="cd-cells">
+        <span class="cd-cell"><b id="cd-d">0</b><i>D</i></span>
+        <span class="cd-cell"><b id="cd-h">00</b><i>H</i></span>
+        <span class="cd-cell"><b id="cd-m">00</b><i>M</i></span>
+        <span class="cd-cell"><b id="cd-s">00</b><i>S</i></span>
+      </span>
+    </div>
+
+    <!-- Waitlist -->
+    <form class="wl reveal" data-delay="5" id="waitlist-form">
+      <div class="wl-row">
+        <input class="wl-inp" type="email" name="email" placeholder="tu@email.com" required autocomplete="email">
+        <select class="wl-sel" name="country" required>
+          <option value="">País</option>
+          <option value="ES">España</option>
+          <option value="MX">México</option>
+          <option value="AR">Argentina</option>
+          <option value="CO">Colombia</option>
+          <option value="US">Estados Unidos</option>
+        </select>
+        <select class="wl-sel" name="size" required>
+          <option value="">¿Cuánto aportarías?</option>
+          <option>Menos del equivalente a 500 €/$</option>
+          <option>Entre 500 y 5.000 €/$</option>
+          <option>Entre 5.000 y 50.000 €/$</option>
+          <option>Más del equivalente a 50.000 €/$</option>
+        </select>
+        <button class="wl-btn" type="submit">UNIRME&nbsp;A&nbsp;LA&nbsp;LISTA&nbsp;→</button>
+      </div>
+      <p class="wl-micro"><span id="waitlist-count">⚡ 0 personas ya están en la lista de espera</span> &nbsp;·&nbsp; 🔒 sin spam, solo actualizaciones oficiales</p>
+    </form>
+  </main>
+
+  <!-- Ticker inferior -->
+  <div class="ticker reveal" data-delay="6" aria-hidden="true">
+    <div class="ticker-track" id="ticker-track">
+      <span>~5% ANUAL EN RENTA FIJA INSTITUCIONAL</span><span>◦</span>
+      <span>REPARTO DE PREMIOS CADA VIERNES</span><span>◦</span>
+      <span>RETIROS SIN PENALIZACIÓN NI BLOQUEOS</span><span>◦</span>
+      <span>CAPITAL SEGREGADO DEL BALANCE DE LA PLATAFORMA</span><span>◦</span>
+      <span>REGISTROS AUDITABLES DE FORMA PERMANENTE</span><span>◦</span>
+    </div>
+  </div>
+
+  <!-- ══════════ MENÚ FULLSCREEN ══════════ -->
+  <nav class="menu" id="menu" aria-hidden="true">
+    <button class="menu-close" id="menu-close" type="button" aria-label="Cerrar menú">×</button>
+    <p class="menu-eyebrow">ÍNDICE</p>
+    <ul class="menu-list">
+      <li><button type="button" data-panel="panel-contrast"><i>I</i><span>Comparativa</span><em>bancos · loterías · n0loss</em></button></li>
+      <li><button type="button" data-panel="panel-how"><i>II</i><span>Cómo funciona</span><em>mecanismo en 4 pasos</em></button></li>
+      <li><button type="button" data-panel="panel-security"><i>III</i><span>Seguridad y respaldo</span><em>gobernanza · MiFID · auditorías</em></button></li>
+      <li><button type="button" data-panel="panel-team"><i>IV</i><span>Equipo</span><em>quiénes somos</em></button></li>
+      <li><button type="button" data-panel="panel-faq"><i>V</i><span>FAQ</span><em>lo que todo el mundo pregunta</em></button></li>
+      <li><a href="https://tu-url-del-whitepaper.com" target="_blank" rel="noopener noreferrer"><i>VI</i><span>Documento técnico</span><em>abre en otra pestaña ↗</em></a></li>
+    </ul>
+    <div class="menu-foot">
+      <button class="link-button" data-modal-target="modal-legal">Aviso legal</button>
+      <button class="link-button" data-modal-target="modal-privacy">Privacidad</button>
+      <button class="link-button" data-modal-target="modal-terms">Términos</button>
+      <span class="menu-copy">© 2026 N0LOSS — protege lo que construyes</span>
+    </div>
   </nav>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="badge"><span class="badge-dot"></span>BETA ABIERTA: PROXIMAMENTE</div>
-      <h1>Gana premios con tus ahorros.<br><em>Con máxima preservación de capital.</em></h1>
-      <p>Aporta tus fondos, participa en asignaciones de premios semanales y mantén tu saldo disponible. Tu capital trabaja exclusivamente en activos de renta fija de alta calidad para financiar los incentivos.</p>
-      <div class="hero-ctas">
-        <button class="btn btn-lg" data-scroll="#waitlist">Únete a la lista de espera</button>
-        <button class="btn-ghost btn-lg" data-scroll="#how">
-          Ver funcionamiento
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-      </div>
-    </section>
+  <!-- ══════════ PANELES DE CONTENIDO ══════════ -->
 
-    <div class="stats" aria-label="Resumen de métricas">
-      <div class="stat"><div class="stat-val">~5%</div><div class="stat-label">Rendimiento anual del fondo subyacente</div></div>
-      <div class="stat"><div class="stat-val">Cada Viernes</div><div class="stat-label">Distribución de premios</div></div>
-    </div>
-
-    <!-- Sección de Contraste: Adaptada para Retail -->
-    <section class="sec" id="contrast">
-      <div class="eyebrow">El contraste</div>
-      <h2>Una nueva alternativa para tus ahorros excedentes</h2>
-      <p class="lead">Compara los canales de distribución tradicionales frente a la optimización de rendimientos que ofrece N0Loss.</p>
-      
+  <section class="panel" id="panel-contrast" aria-hidden="true" tabindex="-1">
+    <header class="panel-head">
+      <p class="panel-eyebrow">I — EL CONTRASTE</p>
+      <h2>Una nueva alternativa<br>para tus ahorros excedentes</h2>
+      <button class="panel-close" type="button" data-panel-close aria-label="Cerrar panel">×</button>
+    </header>
+    <div class="panel-body">
+      <p class="panel-lead">Compara los canales tradicionales frente a la optimización de rendimientos de N0Loss.</p>
       <div class="table-container">
         <table class="comparison-table">
           <thead>
             <tr>
               <th>Característica</th>
-              <th class="th-bad">🏦 Cuenta Corriente Tradicional</th>
-              <th class="th-bad">🔴 Sorteos y Loterías</th>
-              <th class="th-good">🟢 N0Loss</th>
+              <th class="th-bad">Cuenta corriente</th>
+              <th class="th-bad">Sorteos y loterías</th>
+              <th class="th-good">N0LOSS</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Gestión del Capital</strong></td>
-              <td>Pérdida constante de poder adquisitivo debido al impacto de la inflación.</td>
-              <td>Gasto irreversible de los fondos al adquirir participaciones comerciales.</td>
+              <td><strong>Gestión del capital</strong></td>
+              <td>Pérdida constante de poder adquisitivo por la inflación.</td>
+              <td>Gasto irreversible al comprar participaciones.</td>
               <td class="td-highlight">Preservación estricta del valor nominal aportado en activos seguros.</td>
             </tr>
             <tr>
-              <td><strong>Eficiencia Financiera</strong></td>
-              <td>Rendimiento nulo o cercano al 0% en banca de consumo mayoritaria.</td>
-              <td>Margen de pérdida matemática garantizado en la totalidad de los intentos.</td>
-              <td class="td-highlight">~5% anual generado mediante la optimización de instrumentos monetarios.</td>
+              <td><strong>Eficiencia financiera</strong></td>
+              <td>Rendimiento nulo o cercano al 0%.</td>
+              <td>Pérdida matemática garantizada en la totalidad de los intentos.</td>
+              <td class="td-highlight">~5% anual mediante instrumentos monetarios optimizados.</td>
             </tr>
             <tr>
-              <td><strong>Estímulos de Ahorro</strong></td>
-              <td>Inexistentes. Estancamiento de capital complementado con costes de gestión.</td>
-              <td>Incentivo basado en un gasto directo y destructivo para tu patrimonio.</td>
-              <td class="td-highlight">Asignación periódica de premios los viernes sin coste de participación.</td>
+              <td><strong>Estímulos de ahorro</strong></td>
+              <td>Inexistentes; estancamiento más costes de gestión.</td>
+              <td>Incentivo basado en un gasto destructivo para tu patrimonio.</td>
+              <td class="td-highlight">Premios cada viernes sin coste de participación.</td>
             </tr>
             <tr>
-              <td><strong>Liquidez y Acceso</strong></td>
-              <td>Inmediata (sometida a la devaluación del mercado).</td>
-              <td>Nula. Desembolso definitivo no reembolsable.</td>
-              <td class="td-highlight">Retiros disponibles sin penalizaciones comerciales ni periodos de bloqueo.</td>
+              <td><strong>Liquidez y acceso</strong></td>
+              <td>Inmediata (sometida a devaluación).</td>
+              <td>Nula: desembolso definitivo no reembolsable.</td>
+              <td class="td-highlight">Retiros disponibles sin penalizaciones ni bloqueos.</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </section>
-
-    <div class="divider"></div>
-
-    <section class="sec" id="how">
-      <div class="eyebrow">Mecanismo</div>
-      <h2>Funcionamiento en 4 pasos</h2>
-      <p class="lead">Estructura clara, transparente y auditable.</p>
-      <div class="acc" role="tablist">
-        <div class="acc-item">
-          <button class="acc-h open" type="button" aria-expanded="true"><div class="snum">1</div><span class="acc-title">Asignación de tus fondos</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body open">Tu capital se integra de manera íntegra, sin comisiones de suscripción o entrada. La aportación mínima es el equivalente a 10 unidades de cuenta digital, quedando registrada bajo sistemas de contabilidad automatizada para tu plena tranquilidad.</div>
-        </div>
-        <div class="acc-item">
-          <button class="acc-h" type="button" aria-expanded="false"><div class="snum">2</div><span class="acc-title">Generación de rendimientos institucionales</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">Los fondos agregados se canalizan de manera diversificada hacia activos de renta fija e instrumentos monetarios regulados de bajo riesgo, optimizando un rendimiento objetivo del ~5% anualizado.</div>
-        </div>
-        <div class="acc-item">
-          <button class="acc-h" type="button" aria-expanded="false"><div class="snum">3</div><span class="acc-title">Financiación y distribución de premios</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">
-            Los intereses colectivos generados se distribuyen semanalmente mediante un algoritmo transparente: <strong class="highlight">75%</strong> destinado directamente a dotar el fondo de premios de los viernes, <strong>10%</strong> para remunerar a las entidades proveedoras de liquidez complementaria y <strong>15%</strong> retenido para la gestión de la tesorería de salvaguarda.
-            <div class="modal-note">
-              <button class="see-math" type="button" data-modal-target="modal-example">
-                Ver desglose numérico de referencia sobre 100.000 unidades
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="acc-item">
-          <button class="acc-h" type="button" aria-expanded="false"><div class="snum">4</div><span class="acc-title">Liquidez a tu medida</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">Conservas el derecho de reembolso prioritario sobre tus fondos en todo momento. Sin ventanas temporales obligatorias ni costes de salida aplicables. Tu saldo nominal inicial permanece intacto.</div>
-        </div>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-
-    <!-- Sección Seguridad: Reajustada para MiFID y Retail -->
-    <section class="sec" id="security">
-      <div class="eyebrow">Gobernanza y Respaldo</div>
-      <h2>Protocolos de seguridad bajo estándares europeos</h2>
-      <p class="lead compact-lead">Aplicamos rigurosas políticas de idoneidad y segregación para mitigar riesgos operativos.</p>
-      
-      <div class="sgrid-compact">
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <div class="scard-content"><h4>Estándares de Transparencia MiFID</h4><p>Garantizamos una comunicación clara, no engañosa y con una arquitectura interna diseñada para la protección de los ahorradores minoristas.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
-          <div class="scard-content"><h4>Renta Fija de Corto Plazo</h4><p>El respaldo se gestiona a través de vehículos de tesorería y activos financieros estables operados por firmas de solvencia contrastada (Ondo Finance OUSG).</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-          <div class="scard-content"><h4>Auditorías de Infraestructura</h4><p>La lógica técnica automatizada de distribución está permanentemente sometida a revisiones de código por empresas independientes de seguridad tecnológica.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
-          <div class="scard-content"><h4>Segregación Patrimonial</h4><p>El capital principal de los usuarios permanece en depósitos completamente separados del balance y cuentas comerciales de la plataforma.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/></svg></div>
-          <div class="scard-content"><h4>Registros Inalterables</h4><p>Cada asignación y balance es auditable de forma permanente, pública y verifiable mediante libros de contabilidad digital distribuida.</p></div>
-        </div>
-      </div>
-
-      <div class="legal-block-compact">
-        <p><strong>Jurisdicción y Advertencias de Cumplimiento:</strong> N0Loss asume los principios rectores de protección al inversor retail, el reglamento RGPD y la LOPDGDD española. La preservación de capital hace referencia a la estrategia de asignación de activos en renta fija de bajo riesgo, sujeta no obstante a los riesgos sistémicos propios de los mercados monetarios internacionales. Los contenidos mostrados son exclusivamente informativos.</p>
-      </div>
-      <div class="audit-pill">Informe de auditoría técnica integral estimado: Último Q de 2026</div>
-    </section>
-
-    <div class="divider"></div>
-
-    <!-- Sección Equipo: Adaptada eliminando la terminología puramente Web3 -->
-    <section class="sec team" id="team">
-      <div class="eyebrow">Quiénes somos</div>
-      <h2>Equipo Co-Fundador</h2>
-      <p class="lead">Especialistas uniendo matemáticas aplicadas, ingeniería financiera y regulación institucional de mercados.</p>
-      
-      <div class="team-compact-list">
-        <div class="team-compact-item">
-          <div class="t-avatar-wrapper">
-            <img src="img/1777209266819.jpg" alt="Francisco Dylan" class="t-avatar-img">
-          </div>
-          <div class="t-info">
-            <h3>
-              <a href="https://www.linkedin.com/in/francisco-dylan-s%C3%A1nchez-a-939060343/" target="_blank" rel="noopener noreferrer" class="team-ln-link">
-                Francisco Dylan Sánchez Angulo
-              </a>
-            </h3>
-            <p class="role-text">Co-Founder & Lead Financial Incentives Analyst</p>
-            <p class="t-desc">Desarrollador y economista. Diseña la arquitectura y modelado econométrico de incentivos de rendimiento y reservas de contingencia, asegurando un sistema financiero sostenible, equilibrado y matemáticamente viable a largo plazo.</p>
-          </div>
-        </div>
-        <div class="team-compact-item">
-          <div class="t-avatar-wrapper">
-            <img src="img/Captura de pantalla 2026-07-03 224939.png" alt="Gonzalo Cano" class="t-avatar-img">
-          </div>
-          <div class="t-info">
-            <h3>
-              <a href="https://www.linkedin.com/in/gonzalo-cano-02455a243/" target="_blank" rel="noopener noreferrer" class="team-ln-link">
-                Gonzalo Cano
-              </a>
-            </h3>
-            <p class="role-text">Co-Founder & Chief System Architect</p>
-            <p class="t-desc">Ingeniero informático senior responsable del desarrollo y estabilidad de la plataforma central. Diseña la infraestructura técnica distribuida para asegurar procesos automatizados infalibles, optimizados y de alta disponibilidad corporativa.</p>
-          </div>
-        </div>
-        <div class="team-compact-item">
-          <div class="t-avatar-wrapper">
-            <img src="img/Captura de pantalla 2026-07-03 225055.png" alt="Bersaitz Alegre" class="t-avatar-img">
-          </div>
-          <div class="t-info">
-            <h3>
-              <a href="https://www.linkedin.com/in/bersaitz-alegre-099561146/" target="_blank" rel="noopener noreferrer" class="team-ln-link">
-                Bersaitz Alegre
-              </a>
-            </h3>
-            <p class="role-text">Co-Founder & Head of Asset Tokenization & Legal Compliance</p>
-            <p class="t-desc">Abogada especialista en regulación de mercados financieros y cumplimiento normativo. Estructura los vehículos de intermediación y la canalización jurídica de activos del mundo real (RWA) bajo las directivas europeas de inversión retail.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="divider"></div>
-
-    <section class="sec" id="faq">
-      <div class="eyebrow">Preguntas frecuentes</div>
-      <h2>Lo que todo el mundo pregunta</h2>
-      <div class="faq">
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se garantiza la seguridad de mi dinero?</span><span class="plus">+</span></button><div class="faq-a">Tu capital inicial se mantiene completamente segregado y se destina de forma exclusiva a la suscripción de activos monetarios y tesorería institucional de bajo riesgo. El principal permanece intacto, ya que solo los intereses de los fondos comunes se emplean para los premios.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde proceden los premios semanales?</span><span class="plus">+</span></button><div class="faq-a">Del rendimiento acumulado de los fondos globales. Las aportaciones colectivas generan aproximadamente un 5% anualizado mediante renta fija institucional, y dicho rendimiento se distribuye públicamente todos los viernes.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo se realizan las asignaciones de premios?</span><span class="plus">+</span></button><div class="faq-a">Las asignaciones y ejecuciones de premios se celebran mediante procesos digitales transparentes todos los viernes de cada semana.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo estará disponible la auditoría técnica?</span><span class="plus">+</span></button><div class="faq-a">Las evaluaciones completas de seguridad informática y lógica de código sobre la infraestructura central del protocolo están calendarizadas para el último trimestre (Q) de 2026.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Bajo qué directrices regulatorias opera?</span><span class="plus">+</span></button><div class="faq-a">Operamos bajo normativas financieras estrictas alineadas con los principios de transparencia de la directiva MiFID para asegurar una adecuada protección patrimonial de los usuarios minoristas en la Unión Europea.</div></div>
-      </div>
-    </section>
-  </main>
-
-  <section class="cta-sec" id="waitlist">
-    <div class="eyebrow">Lista de espera abierta</div>
-    <h2>Sé de los primeros en acceder</h2>
-    <p>Sin spam. Solo actualizaciones corporativas de N0Loss.</p>
-    <form class="form-row" id="waitlist-form">
-      <input class="inp" type="email" name="email" placeholder="tu@email.com" required>
-      
-      <select class="sel" name="country" required>
-        <option value="">Selecciona tu país</option>
-        <!-- (Resto de opciones del selector internacional intactas...) -->
-        <option value="ES">España</option>
-        <option value="MX">México</option>
-        <option value="AR">Argentina</option>
-        <option value="CO">Colombia</option>
-        <option value="US">Estados Unidos</option>
-      </select>
-
-      <select class="sel" name="size" required>
-        <option value="">¿Cuánto aportarías?</option>
-        <option>Menos del equivalente a 500 €/$</option>
-        <option>Entre 500 y 5.000 €/$</option>
-        <option>Entre 5.000 y 50.000 €/$</option>
-        <option>Más del equivalente a 50.000 €/$</option>
-      </select>
-      <button class="btn btn-lg" type="submit">Únete →</button>
-    </form>
-    <p class="micro"><span id="waitlist-count">⚡ 0 personas ya están en la lista de espera</span></p>
-    <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
+    </div>
   </section>
 
-  <footer>
-    <a href="#" class="logo footer-logo">
-      <div class="logo-icon" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00E87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+  <section class="panel" id="panel-how" aria-hidden="true" tabindex="-1">
+    <header class="panel-head">
+      <p class="panel-eyebrow">II — MECANISMO</p>
+      <h2>Funcionamiento en 4 pasos</h2>
+      <button class="panel-close" type="button" data-panel-close aria-label="Cerrar panel">×</button>
+    </header>
+    <div class="panel-body">
+      <p class="panel-lead">Estructura clara, transparente y auditable.</p>
+      <div class="acc">
+        <div class="acc-item">
+          <button class="acc-h open" type="button" aria-expanded="true"><i class="snum">1</i><span class="acc-title">Asignación de tus fondos</span><span class="acc-arrow">+</span></button>
+          <div class="acc-body open">Tu capital se integra de manera íntegra, sin comisiones de suscripción o entrada. La aportación mínima es el equivalente a 10 unidades de cuenta digital, quedando registrada bajo sistemas de contabilidad automatizada.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-h" type="button" aria-expanded="false"><i class="snum">2</i><span class="acc-title">Generación de rendimientos institucionales</span><span class="acc-arrow">+</span></button>
+          <div class="acc-body">Los fondos agregados se canalizan de manera diversificada hacia renta fija e instrumentos monetarios regulados de bajo riesgo, con un rendimiento objetivo del ~5% anualizado.</div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-h" type="button" aria-expanded="false"><i class="snum">3</i><span class="acc-title">Financiación y distribución de premios</span><span class="acc-arrow">+</span></button>
+          <div class="acc-body">
+            Los intereses colectivos se distribuyen semanalmente mediante un algoritmo transparente:
+            <!-- Widget: barra de distribución animada -->
+            <div class="dist" aria-hidden="true">
+              <div class="dist-bar">
+                <span class="dist-seg seg-a" style="--w:75%"><b>75%</b></span>
+                <span class="dist-seg seg-b" style="--w:10%"><b>10%</b></span>
+                <span class="dist-seg seg-c" style="--w:15%"><b>15%</b></span>
+              </div>
+              <div class="dist-legend">
+                <span><i class="dot dot-a"></i>Fondo de premios (viernes)</span>
+                <span><i class="dot dot-b"></i>Proveedores de liquidez</span>
+                <span><i class="dot dot-c"></i>Tesorería de salvaguarda</span>
+              </div>
+            </div>
+            <button class="see-math" type="button" data-modal-target="modal-example">Ver desglose numérico sobre 100.000 unidades ↗</button>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-h" type="button" aria-expanded="false"><i class="snum">4</i><span class="acc-title">Liquidez a tu medida</span><span class="acc-arrow">+</span></button>
+          <div class="acc-body">Conservas el derecho de reembolso prioritario sobre tus fondos en todo momento. Sin ventanas temporales obligatorias ni costes de salida. Tu saldo nominal inicial permanece intacto.</div>
+        </div>
       </div>
-      <span><span class="n0">N0</span>Loss</span>
-    </a>
-    <div class="flinks">
-      <button class="link-button" data-modal-target="modal-legal">Aviso legal</button>
-      <button class="link-button" data-modal-target="modal-privacy">Política de privacidad</button>
-      <button class="link-button" data-modal-target="modal-terms">Términos de servicio</button>
     </div>
-    <p class="footer-copy">© 2026 N0Loss. Protege lo que construyes.</p>
-  </footer>
+  </section>
 
-  <!-- Modales adaptados -->
+  <section class="panel" id="panel-security" aria-hidden="true" tabindex="-1">
+    <header class="panel-head">
+      <p class="panel-eyebrow">III — GOBERNANZA Y RESPALDO</p>
+      <h2>Protocolos de seguridad<br>bajo estándares europeos</h2>
+      <button class="panel-close" type="button" data-panel-close aria-label="Cerrar panel">×</button>
+    </header>
+    <div class="panel-body">
+      <p class="panel-lead">Políticas de idoneidad y segregación para mitigar riesgos operativos.</p>
+      <div class="sgrid">
+        <article class="scard"><h4>Transparencia MiFID</h4><p>Comunicación clara, no engañosa, con arquitectura diseñada para la protección del ahorrador minorista.</p></article>
+        <article class="scard"><h4>Renta fija de corto plazo</h4><p>Respaldo en vehículos de tesorería y activos estables operados por firmas de solvencia contrastada (Ondo Finance OUSG).</p></article>
+        <article class="scard"><h4>Auditorías de infraestructura</h4><p>La lógica automatizada de distribución se somete a revisiones de código por firmas independientes de seguridad.</p></article>
+        <article class="scard"><h4>Segregación patrimonial</h4><p>El capital de los usuarios permanece en depósitos separados del balance y cuentas comerciales de la plataforma.</p></article>
+        <article class="scard"><h4>Registros inalterables</h4><p>Cada asignación y balance es auditable de forma permanente y pública mediante contabilidad digital distribuida.</p></article>
+      </div>
+      <div class="legal-block">
+        <p><strong>Jurisdicción y advertencias:</strong> N0Loss asume los principios de protección al inversor retail, el RGPD y la LOPDGDD. La preservación de capital hace referencia a la estrategia de asignación en renta fija de bajo riesgo, sujeta a los riesgos sistémicos propios de los mercados monetarios. Contenidos exclusivamente informativos.</p>
+      </div>
+      <p class="audit-pill">◦ Informe de auditoría técnica integral estimado: último Q de 2026</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-team" aria-hidden="true" tabindex="-1">
+    <header class="panel-head">
+      <p class="panel-eyebrow">IV — QUIÉNES SOMOS</p>
+      <h2>Equipo co-fundador</h2>
+      <button class="panel-close" type="button" data-panel-close aria-label="Cerrar panel">×</button>
+    </header>
+    <div class="panel-body">
+      <p class="panel-lead">Matemáticas aplicadas, ingeniería financiera y regulación institucional de mercados.</p>
+      <div class="team-list">
+        <article class="team-item">
+          <div class="t-avatar"><img src="img/1777209266819.jpg" alt="Francisco Dylan"></div>
+          <div class="t-info">
+            <h3><a href="https://www.linkedin.com/in/francisco-dylan-s%C3%A1nchez-a-939060343/" target="_blank" rel="noopener noreferrer">Francisco Dylan Sánchez Angulo</a></h3>
+            <p class="role-text">Co-Founder & Lead Financial Incentives Analyst</p>
+            <p class="t-desc">Desarrollador y economista. Diseña la arquitectura y modelado econométrico de incentivos de rendimiento y reservas de contingencia, asegurando un sistema financiero sostenible y matemáticamente viable a largo plazo.</p>
+          </div>
+        </article>
+        <article class="team-item">
+          <div class="t-avatar"><img src="img/Captura de pantalla 2026-07-03 224939.png" alt="Gonzalo Cano"></div>
+          <div class="t-info">
+            <h3><a href="https://www.linkedin.com/in/gonzalo-cano-02455a243/" target="_blank" rel="noopener noreferrer">Gonzalo Cano</a></h3>
+            <p class="role-text">Co-Founder & Chief System Architect</p>
+            <p class="t-desc">Ingeniero informático senior responsable del desarrollo y estabilidad de la plataforma central. Diseña la infraestructura técnica distribuida para procesos automatizados de alta disponibilidad.</p>
+          </div>
+        </article>
+        <article class="team-item">
+          <div class="t-avatar"><img src="img/Captura de pantalla 2026-07-03 225055.png" alt="Bersaitz Alegre"></div>
+          <div class="t-info">
+            <h3><a href="https://www.linkedin.com/in/bersaitz-alegre-099561146/" target="_blank" rel="noopener noreferrer">Bersaitz Alegre</a></h3>
+            <p class="role-text">Co-Founder & Head of Asset Tokenization & Legal Compliance</p>
+            <p class="t-desc">Abogada especialista en regulación de mercados financieros y cumplimiento normativo. Estructura los vehículos de intermediación y la canalización jurídica de activos del mundo real (RWA) bajo directivas europeas.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-faq" aria-hidden="true" tabindex="-1">
+    <header class="panel-head">
+      <p class="panel-eyebrow">V — PREGUNTAS FRECUENTES</p>
+      <h2>Lo que todo el mundo pregunta</h2>
+      <button class="panel-close" type="button" data-panel-close aria-label="Cerrar panel">×</button>
+    </header>
+    <div class="panel-body">
+      <div class="faq">
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se garantiza la seguridad de mi dinero?</span><span class="plus">+</span></button><div class="faq-a">Tu capital inicial se mantiene segregado y se destina exclusivamente a activos monetarios y tesorería institucional de bajo riesgo. El principal permanece intacto: solo los intereses del fondo común se emplean para premios.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde proceden los premios semanales?</span><span class="plus">+</span></button><div class="faq-a">Del rendimiento acumulado de los fondos globales: aproximadamente un 5% anualizado en renta fija institucional, distribuido públicamente cada viernes.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo se realizan las asignaciones de premios?</span><span class="plus">+</span></button><div class="faq-a">Mediante procesos digitales transparentes todos los viernes de cada semana.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo estará disponible la auditoría técnica?</span><span class="plus">+</span></button><div class="faq-a">Las evaluaciones completas de seguridad informática y lógica de código están calendarizadas para el último trimestre de 2026.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Bajo qué directrices regulatorias opera?</span><span class="plus">+</span></button><div class="faq-a">Bajo normativas financieras alineadas con los principios de transparencia de la directiva MiFID, para una adecuada protección patrimonial del usuario minorista en la UE.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ MODALES ══════════ -->
   <div class="modal-bg" id="modal-example" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-example-title">Modelo de simulación: 100.000 unidades</h3>
-      <p>Con una asignación de fondos de 100.000 unidades al 5% anual, así se distribuyen de manera exacta las ~5.000 unidades de rentabilidad anuales generadas por los activos de renta fija.</p>
+      <p>Con 100.000 unidades al 5% anual, así se distribuyen las ~5.000 unidades de rentabilidad anual generadas por la renta fija.</p>
       <table class="mtable">
-        <thead><tr><th>Destino</th><th>%</th><th>Simulación Anual</th><th>Simulación Semanal</th></tr></thead>
+        <thead><tr><th>Destino</th><th>%</th><th>Anual</th><th>Semanal</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Fondo de Premios (Distribución Viernes)</td><td class="hl">75%</td><td class="hl">3.750 unidades</td><td class="hl">~72,1 unidades</td></tr>
-          <tr><td>Aportantes de Liquidez Operativa</td><td>10%</td><td>500 unidades</td><td>~9,6 unidades</td></tr>
-          <tr><td>Reserva de Tesorería General</td><td>15%</td><td>750 unidades</td><td>~14,4 unidades</td></tr>
+          <tr><td class="hl">Fondo de premios (viernes)</td><td class="hl">75%</td><td class="hl">3.750 u.</td><td class="hl">~72,1 u.</td></tr>
+          <tr><td>Aportantes de liquidez operativa</td><td>10%</td><td>500 u.</td><td>~9,6 u.</td></tr>
+          <tr><td>Reserva de tesorería general</td><td>15%</td><td>750 u.</td><td>~14,4 u.</td></tr>
         </tbody>
       </table>
-      <div class="modal-footnote">
-        <p>Instrumento monetario de asignación: activos líquidos y de renta fija emitidos por vehículos financieros regulados.</p>
-      </div>
+      <div class="modal-footnote"><p>Instrumento de asignación: activos líquidos y de renta fija emitidos por vehículos financieros regulados.</p></div>
     </div>
   </div>
 
@@ -322,17 +353,18 @@
     </div>
   </div>
 
+  <!-- Cookies -->
   <div class="cookie-banner" id="cookie-banner" aria-live="polite">
     <div class="cookie-content">
-      <p><strong>Cookies y consentimiento RGPD:</strong> Empleamos cookies técnicas mínimas indispensables para habilitar la interfaz de navegación y tu registro de acceso. Puedes aceptar los términos globales o parametrizar su ejecución.</p>
+      <p><strong>Cookies y consentimiento RGPD:</strong> empleamos cookies técnicas mínimas indispensables para habilitar la navegación y tu registro de acceso.</p>
       <div class="cookie-actions">
-        <button class="btn btn-sm" id="accept-cookies">Aceptar todo</button>
+        <button class="btn-solid btn-sm" id="accept-cookies">Aceptar todo</button>
         <button class="btn-ghost btn-sm" id="config-cookies">Configurar</button>
       </div>
     </div>
     <div class="cookie-config hidden" id="cookie-config-panel">
-      <p>Cookies técnicas estrictamente necesarias activas de manera predeterminada. No se realiza tratamiento de datos sin consentimiento formal explícito.</p>
-      <button class="btn btn-sm" id="close-cookie-config">Cerrar</button>
+      <p>Cookies técnicas estrictamente necesarias activas por defecto. No se realiza tratamiento de datos sin consentimiento explícito.</p>
+      <button class="btn-solid btn-sm" id="close-cookie-config">Cerrar</button>
     </div>
   </div>
 
