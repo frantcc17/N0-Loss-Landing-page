@@ -5,6 +5,70 @@ const state = {
   cookieAccepted: false,
 };
 
+/* =======================================================
+   LOADER / INTRO ANIMATION
+   ======================================================= */
+function initLoader() {
+  const loader = document.getElementById('loader');
+  const ringFill = document.getElementById('loader-ring-fill');
+  const pctLabel = document.getElementById('loader-pct');
+  if (!loader || !ringFill || !pctLabel) return;
+
+  const CIRCUMFERENCE = 389.6;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.add('loading');
+
+  const finish = () => {
+    loader.classList.add('hide');
+    document.body.classList.remove('loading');
+    setTimeout(() => loader.remove(), 950);
+    animateHeroCounter();
+  };
+
+  if (reduceMotion) {
+    finish();
+    return;
+  }
+
+  let progress = 0;
+  const duration = 1400;
+  const start = performance.now();
+
+  function tick(now) {
+    const elapsed = now - start;
+    progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    ringFill.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - eased));
+    pctLabel.textContent = `${Math.round(eased * 100)}%`;
+    if (progress < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      setTimeout(finish, 380);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function animateHeroCounter() {
+  const el = document.getElementById('hero-counter');
+  if (!el) return;
+  const target = 72;
+  const duration = 1200;
+  const start = performance.now();
+
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 2);
+    el.textContent = (eased * target).toFixed(1);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = target.toFixed(1);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* =======================================================
+   ACCORDION / FAQ / SCROLL / MODALS / COOKIES
+   ======================================================= */
 function initAccordions() {
   document.querySelectorAll('.acc-h').forEach(button => {
     button.addEventListener('click', () => {
@@ -177,13 +241,117 @@ function renderWaitlistCount() {
   }
 }
 
+/* =======================================================
+   CALCULADORA DE PROBABILIDAD Y PREMIO
+   ======================================================= */
+function initCalculator() {
+  const els = {
+    tvl: document.getElementById('calc-tvl'),
+    deposit: document.getElementById('calc-deposit'),
+    participants: document.getElementById('calc-participants'),
+    yieldPct: document.getElementById('calc-yield'),
+    consecutive: document.getElementById('calc-consecutive'),
+    totalCycles: document.getElementById('calc-total-cycles'),
+  };
+  if (!els.tvl) return;
+
+  const out = {
+    tvlVal: document.getElementById('calc-tvl-val'),
+    depositVal: document.getElementById('calc-deposit-val'),
+    participantsVal: document.getElementById('calc-participants-val'),
+    yieldVal: document.getElementById('calc-yield-val'),
+    consecutiveVal: document.getElementById('calc-consecutive-val'),
+    totalCyclesVal: document.getElementById('calc-total-cycles-val'),
+    probability: document.getElementById('calc-probability'),
+    odds: document.getElementById('calc-odds'),
+    pool: document.getElementById('calc-pool'),
+    ev: document.getElementById('calc-ev'),
+    score: document.getElementById('calc-score'),
+  };
+
+  const cb = {
+    depositShare: document.getElementById('cb-deposit-share'),
+    equalShare: document.getElementById('cb-equal-share'),
+    baseShare: document.getElementById('cb-base-share'),
+    scoreRatio: document.getElementById('cb-score-ratio'),
+    final: document.getElementById('cb-final'),
+  };
+
+  const fmtInt = n => Math.round(n).toLocaleString('es-ES');
+  const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
+
+  function compute() {
+    const tvl = parseFloat(els.tvl.value);
+    const deposit = Math.min(parseFloat(els.deposit.value), tvl);
+    const participants = parseFloat(els.participants.value);
+    const yieldPct = parseFloat(els.yieldPct.value);
+    const totalCycles = parseFloat(els.totalCycles.value);
+    const consecutive = Math.min(parseFloat(els.consecutive.value), totalCycles);
+
+    // Reflect editable inputs
+    out.tvlVal.textContent = fmtInt(tvl);
+    out.depositVal.textContent = fmtInt(deposit);
+    out.participantsVal.textContent = fmtInt(participants);
+    out.yieldVal.textContent = fmtPct(yieldPct, 1);
+    out.consecutiveVal.textContent = fmtInt(consecutive);
+    out.totalCyclesVal.textContent = fmtInt(totalCycles);
+
+    // Ponderación por aportación vs. ponderación equitativa por participante
+    const depositShare = tvl > 0 ? deposit / tvl : 0;
+    const equalShare = participants > 0 ? 1 / participants : 0;
+    const baseShare = (depositShare + equalShare) / 2;
+
+    // Score de constancia: recompensa ciclos consecutivos frente al total, hasta +50%
+    const cycleRatio = totalCycles > 0 ? consecutive / totalCycles : 0;
+    const scoreMultiplier = 1 + Math.min(cycleRatio, 1) * 0.5;
+
+    const probability = Math.min(baseShare * scoreMultiplier, 1);
+
+    // Bote semanal estimado: 75% del rendimiento anual repartido en 52 semanas
+    const weeklyPool = tvl * (yieldPct / 100) / 52 * 0.75;
+    const expectedValue = weeklyPool * probability;
+
+    out.probability.textContent = fmtPct(probability * 100);
+    out.odds.textContent = probability > 0 ? `1 entre ${fmtInt(1 / probability)}` : '1 entre —';
+    out.pool.textContent = `${fmtInt(weeklyPool)} unid.`;
+    out.ev.textContent = `${expectedValue.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} unid.`;
+    out.score.textContent = `${scoreMultiplier.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x`;
+
+    if (cb.depositShare) {
+      cb.depositShare.textContent = fmtPct(depositShare * 100, 3);
+      cb.equalShare.textContent = fmtPct(equalShare * 100, 3);
+      cb.baseShare.textContent = fmtPct(baseShare * 100, 3);
+      cb.scoreRatio.textContent = `${fmtPct(cycleRatio * 100, 0)} → ${scoreMultiplier.toFixed(2)}x`;
+      cb.final.textContent = fmtPct(probability * 100, 3);
+    }
+  }
+
+  Object.values(els).forEach(input => input.addEventListener('input', compute));
+  compute();
+
+  const toggle = document.getElementById('calc-breakdown-toggle');
+  const breakdown = document.getElementById('calc-breakdown');
+  if (toggle && breakdown) {
+    toggle.addEventListener('click', () => {
+      const isOpen = breakdown.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula ';
+    });
+  }
+}
+
+/* =======================================================
+   INIT
+   ======================================================= */
 async function initPage() {
+  initLoader();
   initAccordions();
   initFaq();
   initScrollButtons();
   initModals();
   initCookieBanner();
   initWaitlistForm();
+  initCalculator();
   renderWaitlistCount();
   await refreshWaitlistCount();
 }
