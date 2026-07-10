@@ -274,7 +274,7 @@ a { color: inherit; }
   text-transform: uppercase;
   letter-spacing: .28em;
   color: rgba(247,246,241,0.5);
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .hi-wordmark {
@@ -339,7 +339,7 @@ a { color: inherit; }
   font-size: 12px;
   font-weight: 600;
   letter-spacing: .02em;
-  margin-bottom: 26px;
+  margin-bottom: 28px;
 }
 
 .badge-dot {
@@ -378,61 +378,8 @@ a { color: inherit; }
 
 .hero-ctas { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 
-/* ambient interactive symbol, top-right */
-.hi-symbol {
-  position: absolute;
-  z-index: 1;
-  top: 22%;
-  right: 6%;
-  width: 168px;
-  height: 168px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  cursor: default;
-}
-
-.hi-symbol-dash {
-  fill: none;
-  stroke: rgba(12,169,104,0.3);
-  stroke-width: 1;
-  stroke-dasharray: 3 7;
-  transform-origin: 100px 100px;
-  animation: spin-slow 26s linear infinite;
-}
-
-.hi-symbol-circle {
-  fill: none;
-  stroke: rgba(247,246,241,0.75);
-  stroke-width: 2.5;
-  transition: stroke 0.3s ease;
-}
-
-.hi-symbol-slash {
-  stroke: var(--green);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  transform-origin: 100px 100px;
-  filter: drop-shadow(0 0 8px rgba(12,169,104,0.55));
-  transition: filter 0.3s ease;
-}
-
-.hi-symbol.active .hi-symbol-slash { filter: drop-shadow(0 0 14px rgba(12,169,104,0.85)); }
-.hi-symbol.active .hi-symbol-circle { stroke: #fff; }
-
-.hi-symbol-label {
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  letter-spacing: .06em;
-  color: rgba(247,246,241,0.4);
-  text-align: center;
-  white-space: nowrap;
-}
-
 @media (max-width: 1000px) {
-  .hi-symbol { display: none; }
+  .hero-intro { padding-top: 76px; }
 }
 
 /* =======================================================
