@@ -146,7 +146,7 @@
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><div class="snum">03</div><span class="acc-title">Financiación y distribución de premios</span><span class="acc-arrow">+</span></button>
           <div class="acc-body">
-            Los intereses colectivos generados se distribuyen semanalmente mediante un algoritmo transparente: <strong class="highlight">75%</strong> destinado directamente a dotar el fondo de premios de los viernes, <strong>10%</strong> para remunerar a las entidades proveedoras de liquidez complementaria y <strong>15%</strong> retenido para la gestión de la tesorería de salvaguarda.
+            Los intereses colectivos generados se distribuyen semanalmente mediante un algoritmo transparente: <strong class="highlight">75%</strong> destinado directamente a dotar el fondo de premios de los viernes, <strong>10%</strong> para remunerar a las entidades proveedoras de liquidez complementaria y <strong>15%</strong> retenido para la tesorería de salvaguarda y los costes operativos de la plataforma.
             <div class="modal-note">
               <button class="see-math" type="button" data-modal-target="modal-example">
                 Ver desglose numérico de referencia sobre 100.000 unidades
@@ -165,8 +165,11 @@
       <div class="calc-wrap" id="calculator">
         <div class="calc-head">
           <div class="eyebrow">Simulador</div>
-          <h3>Calculadora de probabilidad y premio estimado</h3>
-          <p class="lead calc-lead">Ajusta los parámetros para estimar tu probabilidad de ganar en el próximo sorteo semanal y el valor esperado de tu premio. Es una estimación ilustrativa, no una garantía de resultados.</p>
+          <div class="calc-title-row">
+            <h3>Calculadora de probabilidad y premio estimado</h3>
+            <span class="model-pill">Modelo ilustrativo</span>
+          </div>
+          <p class="lead calc-lead">Ajusta los parámetros para estimar tu probabilidad de ganar en el próximo sorteo semanal y el valor esperado de tu premio. El cálculo usa un modelo de ponderación simplificado con fines educativos: <strong>no representa necesariamente el algoritmo final</strong> del protocolo, que se publicará junto con la auditoría técnica.</p>
         </div>
 
         <div class="calc-body">
@@ -257,7 +260,7 @@
             </div>
           </div>
         </div>
-        <p class="calc-disclaimer">Estimación ilustrativa basada exclusivamente en los parámetros introducidos. No constituye garantía de resultados, rentabilidad ni asesoramiento financiero.</p>
+        <p class="calc-disclaimer">Estimación ilustrativa basada exclusivamente en los parámetros introducidos y en un modelo de ponderación simplificado, que puede diferir del algoritmo final del protocolo. No constituye garantía de resultados, rentabilidad ni asesoramiento financiero.<br><em>Nota: "unidades" es un marcador de posición hasta confirmar la moneda o activo de referencia final (p. ej. EUR, USDC).</em></p>
       </div>
     </section>
 
@@ -294,8 +297,14 @@
         </div>
       </div>
 
+      <div class="pending-block">
+        <div class="pending-tag">Pendiente de publicar</div>
+        <h4>Entidad y marco regulatorio</h4>
+        <p>N0Loss se encuentra actualmente en fase de constitución legal. Antes de la apertura de depósitos reales publicaremos aquí la entidad emisora, su domicilio social, el número de registro ante el regulador competente y el marco de licencia bajo el que opera en cada país. Hasta entonces, ninguna referencia en esta página debe interpretarse como una afirmación de estar autorizados o supervisados por MiFID, la CNMV u otro regulador.</p>
+      </div>
+
       <div class="legal-block-compact">
-        <p><strong>Jurisdicción y advertencias de cumplimiento:</strong> N0Loss asume los principios rectores de protección al inversor retail, el reglamento RGPD y la LOPDGDD española. La preservación de capital hace referencia a la estrategia de asignación de activos en renta fija de bajo riesgo, sujeta no obstante a los riesgos sistémicos propios de los mercados monetarios internacionales. Los contenidos mostrados son exclusivamente informativos.</p>
+        <p><strong>Jurisdicción y advertencias de cumplimiento:</strong> N0Loss se guía por los principios de protección al inversor retail y transparencia inspirados en la normativa MiFID, el reglamento RGPD y la LOPDGDD española, sin que ello implique por sí solo una autorización regulatoria ya concedida. La preservación de capital hace referencia a la estrategia de asignación de activos en renta fija de bajo riesgo, sujeta no obstante a los riesgos sistémicos propios de los mercados monetarios internacionales. Los contenidos mostrados son exclusivamente informativos.</p>
       </div>
       <div class="audit-pill">Informe de auditoría técnica integral estimado: último trimestre de 2026</div>
     </section>
@@ -369,7 +378,9 @@
         <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde proceden los premios semanales?</span><span class="plus">+</span></button><div class="faq-a">Del rendimiento acumulado de los fondos globales. Las aportaciones colectivas generan aproximadamente un 5% anualizado mediante renta fija institucional, y dicho rendimiento se distribuye públicamente todos los viernes.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo se realizan las asignaciones de premios?</span><span class="plus">+</span></button><div class="faq-a">Las asignaciones y ejecuciones de premios se celebran mediante procesos digitales transparentes todos los viernes de cada semana.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo estará disponible la auditoría técnica?</span><span class="plus">+</span></button><div class="faq-a">Las evaluaciones completas de seguridad informática y lógica de código sobre la infraestructura central del protocolo están calendarizadas para el último trimestre (Q) de 2026.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Bajo qué directrices regulatorias opera?</span><span class="plus">+</span></button><div class="faq-a">Operamos bajo normativas financieras estrictas alineadas con los principios de transparencia de la directiva MiFID para asegurar una adecuada protección patrimonial de los usuarios minoristas en la Unión Europea.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Bajo qué directrices regulatorias opera?</span><span class="plus">+</span></button><div class="faq-a">Nos guiamos por los principios de transparencia y protección al inversor minorista inspirados en la directiva MiFID. La entidad emisora, su número de registro y el marco de licencia específico bajo el que operará en cada país se publicarán antes de la apertura de depósitos reales.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Tributan los premios que recibo?</span><span class="plus">+</span></button><div class="faq-a">El tratamiento fiscal de los premios depende de tu país y situación personal, y puede variar. No ofrecemos asesoramiento fiscal: te recomendamos consultar con un asesor antes de participar. Publicaremos una guía fiscal orientativa antes del lanzamiento.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿En qué se diferencia de otros modelos de ahorro con sorteo?</span><span class="plus">+</span></button><div class="faq-a">El concepto de "ahorro sin pérdida" no es nuevo: existen antecedentes conocidos como los Premium Bonds británicos o protocolos como PoolTogether. N0Loss adapta esa misma idea —el capital se preserva y solo el rendimiento generado se reparte como premios— a un marco pensado para el inversor retail europeo, con las condiciones de transparencia y respaldo descritas en esta página.</div></div>
       </div>
     </section>
   </main>
@@ -399,7 +410,8 @@
       </select>
       <button class="btn btn-lg" type="submit">Únete →</button>
     </form>
-    <p class="micro"><span id="waitlist-count">⚡ 0 personas ya están en la lista de espera</span></p>
+    <p class="micro"><span id="waitlist-count">Sé de los primeros en apuntarte</span></p>
+    <p class="micro">Te avisaremos por email en cuanto abramos el acceso anticipado, por fases.</p>
     <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
   </section>
 
@@ -429,7 +441,7 @@
         <tbody>
           <tr><td class="hl">Fondo de premios (distribución viernes)</td><td class="hl">75%</td><td class="hl">3.750 unidades</td><td class="hl">~72,1 unidades</td></tr>
           <tr><td>Aportantes de liquidez operativa</td><td>10%</td><td>500 unidades</td><td>~9,6 unidades</td></tr>
-          <tr><td>Reserva de tesorería general</td><td>15%</td><td>750 unidades</td><td>~14,4 unidades</td></tr>
+          <tr><td>Tesorería de salvaguarda y costes operativos</td><td>15%</td><td>750 unidades</td><td>~14,4 unidades</td></tr>
         </tbody>
       </table>
       <div class="modal-footnote">
