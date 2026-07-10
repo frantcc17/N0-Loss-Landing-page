@@ -265,6 +265,8 @@ function initCalculator() {
   };
 
   const fmtInt = n => Math.round(n).toLocaleString('es-ES');
+  const fmtUsd = n => `$${Math.round(n).toLocaleString('es-ES')}`;
+  const fmtUsd2 = n => `$${n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
 
   function compute() {
@@ -276,8 +278,8 @@ function initCalculator() {
     const consecutive = Math.min(parseFloat(els.consecutive.value), totalCycles);
 
     // Reflect editable inputs
-    out.tvlVal.textContent = fmtInt(tvl);
-    out.depositVal.textContent = fmtInt(deposit);
+    out.tvlVal.textContent = fmtUsd(tvl);
+    out.depositVal.textContent = fmtUsd(deposit);
     out.participantsVal.textContent = fmtInt(participants);
     out.yieldVal.textContent = fmtPct(yieldPct, 1);
     out.consecutiveVal.textContent = fmtInt(consecutive);
@@ -300,8 +302,8 @@ function initCalculator() {
 
     out.probability.textContent = fmtPct(probability * 100);
     out.odds.textContent = probability > 0 ? `1 entre ${fmtInt(1 / probability)}` : '1 entre —';
-    out.pool.textContent = `${fmtInt(weeklyPool)} unid.`;
-    out.ev.textContent = `${expectedValue.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} unid.`;
+    out.pool.textContent = fmtUsd(weeklyPool);
+    out.ev.textContent = fmtUsd2(expectedValue);
     out.score.textContent = `${scoreMultiplier.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x`;
 
     if (cb.depositShare) {
