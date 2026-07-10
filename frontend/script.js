@@ -49,68 +49,6 @@ function initLoader() {
 }
 
 /* =======================================================
-   SÍMBOLO INTERACTIVO "NO EXISTE" (∅) — sigue al cursor
-   ======================================================= */
-function initSymbolInteraction() {
-  const wrap = document.getElementById('hi-symbol');
-  const slash = document.getElementById('hi-symbol-slash');
-  if (!wrap || !slash) return;
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let currentAngle = 45;
-  let targetAngle = 45;
-  let raf = null;
-
-  function applyAngle() {
-    currentAngle += (targetAngle - currentAngle) * 0.08;
-    slash.style.transform = `rotate(${currentAngle}deg)`;
-    if (Math.abs(targetAngle - currentAngle) > 0.05) {
-      raf = requestAnimationFrame(applyAngle);
-    } else {
-      raf = null;
-    }
-  }
-
-  function startLoop() {
-    if (!raf) raf = requestAnimationFrame(applyAngle);
-  }
-
-  function handlePointer(clientX, clientY) {
-    const rect = wrap.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dx = clientX - cx;
-    const dy = clientY - cy;
-    targetAngle = (Math.atan2(dy, dx) * 180) / Math.PI + 45;
-    wrap.classList.add('active');
-    startLoop();
-  }
-
-  if (reduceMotion) {
-    slash.style.transform = 'rotate(0deg)';
-    return;
-  }
-
-  document.addEventListener('mousemove', event => handlePointer(event.clientX, event.clientY));
-  document.addEventListener('touchmove', event => {
-    if (event.touches[0]) handlePointer(event.touches[0].clientX, event.touches[0].clientY);
-  }, { passive: true });
-  wrap.addEventListener('mouseleave', () => wrap.classList.remove('active'));
-
-  // Deriva lenta e idle cuando no hay interacción reciente, para que el símbolo nunca se sienta estático.
-  let idleAngle = 45;
-  setInterval(() => {
-    if (document.hidden) return;
-    idleAngle += 6;
-    if (!wrap.classList.contains('active')) {
-      targetAngle = idleAngle;
-      startLoop();
-    }
-  }, 2200);
-}
-
-/* =======================================================
    ACCORDION / FAQ / SCROLL / MODALS / COOKIES
    ======================================================= */
 function initAccordions() {
@@ -394,7 +332,6 @@ function initCalculator() {
    ======================================================= */
 async function initPage() {
   initLoader();
-  initSymbolInteraction();
   initAccordions();
   initFaq();
   initScrollButtons();
