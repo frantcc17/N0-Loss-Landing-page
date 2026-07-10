@@ -236,8 +236,13 @@ async function refreshWaitlistCount() {
 
 function renderWaitlistCount() {
   const counter = document.getElementById('waitlist-count');
-  if (counter) {
+  if (!counter) return;
+  // Solo mostramos el número cuando hay tracción real que comunicar.
+  // Con 0 (o backend no disponible) mantenemos un mensaje honesto en vez de "0 personas".
+  if (state.waitlistCount > 0) {
     counter.textContent = `⚡ ${state.waitlistCount.toLocaleString('es-ES')} personas ya están en la lista de espera`;
+  } else {
+    counter.textContent = 'Sé de los primeros en apuntarte';
   }
 }
 
