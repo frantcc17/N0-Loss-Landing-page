@@ -485,13 +485,26 @@ a { color: inherit; }
 }
 
 .calc-head { margin-bottom: 36px; }
+.calc-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .calc-head h3 {
   font-family: var(--f-display);
   font-size: clamp(22px, 2.6vw, 28px);
   font-weight: 500;
-  margin-bottom: 12px;
+}
+.model-pill {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--bad);
+  border: 1px solid rgba(162,59,51,0.3);
+  background: rgba(162,59,51,0.06);
+  padding: 4px 10px;
+  border-radius: 100px;
+  white-space: nowrap;
 }
 .calc-lead { margin-bottom: 0; max-width: 640px; }
+.calc-lead strong { color: var(--ink); }
 
 .calc-body {
   display: grid;
@@ -668,6 +681,25 @@ input[type="range"]::-moz-range-thumb {
 .sicon-small svg { width: 16px; height: 16px; stroke: var(--green-deep); }
 .scard-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 .scard-content p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.pending-block {
+  border: 1px dashed rgba(162,59,51,0.35);
+  background: rgba(162,59,51,0.045);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.pending-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--bad);
+  margin-bottom: 8px;
+}
+.pending-block h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+.pending-block p { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 
 .legal-block-compact {
   padding: 18px 20px;
