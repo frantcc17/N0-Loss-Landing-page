@@ -14,12 +14,16 @@
   <!-- ============ LOADER / INTRO ============ -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader-field">
-      <svg class="loader-symbol" id="loader-symbol" width="120" height="120" viewBox="0 0 100 100">
-        <circle class="loader-symbol-circle" id="loader-symbol-circle" cx="50" cy="50" r="34"/>
-        <line class="loader-symbol-slash" id="loader-symbol-slash" x1="26" y1="74" x2="74" y2="26"/>
+      <svg class="loader-ring" width="140" height="140" viewBox="0 0 140 140">
+        <circle class="loader-ring-track" cx="70" cy="70" r="62"/>
+        <circle class="loader-ring-fill" id="loader-ring-fill" cx="70" cy="70" r="62"/>
       </svg>
+      <div class="loader-copy">
+        <span class="loader-pct" id="loader-pct">0%</span>
+        <span class="loader-sub">de pérdida</span>
+      </div>
     </div>
-    <p class="loader-word" id="loader-word">N0<span>Loss</span></p>
+    <p class="loader-word">N0<span>Loss</span></p>
   </div>
   <script>
     // Red de seguridad independiente de script.js: si por cualquier
