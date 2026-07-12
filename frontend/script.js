@@ -10,6 +10,8 @@ const state = {
    ======================================================= */
 function initLoader() {
   const loader = document.getElementById('loader');
+  const ringFill = document.getElementById('loader-ring-fill');
+  const pctLabel = document.getElementById('loader-pct');
   if (!loader) return;
 
   document.body.classList.add('loading');
@@ -28,16 +30,32 @@ function initLoader() {
     reduceMotion = false;
   }
 
-  if (reduceMotion) {
-    finish();
+  // Si faltan los elementos del anillo (por ejemplo, un desajuste de
+  // versiones entre HTML y JS), no animamos, pero tampoco bloqueamos:
+  // retiramos el loader tras una pausa corta y fija.
+  if (reduceMotion || !ringFill || !pctLabel) {
+    setTimeout(finish, reduceMotion ? 0 : 900);
     return;
   }
 
-  // El símbolo "no existe" se dibuja vía animaciones CSS (círculo, luego
-  // barra diagonal, luego el wordmark). Esperamos a que termine esa
-  // secuencia (~1.6s) más una breve pausa antes de retirar el loader.
-  const TOTAL_DRAW_TIME = 1650;
-  setTimeout(finish, TOTAL_DRAW_TIME);
+  const CIRCUMFERENCE = 389.6;
+  let progress = 0;
+  const duration = 1400;
+  const start = performance.now();
+
+  function tick(now) {
+    const elapsed = now - start;
+    progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    ringFill.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - eased));
+    pctLabel.textContent = `${Math.round(eased * 100)}%`;
+    if (progress < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      setTimeout(finish, 380);
+    }
+  }
+  requestAnimationFrame(tick);
 }
 
 /* =======================================================
