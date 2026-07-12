@@ -10,11 +10,8 @@ const state = {
    ======================================================= */
 function initLoader() {
   const loader = document.getElementById('loader');
-  const ringFill = document.getElementById('loader-ring-fill');
-  const pctLabel = document.getElementById('loader-pct');
-  if (!loader || !ringFill || !pctLabel) return;
+  if (!loader) return;
 
-  const CIRCUMFERENCE = 389.6;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.body.classList.add('loading');
 
@@ -29,23 +26,11 @@ function initLoader() {
     return;
   }
 
-  let progress = 0;
-  const duration = 1400;
-  const start = performance.now();
-
-  function tick(now) {
-    const elapsed = now - start;
-    progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    ringFill.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - eased));
-    pctLabel.textContent = `${Math.round(eased * 100)}%`;
-    if (progress < 1) {
-      requestAnimationFrame(tick);
-    } else {
-      setTimeout(finish, 380);
-    }
-  }
-  requestAnimationFrame(tick);
+  // El símbolo "no existe" se dibuja vía animaciones CSS (círculo, luego
+  // barra diagonal, luego el wordmark). Esperamos a que termine esa
+  // secuencia (~1.6s) más una breve pausa antes de retirar el loader.
+  const TOTAL_DRAW_TIME = 1650;
+  setTimeout(finish, TOTAL_DRAW_TIME);
 }
 
 /* =======================================================
@@ -229,6 +214,46 @@ function renderWaitlistCount() {
 }
 
 /* =======================================================
+   COLABORA — proveedores de liquidez, patrocinadores, inversores
+   Sin backend propio: se compone un correo pre-rellenado hacia la
+   cuenta corporativa y se abre el cliente de correo del visitante.
+   ======================================================= */
+const COLLAB_EMAIL = 'n0loss@hotmail.com';
+
+function initCollabForm() {
+  const form = document.getElementById('collab-form');
+  if (!form) return;
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const email    = form.querySelector('#collab-email').value.trim();
+    const reason   = form.querySelector('#collab-reason').value;
+    const country  = form.querySelector('#collab-country');
+    const countryLabel = country.options[country.selectedIndex]?.text || '';
+    const amount   = form.querySelector('#collab-amount').value.trim();
+    const message  = form.querySelector('#collab-message').value.trim();
+
+    const subject = `Solicitud de colaboración — ${reason}`;
+    const body =
+      `Motivo: ${reason}\n` +
+      `País: ${countryLabel}\n` +
+      `Cantidad a aportar: ${amount}\n` +
+      `Correo de contacto: ${email}\n\n` +
+      `Mensaje:\n${message}`;
+
+    const mailtoUrl = `mailto:${COLLAB_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailtoUrl;
+
+    const originalLabel = submitBtn.textContent;
+    submitBtn.textContent = 'Abriendo tu correo…';
+    setTimeout(() => { submitBtn.textContent = originalLabel; }, 3000);
+  });
+}
+
+/* =======================================================
    CALCULADORA DE PROBABILIDAD Y PREMIO (v2)
    Dos resultados independientes: probabilidad de ganar
    y premio estimado. No se mezclan entre sí.
@@ -400,6 +425,7 @@ async function initPage() {
   initModals();
   initCookieBanner();
   initWaitlistForm();
+  initCollabForm();
   initCalculator();
   initParamInfoToggles();
   renderWaitlistCount();
