@@ -79,7 +79,7 @@
     <section class="sec" id="contrast">
       <div class="sec-head">
         <div class="eyebrow">El contraste</div>
-        <h2>Una nueva alternativa para tus ahorros</h2>
+        <h2>Una nueva alternativa para tus ahorros excedentes</h2>
         <p class="lead">Compara las opciones de siempre con lo que ofrece N0Loss.</p>
       </div>
 
@@ -165,7 +165,7 @@
       <div class="acc" role="tablist">
         <div class="acc-item">
           <button class="acc-h open" type="button" aria-expanded="true"><div class="snum">01</div><span class="acc-title">Depositas tus fondos</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body open">Todo tu dinero entra íntegro, sin comisiones de entrada. El depósito mínimo es de $10 (1 ticket = 10$), y queda registrado automáticamente para que puedas verlo en todo momento.</div>
+          <div class="acc-body open">Todo tu dinero entra íntegro, sin comisiones de entrada. El depósito mínimo es de $10, y queda registrado automáticamente para que puedas verlo en todo momento.</div>
         </div>
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><div class="snum">02</div><span class="acc-title">Genera rendimiento</span><span class="acc-arrow">+</span></button>
@@ -197,98 +197,177 @@
             <h3>Calculadora de probabilidad y premio estimado</h3>
             <span class="model-pill">Modelo ilustrativo</span>
           </div>
-          <p class="lead calc-lead">Ajusta los parámetros para estimar tu probabilidad de ganar en el próximo sorteo semanal y el valor esperado de tu premio. Es un cálculo simplificado con fines educativos: <strong>no representa necesariamente el algoritmo final</strong>, que se publicará junto con la auditoría técnica.</p>
+          <p class="lead calc-lead">Ajusta los parámetros para ver, por separado, tu <strong>probabilidad de ganar</strong> y el <strong>premio estimado</strong>. Toca el icono <strong>ⓘ</strong> de cada parámetro para ver qué significa. Es un cálculo simplificado con fines educativos: <strong>no representa necesariamente el algoritmo final</strong>, que se publicará junto con la auditoría técnica.</p>
         </div>
 
-        <div class="calc-body">
+        <div class="calc-body calc-body-v2">
+          <!-- ===== PARÁMETROS ===== -->
           <div class="calc-inputs">
+
             <div class="calc-field">
               <div class="calc-field-top">
-                <label for="calc-tvl">Fondo total del pool (TVL)</label>
-                <span class="calc-val" id="calc-tvl-val">$2.000.000</span>
+                <label for="calc-user-tickets">Tus tickets</label>
+                <div class="calc-field-right">
+                  <span class="calc-val" id="calc-user-tickets-val">250</span>
+                  <button class="info-btn" type="button" data-info-target="info-user-tickets" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                </div>
               </div>
-              <input type="range" id="calc-tvl" min="50000" max="20000000" step="10000" value="2000000">
+              <input type="range" id="calc-user-tickets" min="1" max="10000" step="1" value="250">
+              <p class="info-text" id="info-user-tickets">Cada ticket cuesta $10. Cuantos más tickets tengas, mayor tu probabilidad base de ganar: es tu participación directa en el sorteo.</p>
             </div>
 
             <div class="calc-field">
               <div class="calc-field-top">
-                <label for="calc-deposit">Tu aportación</label>
-                <span class="calc-val" id="calc-deposit-val">$1.000</span>
+                <label for="calc-total-tickets">Tickets totales</label>
+                <div class="calc-field-right">
+                  <span class="calc-val" id="calc-total-tickets-val">50.000</span>
+                  <button class="info-btn" type="button" data-info-target="info-total-tickets" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                </div>
               </div>
-              <input type="range" id="calc-deposit" min="10" max="500000" step="10" value="1000">
+              <input type="range" id="calc-total-tickets" min="1000" max="2000000" step="1000" value="50000">
+              <p class="info-text" id="info-total-tickets">La suma de tickets comprados por todos los participantes en el ciclo. Determina el fondo total del pool (TVL = tickets totales × $10).</p>
             </div>
 
             <div class="calc-field">
               <div class="calc-field-top">
                 <label for="calc-participants">Participantes totales</label>
-                <span class="calc-val" id="calc-participants-val">4.200</span>
+                <div class="calc-field-right">
+                  <span class="calc-val" id="calc-participants-val">4.200</span>
+                  <button class="info-btn" type="button" data-info-target="info-participants" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                </div>
               </div>
               <input type="range" id="calc-participants" min="10" max="200000" step="10" value="4200">
-            </div>
-
-            <div class="calc-field">
-              <div class="calc-field-top">
-                <label for="calc-yield">Rentabilidad de la estrategia</label>
-                <span class="calc-val" id="calc-yield-val">5,0%</span>
-              </div>
-              <input type="range" id="calc-yield" min="0.5" max="12" step="0.1" value="5">
+              <p class="info-text" id="info-participants">Cuántas personas participan en total. Se usa para calcular el ticket promedio del sistema (tickets totales ÷ participantes) y compararte con esa media.</p>
             </div>
 
             <div class="calc-divider">
-              <span>Score de constancia</span>
+              <span>Fidelidad</span>
             </div>
 
             <div class="calc-field">
               <div class="calc-field-top">
                 <label for="calc-consecutive">Ciclos consecutivos</label>
-                <span class="calc-val" id="calc-consecutive-val">6</span>
+                <div class="calc-field-right">
+                  <span class="calc-val" id="calc-consecutive-val">6</span>
+                  <button class="info-btn" type="button" data-info-target="info-consecutive" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                </div>
               </div>
               <input type="range" id="calc-consecutive" min="0" max="52" step="1" value="6">
+              <p class="info-text" id="info-consecutive">Ciclos seguidos participando sin retirar tu capital. La bonificación por constancia llega a su máximo a los 52 ciclos (un año).</p>
             </div>
 
             <div class="calc-field">
               <div class="calc-field-top">
-                <label for="calc-total-cycles">Ciclos totales</label>
-                <span class="calc-val" id="calc-total-cycles-val">12</span>
+                <label for="calc-total-cycles">Ciclos históricos</label>
+                <div class="calc-field-right">
+                  <span class="calc-val" id="calc-total-cycles-val">12</span>
+                  <button class="info-btn" type="button" data-info-target="info-total-cycles" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                </div>
               </div>
-              <input type="range" id="calc-total-cycles" min="1" max="52" step="1" value="12">
+              <input type="range" id="calc-total-cycles" min="0" max="260" step="1" value="12">
+              <p class="info-text" id="info-total-cycles">Ciclos totales en los que has participado a lo largo del tiempo, con o sin interrupciones. La bonificación por histórico llega a su máximo a los 260 ciclos (cinco años).</p>
+            </div>
+
+            <div class="calc-divider">
+              <span>Rendimiento</span>
+            </div>
+
+            <div class="calc-field">
+              <div class="calc-field-top">
+                <label for="calc-interest">Tipo de interés anual</label>
+                <div class="calc-field-right">
+                  <span class="calc-val" id="calc-interest-val">8,0%</span>
+                  <button class="info-btn" type="button" data-info-target="info-interest" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                </div>
+              </div>
+              <input type="range" id="calc-interest" min="0.5" max="12" step="0.1" value="8">
+              <p class="info-text" id="info-interest">La rentabilidad anual estimada del fondo subyacente (renta fija). Determina cuánto rendimiento genera el TVL para financiar el premio — nunca afecta a tu capital.</p>
             </div>
           </div>
 
-          <div class="calc-results">
-            <div class="calc-result-main">
-              <span class="cr-label">Probabilidad estimada esta semana</span>
-              <span class="cr-value" id="calc-probability">0,00%</span>
-              <span class="cr-sub" id="calc-odds">1 entre —</span>
-            </div>
-            <div class="calc-result-grid">
-              <div class="cr-cell">
-                <span class="cr-cell-label">Bote semanal estimado</span>
-                <span class="cr-cell-value" id="calc-pool">—</span>
+          <!-- ===== RESULTADOS: DOS BLOQUES INDEPENDIENTES ===== -->
+          <div class="calc-results calc-results-v2">
+
+            <!-- Resultado 1: Probabilidad -->
+            <div class="result-block">
+              <div class="result-block-head">
+                <span class="result-block-num">1</span>
+                <span class="result-block-title">Probabilidad de ganar</span>
               </div>
-              <div class="cr-cell">
-                <span class="cr-cell-label">Valor esperado de tu premio</span>
-                <span class="cr-cell-value" id="calc-ev">—</span>
+
+              <div class="calc-result-main">
+                <span class="cr-label">Probabilidad final</span>
+                <span class="cr-value" id="calc-probability">0,00%</span>
+                <span class="cr-sub" id="calc-odds">1 entre —</span>
               </div>
-              <div class="cr-cell">
-                <span class="cr-cell-label">Multiplicador de score</span>
-                <span class="cr-cell-value" id="calc-score">1,00x</span>
+
+              <div class="calc-result-grid">
+                <div class="cr-cell">
+                  <span class="cr-cell-label">Probabilidad base</span>
+                  <span class="cr-cell-value" id="calc-prob-base">—</span>
+                </div>
+                <div class="cr-cell">
+                  <span class="cr-cell-label">Multiplicador de fidelidad</span>
+                  <span class="cr-cell-value" id="calc-multiplier">1,00x</span>
+                </div>
+                <div class="cr-cell">
+                  <span class="cr-cell-label">Score de fidelidad</span>
+                  <span class="cr-cell-value" id="calc-fidelity-score">0/100</span>
+                </div>
+              </div>
+
+              <div class="lottery-compare" id="lottery-compare">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
+                <span id="lottery-compare-text">Calculando comparación con una lotería tradicional (6/49)…</span>
+              </div>
+
+              <button class="calc-toggle" type="button" id="calc-breakdown-toggle" aria-expanded="false">
+                Ver cómo se calcula la probabilidad
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="calc-breakdown" id="calc-breakdown">
+                <div class="cb-row"><span>Probabilidad base (tus tickets / tickets totales)</span><span id="cb-prob-base">—</span></div>
+                <div class="cb-row"><span>Factor tickets (tus tickets / ticket medio)</span><span id="cb-factor-tickets">—</span></div>
+                <div class="cb-row"><span>Factor constancia (ciclos consecutivos / 52)</span><span id="cb-factor-cc">—</span></div>
+                <div class="cb-row"><span>Factor histórico (ciclos totales / 260)</span><span id="cb-factor-ct">—</span></div>
+                <div class="cb-row"><span>Score = 70% tickets + 20% constancia + 10% histórico</span><span id="cb-score">—</span></div>
+                <div class="cb-row"><span>Multiplicador = 1 + (Score × 0.20)</span><span id="cb-multiplier">—</span></div>
+                <div class="cb-row cb-final"><span>Probabilidad final = base × multiplicador</span><span id="cb-final">—</span></div>
               </div>
             </div>
-            <button class="calc-toggle" type="button" id="calc-breakdown-toggle" aria-expanded="false">
-              Ver cómo se calcula
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="calc-breakdown" id="calc-breakdown">
-              <div class="cb-row"><span>Ponderación por aportación (tu aportación / TVL)</span><span id="cb-deposit-share">—</span></div>
-              <div class="cb-row"><span>Ponderación equitativa (1 / participantes totales)</span><span id="cb-equal-share">—</span></div>
-              <div class="cb-row"><span>Ponderación base (promedio de ambas)</span><span id="cb-base-share">—</span></div>
-              <div class="cb-row"><span>Score de constancia (ciclos consecutivos / totales)</span><span id="cb-score-ratio">—</span></div>
-              <div class="cb-row cb-final"><span>Probabilidad final = ponderación base × score</span><span id="cb-final">—</span></div>
+
+            <!-- Resultado 2: Premio -->
+            <div class="result-block">
+              <div class="result-block-head">
+                <span class="result-block-num">2</span>
+                <span class="result-block-title">Premio estimado</span>
+              </div>
+
+              <div class="calc-result-main">
+                <span class="cr-label">Valor esperado de tu premio</span>
+                <span class="cr-value" id="calc-ev">$0</span>
+                <span class="cr-sub">Media estadística si jugaras muchas veces, no un premio garantizado</span>
+              </div>
+
+              <div class="calc-result-grid">
+                <div class="cr-cell">
+                  <span class="cr-cell-label">TVL del pool</span>
+                  <span class="cr-cell-value" id="calc-tvl-out">—</span>
+                </div>
+                <div class="cr-cell">
+                  <span class="cr-cell-label">Rendimiento anual</span>
+                  <span class="cr-cell-value" id="calc-yield-out">—</span>
+                </div>
+                <div class="cr-cell">
+                  <span class="cr-cell-label">Fondo del premio (70% del rendimiento)</span>
+                  <span class="cr-cell-value" id="calc-prize-fund">—</span>
+                </div>
+              </div>
             </div>
+
           </div>
         </div>
-        <p class="calc-disclaimer">Estimación ilustrativa. No es una garantía de resultados, rentabilidad ni asesoramiento financiero.<br><em>Todos los importes se expresan en dólares estadounidenses (USD) a modo ilustrativo.</em></p>
+        <p class="calc-disclaimer">Estimación ilustrativa. La probabilidad y el premio son dos cálculos independientes que no deben sumarse ni mezclarse entre sí. No es una garantía de resultados, rentabilidad ni asesoramiento financiero.<br><em>Todos los importes se expresan en dólares estadounidenses (USD) a modo ilustrativo.</em></p>
       </div>
     </section>
 
