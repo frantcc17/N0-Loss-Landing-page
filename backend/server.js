@@ -1,4 +1,5 @@
 // server.js — Backend N0Loss (Compatible con Express 5)
+// server.js — Backend N0Loss (Compatible con Express 5)
 'use strict';
 
 require('dotenv').config();
@@ -14,16 +15,51 @@ const db = require('./db');
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
+// ---------------------------------------------------------------------
+// TRUST PROXY
+// Railway (y la mayoría de PaaS) exponen la app detrás de un proxy
+// inverso. Sin esto, express-rate-limit lanza un error de validación
+// en cuanto detecta la cabecera X-Forwarded-For y responde 500 a TODO,
+// incluida /waitlist — es la causa más probable de que el registro
+// "no funcione" en producción aunque funcione en local.
+// ---------------------------------------------------------------------
+app.set('trust proxy', 1);
+
+// ---------------------------------------------------------------------
+// CORS
+// Lee los orígenes permitidos desde CORS_ORIGINS (separados por comas).
+// Además de la lista exacta, admite patrones con "*" (por ejemplo
+// "https://*.vercel.app") para no tener que añadir cada preview de
+// Vercel a mano.
+// ---------------------------------------------------------------------
 const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
-  .map(o => o.trim())
+  .map(o => o.trim().replace(/\/+$/, '')) // sin espacios ni barra final
   .filter(Boolean);
+
+function originMatches(origin, pattern) {
+  if (pattern === origin) return true;
+  if (pattern.includes('*')) {
+    const escaped = pattern
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&') // escapa regex excepto *
+      .replace(/\*/g, '.*');
+    return new RegExp(`^${escaped}$`).test(origin);
+  }
+  return false;
+}
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    if (!origin) return callback(null, true); // curl/Postman/health checks sin Origin
+    if (allowedOrigins.length === 0) return callback(null, true); // sin lista = no restringe
+
+    const cleanOrigin = origin.replace(/\/+$/, '');
+    const ok = allowedOrigins.some(pattern => originMatches(cleanOrigin, pattern));
+
+    if (ok) {
       callback(null, true);
     } else {
+      console.warn(`[CORS] Origen rechazado: ${origin}`);
       callback(new Error(`CORS: origen no permitido — ${origin}`));
     }
   },
@@ -79,6 +115,16 @@ const waitlistValidation = [
   body('source').optional().trim().isLength({ max: 100 }),
 ];
 
+// Extrae una única IP válida (IPv4/IPv6) para la columna INET.
+// req.ip ya viene resuelta correctamente gracias a "trust proxy",
+// pero por si acaso llega una cabecera con varias IPs separadas por
+// comas (proxies encadenados), nos quedamos solo con la primera.
+function getClientIp(req) {
+  const raw = req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0];
+  const ip = (raw || '').trim();
+  return ip || null;
+}
+
 app.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -90,7 +136,7 @@ app.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) => {
   }
 
   const { email, country, size, source } = req.body;
-  const ip = req.ip || req.headers['x-forwarded-for'] || null;
+  const ip = getClientIp(req);
 
   try {
     const { rows } = await db.query(
@@ -129,7 +175,12 @@ app.use('/*splat', (_req, res) => {
 });
 
 // --- CONTROLADOR GLOBAL DE ERRORES ---
+// Incluye los errores de CORS (Error lanzado en corsOptions.origin),
+// que si no se capturan aquí también acaban como 500 genéricos.
 app.use((err, _req, res, _next) => {
+  if (err && /^CORS:/.test(err.message)) {
+    return res.status(403).json({ ok: false, message: 'Origen no permitido' });
+  }
   console.error('[Error global]', err.message);
   res.status(500).json({ ok: false, message: 'Error interno del servidor' });
 });
@@ -137,6 +188,7 @@ app.use((err, _req, res, _next) => {
 app.listen(PORT, () => {
   console.log(`[N0Loss API] Servidor escuchando en http://localhost:${PORT}`);
   console.log(`[N0Loss API] Entorno: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`[N0Loss API] Orígenes CORS permitidos: ${allowedOrigins.length ? allowedOrigins.join(', ') : '(todos — sin restricción, revisa CORS_ORIGINS)'}`);
 });
 
 module.exports = app;
