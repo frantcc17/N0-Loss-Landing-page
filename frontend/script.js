@@ -270,8 +270,8 @@ function initCalculator() {
     // Bloque 2 — Premio
     tvlOut: document.getElementById('calc-tvl-out'),
     yieldOut: document.getElementById('calc-yield-out'),
-    prizeFund: document.getElementById('calc-prize-fund'),
-    ev: document.getElementById('calc-ev'),
+    prizeWeekly: document.getElementById('calc-prize-weekly'),
+    prizeAnnualSub: document.getElementById('calc-prize-annual-sub'),
   };
 
   const cb = {
@@ -286,7 +286,6 @@ function initCalculator() {
 
   const fmtInt = n => Math.round(n).toLocaleString('es-ES');
   const fmtUsd = n => `$${Math.round(n).toLocaleString('es-ES')}`;
-  const fmtUsd2 = n => `$${n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
 
   function compute() {
@@ -353,13 +352,13 @@ function initCalculator() {
     /* ---------- 2. PREMIO ESTIMADO ---------- */
     const tvl = totalTickets * TICKET_PRICE;
     const annualYield = tvl * (interestPct / 100);
-    const prizeFund = annualYield * 0.70;
-    const expectedValue = prizeFund * probFinal;
+    const annualPrizeFund = annualYield * 0.70;
+    const weeklyPrize = annualPrizeFund / 52;
 
     out.tvlOut.textContent = fmtUsd(tvl);
     out.yieldOut.textContent = fmtUsd(annualYield);
-    out.prizeFund.textContent = fmtUsd(prizeFund);
-    out.ev.textContent = fmtUsd2(expectedValue);
+    out.prizeWeekly.textContent = fmtUsd(weeklyPrize);
+    out.prizeAnnualSub.textContent = fmtUsd(annualPrizeFund);
   }
 
   Object.values(els).forEach(input => input.addEventListener('input', compute));
