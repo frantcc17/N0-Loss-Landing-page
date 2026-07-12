@@ -229,38 +229,58 @@ function renderWaitlistCount() {
 }
 
 /* =======================================================
-   CALCULADORA DE PROBABILIDAD Y PREMIO
+   CALCULADORA DE PROBABILIDAD Y PREMIO (v2)
+   Dos resultados independientes: probabilidad de ganar
+   y premio estimado. No se mezclan entre sí.
    ======================================================= */
+
+// Referencia de comparación: lotería tradicional 6 aciertos de 49
+// números (combinatoria estándar C(49,6) = 13.983.816). Es un dato
+// matemático genérico, no ligado a ninguna marca ni operador concreto.
+const TICKET_PRICE = 10;
+const LOTTERY_TYPICAL_PROB = 1 / 13983816;
+
 function initCalculator() {
   const els = {
-    tvl: document.getElementById('calc-tvl'),
-    deposit: document.getElementById('calc-deposit'),
+    userTickets: document.getElementById('calc-user-tickets'),
+    totalTickets: document.getElementById('calc-total-tickets'),
     participants: document.getElementById('calc-participants'),
-    yieldPct: document.getElementById('calc-yield'),
     consecutive: document.getElementById('calc-consecutive'),
     totalCycles: document.getElementById('calc-total-cycles'),
+    interest: document.getElementById('calc-interest'),
   };
-  if (!els.tvl) return;
+  if (!els.userTickets) return;
 
   const out = {
-    tvlVal: document.getElementById('calc-tvl-val'),
-    depositVal: document.getElementById('calc-deposit-val'),
+    userTicketsVal: document.getElementById('calc-user-tickets-val'),
+    totalTicketsVal: document.getElementById('calc-total-tickets-val'),
     participantsVal: document.getElementById('calc-participants-val'),
-    yieldVal: document.getElementById('calc-yield-val'),
     consecutiveVal: document.getElementById('calc-consecutive-val'),
     totalCyclesVal: document.getElementById('calc-total-cycles-val'),
+    interestVal: document.getElementById('calc-interest-val'),
+
+    // Bloque 1 — Probabilidad
     probability: document.getElementById('calc-probability'),
     odds: document.getElementById('calc-odds'),
-    pool: document.getElementById('calc-pool'),
+    probBase: document.getElementById('calc-prob-base'),
+    multiplier: document.getElementById('calc-multiplier'),
+    fidelityScore: document.getElementById('calc-fidelity-score'),
+    lotteryCompareText: document.getElementById('lottery-compare-text'),
+
+    // Bloque 2 — Premio
+    tvlOut: document.getElementById('calc-tvl-out'),
+    yieldOut: document.getElementById('calc-yield-out'),
+    prizeFund: document.getElementById('calc-prize-fund'),
     ev: document.getElementById('calc-ev'),
-    score: document.getElementById('calc-score'),
   };
 
   const cb = {
-    depositShare: document.getElementById('cb-deposit-share'),
-    equalShare: document.getElementById('cb-equal-share'),
-    baseShare: document.getElementById('cb-base-share'),
-    scoreRatio: document.getElementById('cb-score-ratio'),
+    probBase: document.getElementById('cb-prob-base'),
+    factorTickets: document.getElementById('cb-factor-tickets'),
+    factorCC: document.getElementById('cb-factor-cc'),
+    factorCT: document.getElementById('cb-factor-ct'),
+    score: document.getElementById('cb-score'),
+    multiplier: document.getElementById('cb-multiplier'),
     final: document.getElementById('cb-final'),
   };
 
@@ -270,49 +290,76 @@ function initCalculator() {
   const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
 
   function compute() {
-    const tvl = parseFloat(els.tvl.value);
-    const deposit = Math.min(parseFloat(els.deposit.value), tvl);
+    const userTickets = parseFloat(els.userTickets.value);
+    const totalTickets = Math.max(parseFloat(els.totalTickets.value), userTickets);
     const participants = parseFloat(els.participants.value);
-    const yieldPct = parseFloat(els.yieldPct.value);
     const totalCycles = parseFloat(els.totalCycles.value);
-    const consecutive = Math.min(parseFloat(els.consecutive.value), totalCycles);
+    const consecutive = Math.min(parseFloat(els.consecutive.value), 52);
+    const interestPct = parseFloat(els.interest.value);
 
-    // Reflect editable inputs
-    out.tvlVal.textContent = fmtUsd(tvl);
-    out.depositVal.textContent = fmtUsd(deposit);
+    // Reflejar inputs
+    out.userTicketsVal.textContent = fmtInt(userTickets);
+    out.totalTicketsVal.textContent = fmtInt(totalTickets);
     out.participantsVal.textContent = fmtInt(participants);
-    out.yieldVal.textContent = fmtPct(yieldPct, 1);
     out.consecutiveVal.textContent = fmtInt(consecutive);
     out.totalCyclesVal.textContent = fmtInt(totalCycles);
+    out.interestVal.textContent = fmtPct(interestPct, 1);
 
-    // Ponderación por aportación vs. ponderación equitativa por participante
-    const depositShare = tvl > 0 ? deposit / tvl : 0;
-    const equalShare = participants > 0 ? 1 / participants : 0;
-    const baseShare = (depositShare + equalShare) / 2;
+    /* ---------- 1. PROBABILIDAD DE GANAR ---------- */
+    const probBase = totalTickets > 0 ? userTickets / totalTickets : 0;
 
-    // Score de constancia: recompensa ciclos consecutivos frente al total, hasta +50%
-    const cycleRatio = totalCycles > 0 ? consecutive / totalCycles : 0;
-    const scoreMultiplier = 1 + Math.min(cycleRatio, 1) * 0.5;
+    const avgTicketsPerParticipant = participants > 0 ? totalTickets / participants : 0;
+    const factorTickets = avgTicketsPerParticipant > 0 ? userTickets / avgTicketsPerParticipant : 0;
+    const factorCC = Math.min(consecutive / 52, 1);
+    const factorCT = Math.min(totalCycles / 260, 1);
 
-    const probability = Math.min(baseShare * scoreMultiplier, 1);
+    const score = (factorTickets * 0.70) + (factorCC * 0.20) + (factorCT * 0.10);
+    const multiplier = 1 + (score * 0.20);
 
-    // Bote semanal estimado: 75% del rendimiento anual repartido en 52 semanas
-    const weeklyPool = tvl * (yieldPct / 100) / 52 * 0.75;
-    const expectedValue = weeklyPool * probability;
+    const probFinal = Math.min(probBase * multiplier, 1);
 
-    out.probability.textContent = fmtPct(probability * 100);
-    out.odds.textContent = probability > 0 ? `1 entre ${fmtInt(1 / probability)}` : '1 entre —';
-    out.pool.textContent = fmtUsd(weeklyPool);
-    out.ev.textContent = fmtUsd2(expectedValue);
-    out.score.textContent = `${scoreMultiplier.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}x`;
+    // Score de fidelidad visual (0–100): el score suele moverse entre 0 y 2,
+    // así que lo escalamos a esa referencia para mostrarlo como "puntuación".
+    const fidelityDisplay = Math.min(Math.round((score / 2) * 100), 100);
 
-    if (cb.depositShare) {
-      cb.depositShare.textContent = fmtPct(depositShare * 100, 3);
-      cb.equalShare.textContent = fmtPct(equalShare * 100, 3);
-      cb.baseShare.textContent = fmtPct(baseShare * 100, 3);
-      cb.scoreRatio.textContent = `${fmtPct(cycleRatio * 100, 0)} → ${scoreMultiplier.toFixed(2)}x`;
-      cb.final.textContent = fmtPct(probability * 100, 3);
+    out.probability.textContent = fmtPct(probFinal * 100, probFinal * 100 < 0.01 ? 4 : 2);
+    out.odds.textContent = probFinal > 0 ? `1 entre ${fmtInt(1 / probFinal)}` : '1 entre —';
+    out.probBase.textContent = fmtPct(probBase * 100, probBase * 100 < 0.01 ? 4 : 2);
+    out.multiplier.textContent = `${multiplier.toFixed(2)}x`;
+    out.fidelityScore.textContent = `${fidelityDisplay}/100`;
+
+    // Comparación con lotería tradicional (6/49)
+    if (probFinal > 0) {
+      const ratio = probFinal / LOTTERY_TYPICAL_PROB;
+      if (ratio >= 1) {
+        out.lotteryCompareText.textContent = `Tu probabilidad es ${fmtInt(ratio)}× mayor que ganar el premio de una lotería tradicional de 6 aciertos (1 entre 13.983.816).`;
+      } else {
+        out.lotteryCompareText.textContent = `Aun así, sigue siendo ${fmtInt(1 / ratio)}× menos probable que un cara o cruz — pero muy por encima de una lotería tradicional de 6 aciertos (1 entre 13.983.816).`;
+      }
+    } else {
+      out.lotteryCompareText.textContent = 'Introduce al menos 1 ticket para calcular la comparación.';
     }
+
+    if (cb.probBase) {
+      cb.probBase.textContent = fmtPct(probBase * 100, 4);
+      cb.factorTickets.textContent = factorTickets.toFixed(2);
+      cb.factorCC.textContent = factorCC.toFixed(2);
+      cb.factorCT.textContent = factorCT.toFixed(2);
+      cb.score.textContent = score.toFixed(2);
+      cb.multiplier.textContent = `${multiplier.toFixed(2)}x`;
+      cb.final.textContent = fmtPct(probFinal * 100, 4);
+    }
+
+    /* ---------- 2. PREMIO ESTIMADO ---------- */
+    const tvl = totalTickets * TICKET_PRICE;
+    const annualYield = tvl * (interestPct / 100);
+    const prizeFund = annualYield * 0.70;
+    const expectedValue = prizeFund * probFinal;
+
+    out.tvlOut.textContent = fmtUsd(tvl);
+    out.yieldOut.textContent = fmtUsd(annualYield);
+    out.prizeFund.textContent = fmtUsd(prizeFund);
+    out.ev.textContent = fmtUsd2(expectedValue);
   }
 
   Object.values(els).forEach(input => input.addEventListener('input', compute));
@@ -324,9 +371,23 @@ function initCalculator() {
     toggle.addEventListener('click', () => {
       const isOpen = breakdown.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(isOpen));
-      toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula ';
+      toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula la probabilidad ';
     });
   }
+}
+
+/* =======================================================
+   TOOLTIPS DE PARÁMETRO ("ⓘ" junto a cada input)
+   ======================================================= */
+function initParamInfoToggles() {
+  document.querySelectorAll('.info-btn').forEach(button => {
+    const target = document.getElementById(button.dataset.infoTarget);
+    if (!target) return;
+    button.addEventListener('click', () => {
+      const isOpen = target.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+    });
+  });
 }
 
 /* =======================================================
@@ -341,6 +402,7 @@ async function initPage() {
   initCookieBanner();
   initWaitlistForm();
   initCalculator();
+  initParamInfoToggles();
   renderWaitlistCount();
   await refreshWaitlistCount();
 }
