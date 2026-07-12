@@ -74,6 +74,7 @@ a { color: inherit; }
   height: 140px;
 }
 
+/* Símbolo "no existe" (círculo + barra) dibujándose trazo a trazo */
 .loader-ring { transform: rotate(-90deg); }
 
 .loader-ring-track {
@@ -939,6 +940,73 @@ input[type="range"]::-moz-range-thumb {
 .t-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 
 /* =======================================================
+   COLABORA (liquidez / patrocinio / inversión)
+   ======================================================= */
+.collab-wrap {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg-raise);
+  padding: 40px;
+}
+
+.collab-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 24px;
+}
+
+.collab-field { display: flex; flex-direction: column; gap: 8px; }
+.collab-field-full { grid-column: 1 / -1; }
+
+.collab-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.inp-light, .sel-light, .ta-light {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color .2s, background .2s;
+  width: 100%;
+}
+
+.ta-light { resize: vertical; min-height: 96px; font-family: var(--f-body); }
+
+.inp-light::placeholder, .ta-light::placeholder { color: var(--muted); }
+.inp-light:focus, .sel-light:focus, .ta-light:focus { border-color: var(--green); background: var(--bg-raise); }
+.sel-light option { background: var(--bg-raise); color: var(--ink); }
+
+.collab-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.collab-hint { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+.collab-note {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .collab-wrap { padding: 26px 20px; }
+  .collab-form { grid-template-columns: 1fr; }
+}
+
+/* =======================================================
    FAQ
    ======================================================= */
 .faq { max-width: 720px; margin-top: 4px; }
@@ -1008,6 +1076,8 @@ input[type="range"]::-moz-range-thumb {
 .form-row .btn:hover { background: #0b8f58; }
 
 .micro { font-size: 12.5px; color: rgba(247,246,241,0.45); margin-top: 14px; }
+.micro-link { color: var(--green); text-decoration: underline; }
+.micro-link:hover { color: #6fe0ac; }
 
 /* =======================================================
    AVISOS IMPORTANTES (bloque único de disclaimers)
