@@ -21,6 +21,22 @@
     </div>
     <p class="loader-word" id="loader-word">N0<span>Loss</span></p>
   </div>
+  <script>
+    // Red de seguridad independiente de script.js: si por cualquier
+    // motivo (archivo bloqueado, error de JS, caché desincronizada)
+    // el loader no se retira solo, lo forzamos a los 4s para no dejar
+    // la web bloqueada detrás de la pantalla de carga.
+    (function () {
+      setTimeout(function () {
+        var loader = document.getElementById('loader');
+        if (loader && !loader.classList.contains('hide')) {
+          loader.classList.add('hide');
+          document.body.classList.remove('loading');
+          setTimeout(function () { loader.remove(); }, 950);
+        }
+      }, 4000);
+    })();
+  </script>
 
   <nav class="nav">
     <a href="#" class="logo">
