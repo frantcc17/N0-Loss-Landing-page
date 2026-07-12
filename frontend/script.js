@@ -253,6 +253,10 @@ async function submitInvestor(data) {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
     body:    JSON.stringify(data),
+    // keepalive: permite que la petición termine aunque la página
+    // navegue justo después (window.location.href = mailtoUrl la
+    // cancelaría si no). Igual que usa sendBeacon por debajo.
+    keepalive: true,
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
