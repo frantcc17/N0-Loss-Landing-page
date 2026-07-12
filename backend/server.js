@@ -83,6 +83,14 @@ const waitlistLimiter = rateLimit({
   message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo en 15 minutos.' },
 });
 
+const investorsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo en 15 minutos.' },
+});
+
 const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 120,
@@ -165,6 +173,53 @@ app.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) => {
       });
     }
     console.error('[POST /waitlist]', err.message);
+    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
+
+// ---------------------------------------------------------------------
+// INVERSORES / PROVEEDORES DE LIQUIDEZ / PATROCINADORES
+// Tabla separada de "waitlist" (misma base de datos, categoría distinta).
+// Ver formulario #collab-form en el frontend: sigue abriendo el mailto
+// como hasta ahora, y en paralelo guarda una copia aquí.
+// ---------------------------------------------------------------------
+const investorsValidation = [
+  body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+  body('reason').trim().isIn(['Proveedor de liquidez', 'Patrocinador', 'Inversor'])
+    .withMessage('Motivo inválido'),
+  body('country').trim().notEmpty().isLength({ max: 10 }).withMessage('País requerido'),
+  body('amount').trim().notEmpty().isLength({ max: 100 }).withMessage('Cantidad requerida'),
+  body('message').trim().notEmpty().isLength({ max: 2000 }).withMessage('Mensaje requerido'),
+];
+
+app.post('/investors', investorsLimiter, investorsValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({
+      ok: false,
+      message: errors.array()[0].msg,
+      errors: errors.array(),
+    });
+  }
+
+  const { email, reason, country, amount, message } = req.body;
+  const ip = getClientIp(req);
+
+  try {
+    const { rows } = await db.query(
+      `INSERT INTO investors (email, reason, country, amount, message, ip_address)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, created_at`,
+      [email, reason, country, amount, message, ip]
+    );
+
+    return res.status(201).json({
+      ok: true,
+      message: 'Solicitud recibida. Te contactaremos pronto.',
+      id: rows[0].id,
+    });
+  } catch (err) {
+    console.error('[POST /investors]', err.message);
     return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
   }
 });
