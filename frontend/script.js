@@ -240,10 +240,26 @@ function renderWaitlistCount() {
 
 /* =======================================================
    COLABORA — proveedores de liquidez, patrocinadores, inversores
-   Sin backend propio: se compone un correo pre-rellenado hacia la
-   cuenta corporativa y se abre el cliente de correo del visitante.
+   El formulario sigue abriendo el cliente de correo del visitante
+   (mailto) con un mensaje pre-rellenado hacia la cuenta corporativa,
+   y ADEMÁS guarda una copia en la base de datos (tabla "investors",
+   separada de "waitlist") de forma best-effort: si falla el guardado
+   en BD, no afecta al mailto ni se muestra error al usuario.
    ======================================================= */
 const COLLAB_EMAIL = 'n0loss@hotmail.com';
+
+async function submitInvestor(data) {
+  const response = await fetch(`${API_BASE}/investors`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(data),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.message || 'No se pudo guardar la solicitud');
+  }
+  return result;
+}
 
 function initCollabForm() {
   const form = document.getElementById('collab-form');
@@ -256,9 +272,19 @@ function initCollabForm() {
     const email    = form.querySelector('#collab-email').value.trim();
     const reason   = form.querySelector('#collab-reason').value;
     const country  = form.querySelector('#collab-country');
+    const countryValue = country.value;
     const countryLabel = country.options[country.selectedIndex]?.text || '';
     const amount   = form.querySelector('#collab-amount').value.trim();
     const message  = form.querySelector('#collab-message').value.trim();
+
+    // Guardado en BD: best-effort, no bloquea ni condiciona el mailto.
+    submitInvestor({
+      email,
+      reason,
+      country: countryValue,
+      amount,
+      message,
+    }).catch(err => console.warn('[N0Loss] No se pudo guardar en BD:', err.message));
 
     const subject = `Solicitud de colaboración — ${reason}`;
     const body =
