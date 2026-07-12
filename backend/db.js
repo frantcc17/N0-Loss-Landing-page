@@ -5,7 +5,11 @@ const pool = new Pool(
   process.env.DATABASE_URL
     ? {
         connectionString: process.env.DATABASE_URL,
-        ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+        // Railway Postgres (y la mayoría de proveedores gestionados)
+        // requieren SSL. Lo activamos siempre que haya DATABASE_URL,
+        // no solo en NODE_ENV=production, para que también funcione
+        // si despliegas con NODE_ENV sin definir.
+        ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
       }
     : {
         host:     process.env.DB_HOST     || 'localhost',
