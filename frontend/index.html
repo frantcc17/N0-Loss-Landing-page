@@ -42,27 +42,32 @@
     })();
   </script>
 
-  <nav class="nav">
-    <a href="#" class="logo">
-      <div class="logo-icon" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-        </svg>
-      </div>
-      <span><span class="n0">N0</span>Loss</span>
-    </a>
-    <div class="nav-links">
-      <a href="#contrast">Comparativa</a>
-      <a href="#how">Cómo funciona</a>
-      <a href="#security">Seguridad y Respaldo</a>
-      <a href="#collabora">Colabora</a>
-      <a href="#faq">FAQ</a>
-      <a href="whitepaper.html" target="_blank" rel="noopener noreferrer" class="wp-nav-link">Documento técnico</a>
+ <nav class="nav">
+  <a href="#" class="logo">
+    <div class="logo-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+      </svg>
     </div>
-    <button class="btn" data-scroll="#waitlist">Lista de espera</button>
-  </nav>
+    <span><span class="n0">N0</span>Loss</span>
+  </a>
 
+  <!-- Este bloque se ocultará en móvil, escondiendo solo las secciones internas -->
+  <div class="nav-links">
+    <a href="#contrast">Comparativa</a>
+    <a href="#how">Cómo funciona</a>
+    <a href="#security">Seguridad y Respaldo</a>
+    <a href="#collabora">Colabora</a>
+    <a href="#faq">FAQ</a>
+  </div>
+
+  <!-- NUEVO: Este bloque se queda visible en móviles -->
+  <div class="nav-actions">
+    <a href="whitepaper.html" target="_blank" rel="noopener noreferrer" class="wp-nav-link">Doc</a>
+    <button class="btn" data-scroll="#waitlist">Lista de espera</button>
+  </div>
+</nav>
   <main>
     <section class="hero-intro" id="home">
       <div class="hero-intro-inner">
