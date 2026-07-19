@@ -203,9 +203,12 @@ LP_Incentive = Yield_bruto × γ      (γ = 0.15 por defecto)
   <p>El Reputation Score introduce una dimensión de mérito a la mecánica de sorteo. En lugar de una lotería puramente aleatoria ponderada solo por depósito, el sistema captura comportamientos que el protocolo quiere incentivar: fidelidad a largo plazo y volumen de capital relativo.</p>
 
   <h2 class="subsection-title">4.1 Estructura del Reputation Score</h2>
-  <p>El Reputation Score se compone de tres factores. Capital Score y Loyalty Score están normalizados (relativos al promedio de participantes y a la vida del protocolo, respectivamente), de modo que su escala es estable independientemente de cuántos participantes o ciclos lleve operando el protocolo. Time Score, en cambio, es deliberadamente no acotado: crece linealmente con la racha de participación:</p>
-  <div class="equation"><code>CapitalScore_i = tickets_i / (tickets_totales / participantes_totales)
-TimeScore_i    = ciclos_consecutivos_i                    (sin tope máximo)
+  <p>El Reputation Score se compone de tres factores, cada uno normalizado a una escala comparable para que los pesos controlen su influencia relativa de forma estable, independientemente de cuántos participantes o ciclos lleve operando el protocolo. El Time Score está acotado a un año de participación consecutiva (52 ciclos semanales con la frecuencia actual de sorteo) y se normaliza sobre ese tope:</p>
+  <div class="equation"><code>ciclos_año      = 52                       (sorteos por año; parámetro de gobernanza,
+                                            ligado a la frecuencia de sorteo vigente)
+
+CapitalScore_i = tickets_i / (tickets_totales / participantes_totales)
+TimeScore_i    = min(ciclos_consecutivos_i, ciclos_año) / ciclos_año
 LoyaltyScore_i = ciclos_totales_participados_i / ciclos_totales_del_protocolo
 
 Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i</code></div>
@@ -215,14 +218,14 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
       <thead><tr><th>Componente</th><th>Definición</th><th>Peso</th></tr></thead>
       <tbody>
         <tr><td>Capital Score</td><td>Tickets del usuario, relativo a la tenencia promedio de todos los participantes activos</td><td>70%</td></tr>
-        <tr><td>Time Score</td><td>Ciclos consecutivos participando sin interrupción (retiro). Sin tope máximo — crece linealmente</td><td>20%</td></tr>
+        <tr><td>Time Score</td><td>Ciclos consecutivos participando sin interrupción (retiro), con tope de un año (52 ciclos). Crece linealmente hasta saturar en 1.0</td><td>20%</td></tr>
         <tr><td>Loyalty Score</td><td>Ciclos totales participados a lo largo de la vida del protocolo, con o sin interrupciones</td><td>10%</td></tr>
       </tbody>
     </table>
   </div>
   <p class="caption">Tabla 4. Componentes del Reputation Score y pesos.</p>
-  <p>Capital Score se mide en relación al promedio de tenencia entre todos los participantes, no como fracción lineal del depósito máximo del protocolo: un usuario con tenencia exactamente promedio puntúa como referencia base, y esa base no cambia aunque el protocolo crezca en número de participantes. Time Score no tiene tope: cada ciclo consecutivo adicional suma linealmente, de modo que la continuidad de un usuario antiguo puede pesar tanto como el capital de un usuario varias veces por encima del promedio.</p>
-  <div class="note">Esta es una decisión de diseño que gobernanza debe vigilar y recalibrar con datos reales de uso, para evitar una dominancia excesiva de usuarios muy antiguos frente a usuarios nuevos con mucho capital. Time Score y Loyalty Score son componentes independientes: Time Score mide continuidad sin interrupciones; Loyalty Score mide permanencia total acumulada, incluso si ha habido retiros o pausas intermedias.</div>
+  <p>Capital Score se mide en relación al promedio de tenencia entre todos los participantes, no como fracción lineal del depósito máximo del protocolo: un usuario con tenencia exactamente promedio puntúa como referencia base, y esa base no cambia aunque el protocolo crezca en número de participantes. Time Score crece linealmente con cada ciclo consecutivo hasta saturar al año de participación ininterrumpida: a partir de ahí, la continuidad ya no añade score adicional. Esto acota la ventaja máxima por antigüedad —un usuario con racha completa suma como máximo 0.20 puntos sobre uno recién llegado— y evita que la continuidad acumulada domine sobre el capital de usuarios nuevos.</p>
+  <div class="note">El tope de un año (ciclos_año) es un parámetro de gobernanza ligado a la frecuencia de sorteo vigente: si la frecuencia cambia, el tope se recalcula para seguir representando un año de participación. Time Score y Loyalty Score son componentes independientes: Time Score mide continuidad sin interrupciones (acotada a un año); Loyalty Score mide permanencia total acumulada a lo largo de toda la vida del protocolo, incluso si ha habido retiros o pausas intermedias.</div>
   <p>Si un usuario retira capital, su Time Score se reinicia a cero (la racha se rompe); su Loyalty Score no retrocede, solo deja de avanzar mientras el usuario esté excluido del sorteo. Un usuario sin capital efectivo participando (por estar en el período de exclusión tras un retiro) tiene Score igual a cero, sin excepciones.</p>
 
   <h2 class="subsection-title">4.2 Impacto en probabilidades de sorteo</h2>
@@ -305,7 +308,7 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
   <ul>
     <li>Calcula Score_i según la Ecuación 3 (Capital, Continuidad, Lealtad)</li>
     <li>Registra la participación de cada usuario por ciclo, alimentado por DistributionEngine.sol</li>
-    <li>Pesos configurables por gobernanza, sujetos a que sumen 100%</li>
+    <li>Pesos configurables por gobernanza, sujetos a que sumen 100%; tope del Time Score (ciclos_año) también configurable, ligado a la frecuencia de sorteo</li>
   </ul>
 
   <h3 class="contract-title">LPPool.sol — Pool de Liquidity Providers <span class="badge badge-progress">En diseño</span></h3>
@@ -326,7 +329,7 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
     <li>Depósito máximo por usuario</li>
     <li>Frecuencia de los sorteos</li>
     <li>Lista de emisores RWA autorizados</li>
-    <li>Pesos del Reputation Score</li>
+    <li>Pesos del Reputation Score y tope anual del Time Score (ciclos_año)</li>
   </ul>
   <p>A partir de que el TVL del protocolo alcance 100.000.000 USDC, los parámetros del sorteo multinivel (umbral, número de niveles, porcentajes de reparto) pasan a estar sujetos a votación de la futura DAO de gobernanza, en lugar de decisión unilateral del multisig fundador.</p>
   <p>Gobernanza descentralizada (Fase 4 post-MVP): una vez que el protocolo haya alcanzado masa crítica de usuarios y haya demostrado su seguridad en producción, la gobernanza migrará hacia un modelo DAO con voting ponderado por Reputation Score. No se prevé token de gobernanza en el corto plazo, para evitar dinámicas especulativas que distorsionen el foco en la propuesta de valor central.</p>
