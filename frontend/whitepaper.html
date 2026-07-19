@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>N0Loss Protocol — Whitepaper v1.2</title>
-<meta name="description" content="N0Loss — Prize-Linked Savings on Programmable Finance. Whitepaper técnico v1.2.">
+<title>N0Loss Protocol — Whitepaper v1.3</title>
+<meta name="description" content="N0Loss — Prize-Linked Savings on Programmable Finance. Whitepaper técnico v1.3.">
 <link rel="stylesheet" href="whitepaper-styles.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
   <div class="cover-inner">
     <h1>N0LOSS PROTOCOL</h1>
     <p class="tagline">Prize-Linked Savings on Programmable Finance</p>
-    <p class="meta">Versión v1.2 — Documento consolidado</p>
+    <p class="meta">Versión v1.3 — Documento consolidado</p>
     <p class="meta">Fecha: Julio 2026</p>
     <p class="meta">Estado: Pre-lanzamiento — contratos core implementados, con auditoría de seguridad interna completada</p>
     <p class="meta">Licencia: Creative Commons BY-NC 4.0</p>
@@ -71,7 +71,7 @@
     <li>Automatización de la distribución mediante contratos inteligentes sin intermediarios</li>
     <li>Acceso a rendimiento de calidad institucional a través de RWA tokenizados</li>
   </ul>
-  <p>El mercado de stablecoins reguladas supera actualmente los 150.000 millones de dólares en capitalización, con USDC de Circle como activo dominante gracias a su marco regulatorio bajo la supervisión de la FinCEN estadounidense.</p>
+  <p>El mercado de stablecoins supera actualmente los 300.000 millones de dólares en capitalización (mediados de 2026). N0Loss adopta USDC de Circle como activo de depósito: aunque no es el stablecoin de mayor capitalización global, es el principal stablecoin emitido y regulado en EE. UU., operando bajo el marco federal de la GENIUS Act (2025) y con reservas verificadas y reportadas públicamente.</p>
 </section>
 
 <!-- ══════════════════ SECCIÓN 2 ══════════════════ -->
@@ -117,13 +117,13 @@ convertToAssets(uint256 shares) → precio actual</code></div>
         <tr><th>Fase</th><th>Fuente de rendimiento</th><th>Activo subyacente</th><th>APR ref. (jul. 2026)</th><th>Riesgo</th></tr>
       </thead>
       <tbody>
-        <tr><td>Fase 1 (lanzamiento)</td><td>Ondo Finance — OUSG</td><td>T-Bills EE. UU. vía BlackRock BUIDL</td><td>≈ 3.4%–5%</td><td>Bajo</td></tr>
-        <tr><td>Fase madura</td><td>Múltiples emisores RWA</td><td>T-Bills / deuda soberana tokenizada</td><td>≈ 3.5%–5.5%</td><td>Bajo</td></tr>
+        <tr><td>Fase 1 (lanzamiento)</td><td>Ondo Finance — OUSG</td><td>T-Bills EE. UU., principalmente vía BlackRock BUIDL</td><td>≈ 3%–4.5% (neto de la comisión de gestión del 0.15% de OUSG)</td><td>Bajo</td></tr>
+        <tr><td>Fase madura</td><td>Múltiples emisores RWA</td><td>T-Bills / deuda soberana tokenizada</td><td>≈ 3%–5%</td><td>Bajo</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="caption">Tabla 2. Fuentes de rendimiento del protocolo N0Loss.</p>
-  <p>El acceso a OUSG requiere que la entidad operadora de N0Loss complete un proceso de KYC institucional como "Accredited Investor" / "Qualified Purchaser" ante Ondo Finance, con mínimos de suscripción de aproximadamente 100.000 USDC (modo no-instantáneo) o 5.000 USDC (modo instantáneo, sujeto a límites diarios), y liquidación de 1 a 2 días hábiles para redenciones no-instantáneas. Por esta razón, el YieldManager mantiene siempre un colchón de liquidez (USDC no desplegado a Ondo) para poder servir retiros del Vault sin depender de los tiempos de liquidación de Ondo — ver Sección 5.2.</p>
+  <p class="caption">Tabla 2. Fuentes de rendimiento del protocolo N0Loss. Los rangos de APR reflejan el rendimiento reciente de OUSG (7D/30D APY) y varían con la política monetaria de EE. UU.</p>
+  <p>OUSG es un fondo 3(c)(7) ofrecido bajo la Rule 506(c) del Securities Act de EE. UU.: su acceso requiere que la entidad operadora de N0Loss complete un proceso de KYC institucional y acredite la condición de "Qualified Purchaser" ante Ondo Finance. La suscripción y redención instantáneas (24/7/365, respaldadas por la emisión primaria de BUIDL) operan desde un mínimo de 5.000 USDC, sujetas a límites diarios; el modo no-instantáneo tiene un mínimo de aproximadamente 100.000 USDC y liquidación de 1 a 2 días hábiles. Aunque el canal instantáneo cubre la operativa habitual, sus límites diarios no garantizan capacidad ilimitada: por esta razón el YieldManager mantiene siempre un colchón de liquidez (USDC no desplegado a Ondo) para poder servir retiros del Vault sin depender de los canales de redención de Ondo — ver Sección 5.2.</p>
 
   <h2 class="subsection-title">2.4 Capa de tesorería</h2>
   <p>El contrato Treasury.sol recibe el rendimiento bruto generado por el YieldManager al cierre de cada período semanal y lo distribuye según los parámetros de gobernanza vigentes:</p>
@@ -135,7 +135,7 @@ LP_Incentive = Yield_bruto × γ      (γ = 0.15 por defecto)
 
 α + β + γ = 1.00</code></div>
   <p class="caption">Ecuación 1. Distribución del rendimiento bruto.</p>
-  <p>APR_efectivo_suavizado se calcula como media móvil de 4 semanas del APR real generado por el YieldManager, para amortiguar la volatilidad semana a semana antes de calcular el reparto. El destino γ (10%) es un LP Incentive Pool: financia el pago a Liquidity Providers, un grupo de aportantes de capital separado de los depositantes del Vault, cuyo capital refuerza el colchón de liquidez de YieldManager. El pago a cada LP es proporcional a su aportación al pool de LPs, calculado sobre el rendimiento total generado por todo el capital bajo gestión (tanto el de los depositantes del Vault como el de los propios LPs).</p>
+  <p>APR_efectivo_suavizado se calcula como media móvil de 4 semanas del APR real generado por el YieldManager, para amortiguar la volatilidad semana a semana antes de calcular el reparto. El destino γ (15%) es un LP Incentive Pool: financia el pago a Liquidity Providers, un grupo de aportantes de capital separado de los depositantes del Vault, cuyo capital refuerza el colchón de liquidez de YieldManager. El pago a cada LP es proporcional a su aportación al pool de LPs, calculado sobre el rendimiento total generado por todo el capital bajo gestión (tanto el de los depositantes del Vault como el de los propios LPs).</p>
 
   <h2 class="subsection-title">2.5 Motor de distribución</h2>
   <p>El DistributionEngine.sol determina qué usuarios reciben el Reward_Pool mediante una lotería ponderada donde la probabilidad de ganar es proporcional al Reputation Score:</p>
@@ -166,7 +166,7 @@ LP_Incentive = Yield_bruto × γ      (γ = 0.15 por defecto)
   </div>
 
   <h2 class="subsection-title">3.2 Fuentes de rendimiento</h2>
-  <p>En Fase 1, el YieldManager mantiene un colchón de liquidez (propuesta inicial: 30% del capital bajo gestión, a recalibrar con datos reales de patrones de retiro) y despliega manualmente el resto a Ondo Finance (OUSG), respaldado por T-Bills de EE. UU. a través del BlackRock USD Institutional Digital Liquidity Fund (BUIDL). En Fase madura (&gt;100M USDC TVL), el protocolo diversificará entre múltiples emisores de RWA.</p>
+  <p>En Fase 1, el YieldManager mantiene un colchón de liquidez (propuesta inicial: 30% del capital bajo gestión, a recalibrar con datos reales de patrones de retiro) y despliega manualmente el resto a Ondo Finance (OUSG), cuya cartera invierte principalmente en el BlackRock USD Institutional Digital Liquidity Fund (BUIDL), junto con otros fondos monetarios institucionales de T-Bills. En Fase madura (&gt;100M USDC TVL), el protocolo diversificará entre múltiples emisores de RWA.</p>
 
   <h2 class="subsection-title">3.3 Distribución del yield</h2>
   <p>Al cierre de cada ciclo semanal, el rendimiento se distribuye en tres destinos:</p>
@@ -177,24 +177,24 @@ LP_Incentive = Yield_bruto × γ      (γ = 0.15 por defecto)
   </ul>
 
   <h2 class="subsection-title">3.4 Ejemplo numérico detallado</h2>
-  <p>Ejemplo ilustrativo con TVL = 100.000 USDC y APR efectivo (media móvil 4 semanas, Ondo OUSG) del 4.5%:</p>
+  <p>Ejemplo ilustrativo con TVL = 100.000 USDC y APR efectivo (media móvil 4 semanas, Ondo OUSG) del 4.0%:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Concepto</th><th>Cálculo</th><th>Resultado</th></tr></thead>
       <tbody>
         <tr><td>TVL del protocolo</td><td>—</td><td>100.000 USDC</td></tr>
-        <tr><td>APR efectivo (media móvil 4 sem.)</td><td>Ondo OUSG</td><td>4.50%</td></tr>
-        <tr><td>Yield semanal bruto</td><td>100.000 × 4.5% × (7/365)</td><td>863.01 USDC</td></tr>
-        <tr><td>Reward Pool (70%)</td><td>863.01 × 0.70</td><td>604.11 USDC</td></tr>
-        <tr><td>Treasury (15%)</td><td>863.01 × 0.15</td><td>129.45 USDC</td></tr>
-        <tr><td>LP Incentive Pool (15%)</td><td>863.01 × 0.15</td><td>129.45 USDC</td></tr>
-        <tr><td>Premio al ganador (semana)</td><td>Único ganador (TVL &lt; 100M USDC)</td><td>604.11 USDC</td></tr>
+        <tr><td>APR efectivo (media móvil 4 sem.)</td><td>Ondo OUSG</td><td>4.00%</td></tr>
+        <tr><td>Yield semanal bruto</td><td>100.000 × 4.0% × (7/365)</td><td>767.12 USDC</td></tr>
+        <tr><td>Reward Pool (70%)</td><td>767.12 × 0.70</td><td>536.99 USDC</td></tr>
+        <tr><td>Treasury (15%)</td><td>767.12 × 0.15</td><td>115.07 USDC</td></tr>
+        <tr><td>LP Incentive Pool (15%)</td><td>767.12 × 0.15</td><td>115.07 USDC</td></tr>
+        <tr><td>Premio al ganador (semana)</td><td>Único ganador (TVL &lt; 100M USDC)</td><td>536.99 USDC</td></tr>
         <tr><td>Capital de depositantes</td><td>Protegido salvo evento excepcional</td><td>100.000 USDC</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="caption">Tabla 3. Ejemplo numérico con TVL = 100.000 USDC y APR = 4.5%.</p>
-  <p>Ana —con 100 USDC depositados— tiene probabilidad ≈ 0.1% de ganar (antes de aplicar el Reputation Score). Si gana, obtiene 604 USDC sobre 100 USDC de depósito. Si no gana, recupera sus 100 USDC íntegros.</p>
+  <p class="caption">Tabla 3. Ejemplo numérico con TVL = 100.000 USDC y APR = 4.0%.</p>
+  <p>Ana —con 100 USDC depositados— tendría una probabilidad ≈ 0.1% de ganar bajo el supuesto simplificado de que todos los participantes tienen un Reputation Score proporcional únicamente a su capital (es decir, misma antigüedad y lealtad). En la práctica, la Ecuación 2 pondera además la continuidad y la lealtad de cada usuario, de modo que la probabilidad real de Ana puede ser mayor o menor. Si gana, obtiene 537 USDC sobre 100 USDC de depósito. Si no gana, recupera sus 100 USDC íntegros.</p>
 </section>
 
 <!-- ══════════════════ SECCIÓN 4 ══════════════════ -->
@@ -203,7 +203,7 @@ LP_Incentive = Yield_bruto × γ      (γ = 0.15 por defecto)
   <p>El Reputation Score introduce una dimensión de mérito a la mecánica de sorteo. En lugar de una lotería puramente aleatoria ponderada solo por depósito, el sistema captura comportamientos que el protocolo quiere incentivar: fidelidad a largo plazo y volumen de capital relativo.</p>
 
   <h2 class="subsection-title">4.1 Estructura del Reputation Score</h2>
-  <p>El Reputation Score se compone de tres factores, cada uno normalizado a una escala comparable para que los pesos controlen su influencia relativa de forma estable, independientemente de cuántos participantes o ciclos lleve operando el protocolo:</p>
+  <p>El Reputation Score se compone de tres factores. Capital Score y Loyalty Score están normalizados (relativos al promedio de participantes y a la vida del protocolo, respectivamente), de modo que su escala es estable independientemente de cuántos participantes o ciclos lleve operando el protocolo. Time Score, en cambio, es deliberadamente no acotado: crece linealmente con la racha de participación:</p>
   <div class="equation"><code>CapitalScore_i = tickets_i / (tickets_totales / participantes_totales)
 TimeScore_i    = ciclos_consecutivos_i                    (sin tope máximo)
 LoyaltyScore_i = ciclos_totales_participados_i / ciclos_totales_del_protocolo
@@ -246,15 +246,15 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
         <tr><td>Governance attack</td><td>Control malicioso por actor mayoritario</td><td>Timelocks + multisig en fase inicial</td></tr>
         <tr><td>Concentración RWA</td><td>100% del TVL en único emisor (Ondo) en Fase 1</td><td>Transición obligatoria a diversificación RWA al alcanzar 100M USDC TVL</td></tr>
         <tr><td>Oráculo de precio centralizado (NAV de OUSG)</td><td>El valor de OUSG bajo gestión se actualiza manualmente por gobernanza, sin oráculo on-chain automático</td><td>Registro de timestamp de última actualización para detectar valores obsoletos; requiere multisig + monitoreo activo hasta integrar un oráculo verificado</td></tr>
-        <tr><td>Desfase de liquidez Vault↔Ondo</td><td>Las redenciones no-instantáneas de Ondo tardan 1-2 días hábiles, mientras que el Vault permite retiro instantáneo</td><td>Colchón de liquidez (USDC no desplegado) dimensionado y vigilado por gobernanza; rebalanceo manual en Fase 1</td></tr>
+        <tr><td>Desfase de liquidez Vault↔Ondo</td><td>La redención instantánea de Ondo está sujeta a límites diarios, y la no-instantánea tarda 1-2 días hábiles, mientras que el Vault permite retiro instantáneo</td><td>Colchón de liquidez (USDC no desplegado) dimensionado y vigilado por gobernanza; rebalanceo manual en Fase 1</td></tr>
       </tbody>
     </table>
   </div>
   <p class="caption">Tabla 5. Matriz de riesgos y mitigaciones del protocolo N0Loss.</p>
 
   <h2 class="subsection-title">5.2 Riesgos de contraparte</h2>
-  <p>El protocolo delega en Ondo Finance (OUSG), respaldado por BlackRock BUIDL, con activos custodiados y legalmente segregados del balance operativo de Ondo. En Fase 1 esto representa una concentración del 100% del TVL en un único proveedor. El protocolo se compromete a diversificar al alcanzar 100.000.000 USDC de TVL.</p>
-  <p>El acceso a OUSG requiere que la entidad operadora de N0Loss complete un proceso de onboarding institucional como "Accredited Investor" / "Qualified Purchaser" ante Ondo Finance — un requisito legal y de compliance, no técnico, que debe completarse antes de operar en mainnet con fondos reales. A la fecha de este documento, dicho proceso no se ha iniciado.</p>
+  <p>El protocolo delega en Ondo Finance (OUSG), cuya cartera invierte principalmente en BlackRock BUIDL junto con otros fondos monetarios institucionales, con activos custodiados y legalmente segregados del balance operativo de Ondo. En Fase 1 esto representa una concentración del 100% del TVL en un único proveedor. El protocolo se compromete a diversificar al alcanzar 100.000.000 USDC de TVL.</p>
+  <p>El acceso a OUSG requiere que la entidad operadora de N0Loss complete un proceso de onboarding institucional y acredite la condición de "Qualified Purchaser" ante Ondo Finance (OUSG es un fondo 3(c)(7) ofrecido bajo la Rule 506(c)) — un requisito legal y de compliance, no técnico, que debe completarse antes de operar en mainnet con fondos reales. A la fecha de este documento, dicho proceso no se ha iniciado.</p>
 
   <h2 class="subsection-title">5.3 Auditorías y transparencia</h2>
   <p>Los contratos core del protocolo (Vault.sol, DistributionEngine.sol, YieldManager.sol, Treasury.sol, Reputation.sol) han completado una auditoría de seguridad interna, con hallazgos categorizados por severidad y corregidos donde aplicaba código — incluyendo la corrección de un hallazgo crítico relacionado con el cálculo del precio de la share del Vault, y la implementación de un patrón de pago por reclamo (pull-payment) para los premios del sorteo, entre otras mejoras. La suite de tests del protocolo pasa en su totalidad.</p>
@@ -266,7 +266,7 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
 <!-- ══════════════════ SECCIÓN 6 ══════════════════ -->
 <section id="s6">
   <h1 class="section-title">6. Smart Contracts</h1>
-  <p>N0Loss está implementado en Solidity sobre la EVM, para despliegue en Polygon PoS. Los seis contratos core descritos a continuación están implementados y han pasado la auditoría de seguridad interna descrita en la Sección 5.3.</p>
+  <p>N0Loss está implementado en Solidity sobre la EVM, para despliegue en Polygon PoS. Los cinco contratos core (Vault, YieldManager, Treasury, DistributionEngine y Reputation) están implementados y han pasado la auditoría de seguridad interna descrita en la Sección 5.3; el sexto contrato, LPPool.sol, se encuentra en fase de diseño.</p>
 
   <h3 class="contract-title">Vault.sol — ERC-4626 Tokenized Vault</h3>
   <ul>
@@ -279,7 +279,7 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
   <ul>
     <li>Implementa la interfaz IYieldStrategy para extensibilidad hacia múltiples emisores RWA</li>
     <li>Rebalanceo manual (v1) y automático entre emisores RWA (fase madura)</li>
-    <li>Colchón de liquidez ajustable por gobernanza, para servir retiros del Vault sin depender de los tiempos de liquidación de Ondo</li>
+    <li>Colchón de liquidez ajustable por gobernanza, para servir retiros del Vault sin depender de los canales de redención de Ondo</li>
     <li>Acceso: solo Vault.sol puede llamar a deposit/withdraw de estrategias</li>
   </ul>
 
@@ -357,7 +357,7 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
     <li>[1] Tufano, P. (2008). "Saving whilst Gambling: An Empirical Analysis of UK Premium Bonds." American Economic Review, 98(2), 321–326.</li>
     <li>[2] Cole, S., Sampson, T., &amp; Zia, B. (2011). "Prices or Knowledge? What Drives Demand for Financial Services in Emerging Markets?" Journal of Finance, 66(6), 1933–1967.</li>
     <li>[3] PoolTogether Inc. (2021). "PoolTogether V4 Protocol Specification." github.com/pooltogether/v4-core.</li>
-    <li>[4] Circle Financial. (2024). "USD Coin (USDC): Technical Documentation and Reserves." circle.com/en/usdc.</li>
+    <li>[4] Circle Financial. (2026). "USD Coin (USDC): Technical Documentation and Reserves." circle.com/en/usdc.</li>
     <li>[5] Ethereum Foundation. (2022). "ERC-4626: Tokenized Vault Standard." eips.ethereum.org/EIPS/eip-4626.</li>
     <li>[6] Chainlink Labs. (2023). "Verifiable Random Function (VRF) v2.5 Documentation." docs.chain.link/vrf.</li>
     <li>[7] Ondo Finance. (2026). "OUSG — Ondo Short-Term US Government Treasuries Fund." ondo.finance/ousg.</li>
@@ -365,6 +365,8 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
     <li>[9] NS&amp;I. (2024). "Premium Bonds: Annual Report 2023–24." nsandi.com/premium-bonds.</li>
     <li>[10] OpenZeppelin. (2024). "Contracts v5.0: Security and Best Practices." docs.openzeppelin.com/contracts/5.x.</li>
     <li>[11] Polygon Labs. (2024). "Polygon PoS Documentation." docs.polygon.technology.</li>
+    <li>[12] U.S. Congress. (2025). "Guiding and Establishing National Innovation for U.S. Stablecoins Act (GENIUS Act)." Public Law 119.</li>
+    <li>[13] RWA.xyz. (2026). "Tokenized Treasuries Analytics — OUSG." app.rwa.xyz/assets/OUSG.</li>
   </ul>
 </section>
 
@@ -372,7 +374,7 @@ Score_i = 0.70 × CapitalScore_i + 0.20 × TimeScore_i + 0.10 × LoyaltyScore_i<
 
 <footer>
   <p>Este documento describe el diseño y estado actual del protocolo N0Loss. Las especificaciones técnicas, los parámetros económicos y la hoja de ruta están sujetos a cambios.</p>
-  <p><span class="brand">N0Loss Protocol</span> · Whitepaper v1.2 · Julio 2026</p>
+  <p><span class="brand">N0Loss Protocol</span> · Whitepaper v1.3 · Julio 2026</p>
 </footer>
 
 </body>
