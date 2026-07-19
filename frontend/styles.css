@@ -1241,6 +1241,29 @@ footer {
 .cookie-config p { font-size: 12.5px; margin-bottom: 12px; }
 
 /* =======================================================
+/* Estilos para agrupar los botones de acción en desktop */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Ajustes específicos para móviles */
+@media (max-width: 640px) {
+  .nav-actions {
+    gap: 8px; /* Reducimos la separación para que quepa todo */
+  }
+  
+  .nav .wp-nav-link {
+    font-size: 12px;
+    padding: 5px 10px !important; /* Un poco más compacto en móvil */
+  }
+
+  .nav .btn {
+    padding: 8px 14px;
+    font-size: 12px; /* Reducimos ligeramente el botón de la lista de espera */
+  }
+}
    RESPONSIVE
    ======================================================= */
 @media (max-width: 900px) {
