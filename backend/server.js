@@ -1,5 +1,4 @@
 // server.js — Backend N0Loss (Compatible con Express 5)
-// server.js — Backend N0Loss (Compatible con Express 5)
 'use strict';
 
 require('dotenv').config();
@@ -8,7 +7,7 @@ const express    = require('express');
 const cors       = require('cors');
 const helmet     = require('helmet');
 const rateLimit  = require('express-rate-limit');
-const { body, validationResult } = require('express-validator');
+const { body, query, validationResult } = require('express-validator');
 
 const db = require('./db');
 
@@ -17,31 +16,22 @@ const PORT = process.env.PORT || 3000;
 
 // ---------------------------------------------------------------------
 // TRUST PROXY
-// Railway (y la mayoría de PaaS) exponen la app detrás de un proxy
-// inverso. Sin esto, express-rate-limit lanza un error de validación
-// en cuanto detecta la cabecera X-Forwarded-For y responde 500 a TODO,
-// incluida /waitlist — es la causa más probable de que el registro
-// "no funcione" en producción aunque funcione en local.
 // ---------------------------------------------------------------------
 app.set('trust proxy', 1);
 
 // ---------------------------------------------------------------------
 // CORS
-// Lee los orígenes permitidos desde CORS_ORIGINS (separados por comas).
-// Además de la lista exacta, admite patrones con "*" (por ejemplo
-// "https://*.vercel.app") para no tener que añadir cada preview de
-// Vercel a mano.
 // ---------------------------------------------------------------------
 const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
-  .map(o => o.trim().replace(/\/+$/, '')) // sin espacios ni barra final
+  .map(o => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 function originMatches(origin, pattern) {
   if (pattern === origin) return true;
   if (pattern.includes('*')) {
     const escaped = pattern
-      .replace(/[.+?^${}()|[\]\\]/g, '\\$&') // escapa regex excepto *
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
       .replace(/\*/g, '.*');
     return new RegExp(`^${escaped}$`).test(origin);
   }
@@ -50,8 +40,8 @@ function originMatches(origin, pattern) {
 
 const corsOptions = {
   origin: (origin, callback) => {
-    if (!origin) return callback(null, true); // curl/Postman/health checks sin Origin
-    if (allowedOrigins.length === 0) return callback(null, true); // sin lista = no restringe
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.length === 0) return callback(null, true);
 
     const cleanOrigin = origin.replace(/\/+$/, '');
     const ok = allowedOrigins.some(pattern => originMatches(cleanOrigin, pattern));
@@ -69,10 +59,7 @@ const corsOptions = {
 
 app.use(helmet());
 app.use(cors(corsOptions));
-
-// CONFIGURACIÓN DE CORS PRE-FLIGHT COMPATIBLE CON EXPRESS 5
 app.options('/*splat', cors(corsOptions));
-
 app.use(express.json({ limit: '10kb' }));
 
 const waitlistLimiter = rateLimit({
@@ -89,6 +76,15 @@ const investorsLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo en 15 minutos.' },
+});
+
+// Comprobaciones de lista (reg paso 1): más permisivo que el alta.
+const checkLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Demasiadas comprobaciones. Inténtalo más tarde.' },
 });
 
 const globalLimiter = rateLimit({
@@ -116,6 +112,35 @@ app.get('/waitlist/count', async (_req, res) => {
   }
 });
 
+// ---------------------------------------------------------------------
+// COMPROBACIÓN DE LISTA BLANCA (registro, reg paso 1)
+// Normaliza el email IGUAL que el alta (normalizeEmail) para que casen
+// mayúsculas y, en Gmail, los puntos y el "+alias".
+// ---------------------------------------------------------------------
+const checkValidation = [
+  query('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+];
+
+app.get('/waitlist/check', checkLimiter, checkValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, allowed: false, message: errors.array()[0].msg });
+  }
+
+  const email = req.query.email; // ya normalizado por el sanitizer
+
+  try {
+    const { rows } = await db.query(
+      'SELECT 1 FROM waitlist WHERE email = $1 LIMIT 1',
+      [email]
+    );
+    return res.json({ ok: true, allowed: rows.length > 0 });
+  } catch (err) {
+    console.error('[GET /waitlist/check]', err.message);
+    return res.status(500).json({ ok: false, allowed: false, message: 'Error interno del servidor' });
+  }
+});
+
 const waitlistValidation = [
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
   body('country').trim().notEmpty().isLength({ max: 100 }).withMessage('País requerido'),
@@ -123,10 +148,6 @@ const waitlistValidation = [
   body('source').optional().trim().isLength({ max: 100 }),
 ];
 
-// Extrae una única IP válida (IPv4/IPv6) para la columna INET.
-// req.ip ya viene resuelta correctamente gracias a "trust proxy",
-// pero por si acaso llega una cabecera con varias IPs separadas por
-// comas (proxies encadenados), nos quedamos solo con la primera.
 function getClientIp(req) {
   const raw = req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0];
   const ip = (raw || '').trim();
@@ -178,10 +199,51 @@ app.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------
+// VINCULAR WALLET A LA BETA (puerta REAL en servidor)
+// El frontend llama aquí tras crear la smart account. Aquí la regla
+// "el correo debe estar en la lista" se aplica de verdad; el check de
+// reg1 es solo UX y se puede saltar desde la consola.
+// ---------------------------------------------------------------------
+const linkValidation = [
+  body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+  body('smartAccount').trim().matches(/^0x[a-fA-F0-9]{40}$/).withMessage('Dirección de smart account inválida'),
+  body('owner').optional({ nullable: true }).trim().matches(/^0x[a-fA-F0-9]{40}$/).withMessage('Dirección de owner inválida'),
+];
+
+app.post('/beta/link-wallet', waitlistLimiter, linkValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, message: errors.array()[0].msg });
+  }
+
+  const { email, smartAccount, owner } = req.body;
+
+  try {
+    const { rows: wl } = await db.query(
+      'SELECT 1 FROM waitlist WHERE email = $1 LIMIT 1',
+      [email]
+    );
+    if (wl.length === 0) {
+      return res.status(403).json({ ok: false, message: 'Correo no autorizado para la beta.' });
+    }
+
+    const { rows } = await db.query(
+      `INSERT INTO beta_accounts (email, smart_account, owner)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (smart_account) DO NOTHING
+       RETURNING id`,
+      [email, smartAccount.toLowerCase(), owner ? owner.toLowerCase() : null]
+    );
+
+    return res.status(201).json({ ok: true, linked: rows.length > 0 });
+  } catch (err) {
+    console.error('[POST /beta/link-wallet]', err.message);
+    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
+
+// ---------------------------------------------------------------------
 // INVERSORES / PROVEEDORES DE LIQUIDEZ / PATROCINADORES
-// Tabla separada de "waitlist" (misma base de datos, categoría distinta).
-// Ver formulario #collab-form en el frontend: sigue abriendo el mailto
-// como hasta ahora, y en paralelo guarda una copia aquí.
 // ---------------------------------------------------------------------
 const investorsValidation = [
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
@@ -224,14 +286,12 @@ app.post('/investors', investorsLimiter, investorsValidation, async (req, res) =
   }
 });
 
-// --- MANEJO DE RUTAS NO ENCONTRADAS (404) COMPATIBLE CON EXPRESS 5 ---
+// --- 404 (Express 5) ---
 app.use('/*splat', (_req, res) => {
   res.status(404).json({ ok: false, message: 'Ruta no encontrada' });
 });
 
 // --- CONTROLADOR GLOBAL DE ERRORES ---
-// Incluye los errores de CORS (Error lanzado en corsOptions.origin),
-// que si no se capturan aquí también acaban como 500 genéricos.
 app.use((err, _req, res, _next) => {
   if (err && /^CORS:/.test(err.message)) {
     return res.status(403).json({ ok: false, message: 'Origen no permitido' });
