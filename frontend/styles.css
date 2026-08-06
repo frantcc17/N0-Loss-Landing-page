@@ -1,3 +1,6 @@
+/* Space Grotesk debe importarse ANTES de cualquier otra regla (incluido :root) */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap');
+
 :root {
   /* ---- color ---- */
   --bg:        #F7F6F1;
@@ -1303,3 +1306,52 @@ footer {
   .nav .wp-nav-link { font-size: 12px; padding: 5px 10px !important; }
   .nav .btn { padding: 8px 14px; font-size: 12px; }
 }
+
+/* =======================================================
+   LOGO N0LOSS — componente reutilizable
+   Uso oscuro (por defecto):  <div class="noloss-logo"> … </div>
+   Uso claro:                 <div class="noloss-logo light"> … </div>
+   ======================================================= */
+.noloss-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: #0d1210;
+  padding: 56px 48px;
+  border-radius: 8px;
+}
+.noloss-logo .badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.noloss-logo .badge span {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.14em;
+  color: #f4f2ee;
+}
+.noloss-logo .wordmark {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 96px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #f4f2ee;
+}
+.noloss-logo .tagline {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: #8fa39a;
+}
+.noloss-logo .accent { color: #3ddc84; stroke: #3ddc84; }
+
+/* Variante clara */
+.noloss-logo.light { background: #f4f2ee; }
+.noloss-logo.light .badge span,
+.noloss-logo.light .wordmark { color: #0d1210; }
+.noloss-logo.light .tagline { color: #5c6a63; }
+.noloss-logo.light .accent { color: #1f9d5c; stroke: #1f9d5c; }
