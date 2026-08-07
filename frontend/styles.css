@@ -1354,7 +1354,13 @@ footer {
 .noloss-logo.light .badge span,
 .noloss-logo.light .wordmark { color: #0d1210; }
 .noloss-logo.light .tagline { color: #5c6a63; }
-.noloss-logo.light .accent { color: #1f9d5c; stroke: #/* MARCA N0LOSS EN LOGOS EXISTENTES (Opción A) */
+.noloss-logo.light .accent { color: #1f9d5c; stroke: #1f9d5c; }
+
+/* =======================================================
+   MARCA N0LOSS EN LOGOS EXISTENTES (Opción A)
+   Aplica la tipografía de marca (Space Grotesk) a los
+   logos que ya existen: nav, footer y wordmark del hero.
+   ======================================================= */
 .logo span,
 .footer-logo span,
 .hi-wordmark {
@@ -1363,7 +1369,6 @@ footer {
   letter-spacing: -0.02em;
 }
 
+/* El "0" en verde de marca (nav y footer ya usan .n0) */
 .logo .n0,
 .footer-logo .n0 { color: var(--green); }
-
-
