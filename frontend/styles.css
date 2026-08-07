@@ -1354,4 +1354,16 @@ footer {
 .noloss-logo.light .badge span,
 .noloss-logo.light .wordmark { color: #0d1210; }
 .noloss-logo.light .tagline { color: #5c6a63; }
-.noloss-logo.light .accent { color: #1f9d5c; stroke: #1f9d5c; }
+.noloss-logo.light .accent { color: #1f9d5c; stroke: #/* MARCA N0LOSS EN LOGOS EXISTENTES (Opción A) */
+.logo span,
+.footer-logo span,
+.hi-wordmark {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.logo .n0,
+.footer-logo .n0 { color: var(--green); }
+
+
