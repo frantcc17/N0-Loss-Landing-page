@@ -79,7 +79,7 @@
 
         <p class="hi-tagline">ahorro · premios · liquidez</p>
 
-        <p class="hi-copy">Aporta tus fondos, participa en sorteos de premios cada semana y retira cuando quieras. Tu dinero se invierte en activos seguros de bajo riesgo para generar los premios, sin tocar tu capital.</p>
+        <p class="hi-copy">Aporta tus fondos, participa en sorteos de premios cada semana y retira cuando quieras. Tu dinero se invierte en deuda pública tokenizada y otros activos regulados de bajo riesgo sobre la red Stellar para generar los premios, sin tocar tu capital.</p>
 
         <div class="hero-ctas hi-ctas">
           <button class="btn btn-lg" data-scroll="#waitlist">Únete a la lista de espera</button>
@@ -92,7 +92,7 @@
     </section>
 
     <div class="stats" aria-label="Resumen de métricas">
-      <div class="stat"><div class="stat-val">Renta fija</div><div class="stat-label">Estrategia del fondo subyacente</div></div>
+      <div class="stat"><div class="stat-val">RWA regulado</div><div class="stat-label">Deuda pública tokenizada sobre Stellar</div></div>
       <div class="stat"><div class="stat-val">Cada viernes</div><div class="stat-label">Distribución de premios</div></div>
     </div>
 
@@ -191,12 +191,12 @@
         </div>
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><div class="snum">02</div><span class="acc-title">Genera rendimiento</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">El conjunto de fondos se invierte en activos de renta fija de bajo riesgo (letras, deuda a corto plazo, fondos monetarios), buscando un rendimiento estable y superior al de una cuenta bancaria normal.</div>
+          <div class="acc-body">El conjunto de fondos se invierte en activos de renta fija de bajo riesgo tokenizados sobre Stellar (RWA) —fondos monetarios y deuda pública a corto plazo de emisores regulados como Franklin Templeton (BENJI), Spiko (fondo UCITS supervisado por la AMF), Ondo (USDY) o Etherfuse (CETES)—, buscando un rendimiento estable y superior al de una cuenta bancaria normal.</div>
         </div>
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><div class="snum">03</div><span class="acc-title">Se reparten los premios</span><span class="acc-arrow">+</span></button>
           <div class="acc-body">
-            El rendimiento generado se reparte cada semana: <strong class="highlight">70%</strong> va al fondo de premios de los viernes, <strong>15%</strong> a quienes aportan liquidez a la plataforma y <strong>15%</strong> se queda como reserva y para cubrir los costes de operar.
+            El rendimiento generado se reparte cada semana: <strong class="highlight">70%</strong> al fondo de premios, <strong>15%</strong> a quienes aportan liquidez a la plataforma y <strong>15%</strong> como reserva y costes de operar. Dentro del fondo de premios, un <strong>20% se reparte entre todos los participantes de forma proporcional a los tickets que tengan</strong> (un rendimiento base que recibes siempre, aunque no te toque el sorteo), y el <strong>80% restante</strong> se destina al sorteo: una parte se juega cada viernes y otra se acumula en un <strong>bote mayor</strong> de entrega periódica. El ganador se elige con un número aleatorio generado y verificable en la propia red (Stellar/Soroban).
             <div class="modal-note">
               <button class="see-math" type="button" data-modal-target="modal-example">
                 Ver cómo se reparte el rendimiento
@@ -366,9 +366,9 @@
               </div>
 
               <div class="calc-result-main">
-                <span class="cr-label">Premio semanal estimado</span>
+                <span class="cr-label">Premio semanal sorteado (80% del fondo)</span>
                 <span class="cr-value" id="calc-prize-weekly">$0</span>
-                <span class="cr-sub cr-sub-annual">≈ <span id="calc-prize-annual-sub">$0</span> al año en total repartido</span>
+                <span class="cr-sub cr-sub-annual">≈ <span id="calc-prize-annual-sub">$0</span> al año sorteado en total</span>
               </div>
 
               <div class="calc-result-grid">
@@ -383,9 +383,34 @@
               </div>
             </div>
 
+            <!-- Resultado 3: Rendimiento base garantizado -->
+            <div class="result-block">
+              <div class="result-block-head">
+                <span class="result-block-num">3</span>
+                <span class="result-block-title">Rendimiento base garantizado</span>
+              </div>
+
+              <div class="calc-result-main">
+                <span class="cr-label">Base semanal (proporcional a tus tickets)</span>
+                <span class="cr-value" id="calc-base-weekly">$0</span>
+                <span class="cr-sub">≈ <span id="calc-base-annual">$0</span> al año garantizado</span>
+              </div>
+
+              <div class="calc-result-grid">
+                <div class="cr-cell">
+                  <span class="cr-cell-label">% del fondo de premios como base</span>
+                  <span class="cr-cell-value">20%</span>
+                </div>
+                <div class="cr-cell">
+                  <span class="cr-cell-label">Tu cuota (tickets / total)</span>
+                  <span class="cr-cell-value" id="calc-base-share">—</span>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
-        <p class="calc-disclaimer">Estimación ilustrativa. El premio se reparte semanalmente y se calcula como el 70% del rendimiento anual dividido entre 52 semanas. La probabilidad y el premio son dos cálculos independientes que no deben sumarse ni mezclarse entre sí. No es una garantía de resultados, rentabilidad ni asesoramiento financiero.<br><em>Todos los importes se expresan en dólares estadounidenses (USD) a modo ilustrativo.</em></p>
+        <p class="calc-disclaimer">Estimación ilustrativa. El fondo de premios equivale al 70% del rendimiento anual. De ese fondo, un 20% se reparte como <strong>rendimiento base</strong> proporcional a los tickets de cada participante (lo recibes siempre) y el 80% se sortea semanalmente (parte del cual puede acumularse en un bote mayor). La probabilidad, el premio sorteado y el rendimiento base son cálculos independientes que no deben mezclarse entre sí. No es una garantía de resultados, rentabilidad ni asesoramiento financiero.<br><em>Los importes se expresan en dólares (USD) a modo ilustrativo; el producto contempla también pools en euros (EURC).</em></p>
       </div>
     </section>
 
@@ -406,7 +431,7 @@
         </div>
         <div class="scard-inline">
           <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
-          <div class="scard-content"><h4>Renta fija de corto plazo</h4><p>Tu dinero se apoya en instrumentos de tesorería y activos financieros estables, gestionados por firmas de solvencia contrastada (Ondo Finance OUSG).</p></div>
+          <div class="scard-content"><h4>Renta fija de corto plazo</h4><p>Tu dinero se apoya en deuda pública y fondos monetarios tokenizados, emitidos por gestores regulados: Franklin Templeton (BENJI), Spiko (UCITS supervisado por la AMF), Ondo (USDY) y Etherfuse (CETES).</p></div>
         </div>
         <div class="scard-inline">
           <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
@@ -420,12 +445,24 @@
           <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/></svg></div>
           <div class="scard-content"><h4>Registros verificables</h4><p>Cada movimiento y balance podrá consultarse de forma pública y permanente.</p></div>
         </div>
+        <div class="scard-inline">
+          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+          <div class="scard-content"><h4>Construido en Stellar</h4><p>Los activos regulados en Stellar incorporan controles de cumplimiento a nivel de protocolo (autorización de cuentas y recuperación ante incidencias), sin código intermedio a medida.</p></div>
+        </div>
+        <div class="scard-inline">
+          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
+          <div class="scard-content"><h4>Precios verificables</h4><p>La valoración de los activos se apoya en un oráculo independiente y auditado (RedStone), evitando precios manipulables de mercados poco líquidos.</p></div>
+        </div>
+        <div class="scard-inline">
+          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.4 7.2H22l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg></div>
+          <div class="scard-content"><h4>Sorteo verificable</h4><p>El número ganador se genera on-chain con aleatoriedad comprobable por cualquiera, de modo que el sorteo no puede predecirse ni manipularse.</p></div>
+        </div>
       </div>
 
       <div class="pending-block">
         <div class="pending-tag">Pendiente de publicar</div>
         <h4>Entidad y marco regulatorio</h4>
-        <p>N0Loss está en fase de constitución legal en España. Nuestra intención es solicitar acceso al sandbox regulatorio (Ley 7/2020) — a día de hoy <strong>aún no hemos sido admitidos ni formamos parte de él</strong>. En Latinoamérica estamos en una fase aún más temprana: identificando qué licencias necesitamos país por país, sin marco de sandbox equivalente. Antes de aceptar depósitos reales en cualquier país, publicaremos aquí la entidad emisora, su domicilio social, el número de registro y la licencia bajo la que operamos. Apuntarte a la lista de espera no implica ninguna apertura de operativa ni compromiso de fecha de lanzamiento.</p>
+        <p>N0Loss está en fase de constitución legal en España y ha preparado su solicitud de inscripción en el sandbox regulatorio (Ley 7/2020) — a día de hoy <strong>aún no hemos sido admitidos ni formamos parte de él</strong>. La infraestructura se construye sobre la red pública Stellar, cuyos activos regulados incorporan controles de cumplimiento a nivel de protocolo. En Latinoamérica estamos en una fase aún más temprana: identificando qué licencias necesitamos país por país, sin marco de sandbox equivalente. Antes de aceptar depósitos reales en cualquier país, publicaremos aquí la entidad emisora, su domicilio social, el número de registro y la licencia bajo la que operamos. Apuntarte a la lista de espera no implica ninguna apertura de operativa ni compromiso de fecha de lanzamiento.</p>
       </div>
 
       <div class="audit-pill">Informe de auditoría técnica integral estimado: último trimestre de 2026</div>
@@ -453,7 +490,7 @@
               </a>
             </h3>
             <p class="role-text">Founder &amp; Lead Financial Incentives Analyst & Smart Contracts</p>
-            <p class="t-desc">Desarrollador y economista. Diseña la arquitectura y modelado econométrico de incentivos de rendimiento y reservas de contingencia, asegurando un sistema financiero sostenible, equilibrado y matemáticamente viable a largo plazo.</p>
+            <p class="t-desc">Desarrollador y economista. Diseña la arquitectura de contratos sobre Stellar (Soroban) y el modelado econométrico de incentivos de rendimiento y reservas de contingencia, asegurando un sistema financiero sostenible, equilibrado y matemáticamente viable a largo plazo.</p>
           </div>
         </div>
         <div class="team-compact-item">
@@ -543,12 +580,15 @@
       </div>
       <div class="faq">
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se garantiza la seguridad de mi dinero?</span><span class="plus">+</span></button><div class="faq-a">Tu capital inicial se mantendrá completamente separado y se destinará solo a activos monetarios y tesorería de bajo riesgo. El principal permanece intacto: solo los intereses generados se usan para los premios.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde proceden los premios semanales?</span><span class="plus">+</span></button><div class="faq-a">Del rendimiento acumulado de los fondos globales. Las aportaciones colectivas generan un rendimiento mediante renta fija institucional, y ese rendimiento se reparte públicamente todos los viernes.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde proceden los premios semanales?</span><span class="plus">+</span></button><div class="faq-a">Del rendimiento de las aportaciones colectivas, invertidas en renta fija tokenizada de bajo riesgo (RWA) de emisores regulados sobre Stellar —como los fondos monetarios de Franklin Templeton (BENJI) o Spiko, o la deuda pública de Etherfuse—. Ese rendimiento se reparte públicamente: una parte cada viernes y otra en un bote acumulado que se entrega periódicamente.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo se realizan las asignaciones de premios?</span><span class="plus">+</span></button><div class="faq-a">Los sorteos se celebran mediante procesos digitales transparentes todos los viernes de cada semana.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo estará disponible la auditoría técnica?</span><span class="plus">+</span></button><div class="faq-a">La auditoría completa de seguridad informática y del código está prevista para el último trimestre (Q4) de 2026.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Bajo qué directrices regulatorias opera?</span><span class="plus">+</span></button><div class="faq-a">Hoy no operamos bajo ninguna autorización regulatoria concedida. Nuestra intención es solicitar acceso al sandbox regulatorio español (Ley 7/2020); en Latinoamérica estamos identificando las licencias necesarias país por país. Publicaremos la entidad emisora, el número de registro y el marco de licencia antes de aceptar depósitos reales en cada país.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Tributan los premios que recibo?</span><span class="plus">+</span></button><div class="faq-a">El tratamiento fiscal depende de tu país y situación personal, y puede variar. No damos asesoramiento fiscal: consulta con un asesor antes de participar. Publicaremos una guía fiscal orientativa antes del lanzamiento.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿En qué se diferencia de otros modelos de ahorro con sorteo?</span><span class="plus">+</span></button><div class="faq-a">El "ahorro sin pérdida" no es un concepto nuevo: existen antecedentes como los Premium Bonds británicos o protocolos como PoolTogether. N0Loss adapta esa misma idea —el capital se preserva y solo el rendimiento se reparte como premios— a un producto pensado para el inversor retail en España y Latinoamérica.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Por qué construir sobre Stellar?</span><span class="plus">+</span></button><div class="faq-a">Stellar es una de las principales redes para activos del mundo real (RWA) tokenizados, con comisiones muy bajas, liquidación en segundos y activos regulados que ya operan sobre ella (fondos monetarios de Franklin Templeton, Spiko, deuda pública de Etherfuse). Además, sus activos regulados incorporan controles de cumplimiento a nivel de protocolo, lo que nos permite apoyarnos en instrumentos ya supervisados en lugar de asumir esa carga con código propio.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se garantiza que el sorteo es justo?</span><span class="plus">+</span></button><div class="faq-a">El número ganador se genera directamente en la red (Stellar/Soroban) mediante aleatoriedad verificable on-chain, con una prueba que cualquiera puede comprobar. Ni el equipo ni ningún participante pueden predecir ni manipular el resultado. El algoritmo definitivo se publicará junto con la auditoría técnica.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Recibo algo aunque no me toque el sorteo?</span><span class="plus">+</span></button><div class="faq-a">Sí. Del fondo de premios (el 70% del rendimiento), un 20% se reparte entre todos los participantes de forma proporcional a los tickets que tengas: es un rendimiento base que recibes siempre, ganes o no el sorteo. El 80% restante alimenta el sorteo semanal y el bote acumulado. Y, en cualquier caso, tu capital inicial permanece intacto.</div></div>
       </div>
     </section>
   </main>
@@ -621,17 +661,27 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-example-title">Modelo de reparto del rendimiento generado</h3>
-      <p>Sea cual sea la rentabilidad que obtenga el fondo subyacente en cada periodo, el reparto se aplica siempre en la misma proporción sobre ese rendimiento, nunca sobre tu capital aportado.</p>
+      <p>Sea cual sea la rentabilidad que obtenga el activo subyacente en cada periodo, el reparto se aplica siempre en la misma proporción sobre ese rendimiento, nunca sobre tu capital aportado.</p>
       <table class="mtable">
         <thead><tr><th>Destino</th><th>% del rendimiento generado</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Fondo de premios (distribución viernes)</td><td class="hl">70%</td></tr>
+          <tr><td class="hl">Fondo de premios</td><td class="hl">70%</td></tr>
           <tr><td>Aportantes de liquidez operativa</td><td>15%</td></tr>
           <tr><td>Tesorería de salvaguarda y costes operativos</td><td>15%</td></tr>
         </tbody>
       </table>
+      <p>Ese <strong>70%</strong> destinado a premios se divide, a su vez, en una parte que recibes siempre y otra que se sortea:</p>
+      <table class="mtable">
+        <thead><tr><th>Fondo de premios (70% del rendimiento)</th><th>Asignación</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">Rendimiento base (proporcional a tus tickets)</td><td class="hl">20%</td></tr>
+          <tr><td>Sorteo semanal (cada viernes)</td><td>80% · mayoritario</td></tr>
+          <tr><td>Bote acumulado (premio mayor periódico)</td><td>80% · resto</td></tr>
+        </tbody>
+      </table>
+      <p>El <strong>rendimiento base</strong> se reparte entre todos los participantes en proporción a los tickets que tengan: lo recibes aunque no ganes el sorteo. El <strong>80% restante</strong> alimenta el sorteo semanal y el bote acumulado.</p>
       <div class="modal-footnote">
-        <p>Instrumento monetario de asignación: activos líquidos y de renta fija emitidos por vehículos financieros regulados. Los importes concretos de premio dependen del rendimiento efectivamente generado cada semana, que no está garantizado.</p>
+        <p>Activo subyacente: instrumentos líquidos y de renta fija tokenizados (RWA) emitidos por vehículos regulados —p. ej. fondos monetarios y deuda pública a corto plazo— sobre la red Stellar. El ganador del sorteo se determina mediante un número aleatorio generado y verificable on-chain. Los importes dependen del rendimiento efectivamente generado, que no está garantizado. Las proporciones exactas se publicarán junto con la auditoría técnica.</p>
       </div>
     </div>
   </div>
@@ -764,5 +814,64 @@
   </div>
 
   <script src="script.js"></script>
+  <!-- ===== Complemento: rendimiento base (20%) + ajuste del sorteo (80%) =====
+       Se ejecuta DESPUÉS de script.js y recalcula, a partir de los mismos
+       parámetros, el rendimiento base proporcional a los tickets y el premio
+       efectivamente sorteado (80% del fondo de premios). No modifica el
+       cálculo de probabilidad. Si integras esta lógica en script.js, puedes
+       eliminar este bloque. -->
+  <script>
+  (function () {
+    var SHARE_PRIZE = 0.70;   // % del rendimiento al fondo de premios
+    var BASE_PART   = 0.20;   // % del fondo de premios repartido como base
+    var RAFFLE_PART = 0.80;   // % del fondo de premios que se sortea
+
+    var elUser  = document.getElementById('calc-user-tickets');
+    var elTotal = document.getElementById('calc-total-tickets');
+    var elInt   = document.getElementById('calc-interest');
+    if (!elUser || !elTotal || !elInt) return;
+
+    function money(x) {
+      if (!isFinite(x) || x <= 0) return '$0';
+      if (x >= 100) return '$' + Math.round(x).toLocaleString('es-ES');
+      return '$' + x.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function setTxt(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+
+    function recompute() {
+      var userT  = parseFloat(elUser.value)  || 0;
+      var totalT = parseFloat(elTotal.value) || 0;
+      var i      = (parseFloat(elInt.value)  || 0) / 100;
+      if (totalT <= 0) return;
+
+      var share       = Math.min(userT / totalT, 1);
+      var tvl         = totalT * 10;
+      var yieldAnnual = tvl * i;
+      var prizeFund   = yieldAnnual * SHARE_PRIZE;
+
+      var raffleAnnual = prizeFund * RAFFLE_PART;
+      var raffleWeekly = raffleAnnual / 52;
+
+      var baseAnnualUser = prizeFund * BASE_PART * share;
+      var baseWeeklyUser = baseAnnualUser / 52;
+
+      // Ajuste del premio sorteado (80% del fondo)
+      setTxt('calc-prize-weekly', money(raffleWeekly));
+      setTxt('calc-prize-annual-sub', money(raffleAnnual));
+
+      // Rendimiento base garantizado
+      setTxt('calc-base-weekly', money(baseWeeklyUser));
+      setTxt('calc-base-annual', money(baseAnnualUser));
+      setTxt('calc-base-share', (share * 100).toLocaleString('es-ES', { maximumFractionDigits: 3 }) + '%');
+    }
+
+    ['input', 'change'].forEach(function (ev) {
+      [elUser, elTotal, elInt].forEach(function (el) { el.addEventListener(ev, recompute); });
+    });
+    // Recalcular tras la inicialización de script.js
+    window.addEventListener('load', recompute);
+    recompute();
+  })();
+  </script>
 </body>
 </html>
