@@ -18,6 +18,10 @@
   .wp-btn:hover{border-color:var(--green-line);color:var(--green-deep);}
   .wp-btn-primary{background:var(--green-deep);color:#fff;border-color:var(--green-deep);}
   .wp-btn-primary:hover{color:#fff;opacity:.92;}
+  @media (max-width:600px){.wp-topbar{padding:12px 16px;}}
+</style>
+</head>
+<body>
 
 <!-- ══════════════════ BARRA SUPERIOR ══════════════════ -->
 <div class="wp-topbar">
@@ -27,27 +31,6 @@
     <a class="wp-btn wp-btn-primary" href="#s1">Empezar a leer ↓</a>
   </div>
 </div>
-
-<!-- ══════════════════ ESPACIO PARA VÍDEO DE YOUTUBE ══════════════════
-     Para insertar tu vídeo: sustituye el bloque <div class="wp-video-placeholder">…</div>
-     de abajo por un iframe, dejando el <div class="wp-video-wrap"> como contenedor:
-
-     <div class="wp-video-wrap">
-       <iframe src="https://www.youtube.com/embed/TU_ID_DE_VIDEO"
-               title="N0Loss — Presentación" allowfullscreen loading="lazy"
-               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-     </div>
-============================================================================ -->
-<section class="wp-video-section" aria-label="Vídeo de presentación">
-  <div class="wp-video-wrap">
-    <div class="wp-video-placeholder" role="img" aria-label="Espacio reservado para el vídeo">
-      <span class="vp-play">▶</span>
-      <strong>Espacio reservado para el vídeo de presentación</strong>
-      <span>Pega aquí el enlace de tu vídeo de YouTube (instrucciones en el comentario del código, justo encima de este bloque).</span>
-    </div>
-  </div>
-  <p class="wp-video-caption">Vídeo de presentación de N0Loss (opcional).</p>
-</section>
 
 <!-- ══════════════════ PORTADA ══════════════════ -->
 <header class="cover">
