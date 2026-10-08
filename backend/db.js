@@ -1,15 +1,18 @@
 // db.js — Pool de conexiones PostgreSQL
+// En producción la base de datos es Neon (Vercel Marketplace), que inyecta
+// DATABASE_URL apuntando a su pooler. Al correr como función serverless
+// mantenemos el pool pequeño y no matamos el proceso si falla la conexión:
+// cada petición devolverá 500 y el error quedará en los logs de Vercel.
 const { Pool } = require('pg');
 
 const pool = new Pool(
   process.env.DATABASE_URL
     ? {
         connectionString: process.env.DATABASE_URL,
-        // Railway Postgres (y la mayoría de proveedores gestionados)
-        // requieren SSL. Lo activamos siempre que haya DATABASE_URL,
-        // no solo en NODE_ENV=production, para que también funcione
-        // si despliegas con NODE_ENV sin definir.
+        // Neon (y la mayoría de proveedores gestionados) requieren SSL.
         ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
+        max: 5,
+        idleTimeoutMillis: 10_000,
       }
     : {
         host:     process.env.DB_HOST     || 'localhost',
@@ -23,15 +26,5 @@ const pool = new Pool(
 pool.on('error', (err) => {
   console.error('[DB] Error inesperado en el pool:', err.message);
 });
-
-pool.connect()
-  .then(client => {
-    console.log('[DB] Conectado a PostgreSQL correctamente');
-    client.release();
-  })
-  .catch(err => {
-    console.error('[DB] Error al conectar con PostgreSQL:', err.message);
-    process.exit(1);
-  });
 
 module.exports = pool;

@@ -1,4 +1,8 @@
-const API_BASE = 'https://n0-loss-landing-page-production.up.railway.app';
+// La API vive en el mismo despliegue de Vercel (/api). En local (Live Server)
+// apunta al backend arrancado con `npm run dev`.
+const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'http://localhost:3000/api'
+  : '/api';
 
 const state = {
   waitlistCount: 0,
