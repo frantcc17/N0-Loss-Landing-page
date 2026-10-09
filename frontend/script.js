@@ -339,11 +339,10 @@ const CFG = {
   loyaltyWeeks: 52,
   // Estructura de premios semanal (ver prizeStructure)
   prizes: {
-    initialCount: 10,     // 1 premio grande + 9 pequeños
-    mainShare: 0.50,      // parte del presupuesto para el grande mientras no llega al tope
-    prizeCap: 10000,      // importe máximo de cada premio (€)
-    minSmall: 10,         // importe mínimo de un premio pequeño (€)
-    step: 5,              // premios nuevos que se añaden cada vez que todos llegan al tope
+    mainShare: 0.40,      // parte del presupuesto para el premio principal
+    prizeCap: 10000,      // importe máximo de cualquier premio (€)
+    perSavers: 100,       // 1 premio más por cada N ahorradores que participan
+    minPrize: 10,         // importe mínimo de cada uno de los demás premios (€)
   },
 };
 
@@ -351,54 +350,40 @@ const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
 
 // Reparte el presupuesto semanal de premios. Devuelve los importes, de mayor a menor.
-// 1) 1 grande + 9 pequeños: el grande se lleva mainShare, los pequeños el resto
-//    (cada uno de al menos minSmall; si no llega, hay menos pequeños).
-// 2) El grande se queda en prizeCap; lo que sobra sube los 9 pequeños hasta prizeCap.
-// 3) Con los 10 en prizeCap, se añaden `step` premios nuevos que suben hasta prizeCap,
-//    y así sucesivamente.
-function prizeStructure(budget) {
+// - Premio principal: mainShare del presupuesto, con máximo prizeCap.
+// - Demás premios: 1 por cada perSavers participantes, a partes iguales con el resto
+//   (cada uno de al menos minPrize; si no llega, hay menos premios). Lo que no se
+//   reparte se queda en la bolsa.
+function prizeStructure(budget, participants) {
   const P = CFG.prizes;
-  const nSmallMax = P.initialCount - 1;
   if (budget <= 0) return [];
-
-  if (budget * P.mainShare <= P.prizeCap) {
-    const rest = budget * (1 - P.mainShare);
-    const nSmall = Math.min(nSmallMax, Math.floor(rest / P.minSmall));
-    if (nSmall === 0) return [budget];
-    return [budget * P.mainShare, ...Array(nSmall).fill(rest / nSmall)];
-  }
-
-  const rest = budget - P.prizeCap;
-  if (rest <= nSmallMax * P.prizeCap) {
-    return [P.prizeCap, ...Array(nSmallMax).fill(rest / nSmallMax)];
-  }
-
-  const extra = budget - P.initialCount * P.prizeCap;
-  const fullGroups = Math.floor(extra / (P.step * P.prizeCap));
-  const partial = extra - fullGroups * P.step * P.prizeCap;
-  const prizes = Array(P.initialCount + fullGroups * P.step).fill(P.prizeCap);
-  if (partial > 0) prizes.push(...Array(P.step).fill(partial / P.step));
-  return prizes;
+  const main = Math.min(budget * P.mainShare, P.prizeCap);
+  const rest = budget - main;
+  const n = Math.max(0, Math.min(Math.floor(participants / P.perSavers), Math.floor(rest / P.minPrize)));
+  if (n === 0) return [Math.min(budget, P.prizeCap)];
+  return [main, ...Array(n).fill(Math.min(rest / n, P.prizeCap))];
 }
 
 // Cálculo puro, separado del DOM para poder probarlo.
 // S: aportación (€), weeks: semanas ahorrando, APR: rendimiento anual (0,045),
-// TVL: ahorro total en N0Loss (€), sponsorsWeek: aportación semanal de patrocinadores (€).
-function computeSavings({ S, weeks, APR, TVL, sponsorsWeek = 0 }) {
+// TVL: ahorro total en N0Loss (€), avgBalance: saldo medio por ahorrador (€),
+// sponsorsWeek: aportación semanal de patrocinadores (€).
+function computeSavings({ S, weeks, APR, TVL, avgBalance = 2000, sponsorsWeek = 0 }) {
   const yieldUserYear = S * APR * CFG.investedRatio * CFG.userShare;
   const yieldUserWeek = yieldUserYear / 52;
   const effectiveRate = S > 0 ? yieldUserYear / S : 0;
   const weight        = S * (1 + CFG.loyaltyBonus * Math.min(weeks / CFG.loyaltyWeeks, 1));
   const totalWeight   = Math.max(TVL * CFG.avgMultiplier, weight);
+  const participants  = Math.max(Math.round(TVL / avgBalance), 1);
   const promoWeek     = TVL * APR * CFG.investedRatio * CFG.promoShare / 52 + sponsorsWeek;
   const budgetWeek    = promoWeek * CFG.budgetRatio;
-  const prizes        = prizeStructure(budgetWeek);
+  const prizes        = prizeStructure(budgetWeek, participants);
   const mainPrize     = prizes[0] || 0;
   const otherPrizes   = prizes.slice(1);
   const nPrizes       = prizes.length;
   const pAnyPrizeWeek = totalWeight > 0 ? 1 - Math.pow(1 - weight / totalWeight, nPrizes) : 0; // aproximación
 
-  return { yieldUserYear, yieldUserWeek, effectiveRate, weight, totalWeight,
+  return { yieldUserYear, yieldUserWeek, effectiveRate, weight, totalWeight, participants,
            promoWeek, budgetWeek, mainPrize, otherPrizes, nPrizes, pAnyPrizeWeek };
 }
 
@@ -415,6 +400,7 @@ function initCalculator() {
     apr:        document.getElementById('calc-apr'),
     tvl:        document.getElementById('calc-tvl'),
     sponsors:   document.getElementById('calc-sponsors'),
+    avgBalance: document.getElementById('calc-avg-balance'),
   };
   if (!els.amount) return;
 
@@ -443,12 +429,15 @@ function initCalculator() {
     const APR = (parseFloat(els.apr.value) || 0) / 100;
     const TVL = Math.max(parseFloat(els.tvl.value) || 0, S);
     const sponsorsWeek = parseFloat(els.sponsors?.value) || 0;
+    const avgBalance = parseFloat(els.avgBalance?.value) || 2000;
 
-    const r = computeSavings({ S, weeks, APR, TVL, sponsorsWeek });
+    const r = computeSavings({ S, weeks, APR, TVL, avgBalance, sponsorsWeek });
 
     $('calc-weeks-val').textContent = fmtInt(weeks);
     $('calc-apr-val').textContent = fmtPct(APR * 100, 1);
     $('calc-tvl-val').textContent = fmtEur(TVL);
+    if ($('calc-avg-balance-val')) $('calc-avg-balance-val').textContent = fmtEur(avgBalance);
+    if ($('cb-participants')) $('cb-participants').textContent = fmtInt(r.participants);
     if ($('calc-sponsors-val')) $('calc-sponsors-val').textContent = fmtEur(sponsorsWeek);
 
     // Bloque principal: ahorro
@@ -488,7 +477,7 @@ function initCalculator() {
   els.amount.addEventListener('input', () => setAmount(els.amount.value, false));
   els.amountNum.addEventListener('input', () => setAmount(els.amountNum.value, true));
   els.amountNum.addEventListener('change', () => setAmount(els.amountNum.value, false));
-  [els.weeks, els.apr, els.tvl, els.sponsors].forEach(input => input?.addEventListener('input', compute));
+  [els.weeks, els.apr, els.tvl, els.sponsors, els.avgBalance].forEach(input => input?.addEventListener('input', compute));
   compute();
 
   const toggle = $('calc-breakdown-toggle');

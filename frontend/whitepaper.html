@@ -144,14 +144,17 @@
   <h2 class="subsection-title">5.2 Presupuesto trimestral</h2>
   <p>Los premios se fijan por adelantado en <strong>bases trimestrales públicas</strong>. El presupuesto semanal del trimestre se calcula con lo que entró en la bolsa las 13 semanas anteriores:</p>
   <div class="equation"><code>Presupuesto_semana = 0,90 × media(Entrada_semana, últimas 13 semanas)</code></div>
-  <p>El presupuesto semanal se reparte con una estructura que crece por tramos (premio tope <code>C = 10.000 €</code>):</p>
+  <p>El presupuesto semanal (B) se reparte así, siendo N el número de ahorradores que participan esa semana:</p>
+  <div class="equation"><code>Premio_principal = mín(0,40 · B, 10.000 €)</code></div>
+  <div class="equation"><code>n = mín(⌊N / 100⌋, ⌊(B − Premio_principal) / 10 €⌋)      Premio_resto = (B − Premio_principal) / n</code></div>
+  <p>Como la bolsa y el número de ahorradores crecen a la vez, el importe de los demás premios se mantiene estable y la frecuencia con la que un ahorrador medio recibe un premio no depende del tamaño de la plataforma (con 1 premio por cada 100 ahorradores, del orden de una vez cada dos años). Solo crece el premio principal, hasta su tope.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Tramo de presupuesto semanal (B)</th><th>Premios</th></tr></thead>
+      <thead><tr><th>Ahorro total (saldo medio 2.000 €, APR 4,5 %)</th><th>Ahorradores</th><th>Premio principal</th><th>Demás premios</th></tr></thead>
       <tbody>
-        <tr><td>B ≤ 2·C</td><td>1 principal = 0,5·B; 9 premios = 0,5·B / 9 cada uno (mínimo 10 €; si no llega, menos premios)</td></tr>
-        <tr><td>2·C &lt; B ≤ 10·C</td><td>Principal = C; 9 premios = (B − C) / 9 cada uno</td></tr>
-        <tr><td>B &gt; 10·C</td><td>10 premios de C; por cada 5·C adicionales, 5 premios más de C; el resto se reparte entre 5 premios nuevos</td></tr>
+        <tr><td>1 M€</td><td>500</td><td>≈ 89 €</td><td>5 × ≈ 27 €</td></tr>
+        <tr><td>10 M€</td><td>5.000</td><td>≈ 888 €</td><td>50 × ≈ 27 €</td></tr>
+        <tr><td>100 M€</td><td>50.000</td><td>≈ 8.879 €</td><td>500 × ≈ 27 €</td></tr>
       </tbody>
     </table>
   </div>

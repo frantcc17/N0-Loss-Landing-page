@@ -320,6 +320,17 @@
                 <input type="range" id="calc-sponsors" min="0" max="5000" step="50" value="0">
                 <p class="info-text" id="info-sponsors">Rendimiento donado por patrocinadores o premios que pagan directamente. Se suma a la bolsa de premios; no cambia tu rendimiento.</p>
               </div>
+              <div class="calc-field">
+                <div class="calc-field-top">
+                  <label for="calc-avg-balance">Saldo medio por ahorrador (supuesto)</label>
+                  <div class="calc-field-right">
+                    <span class="calc-val" id="calc-avg-balance-val">2.000 €</span>
+                    <button class="info-btn" type="button" data-info-target="info-avg-balance" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
+                  </div>
+                </div>
+                <input type="range" id="calc-avg-balance" min="500" max="10000" step="100" value="2000">
+                <p class="info-text" id="info-avg-balance">Sirve para estimar cuántos ahorradores hay (ahorro total ÷ saldo medio). Cada semana hay 1 premio por cada 100 ahorradores, así que este supuesto cambia el número y el importe de los premios, no tu rendimiento.</p>
+              </div>
             </details>
           </div>
 
@@ -393,8 +404,9 @@
               <div class="calc-breakdown" id="calc-breakdown">
                 <div class="cb-row"><span>Entrada semanal a la bolsa de premios (30 puntos de la comisión + patrocinadores)</span><span id="cb-promo-week">—</span></div>
                 <div class="cb-row"><span>Presupuesto semanal según bases (90% de la media)</span><span id="cb-budget-week">—</span></div>
-                <div class="cb-row"><span>Premio principal (50% del presupuesto, máximo 10.000 €)</span><span id="cb-main-prize">—</span></div>
-                <div class="cb-row"><span>Otros premios: 9 que se reparten el resto (mínimo 10 € cada uno). Cuando todos llegan a 10.000 €, se añaden 5 premios más</span><span></span></div>
+                <div class="cb-row"><span>Premio principal (40% del presupuesto, máximo 10.000 €)</span><span id="cb-main-prize">—</span></div>
+                <div class="cb-row"><span>Ahorradores estimados (ahorro total ÷ saldo medio)</span><span id="cb-participants">—</span></div>
+                <div class="cb-row"><span>Otros premios: 1 por cada 100 ahorradores, a partes iguales con el resto del presupuesto (mínimo 10 € cada uno)</span><span></span></div>
                 <div class="cb-row"><span>Tus participaciones = saldo × (1 + 0,5 × mín(semanas/52, 1))</span><span id="cb-weight">—</span></div>
                 <div class="cb-row"><span>Participaciones totales estimadas (ahorro total × 1,25)</span><span id="cb-total-weight">—</span></div>
                 <div class="cb-row cb-final"><span>Probabilidad ≈ 1 − (1 − tus participaciones / total)<sup>nº premios</sup></span><span id="cb-p-any">—</span></div>
@@ -469,7 +481,7 @@
         </div>
         <div class="scard-inline">
           <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
-          <div class="scard-content"><h4>10 premios que crecen contigo</h4><p>Cada semana hay 1 premio principal y 9 más. Cuando el principal llega a 10.000 €, crecen los demás; y cuando todos llegan a 10.000 €, se añaden 5 premios nuevos. Hay un premio máximo por persona.</p></div>
+          <div class="scard-content"><h4>Más ahorradores, más premios</h4><p>Cada semana hay 1 premio principal (hasta 10.000 €) y 1 premio más por cada 100 ahorradores que participan. Así, la frecuencia con la que se gana se mantiene aunque la comunidad crezca. Hay un premio máximo por persona.</p></div>
         </div>
         <div class="scard-inline">
           <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
