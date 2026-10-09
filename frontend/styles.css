@@ -1,5 +1,4 @@
-/* Space Grotesk debe importarse ANTES de cualquier otra regla (incluido :root) */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap');
+/* Las fuentes (incluida Space Grotesk) se cargan con <link> en el HTML, sin @import, para no retrasar el primer pintado */
 
 :root {
   /* ---- color ---- */

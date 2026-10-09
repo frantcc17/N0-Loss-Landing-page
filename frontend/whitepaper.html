@@ -3,8 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>N0Loss — Whitepaper v3.0 (Stellar)</title>
-<meta name="description" content="N0Loss — Aplicación no custodial de ahorro con sorteo promocional sobre Stellar/Soroban. Whitepaper técnico v3.0: rendimiento, reparto 60/30/10, sorteo promocional, patrocinadores, reserva y retiros.">
+<title>Whitepaper de N0Loss: modelo de ahorro con premios en Stellar</title>
+<meta name="description" content="Modelo económico de N0Loss: reparto 60/30/10 de los intereses, cartera de deuda pública tokenizada, préstamos y pools de liquidez, premios y riesgos.">
+<link rel="canonical" href="https://n0loss.com/whitepaper.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="N0Loss">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Whitepaper de N0Loss: modelo de ahorro con premios en Stellar">
+<meta property="og:description" content="Reparto 60/30/10 de los intereses, cartera diversificada, sorteo promocional, patrocinadores y riesgos.">
+<meta property="og:url" content="https://n0loss.com/whitepaper.html">
+<meta property="og:image" content="https://n0loss.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="whitepaper-styles.css">
 <style>
   /* ---- barra superior de navegación del documento ---- */
@@ -78,14 +92,14 @@
 
 <!-- ══ 1 ══ -->
 <section id="s1">
-  <h1 class="section-title">1. Introducción y motivación</h1>
+  <h2 class="section-title">1. Introducción y motivación</h2>
   <p>Muchas familias no tienen un colchón de ahorro para imprevistos. Las cuentas corrientes apenas remuneran y los productos de ahorro tradicionales exigen inmovilizar el dinero. N0Loss ofrece una cuenta de ahorro no custodial con acceso inmediato al principal, que abona cada semana una parte del rendimiento generado y añade un incentivo para ahorrar con constancia: un sorteo promocional gratuito.</p>
   <p>Los productos de ahorro con premio tienen precedentes (los Premium Bonds británicos de NS&amp;I, las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU.). N0Loss se diferencia en que el ahorrador cobra siempre su propio rendimiento y los premios se financian con la comisión de la plataforma y con patrocinadores, no con el rendimiento de otros ahorradores.</p>
 </section>
 
 <!-- ══ 2 ══ -->
 <section id="s2">
-  <h1 class="section-title">2. Arquitectura (Stellar/Soroban)</h1>
+  <h2 class="section-title">2. Arquitectura (Stellar/Soroban)</h2>
   <p>La arquitectura se describe a nivel de <strong>módulos funcionales</strong>. Este documento fija el comportamiento económico que dichos módulos deben cumplir.</p>
   <div class="table-wrap">
     <table>
@@ -106,7 +120,7 @@
 
 <!-- ══ 3 ══ -->
 <section id="s3">
-  <h1 class="section-title">3. Generación de rendimiento</h1>
+  <h2 class="section-title">3. Generación de rendimiento</h2>
   <p>El capital de los ahorradores se invierte en una <strong>cartera diversificada</strong> de tres bloques. El objetivo es no depender de una sola fuente de rendimiento ni de un solo protocolo. Todos los rendimientos son <strong>variables y no garantizados</strong>.</p>
   <div class="table-wrap">
     <table>
@@ -120,14 +134,14 @@
   </div>
   <p class="caption">Los emisores y protocolos citados son ejemplos del ecosistema Stellar, no acuerdos ni integraciones cerradas. Solo se consideran emisores accesibles a inversores minoristas de la UE: por ejemplo, Ondo USDY queda excluido porque en el EEE solo está disponible para clientes profesionales o inversores cualificados, y Franklin Templeton BENJI hasta confirmar el acceso minorista europeo a sus clases no estadounidenses.</p>
 
-  <h2 class="subsection-title">3.1 Asignación y límites</h2>
+  <h3 class="subsection-title">3.1 Asignación y límites</h3>
   <ul>
     <li>Peso objetivo de cada bloque: <span class="pending">[PENDIENTE: asignación por bloque]</span></li>
     <li>Límite máximo por emisor y por protocolo: <span class="pending">[PENDIENTE]</span></li>
     <li>Requisitos de acceso de cada emisor de deuda tokenizada (KYC, jurisdicción, tipo de inversor): <span class="pending">[PENDIENTE: análisis por emisor]</span></li>
   </ul>
 
-  <h2 class="subsection-title">3.2 Rendimiento del periodo</h2>
+  <h3 class="subsection-title">3.2 Rendimiento del periodo</h3>
   <p>Una pequeña parte del saldo (~5%) se mantiene sin invertir como reserva de liquidez para retiros (ver sección 7). El resto se reparte entre los bloques con pesos <code>w_k</code>:</p>
   <div class="equation"><code>S_total = Σ saldo_i      (saldos de todos los ahorradores)</code></div>
   <div class="equation"><code>APR_cartera = Σ_k w_k × APR_k      (Σ w_k = 1)</code></div>
@@ -137,7 +151,7 @@
 
 <!-- ══ 4 ══ -->
 <section id="s4">
-  <h1 class="section-title">4. Reparto del rendimiento (60 / 30 / 10)</h1>
+  <h2 class="section-title">4. Reparto del rendimiento (60 / 30 / 10)</h2>
   <p>El rendimiento generado —<strong>nunca el principal</strong>— se reparte cada semana así:</p>
   <div class="table-wrap">
     <table>
@@ -156,13 +170,13 @@
 
 <!-- ══ 5 ══ -->
 <section id="s5">
-  <h1 class="section-title">5. Sorteo promocional</h1>
+  <h2 class="section-title">5. Sorteo promocional</h2>
   <p>El sorteo es <strong>gratuito y automático</strong>. No se compran participaciones; no se pueden transferir ni vender. Quien se excluye mantiene exactamente las mismas condiciones. El rendimiento de un usuario nunca paga el premio de otro y el principal nunca se usa para premios.</p>
 
-  <h2 class="subsection-title">5.1 Bolsa de premios</h2>
+  <h3 class="subsection-title">5.1 Bolsa de premios</h3>
   <div class="equation"><code>Entrada_semana = Y_semana × 0,30 + Patrocinio_semana</code></div>
 
-  <h2 class="subsection-title">5.2 Presupuesto trimestral</h2>
+  <h3 class="subsection-title">5.2 Presupuesto trimestral</h3>
   <p>Los premios se fijan por adelantado en <strong>bases trimestrales públicas</strong>. El presupuesto semanal del trimestre se calcula con lo que entró en la bolsa las 13 semanas anteriores:</p>
   <div class="equation"><code>Presupuesto_semana = 0,90 × media(Entrada_semana, últimas 13 semanas)</code></div>
   <p>El presupuesto semanal (B) se reparte así, siendo N el número de ahorradores que participan esa semana:</p>
@@ -181,7 +195,7 @@
   </div>
   <p>La bolsa mantiene un colchón de unas 4 semanas de presupuesto. No hay bote acumulado: lo que no se reparte se queda en la bolsa y alimenta el colchón. Existe un premio máximo por persona, fijado en las bases.</p>
 
-  <h2 class="subsection-title">5.3 Participaciones</h2>
+  <h3 class="subsection-title">5.3 Participaciones</h3>
   <div class="equation"><code>peso_i = saldo_i × (1 + 0,5 × mín(semanas_ahorrando_i / 52, 1))</code></div>
   <p>El peso premia la constancia: al cumplir 52 semanas ahorrando, cada euro cuenta un 50% más. El peso tiene un tope por persona, y cada persona verificada (KYC) solo puede tener una cuenta.</p>
   <div class="equation"><code>P(premio_i en un sorteo) = peso_i / Σ peso_j      (∀ j que no se han excluido)</code></div>
@@ -190,7 +204,7 @@
 
 <!-- ══ 6 ══ -->
 <section id="s6">
-  <h1 class="section-title">6. Patrocinadores</h1>
+  <h2 class="section-title">6. Patrocinadores</h2>
   <p>Las empresas pueden financiar premios de dos formas:</p>
   <ul>
     <li><strong>Capital protegido:</strong> depositan capital en una bóveda propia (SponsorVault), conservan el principal y donan solo su rendimiento a la bolsa de premios.</li>
@@ -202,7 +216,7 @@
 
 <!-- ══ 7 ══ -->
 <section id="s7">
-  <h1 class="section-title">7. Reserva, liquidez y retiros</h1>
+  <h2 class="section-title">7. Reserva, liquidez y retiros</h2>
   <ul>
     <li><strong>Retiros:</strong> el usuario puede retirar su principal en cualquier momento, sin penalización.</li>
     <li><strong>Liquidez:</strong> se mantiene ~5% del saldo sin invertir para atender retiros. Los pools y los préstamos suelen poder deshacerse rápido; la deuda tokenizada depende del plazo de reembolso de cada emisor. En momentos de tensión, un retiro grande podría tardar más. <span class="pending">[PENDIENTE: validar que el 5% basta con la asignación definitiva]</span></li>
@@ -213,8 +227,8 @@
 
 <!-- ══ 8 ══ -->
 <section id="s8">
-  <h1 class="section-title">8. Ejemplo numérico y parámetros</h1>
-  <h2 class="subsection-title">8.1 Ejemplo ilustrativo</h2>
+  <h2 class="section-title">8. Ejemplo numérico y parámetros</h2>
+  <h3 class="subsection-title">8.1 Ejemplo ilustrativo</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
@@ -232,7 +246,7 @@
   <p>Un ahorrador con <strong>1.000 €</strong> recibe ≈ 1.000 × 4,5% × 0,95 × 0,60 ≈ <strong>25,65 €/año</strong> (≈ 0,49 €/semana), es decir, un rendimiento efectivo de ≈ 2,57% anual. Participe o no en el sorteo.</p>
   <div class="note">Cifras ilustrativas. El rendimiento es variable y no está garantizado. Los premios reales se fijan cada trimestre en las bases.</div>
 
-  <h2 class="subsection-title">8.2 Parámetros</h2>
+  <h3 class="subsection-title">8.2 Parámetros</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
@@ -255,7 +269,7 @@
 
 <!-- ══ 9 ══ -->
 <section id="s9">
-  <h1 class="section-title">9. Seguridad y gestión de riesgos</h1>
+  <h2 class="section-title">9. Seguridad y gestión de riesgos</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
@@ -277,7 +291,7 @@
 
 <!-- ══ 10 ══ -->
 <section id="s10">
-  <h1 class="section-title">10. Cumplimiento regulatorio</h1>
+  <h2 class="section-title">10. Cumplimiento regulatorio</h2>
   <ul>
     <li><strong>KYC/AML:</strong> onboarding vía anchors de Stellar (SEP-12/24) y rampas como MoneyGram. Una persona verificada, una cuenta.</li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
@@ -288,7 +302,7 @@
 
 <!-- ══ 11 ══ -->
 <section id="s11">
-  <h1 class="section-title">11. Gobernanza</h1>
+  <h2 class="section-title">11. Gobernanza</h2>
   <ul>
     <li><strong>Inicial (MVP):</strong> multisig con timelocks. Parámetros controlados: tope por persona, reparto del rendimiento, reserva de liquidez y bóvedas autorizadas.</li>
     <li><strong>Premios:</strong> se fijan cada trimestre en bases públicas y no se modifican durante el trimestre.</li>
@@ -298,7 +312,7 @@
 
 <!-- ══ 12 ══ -->
 <section id="s12">
-  <h1 class="section-title">12. Hoja de ruta</h1>
+  <h2 class="section-title">12. Hoja de ruta</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Fase</th><th>Estado</th><th>Hito</th></tr></thead>
@@ -315,7 +329,7 @@
 
 <!-- ══ 13 ══ -->
 <section id="s13">
-  <h1 class="section-title">13. Building blocks y referencias</h1>
+  <h2 class="section-title">13. Building blocks y referencias</h2>
   <ul>
     <li><strong>Soroban:</strong> plataforma de contratos inteligentes de Stellar (Rust).</li>
     <li><strong>Deuda soberana tokenizada en Stellar:</strong> Spiko EUTBL (letras del Tesoro de la zona euro, fondo supervisado por la AMF y abierto a minoristas con KYC); Etherfuse (CETES, México) como opción para Latinoamérica.</li>

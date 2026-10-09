@@ -3,12 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>N0Loss — Ahorro familiar con sorteo promocional</title>
-  <meta name="description" content="N0Loss: aplicación no custodial de ahorro sobre Stellar. Cobra cada semana el 60% del rendimiento de tu saldo y participa gratis en un sorteo promocional financiado por N0Loss y patrocinadores.">
+  <title>N0Loss: app de ahorro con intereses semanales y premios</title>
+  <meta name="description" content="Ahorra en euros digitales, cobra cada semana el 60% de los intereses de tu saldo y participa gratis en premios. Retira cuando quieras. Rendimiento variable.">
+  <link rel="canonical" href="https://n0loss.com/">
+  <meta name="theme-color" content="#10160F">
+
+  <!-- Iconos -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Al compartir en redes (Open Graph / X) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="N0Loss">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://n0loss.com/">
+  <meta property="og:title" content="N0Loss: app de ahorro con intereses semanales y premios">
+  <meta property="og:description" content="Ahorra en euros digitales, cobra cada semana el 60% de los intereses de tu saldo y participa gratis en premios. Retira cuando quieras.">
+  <meta property="og:image" content="https://n0loss.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="N0Loss: ahorra, cobra tus intereses cada semana y participa gratis en premios">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Datos estructurados para buscadores -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://n0loss.com/#organization",
+        "name": "N0Loss",
+        "url": "https://n0loss.com/",
+        "logo": "https://n0loss.com/icon-512.png",
+        "email": "n0loss@hotmail.com",
+        "description": "App de ahorro familiar sobre la red Stellar: intereses semanales y premios promocionales gratuitos.",
+        "founder": {
+          "@type": "Person",
+          "name": "Francisco Dylan Sánchez Angulo",
+          "sameAs": "https://www.linkedin.com/in/francisco-dylan-s%C3%A1nchez-a-939060343/"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://n0loss.com/#website",
+        "url": "https://n0loss.com/",
+        "name": "N0Loss",
+        "inLanguage": "es",
+        "publisher": { "@id": "https://n0loss.com/#organization" }
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://www.youtube-nocookie.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <style>
     /* ---- Espacio para el vídeo de presentación (YouTube) ---- */
@@ -86,13 +139,13 @@
       <div class="hero-intro-inner">
         <div class="hi-badge"><span class="badge-dot"></span>Beta abierta — próximamente</div>
 
-        <p class="hi-eyebrow">Ahorro familiar no custodial con</p>
+        <p class="hi-eyebrow">La app de ahorro familiar</p>
 
-        <h1 class="hi-wordmark" aria-label="N0LOSS">N<span class="hi-zero" aria-hidden="true"><svg class="hi-zero-svg" viewBox="0 0 100 100"><circle class="hi-zero-dash" cx="50" cy="50" r="47"/><circle class="hi-zero-circle" cx="50" cy="50" r="33"/><line class="hi-zero-slash" x1="27" y1="73" x2="73" y2="27"/></svg></span>LOSS</h1>
+        <div class="hi-wordmark" role="img" aria-label="N0Loss">N<span class="hi-zero" aria-hidden="true"><svg class="hi-zero-svg" viewBox="0 0 100 100"><circle class="hi-zero-dash" cx="50" cy="50" r="47"/><circle class="hi-zero-circle" cx="50" cy="50" r="33"/><line class="hi-zero-slash" x1="27" y1="73" x2="73" y2="27"/></svg></span>LOSS</div>
 
         <p class="hi-tagline">ahorro · rendimiento semanal · premios</p>
 
-        <h2 class="hi-headline">Ahorra, cobra tu rendimiento cada semana y participa gratis en premios</h2>
+        <h1 class="hi-headline">Ahorra, cobra tus intereses cada semana y participa gratis en premios</h1>
 
         <p class="hi-copy">Construye el colchón de ahorro de tu familia. Aportas euros o dólares digitales (EURC o USDC), se invierten en una cartera diversificada sobre la red Stellar (deuda pública tokenizada, préstamos con garantía y pools de liquidez) y cada semana recibes el 60% del rendimiento de tu saldo. Además, participas gratis en un sorteo promocional pagado por N0Loss y sus patrocinadores. Sin comisión de entrada y retiras tu principal cuando quieras. Rendimiento variable, no garantizado.</p>
 

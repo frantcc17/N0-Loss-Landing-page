@@ -709,9 +709,16 @@ function initViews() {
   const homeEls = [...main.children].filter(el => !el.hasAttribute('data-view'));
   const navLinks = [...document.querySelectorAll('.nav-links a')];
   let current = null;
+  const homeTitle = document.title;
+  const titles = {
+    faq: 'Preguntas frecuentes | N0Loss, app de ahorro con premios',
+    patrocinadores: 'Patrocina premios para ahorradores | N0Loss',
+    security: 'Seguridad y riesgos | N0Loss',
+  };
 
   function setView(next) {
     if (next === current) return false;
+    document.title = titles[next] || homeTitle;
     homeEls.forEach(el => { el.hidden = next !== 'home'; });
     views.forEach(v => { v.hidden = v.dataset.view !== next; });
     if (current !== null) {
