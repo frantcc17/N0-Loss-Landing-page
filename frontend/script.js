@@ -696,6 +696,67 @@ function initValueBump() {
 }
 
 /* =======================================================
+   VISTAS: Patrocinadores y FAQ no forman parte de la página
+   principal. Se muestran solas al elegirlas en el menú
+   (/#patrocinadores, /#faq); cualquier otro enlace vuelve
+   a la página principal y baja hasta su sección.
+   ======================================================= */
+function initViews() {
+  const main = document.querySelector('main');
+  if (!main) return;
+  const views = [...main.querySelectorAll('[data-view]')];
+  if (!views.length) return;
+  const homeEls = [...main.children].filter(el => !el.hasAttribute('data-view'));
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  let current = null;
+
+  function setView(next) {
+    if (next === current) return false;
+    homeEls.forEach(el => { el.hidden = next !== 'home'; });
+    views.forEach(v => { v.hidden = v.dataset.view !== next; });
+    if (current !== null) {
+      main.classList.remove('view-enter');
+      void main.offsetWidth; // reinicia la animación de entrada
+      main.classList.add('view-enter');
+    }
+    // El canvas del hero mide su contenedor: recalcula al volver a mostrarlo.
+    if (next === 'home') window.dispatchEvent(new Event('resize'));
+    current = next;
+    document.body.dataset.view = next;
+    return true;
+  }
+
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const view = views.find(v => v.dataset.view === id);
+    const target = id && !view ? document.getElementById(id) : null;
+
+    // Destinos fuera de <main> (lista de espera, avisos): no cambian la vista.
+    const outsideMain = target && !main.contains(target);
+    const changed = outsideMain ? false : setView(view ? id : 'home');
+
+    navLinks.forEach(a => {
+      const href = a.getAttribute('href').slice(1);
+      a.classList.toggle('active', href === current);
+    });
+    // En móvil el menú es una fila deslizable: centra la opción activa.
+    const active = navLinks.find(l => l.classList.contains('active'));
+    const strip = active?.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollTo({ left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
+    }
+
+    requestAnimationFrame(() => {
+      if (view || (!target && changed)) window.scrollTo({ top: 0, behavior: 'auto' });
+      else if (target) target.scrollIntoView({ behavior: changed ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+/* =======================================================
    INIT
    ======================================================= */
 async function initPage() {
@@ -704,6 +765,7 @@ async function initPage() {
   // la página — y sobre todo el loader — se inicialice con normalidad.
   const steps = [
     initLoader,
+    initViews,
     initAccordions,
     initFaq,
     initScrollButtons,

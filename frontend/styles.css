@@ -1701,3 +1701,55 @@ body.loading .hero-intro-inner > * { animation-play-state: paused; }
     background: radial-gradient(ellipse 80% 55% at 50% 60%, rgba(16,22,15,0.85) 0%, rgba(16,22,15,0.6) 55%, transparent 85%);
   }
 }
+
+/* =======================================================
+   VISTAS (Patrocinadores, FAQ) Y MENÚ
+   ======================================================= */
+.sec, .cta-sec { scroll-margin-top: 80px; }
+
+.nav-links a.active { color: var(--ink); }
+.nav-links a.active::after { right: 0; background: var(--green); }
+
+main.view-enter { animation: view-in .55s cubic-bezier(.2,.7,.2,1); }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.page-view { min-height: 60vh; }
+.view-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s, transform .2s;
+}
+.view-back:hover { color: var(--green-deep); transform: translateX(-3px); }
+
+.premios-links { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.premios-links .see-math { text-decoration: none; }
+
+/* En móvil el menú pasa a una fila deslizable bajo la cabecera */
+@media (max-width: 640px) {
+  .nav { flex-wrap: wrap; row-gap: 10px; }
+  .nav-links {
+    display: flex;
+    order: 3;
+    width: 100%;
+    gap: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { white-space: nowrap; font-size: 13px; }
+  .sec, .cta-sec { scroll-margin-top: 112px; }
+}
+
+/* El atributo hidden siempre gana a los display de los componentes */
+[hidden] { display: none !important; }
