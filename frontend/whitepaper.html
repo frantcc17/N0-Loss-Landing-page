@@ -47,7 +47,7 @@
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es una <strong>aplicación no custodial de ahorro con sorteo promocional</strong> construida sobre <strong>Stellar/Soroban</strong>, pensada para que las familias de España (y más adelante de Latinoamérica) construyan un colchón de ahorro. El usuario aporta USDC o EURC, con entrada y salida en euros vía MoneyGram, hasta un tope por persona. El dinero se invierte en bóvedas de <strong>DeFindex</strong> que prestan en mercados de préstamo de Stellar; el rendimiento es variable y no está garantizado.</p>
+  <p>N0Loss es una <strong>aplicación no custodial de ahorro con sorteo promocional</strong> construida sobre <strong>Stellar/Soroban</strong>, pensada para que las familias de España (y más adelante de Latinoamérica) construyan un colchón de ahorro. El usuario aporta USDC o EURC, con entrada y salida en euros vía MoneyGram, hasta un tope por persona. El dinero se invierte en una <strong>cartera diversificada</strong> sobre Stellar: deuda soberana tokenizada, préstamos con garantía y pools de liquidez de monedas estables. El rendimiento es variable y no está garantizado.</p>
   <p>Cada semana, el <strong>60%</strong> del rendimiento se abona a cada ahorrador sobre su propio saldo, participe o no en el sorteo. El <strong>40%</strong> restante es la comisión de N0Loss: <strong>30 puntos</strong> financian un sorteo promocional gratuito y <strong>10 puntos</strong> van a operación y reserva. Los patrocinadores pueden aportar el rendimiento de su propio capital o pagar premios directamente. El principal nunca se usa para premios y el rendimiento de un usuario nunca paga el premio de otro.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
@@ -92,10 +92,11 @@
       <thead><tr><th>Módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
       <tbody>
         <tr><td><strong>Vault</strong></td><td>Depósito/retiro no custodial; contabilidad de saldos; tope por persona.</td><td>SAC / SEP-41</td></tr>
-        <tr><td><strong>YieldRouter</strong></td><td>Enruta el capital a las bóvedas; mantiene la reserva de liquidez (~5%).</td><td>Bóvedas DeFindex</td></tr>
+        <tr><td><strong>YieldRouter</strong></td><td>Reparte el capital entre deuda tokenizada, préstamos y pools según los límites de asignación; mantiene la reserva de liquidez (~5%).</td><td>Activos tokenizados (SAC / SEP-41); Blend; AMM nativo, Soroswap, Aquarius; DeFindex como posible enrutador</td></tr>
+        <tr><td><strong>Pricing/NAV</strong></td><td>Valoración de la deuda tokenizada y de las posiciones en pools.</td><td>Oráculo de precios (p. ej. RedStone, SEP-40)</td></tr>
         <tr><td><strong>Distribution</strong></td><td>Aplica el reparto semanal 60/30/10 del rendimiento.</td><td>Contrato Soroban</td></tr>
         <tr><td><strong>PrizePool</strong></td><td>Bolsa de premios; presupuesto trimestral; pago pull de premios.</td><td>Contrato Soroban + aleatoriedad verificable</td></tr>
-        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador; dona solo su rendimiento.</td><td>Bóvedas DeFindex</td></tr>
+        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador; dona solo su rendimiento.</td><td>Contrato Soroban + YieldRouter</td></tr>
         <tr><td><strong>Onboarding</strong></td><td>KYC (una persona, una cuenta) y rampa euro ↔ USDC/EURC.</td><td>Anchors SEP-12/24; MoneyGram Ramps</td></tr>
       </tbody>
     </table>
@@ -106,12 +107,32 @@
 <!-- ══ 3 ══ -->
 <section id="s3">
   <h1 class="section-title">3. Generación de rendimiento</h1>
-  <p>El capital de los ahorradores se deposita en bóvedas de <strong>DeFindex</strong>, que lo prestan en mercados de préstamo de Stellar (como Blend). El tipo que pagan los prestatarios es <strong>variable</strong>: depende de la utilización de cada mercado y puede caer de forma significativa.</p>
-  <p>Una pequeña parte del saldo (~5%) se mantiene sin invertir como reserva de liquidez para retiros (ver sección 7).</p>
+  <p>El capital de los ahorradores se invierte en una <strong>cartera diversificada</strong> de tres bloques. El objetivo es no depender de una sola fuente de rendimiento ni de un solo protocolo. Todos los rendimientos son <strong>variables y no garantizados</strong>.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Bloque</th><th>Ejemplos en Stellar</th><th>Fuente del rendimiento</th><th>Riesgos principales</th><th>Liquidez</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Deuda soberana tokenizada</strong></td><td>Spiko (letras de la zona euro), Franklin Templeton BENJI y Ondo USDY (Tesoro de EE. UU.), Etherfuse (CETES, México)</td><td>Intereses de la deuda</td><td>Emisor y custodio; riesgo soberano; tipo de cambio (fuera del euro); restricciones de acceso del emisor</td><td>Reembolso en el plazo que fije cada emisor</td></tr>
+        <tr><td><strong>Préstamos con garantía</strong></td><td>Blend (directo o a través de enrutadores como DeFindex)</td><td>Intereses pagados por prestatarios con garantía superior al préstamo</td><td>Contrato; liquidaciones fallidas; oráculos</td><td>Depende de la utilización del mercado</td></tr>
+        <tr><td><strong>Pools de liquidez</strong></td><td>AMM nativo de Stellar, Soroswap, Aquarius (pares de monedas estables)</td><td>Comisiones por intercambio (e incentivos, si los hay)</td><td>Pérdida impermanente; contrato; desanclaje de una de las monedas</td><td>Alta, salvo en momentos de tensión</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Los emisores y protocolos citados son ejemplos del ecosistema Stellar, no acuerdos ni integraciones cerradas.</p>
+
+  <h2 class="subsection-title">3.1 Asignación y límites</h2>
+  <ul>
+    <li>Peso objetivo de cada bloque: <span class="pending">[PENDIENTE: asignación por bloque]</span></li>
+    <li>Límite máximo por emisor y por protocolo: <span class="pending">[PENDIENTE]</span></li>
+    <li>Requisitos de acceso de cada emisor de deuda tokenizada (KYC, jurisdicción, tipo de inversor): <span class="pending">[PENDIENTE: análisis por emisor]</span></li>
+  </ul>
+
+  <h2 class="subsection-title">3.2 Rendimiento del periodo</h2>
+  <p>Una pequeña parte del saldo (~5%) se mantiene sin invertir como reserva de liquidez para retiros (ver sección 7). El resto se reparte entre los bloques con pesos <code>w_k</code>:</p>
   <div class="equation"><code>S_total = Σ saldo_i      (saldos de todos los ahorradores)</code></div>
-  <div class="equation"><code>Y_semana = S_total × 0,95 × APR_semana / 52</code></div>
-  <p class="caption">APR_semana: rendimiento anual efectivo de las bóvedas en la semana, observado on-chain. Variable y no garantizado.</p>
-  <p>El rendimiento de fondos tokenizados de deuda pública (RWA) no forma parte del modelo actual; podría incorporarse como <strong>posible fase posterior</strong>, sujeto a análisis de riesgo y regulatorio.</p>
+  <div class="equation"><code>APR_cartera = Σ_k w_k × APR_k      (Σ w_k = 1)</code></div>
+  <div class="equation"><code>Y_semana = S_total × 0,95 × APR_cartera / 52</code></div>
+  <p class="caption">APR_k: rendimiento anual efectivo de cada bloque en la semana, observado on-chain y valorado con oráculo. Variable y no garantizado.</p>
 </section>
 
 <!-- ══ 4 ══ -->
@@ -184,7 +205,7 @@
   <h1 class="section-title">7. Reserva, liquidez y retiros</h1>
   <ul>
     <li><strong>Retiros:</strong> el usuario puede retirar su principal en cualquier momento, sin penalización.</li>
-    <li><strong>Liquidez:</strong> se mantiene ~5% del saldo sin invertir para atender retiros, además de la liquidez disponible en las bóvedas de DeFindex. Si la utilización de los mercados de préstamo es muy alta, un retiro grande podría tardar más.</li>
+    <li><strong>Liquidez:</strong> se mantiene ~5% del saldo sin invertir para atender retiros. Los pools y los préstamos suelen poder deshacerse rápido; la deuda tokenizada depende del plazo de reembolso de cada emisor. En momentos de tensión, un retiro grande podría tardar más. <span class="pending">[PENDIENTE: validar que el 5% basta con la asignación definitiva]</span></li>
     <li><strong>Reserva:</strong> parte de los 10 puntos de operación y reserva se destina a un fondo para incidencias operativas. <span class="pending">[PENDIENTE: política de la reserva y su porcentaje]</span></li>
     <li><strong>Colchón de premios:</strong> la bolsa mantiene unas 4 semanas de presupuesto para que los premios anunciados puedan pagarse aunque el rendimiento baje.</li>
   </ul>
@@ -224,7 +245,8 @@
         <tr><td>Colchón de premios</td><td>~4 semanas</td></tr>
         <tr><td>Bonificación por constancia</td><td>+50% de peso a las 52 semanas</td></tr>
         <tr><td>Premio máximo por persona</td><td>Fijado en las bases trimestrales</td></tr>
-        <tr><td>Reserva de liquidez</td><td>~5% del saldo + liquidez de DeFindex</td></tr>
+        <tr><td>Reserva de liquidez</td><td>~5% del saldo <span class="pending">[PENDIENTE: validar con la asignación]</span></td></tr>
+        <tr><td>Fuentes de rendimiento</td><td>Deuda soberana tokenizada, préstamos con garantía, pools de liquidez</td></tr>
         <tr><td>Red de despliegue</td><td>Stellar (Soroban)</td></tr>
       </tbody>
     </table>
@@ -239,10 +261,13 @@
       <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
       <tbody>
         <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de mainnet; tope por persona.</td></tr>
-        <tr><td>Fallo o impago en los protocolos subyacentes (DeFindex, mercados de préstamo)</td><td>Selección de bóvedas auditadas; tope por persona; monitorización. No puede eliminarse: puede afectar al principal.</td></tr>
+        <tr><td>Emisor o custodio de la deuda tokenizada (retrasos de reembolso, bloqueo de tokens, quiebra)</td><td>Emisores regulados; límite por emisor; diversificación entre emisores. No puede eliminarse.</td></tr>
+        <tr><td>Riesgo soberano y de tipo de cambio</td><td>Prioridad a deuda en euros de emisores con alta calificación; límite a deuda en otras divisas.</td></tr>
+        <tr><td>Fallo o exploit en plataformas de préstamo</td><td>Protocolos auditados; límite por protocolo; monitorización de garantías. No puede eliminarse: puede afectar al principal.</td></tr>
+        <tr><td>Pérdida impermanente en pools de liquidez</td><td>Solo pares de monedas estables; límite de peso del bloque; seguimiento de la paridad.</td></tr>
         <tr><td>Desanclaje de stablecoins (USDC, EURC)</td><td>Uso de stablecoins de emisores regulados. No puede eliminarse.</td></tr>
         <tr><td>Caída del rendimiento</td><td>Premios fijados con la media de 13 semanas y colchón de ~4 semanas; el ahorrador asume la variación de su 60%.</td></tr>
-        <tr><td>Descalce de liquidez</td><td>Reserva ~5% + liquidez de DeFindex; seguimiento de la utilización de los mercados.</td></tr>
+        <tr><td>Descalce de liquidez</td><td>Reserva ~5%; preferencia por activos de reembolso rápido; seguimiento de plazos de reembolso y utilización.</td></tr>
         <tr><td>Manipulación del sorteo</td><td>Aleatoriedad verificable on-chain; KYC (una persona, una cuenta); tope de peso por persona.</td></tr>
         <tr><td>Ataque de gobernanza</td><td>Multisig y timelocks en fase inicial.</td></tr>
       </tbody>
@@ -256,6 +281,7 @@
   <ul>
     <li><strong>KYC/AML:</strong> onboarding vía anchors de Stellar (SEP-12/24) y rampas como MoneyGram. Una persona verificada, una cuenta.</li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
+    <li><strong>Inversión en deuda tokenizada:</strong> el acceso depende de los requisitos de cada emisor, y la tenencia de estos activos por cuenta de los usuarios puede tener encaje regulatorio propio (por ejemplo, como servicio de inversión). Se analizará con asesoría especializada. <span class="pending">[PENDIENTE]</span></li>
     <li><strong>Sorteo promocional:</strong> gratuito, sin compra de participaciones y con bases públicas. Su encaje legal en cada jurisdicción se cerrará con asesoría especializada antes del lanzamiento. No se aceptan depósitos reales hasta entonces.</li>
   </ul>
 </section>
@@ -278,10 +304,10 @@
       <thead><tr><th>Fase</th><th>Estado</th><th>Hito</th></tr></thead>
       <tbody>
         <tr><td>0 — Validación</td><td><span class="badge badge-done">Completa</span></td><td>Landing, lista de espera, feedback de usuarios.</td></tr>
-        <tr><td>1 — Modelo y contratos</td><td><span class="badge badge-progress">En curso</span></td><td>Modelo de ahorro con sorteo promocional; contratos Soroban; integración DeFindex; testnet.</td></tr>
+        <tr><td>1 — Modelo y contratos</td><td><span class="badge badge-progress">En curso</span></td><td>Modelo de ahorro con sorteo promocional; contratos Soroban; integración de deuda tokenizada, préstamos y pools; testnet.</td></tr>
         <tr><td>2 — Auditoría</td><td><span class="badge badge-planned">Planificado</span></td><td>Auditoría externa vía Audit Bank del SCF. <span class="pending">[PENDIENTE: fecha]</span></td></tr>
         <tr><td>3 — Lanzamiento</td><td><span class="badge badge-planned">Planificado</span></td><td>Beta cerrada en España con tope por persona; EURC/USDC; MoneyGram.</td></tr>
-        <tr><td>4 — Escala</td><td><span class="badge badge-planned">Planificado</span></td><td>Patrocinadores; Latinoamérica; posible fase posterior con fondos tokenizados.</td></tr>
+        <tr><td>4 — Escala</td><td><span class="badge badge-planned">Planificado</span></td><td>Patrocinadores; Latinoamérica; ampliación de emisores de deuda tokenizada.</td></tr>
       </tbody>
     </table>
   </div>
@@ -292,8 +318,11 @@
   <h1 class="section-title">13. Building blocks y referencias</h1>
   <ul>
     <li><strong>Soroban:</strong> plataforma de contratos inteligentes de Stellar (Rust).</li>
-    <li><strong>DeFindex:</strong> infraestructura de bóvedas de rendimiento que enruta a estrategias de préstamo como Blend.</li>
-    <li><strong>Blend:</strong> protocolo de mercados de préstamo sobre Stellar (fuente de rendimiento en USDC/EURC).</li>
+    <li><strong>Deuda soberana tokenizada en Stellar:</strong> Spiko (letras de la zona euro), Franklin Templeton BENJI y Ondo USDY (Tesoro de EE. UU.), Etherfuse (CETES).</li>
+    <li><strong>Blend:</strong> protocolo de préstamos con garantía sobre Stellar.</li>
+    <li><strong>Pools de liquidez:</strong> AMM nativo de Stellar, Soroswap y Aquarius.</li>
+    <li><strong>DeFindex:</strong> infraestructura de bóvedas que puede enrutar capital entre estrategias.</li>
+    <li><strong>RedStone (SEP-40):</strong> oráculo de precios para activos tokenizados.</li>
     <li><strong>MoneyGram Ramps (SEP-24):</strong> rampa de entrada y salida en efectivo y moneda local.</li>
     <li><strong>SEP-12 / SEP-24:</strong> estándares de KYC y depósito/retiro con anchors.</li>
   </ul>

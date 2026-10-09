@@ -94,7 +94,7 @@
 
         <h2 class="hi-headline">Ahorra, cobra tu rendimiento cada semana y participa gratis en premios</h2>
 
-        <p class="hi-copy">Construye el colchón de ahorro de tu familia. Aportas euros o dólares digitales (EURC o USDC), se invierten en bóvedas de DeFindex sobre la red Stellar y cada semana recibes el 60% del rendimiento de tu saldo. Además, participas gratis en un sorteo promocional pagado por N0Loss y sus patrocinadores. Sin comisión de entrada y retiras tu principal cuando quieras. Rendimiento variable, no garantizado.</p>
+        <p class="hi-copy">Construye el colchón de ahorro de tu familia. Aportas euros o dólares digitales (EURC o USDC), se invierten en una cartera diversificada sobre la red Stellar (deuda pública tokenizada, préstamos con garantía y pools de liquidez) y cada semana recibes el 60% del rendimiento de tu saldo. Además, participas gratis en un sorteo promocional pagado por N0Loss y sus patrocinadores. Sin comisión de entrada y retiras tu principal cuando quieras. Rendimiento variable, no garantizado.</p>
 
         <div class="hero-ctas hi-ctas">
           <button class="btn btn-lg" data-scroll="#waitlist">Únete a la lista de espera</button>
@@ -220,8 +220,8 @@
           <div class="acc-body open">Ingresas euros a través de MoneyGram y se convierten en euros digitales, pensados para valer lo mismo que un euro. Puedes ahorrar hasta <strong><span data-cap>10.000 €</span> por persona</strong> y no pagas nada por entrar. Tu dinero no queda en una cuenta de N0Loss: queda en un sistema automático y público del que <strong>solo tú puedes sacarlo</strong>.</div>
         </div>
         <div class="acc-item">
-          <button class="acc-h" type="button" aria-expanded="false"><div class="snum">02</div><span class="acc-title">Tu dinero genera intereses</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">Tu dinero se presta, a través de una plataforma automática (DeFindex), a quienes piden préstamos y dejan como garantía más dinero del que reciben. Por esos préstamos pagan intereses, que es lo que genera tu ahorro. Los intereses <strong>cambian cada semana y no están garantizados</strong>, y como todo préstamo tiene riesgos: te los explicamos en <a href="#security">Seguridad</a>.</div>
+          <button class="acc-h" type="button" aria-expanded="false"><div class="snum">02</div><span class="acc-title">Tu dinero se invierte y genera intereses</span><span class="acc-arrow">+</span></button>
+          <div class="acc-body">Tu dinero se reparte entre tres tipos de inversión, para no depender de una sola: <strong>deuda pública tokenizada</strong> (versiones digitales de letras del Tesoro de países, como las de la zona euro, EE. UU. o México), <strong>préstamos con garantía</strong> (a quienes piden prestado dejando como garantía más dinero del que reciben) y <strong>pools de liquidez</strong> (fondos comunes que facilitan el cambio entre monedas digitales y cobran una pequeña comisión por cada cambio). Lo que generan <strong>cambia cada semana y no está garantizado</strong>, y cada inversión tiene sus riesgos: te los explicamos en <a href="#security">Seguridad</a>.</div>
         </div>
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><div class="snum">03</div><span class="acc-title">Cada semana cobras tus intereses</span><span class="acc-arrow">+</span></button>
@@ -249,7 +249,7 @@
             <h3>Calculadora de ahorro</h3>
             <span class="model-pill">Cifras ilustrativas</span>
           </div>
-          <p class="lead calc-lead">Ajusta tu aportación y el rendimiento de mercado para estimar <strong>cuánto rendimiento recibirías tú</strong>. Debajo verás, en segundo plano, cómo sería el sorteo promocional de una semana. Toca el icono <strong>ⓘ</strong> de cada parámetro para ver qué significa.</p>
+          <p class="lead calc-lead">Ajusta tu aportación y el rendimiento de la cartera para estimar <strong>cuánto rendimiento recibirías tú</strong>. Debajo verás, en segundo plano, cómo sería el sorteo promocional de una semana. Toca el icono <strong>ⓘ</strong> de cada parámetro para ver qué significa.</p>
         </div>
 
         <div class="calc-body calc-body-v2">
@@ -283,7 +283,7 @@
 
             <div class="calc-field">
               <div class="calc-field-top">
-                <label for="calc-apr">Rendimiento anual estimado de mercado</label>
+                <label for="calc-apr">Rendimiento anual estimado de la cartera</label>
                 <div class="calc-field-right">
                   <span class="calc-val" id="calc-apr-val">4,5%</span>
                   <button class="info-btn" type="button" data-info-target="info-apr" aria-expanded="false" aria-label="Qué significa este parámetro">ⓘ</button>
@@ -291,7 +291,7 @@
               </div>
               <input type="range" id="calc-apr" min="2" max="7" step="0.1" value="4.5">
               <p class="calc-hint">Variable, no garantizado.</p>
-              <p class="info-text" id="info-apr">Lo que pagan los mercados de préstamo de Stellar a través de DeFindex. Cambia cada semana según la oferta y la demanda.</p>
+              <p class="info-text" id="info-apr">Lo que genera de media la cartera: intereses de la deuda pública tokenizada y de los préstamos, y comisiones de los pools de liquidez. Cambia cada semana.</p>
             </div>
 
             <div class="calc-field">
@@ -592,10 +592,9 @@
     </section>
 
 
-    <div class="divider"></div>
-
-    <!-- ============ SEGURIDAD ============ -->
-    <section class="sec" id="security">
+    <!-- ============ SEGURIDAD (vista propia: /#security) ============ -->
+    <section class="sec page-view" id="security" data-view="security" hidden>
+      <a class="view-back" href="#">← Volver al inicio</a>
       <div class="sec-head">
         <div class="eyebrow">Seguridad y transparencia</div>
         <h2>Cómo protegemos el sistema, y qué riesgos existen</h2>
@@ -637,10 +636,12 @@
         <div class="pending-tag">Advertencia de riesgos</div>
         <h4>Tu dinero no está garantizado</h4>
         <ul class="risk-list">
-          <li><strong>Protocolos subyacentes:</strong> el dinero se presta a través de DeFindex y de mercados de préstamo de Stellar. Un fallo, un exploit o un impago en esos protocolos podría causar pérdidas, también del principal.</li>
+          <li><strong>Deuda pública tokenizada:</strong> depende del emisor que la tokeniza y de quien custodia la deuda real. El emisor puede retrasar reembolsos o bloquear tokens por motivos legales. La deuda de un país también tiene riesgo, mayor en unos países que en otros, y si no está en euros hay riesgo de tipo de cambio.</li>
+          <li><strong>Préstamos con garantía:</strong> un fallo o un exploit en la plataforma de préstamos, o una caída brusca del valor de las garantías, podría causar pérdidas, también del dinero aportado.</li>
+          <li><strong>Pools de liquidez:</strong> si el precio entre las monedas del pool cambia, el valor de lo aportado puede bajar (la llamada pérdida impermanente). Un fallo en el contrato del pool también podría causar pérdidas.</li>
           <li><strong>Desanclaje de stablecoins:</strong> USDC y EURC están diseñados para valer 1 $ y 1 €, pero podrían perder temporal o permanentemente esa paridad.</li>
           <li><strong>Rendimiento variable:</strong> el rendimiento cambia cada semana y puede ser muy bajo. Las cifras de esta web son ilustrativas.</li>
-          <li><strong>Liquidez:</strong> mantenemos alrededor de un 5% sin invertir para retiros, además de la liquidez de DeFindex. En situaciones extremas un retiro podría tardar más de lo normal.</li>
+          <li><strong>Liquidez:</strong> parte de la cartera, como la deuda tokenizada, puede tardar uno o varios días en convertirse en efectivo. Mantenemos alrededor de un 5% sin invertir para atender retiros; en situaciones extremas un retiro podría tardar más de lo normal.</li>
           <li><strong>Sin Fondo de Garantía de Depósitos:</strong> N0Loss no es un banco y tus ahorros no están cubiertos por el FGD.</li>
         </ul>
       </div>
@@ -706,15 +707,15 @@
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Quién paga los premios?</span><span class="plus">+</span></button><div class="faq-a">N0Loss y los patrocinadores. De su comisión (el 40% del rendimiento), N0Loss destina 30 puntos a la bolsa de premios. Los patrocinadores aportan el rendimiento de su propio capital o pagan premios directamente. El rendimiento de un usuario nunca paga el premio de otro y el principal nunca se usa para premios.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Puedo no participar en el sorteo?</span><span class="plus">+</span></button><div class="faq-a">Sí. Puedes excluirte cuando quieras y mantienes exactamente las mismas condiciones: sigues cobrando el 60% del rendimiento de tu saldo y puedes retirar tu principal en cualquier momento.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Hay tope de ahorro?</span><span class="plus">+</span></button><div class="faq-a">Sí. Cada persona verificada puede ahorrar hasta <span data-cap>10.000 €</span>. Las participaciones en el sorteo también tienen un tope por persona y hay un premio máximo por persona, fijado en las bases de cada trimestre.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Mi dinero está garantizado?</span><span class="plus">+</span></button><div class="faq-a">No. N0Loss no es un banco y tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos. El principal nunca se usa para premios y puedes retirarlo cuando quieras, pero está expuesto a riesgos reales: fallos o exploits en los protocolos de préstamo donde se invierte, pérdida de paridad de USDC o EURC, y un rendimiento variable que puede ser muy bajo. Lo explicamos en detalle en la sección de <a href="#security">seguridad</a>.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde sale el rendimiento?</span><span class="plus">+</span></button><div class="faq-a">De bóvedas de DeFindex, que prestan el dinero en mercados de préstamo de Stellar. Quien pide prestado paga intereses, y ese rendimiento se reparte cada semana: 60% para ti, 30% para el sorteo promocional y 10% para operación y reserva. El rendimiento de fondos tokenizados de deuda pública es solo una posible fase posterior.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Mi dinero está garantizado?</span><span class="plus">+</span></button><div class="faq-a">No. N0Loss no es un banco y tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos. El principal nunca se usa para premios y puedes retirarlo cuando quieras, pero está expuesto a riesgos reales: problemas del emisor de la deuda tokenizada, fallos en las plataformas de préstamo, pérdidas en los pools de liquidez, pérdida de paridad de USDC o EURC, y un rendimiento variable que puede ser muy bajo. Lo explicamos en detalle en la sección de <a href="#security">seguridad</a>.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿De dónde sale el rendimiento?</span><span class="plus">+</span></button><div class="faq-a">De una cartera diversificada sobre la red Stellar con tres fuentes: intereses de deuda pública tokenizada (letras del Tesoro de países), intereses de préstamos con garantía y comisiones de pools de liquidez. Repartir el dinero entre varias fuentes reduce la dependencia de una sola, aunque no elimina los riesgos. Ese rendimiento se reparte cada semana: 60% para ti, 30% para el sorteo promocional y 10% para operación y reserva.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se fijan los premios?</span><span class="plus">+</span></button><div class="faq-a">Por adelantado, en unas bases públicas cada trimestre. El presupuesto es el 90% de la media de lo que entró en la bolsa de premios durante las 13 semanas anteriores, con un colchón de unas 4 semanas. No hay bote acumulado. Puedes consultar la estructura en las <a href="bases.html">bases legales</a>.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se calculan mis participaciones?</span><span class="plus">+</span></button><div class="faq-a">Se asignan solas según tu saldo y el tiempo que llevas ahorrando: participaciones = saldo × (1 + 0,5 × mín(semanas ahorrando / 52, 1)). Es decir, al cumplir un año ahorrando tienes un 50% más de participaciones por cada euro. Hay un tope por persona.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cómo se garantiza que el sorteo es justo?</span><span class="plus">+</span></button><div class="faq-a">Los agraciados se eligen directamente en la red (Stellar/Soroban) mediante aleatoriedad verificable on-chain, que cualquiera puede comprobar. Ni el equipo ni ningún participante pueden predecir ni manipular el resultado.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Cuándo estará disponible la auditoría?</span><span class="plus">+</span></button><div class="faq-a">Está prevista una auditoría externa de los contratos a través del Audit Bank del Stellar Community Fund. Publicaremos el auditor, la fecha y el informe cuando estén disponibles. No aceptaremos depósitos reales antes.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Bajo qué marco regulatorio opera?</span><span class="plus">+</span></button><div class="faq-a">Hoy no operamos bajo ninguna autorización regulatoria concedida. Nuestra intención es solicitar acceso al sandbox regulatorio español (Ley 7/2020); en Latinoamérica estamos identificando las licencias necesarias país por país. Publicaremos la entidad, el número de registro y el marco aplicable antes de aceptar depósitos reales en cada país.</div></div>
         <div class="faq-item"><button class="faq-q" type="button"><span>¿Tributan el rendimiento y los premios?</span><span class="plus">+</span></button><div class="faq-a">El tratamiento fiscal depende de tu país y situación personal, y puede variar. No damos asesoramiento fiscal: consulta con un asesor. Publicaremos una guía fiscal orientativa antes del lanzamiento.</div></div>
-        <div class="faq-item"><button class="faq-q" type="button"><span>¿Por qué construir sobre Stellar?</span><span class="plus">+</span></button><div class="faq-a">Stellar tiene comisiones muy bajas, liquidación en segundos y rampas de entrada y salida en euros como MoneyGram. Además, cuenta con infraestructura de bóvedas (DeFindex) y mercados de préstamo sobre los que podemos construir sin custodiar el dinero de los usuarios.</div></div>
+        <div class="faq-item"><button class="faq-q" type="button"><span>¿Por qué construir sobre Stellar?</span><span class="plus">+</span></button><div class="faq-a">Stellar tiene comisiones muy bajas, liquidación en segundos y rampas de entrada y salida en euros como MoneyGram. Además, en Stellar ya hay deuda pública tokenizada de varios emisores regulados, plataformas de préstamo y pools de liquidez, sobre los que podemos construir sin custodiar el dinero de los usuarios.</div></div>
       </div>
     </section>
   </main>
@@ -760,7 +761,7 @@
         <li>N0Loss está en fase de pre-lanzamiento y de constitución legal. Aún no cuenta con entidad regulada, licencia ni autorización de ningún supervisor (CNMV, Banco de España u otro). Nada en esta página es una oferta de servicios financieros ni una afirmación de estar ya autorizados.</li>
         <li>Nuestra intención es solicitar el acceso al sandbox regulatorio español (Ley 7/2020); hoy no formamos parte de él. En Latinoamérica estamos en fase de identificación de licencias, país por país.</li>
         <li>No se aceptan depósitos reales todavía. Unirte a la lista de espera es gratuito, no supone ningún compromiso económico y no garantiza acceso ni fecha de lanzamiento en tu país.</li>
-        <li>El rendimiento es variable y no está garantizado. Tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos y están expuestos a riesgos de los protocolos subyacentes y de desanclaje de las stablecoins (USDC, EURC).</li>
+        <li>El rendimiento es variable y no está garantizado. Tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos y están expuestos a riesgos de las inversiones subyacentes (emisores de deuda tokenizada, plataformas de préstamo y pools de liquidez) y de desanclaje de las stablecoins (USDC, EURC).</li>
         <li>El sorteo promocional es gratuito y voluntario, y se rige por sus bases trimestrales. Los premios los financian N0Loss y sus patrocinadores; nunca el principal ni el rendimiento de otros ahorradores.</li>
         <li>La calculadora es un modelo ilustrativo con los supuestos indicados y puede diferir del funcionamiento final del producto.</li>
         <li>El tratamiento fiscal del rendimiento y de los premios varía según tu país y situación personal. No ofrecemos asesoramiento fiscal ni financiero.</li>
@@ -790,7 +791,7 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-example-title">Reparto semanal del rendimiento</h3>
-      <p>Sea cual sea el rendimiento que generen las bóvedas de DeFindex en cada semana, el reparto se aplica siempre en la misma proporción sobre ese rendimiento, nunca sobre tu principal.</p>
+      <p>Sea cual sea el rendimiento que genere la cartera en cada semana, el reparto se aplica siempre en la misma proporción sobre ese rendimiento, nunca sobre tu principal.</p>
       <table class="mtable">
         <thead><tr><th>Destino</th><th>% del rendimiento</th></tr></thead>
         <tbody>
@@ -801,7 +802,7 @@
       </table>
       <p>Tu <strong>60%</strong> se calcula sobre tu propio saldo y lo cobras siempre, participes o no en el sorteo. La <strong>comisión de N0Loss</strong> es el 40% restante: 30 puntos financian el sorteo promocional, junto con lo que aporten los patrocinadores, y 10 puntos cubren la operación y una reserva.</p>
       <div class="modal-footnote">
-        <p>El rendimiento procede de bóvedas de DeFindex que prestan en mercados de préstamo de Stellar. Es variable y no está garantizado. Los premios se fijan cada trimestre en las <a href="bases.html">bases</a>.</p>
+        <p>El rendimiento procede de una cartera diversificada sobre Stellar: deuda pública tokenizada, préstamos con garantía y pools de liquidez. Es variable y no está garantizado. Los premios se fijan cada trimestre en las <a href="bases.html">bases</a>.</p>
       </div>
     </div>
   </div>
