@@ -144,6 +144,17 @@
   <h2 class="subsection-title">5.2 Presupuesto trimestral</h2>
   <p>Los premios se fijan por adelantado en <strong>bases trimestrales públicas</strong>. El presupuesto semanal del trimestre se calcula con lo que entró en la bolsa las 13 semanas anteriores:</p>
   <div class="equation"><code>Presupuesto_semana = 0,90 × media(Entrada_semana, últimas 13 semanas)</code></div>
+  <p>El presupuesto semanal se reparte con una estructura que crece por tramos (premio tope <code>C = 10.000 €</code>):</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tramo de presupuesto semanal (B)</th><th>Premios</th></tr></thead>
+      <tbody>
+        <tr><td>B ≤ 2·C</td><td>1 principal = 0,5·B; 9 premios = 0,5·B / 9 cada uno (mínimo 10 €; si no llega, menos premios)</td></tr>
+        <tr><td>2·C &lt; B ≤ 10·C</td><td>Principal = C; 9 premios = (B − C) / 9 cada uno</td></tr>
+        <tr><td>B &gt; 10·C</td><td>10 premios de C; por cada 5·C adicionales, 5 premios más de C; el resto se reparte entre 5 premios nuevos</td></tr>
+      </tbody>
+    </table>
+  </div>
   <p>La bolsa mantiene un colchón de unas 4 semanas de presupuesto. No hay bote acumulado: lo que no se reparte se queda en la bolsa y alimenta el colchón. Existe un premio máximo por persona, fijado en las bases.</p>
 
   <h2 class="subsection-title">5.3 Participaciones</h2>

@@ -1496,3 +1496,4 @@ footer {
   .split-table .comparison-table td:nth-child(2) { background: none; font-family: var(--f-mono); font-weight: 700; }
   .split-table .comparison-table td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; }
 }
+.result-block .calc-result-grid-4 .cr-cell-wide { grid-column: 1 / -1; }
