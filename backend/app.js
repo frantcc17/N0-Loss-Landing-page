@@ -104,6 +104,21 @@ router.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'n0loss-api', ts: new Date().toISOString() });
 });
 
+// Diagnóstico de la conexión: nombres de variables y esquema de la URL,
+// nunca valores ni contraseñas.
+router.get('/health/db', async (_req, res) => {
+  const vars = Object.keys(process.env)
+    .filter(k => /DATABASE|POSTGRES|PRISMA|PG/.test(k))
+    .map(k => `${k} (${(process.env[k] || '').split('://')[0] || 'vacía'}://)`);
+  try {
+    await db.ensureSchema();
+    const { rows } = await db.query('SELECT COUNT(*)::int AS count FROM waitlist');
+    res.json({ ok: true, using: db.urlVar, vars, waitlist: rows[0].count });
+  } catch (err) {
+    res.status(500).json({ ok: false, using: db.urlVar, vars, error: err.message });
+  }
+});
+
 // Garantiza que las tablas existen antes de cualquier ruta que use la DB.
 router.use(async (_req, res, next) => {
   try {

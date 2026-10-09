@@ -7,10 +7,19 @@ const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 
+// La integración de Vercel puede crear la URL con otro nombre (POSTGRES_URL,
+// o con prefijo). Usamos DATABASE_URL si es postgres://; si no, la primera
+// variable cuyo valor sea una URL postgres://.
+const isPgUrl = v => /^postgres(ql)?:\/\//.test(v || '');
+const dbUrlVar = isPgUrl(process.env.DATABASE_URL)
+  ? 'DATABASE_URL'
+  : Object.keys(process.env).sort().find(k => isPgUrl(process.env[k]));
+const dbUrl = dbUrlVar && process.env[dbUrlVar];
+
 const pool = new Pool(
-  process.env.DATABASE_URL
+  dbUrl
     ? {
-        connectionString: process.env.DATABASE_URL,
+        connectionString: dbUrl,
         // Prisma Postgres (y la mayoría de proveedores gestionados) requieren SSL.
         ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
         max: 5,
@@ -42,5 +51,7 @@ pool.ensureSchema = function ensureSchema() {
   }
   return schemaReady;
 };
+
+pool.urlVar = dbUrlVar || null;
 
 module.exports = pool;
