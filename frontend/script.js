@@ -506,6 +506,196 @@ function initParamInfoToggles() {
 }
 
 /* =======================================================
+   MOVIMIENTO
+   Fondo 3D de la portada (anillo de partículas que evoca el "0"
+   de la marca), apariciones al hacer scroll, contadores,
+   inclinación de tarjetas y "latido" del resultado de la
+   calculadora. Con prefers-reduced-motion todo queda estático.
+   ======================================================= */
+const prefersReducedMotion = (() => {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  catch (_err) { return false; }
+})();
+
+function initHero3D() {
+  const canvas = document.getElementById('hero-3d');
+  const hero = document.getElementById('home');
+  if (!canvas || !hero || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+
+  // Anillo (toro) de puntos + partículas sueltas orbitando alrededor.
+  const small = window.innerWidth < 640;
+  const ringCount = small ? 520 : 1100;
+  const dustCount = small ? 70 : 160;
+  const R = 1, r = 0.26;
+  const points = [];
+  for (let i = 0; i < ringCount; i++) {
+    const u = Math.random() * Math.PI * 2;
+    const v = Math.random() * Math.PI * 2;
+    points.push({
+      x: (R + r * Math.cos(v)) * Math.cos(u),
+      y: (R + r * Math.cos(v)) * Math.sin(u),
+      z: r * Math.sin(v),
+      s: 0.6 + Math.random() * 0.9,
+    });
+  }
+  for (let i = 0; i < dustCount; i++) {
+    const u = Math.random() * Math.PI * 2;
+    const rad = 1.5 + Math.random() * 1.1;
+    points.push({ x: rad * Math.cos(u), y: rad * Math.sin(u), z: (Math.random() - 0.5) * 1.2, s: 0.5 + Math.random() * 0.8, dust: true });
+  }
+
+  let w = 0, h = 0, scale = 1, cx = 0, cy = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = hero.clientWidth; h = hero.clientHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = Math.min(w, h) * (w < 640 ? 0.34 : 0.3);
+    cx = w / 2; cy = h * 0.47;
+  }
+
+  let tiltX = 0, tiltY = 0, targetX = 0, targetY = 0;
+  hero.addEventListener('pointermove', e => {
+    const rect = hero.getBoundingClientRect();
+    targetY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.6;
+    targetX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
+  });
+  hero.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
+
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    tiltX += (targetX - tiltX) * 0.05;
+    tiltY += (targetY - tiltY) * 0.05;
+    const a = 1.05 + tiltX + Math.sin(t * 0.00023) * 0.12; // inclinación sobre X
+    const b = t * 0.00016 + tiltY;                         // giro sobre Y
+    const c = t * 0.00009;                                 // giro del anillo sobre sí mismo
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+    const persp = 3.2;
+
+    for (const p of points) {
+      const x = p.x * cc - p.y * sc, y = p.x * sc + p.y * cc, z = p.z;
+      const y1 = y * ca - z * sa, z1 = y * sa + z * ca;
+      const x2 = x * cb + z1 * sb, z2 = -x * sb + z1 * cb;
+      const k = persp / (persp + z2);
+      const px = cx + x2 * k * scale, py = cy + y1 * k * scale;
+      const depth = (1 - z2) / 2;                         // 0 = detrás, 1 = delante
+      const alpha = (p.dust ? 0.12 + depth * 0.25 : 0.1 + depth * 0.55) * (small ? 0.75 : 0.9);
+      const size = p.s * k * (p.dust ? 1.1 : 1.4);
+      ctx.fillStyle = depth > 0.72 && !p.dust ? `rgba(111,224,172,${alpha})` : `rgba(12,169,104,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  canvas.classList.add('ready');
+
+  if (prefersReducedMotion) { draw(0); return; }
+
+  let visible = true, raf = 0;
+  const loop = t => { draw(t); raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0; };
+  const resume = () => { if (visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resume(); }).observe(hero);
+  }
+  document.addEventListener('visibilitychange', resume);
+  resume();
+}
+
+function initReveal() {
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  // Grupos cuyos hijos entran escalonados.
+  const staggered = ['.sgrid-compact > *', '.faq > .faq-item', '.team-compact-list > *', '.contrast-cards > *'];
+  const single = ['.acc', '.calc-wrap', '.table-container', '.split-wrap', '.split-note',
+                  '.collab-wrap', '.pending-block', '.stats', '.n0-video-section', '.see-math[href]',
+                  '.cta-sec > h2', '.cta-sec > .form-row'];
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  single.forEach(sel => document.querySelectorAll(sel).forEach(el => {
+    el.classList.add('reveal');
+    io.observe(el);
+  }));
+  staggered.forEach(sel => document.querySelectorAll(sel).forEach((el, i) => {
+    el.style.setProperty('--reveal-delay', `${(i % 6) * 0.07}s`);
+    el.classList.add('reveal');
+    io.observe(el);
+  }));
+  // Cabeceras de sección: solo animan la línea bajo el eyebrow.
+  document.querySelectorAll('.sec-head').forEach(el => io.observe(el));
+
+  // Barra del reparto: se rellena al verla.
+  const bar = document.querySelector('.split-bar');
+  if (bar) {
+    bar.classList.add('js-anim');
+    io.observe(bar);
+  }
+
+  // Contadores (data-count).
+  const counters = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      counters.unobserve(entry.target);
+      const el = entry.target;
+      const end = parseFloat(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const start = performance.now();
+      const tick = now => {
+        const p = Math.min((now - start) / 1400, 1);
+        el.textContent = `${Math.round(end * (1 - Math.pow(1 - p, 3)))}${suffix}`;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach(el => counters.observe(el));
+}
+
+function initTilt() {
+  if (prefersReducedMotion) return;
+  let finePointer = false;
+  try { finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (_err) { finePointer = false; }
+  if (!finePointer) return;
+
+  document.querySelectorAll('.scard-inline, .team-compact-item, .result-block-primary').forEach(card => {
+    card.classList.add('tilt');
+    card.addEventListener('pointermove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(800px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-2px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+}
+
+// "Latido" del resultado principal de la calculadora cuando cambia.
+function initValueBump() {
+  if (prefersReducedMotion || !('MutationObserver' in window)) return;
+  const target = document.getElementById('calc-yield-year');
+  const value = target?.closest('.cr-value');
+  if (!value) return;
+  let last = target.textContent;
+  new MutationObserver(() => {
+    if (target.textContent === last) return;
+    last = target.textContent;
+    value.classList.remove('bump');
+    void value.offsetWidth; // reinicia la animación
+    value.classList.add('bump');
+  }).observe(target, { childList: true, characterData: true, subtree: true });
+}
+
+/* =======================================================
    INIT
    ======================================================= */
 async function initPage() {
@@ -524,6 +714,10 @@ async function initPage() {
     renderCap,
     initCalculator,
     initParamInfoToggles,
+    initHero3D,
+    initReveal,
+    initTilt,
+    initValueBump,
     renderWaitlistCount,
   ];
 

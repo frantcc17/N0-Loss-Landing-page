@@ -81,6 +81,8 @@
 </nav>
   <main>
     <section class="hero-intro" id="home">
+      <div class="hero-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+      <canvas class="hero-3d" id="hero-3d" aria-hidden="true"></canvas>
       <div class="hero-intro-inner">
         <div class="hi-badge"><span class="badge-dot"></span>Beta abierta — próximamente</div>
 
@@ -119,7 +121,7 @@
     </section>
 
     <div class="stats" aria-label="Resumen de métricas">
-      <div class="stat"><div class="stat-val">60%</div><div class="stat-label">Del rendimiento de tu saldo, para ti</div></div>
+      <div class="stat"><div class="stat-val" data-count="60" data-suffix="%">60%</div><div class="stat-label">Del rendimiento de tu saldo, para ti</div></div>
       <div class="stat"><div class="stat-val">Cada semana</div><div class="stat-label">Rendimiento y sorteo promocional</div></div>
       <div class="stat"><div class="stat-val">0 €</div><div class="stat-label">Comisión de entrada o de retiro</div></div>
     </div>
@@ -717,6 +719,7 @@
   </main>
 
   <section class="cta-sec" id="waitlist">
+    <div class="hero-aurora cta-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="eyebrow">Lista de espera abierta</div>
     <h2>Sé de los primeros en acceder</h2>
     <p>Sin spam. Solo actualizaciones corporativas de N0Loss.</p>
