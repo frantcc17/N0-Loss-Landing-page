@@ -1753,3 +1753,5 @@ main.view-enter { animation: view-in .55s cubic-bezier(.2,.7,.2,1); }
 
 /* El atributo hidden siempre gana a los display de los componentes */
 [hidden] { display: none !important; }
+
+.acc-body a { color: var(--green-deep); }
