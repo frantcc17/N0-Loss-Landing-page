@@ -104,6 +104,17 @@ router.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'n0loss-api', ts: new Date().toISOString() });
 });
 
+// Garantiza que las tablas existen antes de cualquier ruta que use la DB.
+router.use(async (_req, res, next) => {
+  try {
+    await db.ensureSchema();
+    next();
+  } catch (err) {
+    console.error('[DB] No se pudo preparar el esquema:', err.message);
+    res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
+
 router.get('/waitlist/count', async (_req, res) => {
   try {
     const { rows } = await db.query('SELECT COUNT(*)::int AS count FROM waitlist');

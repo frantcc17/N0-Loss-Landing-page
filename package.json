@@ -8,8 +8,7 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
-    "db:schema": "node scripts/apply-schema.js",
-    "db:migrate": "node scripts/migrate-from-railway.js"
+    "db:schema": "node scripts/apply-schema.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
