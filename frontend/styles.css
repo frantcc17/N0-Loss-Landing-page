@@ -1372,3 +1372,127 @@ footer {
 /* El "0" en verde de marca (nav y footer ya usan .n0) */
 .logo .n0,
 .footer-logo .n0 { color: var(--green); }
+
+/* =======================================================
+   MODELO DE AHORRO CON SORTEO PROMOCIONAL
+   Titular del hero, calculadora de ahorro, reparto 60/30/10,
+   advertencia de riesgos.
+   ======================================================= */
+.hi-headline {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: clamp(24px, 3.4vw, 38px);
+  line-height: 1.2;
+  color: #F2F0E8;
+  max-width: 720px;
+  margin: 0 auto 20px;
+}
+
+/* ---- Calculadora ---- */
+.calc-num {
+  width: 112px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--green-deep);
+  text-align: right;
+}
+.calc-cap-msg {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bad);
+}
+.calc-hint { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+.calc-advanced { padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.calc-advanced summary { list-style: none; cursor: pointer; }
+.calc-advanced summary::-webkit-details-marker { display: none; }
+.calc-advanced[open] summary svg { transform: rotate(180deg); }
+.calc-advanced .calc-field { margin-top: 16px; }
+
+.cr-value small { font-size: 18px; font-weight: 700; color: var(--ink-soft); margin-left: 4px; }
+
+.result-block-primary { background: var(--green-soft); border-color: var(--green-line); }
+.result-block-primary .cr-value { font-size: 44px; }
+
+.result-block-secondary { gap: 16px; padding: 22px; }
+.result-block-secondary .result-block-title { font-size: 12.5px; color: var(--ink-soft); }
+.result-block-secondary .result-block-num { background: var(--muted); }
+.result-block-secondary .cr-cell-value { font-size: 15px; color: var(--ink-soft); }
+.result-block .calc-result-grid-4 .cr-cell:last-child { grid-column: auto; }
+
+.result-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+.result-note-top { margin-top: -8px; }
+
+.calc-disclaimer a { color: var(--green-deep); }
+
+/* ---- Reparto 60 / 30 / 10 ---- */
+.split-wrap { display: flex; flex-direction: column; gap: 28px; }
+.split-chart { margin: 0; }
+.split-bar {
+  display: flex;
+  gap: 2px;
+  height: 56px;
+  background: var(--bg);
+}
+.split-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  font-family: var(--f-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+.split-seg:first-child { border-radius: 4px 0 0 4px; }
+.split-seg:last-child  { border-radius: 0 4px 4px 0; }
+.split-user  { background: var(--green-deep); color: #F7F6F1; }
+.split-promo { background: var(--green); color: var(--ink); }
+.split-ops   { background: #C9CEC4; color: var(--ink); }
+.split-brace { display: flex; gap: 2px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.split-brace-user { flex: 0 0 60%; }
+.split-brace-fee {
+  flex: 1;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  text-align: center;
+}
+.split-caption { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.split-key {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.split-table .comparison-table { min-width: 0; }
+.split-note { margin-top: 20px; font-size: 13.5px; color: var(--muted); line-height: 1.6; max-width: 640px; }
+
+/* ---- Riesgos y marcadores pendientes ---- */
+.risk-list { margin: 8px 0 0 18px; }
+.risk-list li { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 6px; }
+.risk-list strong { color: var(--ink-soft); }
+.pending-inline { color: var(--bad); font-weight: 600; }
+#premios .see-math { text-decoration: none; }
+.faq-a a { color: var(--green-deep); }
+
+@media (max-width: 640px) {
+  .result-block-primary .cr-value { font-size: 34px; }
+  .split-bar { height: 48px; }
+  .split-seg { font-size: 13px; }
+  /* La tabla del reparto es estrecha: se mantiene visible en móvil */
+  .split-table { display: block; }
+  .split-table thead { display: none; }
+  .split-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .split-table tr:last-child { border-bottom: none; }
+  .split-table .comparison-table td { padding: 12px 16px; border-bottom: none; }
+  .split-table .comparison-table td:nth-child(2) { background: none; font-family: var(--f-mono); font-weight: 700; }
+  .split-table .comparison-table td:nth-child(3) { grid-column: 1 / -1; padding-top: 0; }
+}

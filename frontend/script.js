@@ -243,7 +243,7 @@ function renderWaitlistCount() {
 }
 
 /* =======================================================
-   COLABORA — proveedores de liquidez, patrocinadores, inversores
+   PATROCINADORES
    El formulario sigue abriendo el cliente de correo del visitante
    (mailto) con un mensaje pre-rellenado hacia la cuenta corporativa,
    y ADEMÁS guarda una copia en la base de datos (tabla "investors",
@@ -277,6 +277,8 @@ function initCollabForm() {
     event.preventDefault();
 
     const submitBtn = form.querySelector('button[type="submit"]');
+    const company  = form.querySelector('#collab-company').value.trim();
+    const contact  = form.querySelector('#collab-contact').value.trim();
     const email    = form.querySelector('#collab-email').value.trim();
     const reason   = form.querySelector('#collab-reason').value;
     const country  = form.querySelector('#collab-country');
@@ -287,6 +289,8 @@ function initCollabForm() {
 
     // Guardado en BD: best-effort, no bloquea ni condiciona el mailto.
     submitInvestor({
+      company,
+      contact,
       email,
       reason,
       country: countryValue,
@@ -294,13 +298,15 @@ function initCollabForm() {
       message,
     }).catch(err => console.warn('[N0Loss] No se pudo guardar en BD:', err.message));
 
-    const subject = `Solicitud de colaboración — ${reason}`;
+    const subject = `Solicitud de patrocinio — ${company} (${reason})`;
     const body =
-      `Motivo: ${reason}\n` +
+      `Empresa: ${company}\n` +
+      `Persona de contacto: ${contact}\n` +
+      `Tipo de patrocinio: ${reason}\n` +
       `País: ${countryLabel}\n` +
-      `Cantidad a aportar: ${amount}\n` +
+      `Importe orientativo: ${amount}\n` +
       `Correo de contacto: ${email}\n\n` +
-      `Mensaje:\n${message}`;
+      `Mensaje:\n${message || '(sin mensaje)'}`;
 
     const mailtoUrl = `mailto:${COLLAB_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
@@ -313,148 +319,137 @@ function initCollabForm() {
 }
 
 /* =======================================================
-   CALCULADORA DE PROBABILIDAD Y PREMIO (v2)
-   Dos resultados independientes: probabilidad de ganar
-   y premio estimado. No se mezclan entre sí.
+   CALCULADORA DE AHORRO
+   Bloque principal: tu rendimiento (60% del rendimiento de tu saldo).
+   Bloque secundario: estimación del sorteo promocional de una semana,
+   financiado por la comisión de N0Loss (30 puntos) y patrocinadores.
    ======================================================= */
 
-// Referencia de comparación: lotería tradicional 6 aciertos de 49
-// números (combinatoria estándar C(49,6) = 13.983.816). Es un dato
-// matemático genérico, no ligado a ninguna marca ni operador concreto.
-const TICKET_PRICE = 10;
-const LOTTERY_TYPICAL_PROB = 1 / 13983816;
+// Parámetros del modelo, en un único sitio.
+// cap: tope de ahorro por persona en euros [PENDIENTE: confirmar importe definitivo].
+const CFG = {
+  cap: 10000,
+  userShare: 0.60,
+  promoShare: 0.30,
+  opsShare: 0.10,
+  investedRatio: 0.95,
+  avgMultiplier: 1.25,
+  mainPrizeShare: 0.40,
+  smallPrize: 20,
+  budgetRatio: 0.90,
+  loyaltyBonus: 0.5,
+  loyaltyWeeks: 52,
+};
+
+const fmtEur = (n, d = 0) =>
+  `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
+
+// Cálculo puro, separado del DOM para poder probarlo.
+// S: aportación (€), weeks: semanas ahorrando, APR: rendimiento anual (0,045),
+// TVL: ahorro total en N0Loss (€), sponsorsWeek: aportación semanal de patrocinadores (€).
+function computeSavings({ S, weeks, APR, TVL, sponsorsWeek = 0 }) {
+  const yieldUserYear = S * APR * CFG.investedRatio * CFG.userShare;
+  const yieldUserWeek = yieldUserYear / 52;
+  const effectiveRate = S > 0 ? yieldUserYear / S : 0;
+  const weight        = S * (1 + CFG.loyaltyBonus * Math.min(weeks / CFG.loyaltyWeeks, 1));
+  const totalWeight   = Math.max(TVL * CFG.avgMultiplier, weight);
+  const promoWeek     = TVL * APR * CFG.investedRatio * CFG.promoShare / 52 + sponsorsWeek;
+  const budgetWeek    = promoWeek * CFG.budgetRatio;
+  const mainPrize     = budgetWeek * CFG.mainPrizeShare;
+  const nSmall        = Math.max(Math.floor((budgetWeek - mainPrize) / CFG.smallPrize), 0);
+  const nPrizes       = 1 + nSmall;
+  const pAnyPrizeWeek = totalWeight > 0 ? 1 - Math.pow(1 - weight / totalWeight, nPrizes) : 0; // aproximación
+
+  return { yieldUserYear, yieldUserWeek, effectiveRate, weight, totalWeight,
+           promoWeek, budgetWeek, mainPrize, nSmall, nPrizes, pAnyPrizeWeek };
+}
+
+// Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
+function renderCap() {
+  document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.cap); });
+}
 
 function initCalculator() {
   const els = {
-    userTickets: document.getElementById('calc-user-tickets'),
-    totalTickets: document.getElementById('calc-total-tickets'),
-    participants: document.getElementById('calc-participants'),
-    consecutive: document.getElementById('calc-consecutive'),
-    totalCycles: document.getElementById('calc-total-cycles'),
-    interest: document.getElementById('calc-interest'),
+    amount:     document.getElementById('calc-amount'),
+    amountNum:  document.getElementById('calc-amount-num'),
+    weeks:      document.getElementById('calc-weeks'),
+    apr:        document.getElementById('calc-apr'),
+    tvl:        document.getElementById('calc-tvl'),
+    sponsors:   document.getElementById('calc-sponsors'),
   };
-  if (!els.userTickets) return;
+  if (!els.amount) return;
 
-  const out = {
-    userTicketsVal: document.getElementById('calc-user-tickets-val'),
-    totalTicketsVal: document.getElementById('calc-total-tickets-val'),
-    participantsVal: document.getElementById('calc-participants-val'),
-    consecutiveVal: document.getElementById('calc-consecutive-val'),
-    totalCyclesVal: document.getElementById('calc-total-cycles-val'),
-    interestVal: document.getElementById('calc-interest-val'),
+  els.amount.max = String(CFG.cap);
+  els.amountNum.max = String(CFG.cap);
 
-    // Bloque 1 — Probabilidad
-    probability: document.getElementById('calc-probability'),
-    odds: document.getElementById('calc-odds'),
-    probBase: document.getElementById('calc-prob-base'),
-    multiplier: document.getElementById('calc-multiplier'),
-    fidelityScore: document.getElementById('calc-fidelity-score'),
-    lotteryCompareText: document.getElementById('lottery-compare-text'),
-
-    // Bloque 2 — Premio
-    tvlOut: document.getElementById('calc-tvl-out'),
-    yieldOut: document.getElementById('calc-yield-out'),
-    prizeWeekly: document.getElementById('calc-prize-weekly'),
-    prizeAnnualSub: document.getElementById('calc-prize-annual-sub'),
-  };
-
-  const cb = {
-    probBase: document.getElementById('cb-prob-base'),
-    factorTickets: document.getElementById('cb-factor-tickets'),
-    factorCC: document.getElementById('cb-factor-cc'),
-    factorCT: document.getElementById('cb-factor-ct'),
-    score: document.getElementById('cb-score'),
-    multiplier: document.getElementById('cb-multiplier'),
-    final: document.getElementById('cb-final'),
-  };
-
-  const fmtInt = n => Math.round(n).toLocaleString('es-ES');
-  const fmtUsd = n => `$${Math.round(n).toLocaleString('es-ES')}`;
+  const $ = id => document.getElementById(id);
+  const capMsg = $('calc-cap-msg');
   const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
+  const fmtInt = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
+  const fmtSmallEur = n => fmtEur(n, n < 100 ? 2 : 0);
 
   function compute() {
-    const userTickets = parseFloat(els.userTickets.value);
-    const totalTickets = Math.max(parseFloat(els.totalTickets.value), userTickets);
-    const participants = parseFloat(els.participants.value);
-    const totalCycles = parseFloat(els.totalCycles.value);
-    const consecutive = Math.min(parseFloat(els.consecutive.value), 52);
-    const interestPct = parseFloat(els.interest.value);
+    const S = parseFloat(els.amount.value) || 0;
+    const weeks = parseFloat(els.weeks.value) || 0;
+    const APR = (parseFloat(els.apr.value) || 0) / 100;
+    const TVL = Math.max(parseFloat(els.tvl.value) || 0, S);
+    const sponsorsWeek = parseFloat(els.sponsors?.value) || 0;
 
-    // Reflejar inputs
-    out.userTicketsVal.textContent = fmtInt(userTickets);
-    out.totalTicketsVal.textContent = fmtInt(totalTickets);
-    out.participantsVal.textContent = fmtInt(participants);
-    out.consecutiveVal.textContent = fmtInt(consecutive);
-    out.totalCyclesVal.textContent = fmtInt(totalCycles);
-    out.interestVal.textContent = fmtPct(interestPct, 1);
+    const r = computeSavings({ S, weeks, APR, TVL, sponsorsWeek });
 
-    /* ---------- 1. PROBABILIDAD DE GANAR ---------- */
-    const probBase = totalTickets > 0 ? userTickets / totalTickets : 0;
+    $('calc-weeks-val').textContent = fmtInt(weeks);
+    $('calc-apr-val').textContent = fmtPct(APR * 100, 1);
+    $('calc-tvl-val').textContent = fmtEur(TVL);
+    if ($('calc-sponsors-val')) $('calc-sponsors-val').textContent = fmtEur(sponsorsWeek);
 
-    const avgTicketsPerParticipant = participants > 0 ? totalTickets / participants : 0;
-    const factorTickets = avgTicketsPerParticipant > 0 ? userTickets / avgTicketsPerParticipant : 0;
-    const factorCC = Math.min(consecutive / 52, 1);
-    const factorCT = Math.min(totalCycles / 260, 1);
+    // Bloque principal: ahorro
+    $('calc-yield-year').textContent = fmtEur(r.yieldUserYear, 2);
+    $('calc-yield-week').textContent = fmtEur(r.yieldUserWeek, 2);
+    $('calc-effective').textContent = fmtPct(r.effectiveRate * 100, 2);
+    $('calc-principal').textContent = fmtEur(S);
 
-    const score = (factorTickets * 0.70) + (factorCC * 0.20) + (factorCT * 0.10);
-    const multiplier = 1 + (score * 0.20);
+    // Bloque secundario: sorteo promocional
+    $('calc-main-prize').textContent = fmtSmallEur(r.mainPrize);
+    $('calc-small-prize').textContent = fmtEur(CFG.smallPrize);
+    $('calc-n-small').textContent = fmtInt(r.nSmall);
+    $('calc-weight').textContent = fmtInt(r.weight);
+    $('calc-p-any').textContent = fmtPct(r.pAnyPrizeWeek * 100, r.pAnyPrizeWeek * 100 < 0.1 ? 3 : 2);
 
-    const probFinal = Math.min(probBase * multiplier, 1);
-
-    // Score de fidelidad visual (0–100): el score suele moverse entre 0 y 2,
-    // así que lo escalamos a esa referencia para mostrarlo como "puntuación".
-    const fidelityDisplay = Math.min(Math.round((score / 2) * 100), 100);
-
-    out.probability.textContent = fmtPct(probFinal * 100, probFinal * 100 < 0.01 ? 4 : 2);
-    out.odds.textContent = probFinal > 0 ? `1 entre ${fmtInt(1 / probFinal)}` : '1 entre —';
-    out.probBase.textContent = fmtPct(probBase * 100, probBase * 100 < 0.01 ? 4 : 2);
-    out.multiplier.textContent = `${multiplier.toFixed(2)}x`;
-    out.fidelityScore.textContent = `${fidelityDisplay}/100`;
-
-    // Comparación con lotería tradicional (6/49)
-    if (probFinal > 0) {
-      const ratio = probFinal / LOTTERY_TYPICAL_PROB;
-      if (ratio >= 1) {
-        out.lotteryCompareText.textContent = `Tu probabilidad es ${fmtInt(ratio)}× mayor que ganar el premio de una lotería tradicional de 6 aciertos (1 entre 13.983.816).`;
-      } else {
-        out.lotteryCompareText.textContent = `Aun así, sigue siendo ${fmtInt(1 / ratio)}× menos probable que un cara o cruz — pero muy por encima de una lotería tradicional de 6 aciertos (1 entre 13.983.816).`;
-      }
-    } else {
-      out.lotteryCompareText.textContent = 'Introduce al menos 1 ticket para calcular la comparación.';
-    }
-
-    if (cb.probBase) {
-      cb.probBase.textContent = fmtPct(probBase * 100, 4);
-      cb.factorTickets.textContent = factorTickets.toFixed(2);
-      cb.factorCC.textContent = factorCC.toFixed(2);
-      cb.factorCT.textContent = factorCT.toFixed(2);
-      cb.score.textContent = score.toFixed(2);
-      cb.multiplier.textContent = `${multiplier.toFixed(2)}x`;
-      cb.final.textContent = fmtPct(probFinal * 100, 4);
-    }
-
-    /* ---------- 2. PREMIO ESTIMADO ---------- */
-    const tvl = totalTickets * TICKET_PRICE;
-    const annualYield = tvl * (interestPct / 100);
-    const annualPrizeFund = annualYield * 0.70;
-    const weeklyPrize = annualPrizeFund / 52;
-
-    out.tvlOut.textContent = fmtUsd(tvl);
-    out.yieldOut.textContent = fmtUsd(annualYield);
-    out.prizeWeekly.textContent = fmtUsd(weeklyPrize);
-    out.prizeAnnualSub.textContent = fmtUsd(annualPrizeFund);
+    $('cb-promo-week').textContent = fmtSmallEur(r.promoWeek);
+    $('cb-budget-week').textContent = fmtSmallEur(r.budgetWeek);
+    $('cb-main-prize').textContent = fmtSmallEur(r.mainPrize);
+    $('cb-weight').textContent = fmtInt(r.weight);
+    $('cb-total-weight').textContent = fmtInt(r.totalWeight);
+    $('cb-p-any').textContent = $('calc-p-any').textContent;
   }
 
-  Object.values(els).forEach(input => input.addEventListener('input', compute));
+  function setAmount(raw, fromNumberField) {
+    let v = parseFloat(raw);
+    if (!Number.isFinite(v)) return;
+    const over = v > CFG.cap;
+    // El aviso se mantiene hasta que el usuario baja de nuevo por debajo del tope.
+    if (over) capMsg.hidden = false;
+    else if (v < CFG.cap) capMsg.hidden = true;
+    v = Math.min(Math.max(v, 10), CFG.cap);
+    els.amount.value = String(v);
+    if (!fromNumberField || over) els.amountNum.value = String(v);
+    compute();
+  }
+
+  els.amount.addEventListener('input', () => setAmount(els.amount.value, false));
+  els.amountNum.addEventListener('input', () => setAmount(els.amountNum.value, true));
+  els.amountNum.addEventListener('change', () => setAmount(els.amountNum.value, false));
+  [els.weeks, els.apr, els.tvl, els.sponsors].forEach(input => input?.addEventListener('input', compute));
   compute();
 
-  const toggle = document.getElementById('calc-breakdown-toggle');
-  const breakdown = document.getElementById('calc-breakdown');
+  const toggle = $('calc-breakdown-toggle');
+  const breakdown = $('calc-breakdown');
   if (toggle && breakdown) {
     toggle.addEventListener('click', () => {
       const isOpen = breakdown.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(isOpen));
-      toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula la probabilidad ';
+      toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula ';
     });
   }
 }
@@ -489,6 +484,7 @@ async function initPage() {
     initCookieBanner,
     initWaitlistForm,
     initCollabForm,
+    renderCap,
     initCalculator,
     initParamInfoToggles,
     renderWaitlistCount,

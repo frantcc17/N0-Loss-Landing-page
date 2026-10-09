@@ -271,15 +271,17 @@ router.post('/beta/link-wallet', waitlistLimiter, linkValidation, async (req, re
 });
 
 // ---------------------------------------------------------------------
-// INVERSORES / PROVEEDORES DE LIQUIDEZ / PATROCINADORES
+// PATROCINADORES (tabla "investors" por compatibilidad con datos previos)
 // ---------------------------------------------------------------------
 const investorsValidation = [
+  body('company').trim().notEmpty().isLength({ max: 200 }).withMessage('Empresa requerida'),
+  body('contact').trim().notEmpty().isLength({ max: 200 }).withMessage('Persona de contacto requerida'),
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
-  body('reason').trim().isIn(['Proveedor de liquidez', 'Patrocinador', 'Inversor'])
-    .withMessage('Motivo inválido'),
+  body('reason').trim().isIn(['Capital protegido', 'Pago directo de premios'])
+    .withMessage('Tipo de patrocinio inválido'),
   body('country').trim().notEmpty().isLength({ max: 10 }).withMessage('País requerido'),
-  body('amount').trim().notEmpty().isLength({ max: 100 }).withMessage('Cantidad requerida'),
-  body('message').trim().notEmpty().isLength({ max: 2000 }).withMessage('Mensaje requerido'),
+  body('amount').trim().notEmpty().isLength({ max: 100 }).withMessage('Importe requerido'),
+  body('message').optional().trim().isLength({ max: 2000 }),
 ];
 
 router.post('/investors', investorsLimiter, investorsValidation, async (req, res) => {
@@ -292,15 +294,15 @@ router.post('/investors', investorsLimiter, investorsValidation, async (req, res
     });
   }
 
-  const { email, reason, country, amount, message } = req.body;
+  const { company, contact, email, reason, country, amount, message } = req.body;
   const ip = getClientIp(req);
 
   try {
     const { rows } = await db.query(
-      `INSERT INTO investors (email, reason, country, amount, message, ip_address)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO investors (company, contact_name, email, reason, country, amount, message, ip_address)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, created_at`,
-      [email, reason, country, amount, message, ip]
+      [company, contact, email, reason, country, amount, message || '', ip]
     );
 
     return res.status(201).json({

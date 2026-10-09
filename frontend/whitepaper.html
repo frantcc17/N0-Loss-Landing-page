@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>N0Loss Protocol — Whitepaper v2.0 (Stellar)</title>
-<meta name="description" content="N0Loss — Ahorro sin pérdida sobre Stellar/Soroban. Whitepaper técnico v2.0: modelos de generación de intereses, reparto, porcentajes y rentabilidades.">
+<title>N0Loss — Whitepaper v3.0 (Stellar)</title>
+<meta name="description" content="N0Loss — Aplicación no custodial de ahorro con sorteo promocional sobre Stellar/Soroban. Whitepaper técnico v3.0: rendimiento, reparto 60/30/10, sorteo promocional, patrocinadores, reserva y retiros.">
 <link rel="stylesheet" href="whitepaper-styles.css">
 <style>
   /* ---- barra superior de navegación del documento ---- */
@@ -18,6 +18,7 @@
   .wp-btn:hover{border-color:var(--green-line);color:var(--green-deep);}
   .wp-btn-primary{background:var(--green-deep);color:#fff;border-color:var(--green-deep);}
   .wp-btn-primary:hover{color:#fff;opacity:.92;}
+  .pending{color:var(--bad);font-weight:600;}
   @media (max-width:600px){.wp-topbar{padding:12px 16px;}}
 </style>
 </head>
@@ -27,7 +28,7 @@
 <div class="wp-topbar">
   <a class="wp-btn" href="index.html">← Volver a la web</a>
   <div class="wp-actions">
-    <a class="wp-btn" href="whitepaper-v1.html">📄 Whitepaper v1.3 (versión anterior)</a>
+    <a class="wp-btn" href="bases.html">📄 Bases del sorteo</a>
     <a class="wp-btn wp-btn-primary" href="#s1">Empezar a leer ↓</a>
   </div>
 </div>
@@ -35,22 +36,22 @@
 <!-- ══════════════════ PORTADA ══════════════════ -->
 <header class="cover">
   <div class="cover-inner">
-    <h1>N0LOSS PROTOCOL</h1>
-    <p class="tagline">Ahorro sin pérdida sobre Stellar / Soroban</p>
-    <p class="meta">Versión v2.0 — Documento consolidado</p>
-    <p class="meta">Fecha: Septiembre 2026</p>
-    <p class="meta">Estado: Pre-lanzamiento — migración a Stellar en curso; modelos económicos definidos; sin depósitos reales</p>
+    <h1>N0LOSS</h1>
+    <p class="tagline">Ahorro familiar no custodial con sorteo promocional sobre Stellar / Soroban</p>
+    <p class="meta">Versión v3.0 — Documento consolidado</p>
+    <p class="meta">Fecha: Octubre 2026</p>
+    <p class="meta">Estado: Pre-lanzamiento — modelo económico definido; sin depósitos reales</p>
     <p class="meta">Licencia: Creative Commons BY-NC 4.0</p>
   </div>
 </header>
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es un protocolo de ahorro sin pérdida (Prize-Linked Savings) no custodial construido sobre <strong>Stellar/Soroban</strong>. El capital de los usuarios se agrega en una bóveda, genera rendimiento a través de instrumentos de renta fija tokenizados (RWA) regulados del ecosistema Stellar y, únicamente ese rendimiento —nunca el principal— financia el reparto entre los participantes. El usuario conserva su principal y puede retirarlo en cualquier momento.</p>
-  <p>Esta versión sustituye la arquitectura EVM previa (Polygon, Ondo OUSG, Chainlink VRF) por building blocks nativos de Stellar y por una cesta de RWA regulados accesibles al público minorista, seleccionados según la divisa del usuario. Del rendimiento, el <strong>70%</strong> se destina a premios; y de ese fondo, un <strong>20% se reparte como rendimiento base proporcional a los tickets</strong> (lo recibe cada participante) y el <strong>80% se sortea</strong> cada semana mediante aleatoriedad verificable on-chain.</p>
+  <p>N0Loss es una <strong>aplicación no custodial de ahorro con sorteo promocional</strong> construida sobre <strong>Stellar/Soroban</strong>, pensada para que las familias de España (y más adelante de Latinoamérica) construyan un colchón de ahorro. El usuario aporta USDC o EURC, con entrada y salida en euros vía MoneyGram, hasta un tope por persona. El dinero se invierte en bóvedas de <strong>DeFindex</strong> que prestan en mercados de préstamo de Stellar; el rendimiento es variable y no está garantizado.</p>
+  <p>Cada semana, el <strong>60%</strong> del rendimiento se abona a cada ahorrador sobre su propio saldo, participe o no en el sorteo. El <strong>40%</strong> restante es la comisión de N0Loss: <strong>30 puntos</strong> financian un sorteo promocional gratuito y <strong>10 puntos</strong> van a operación y reserva. Los patrocinadores pueden aportar el rendimiento de su propio capital o pagar premios directamente. El principal nunca se usa para premios y el rendimiento de un usuario nunca paga el premio de otro.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
-    Documento informativo; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de constitución legal, no cuenta con autorización ni licencia y no acepta depósitos reales. Los rendimientos son estimaciones ilustrativas y no garantizan retornos futuros.
+    Documento informativo; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de constitución legal, no cuenta con autorización ni licencia y no acepta depósitos reales. Las cifras son estimaciones ilustrativas; el rendimiento es variable y no está garantizado.
   </div>
 </div>
 
@@ -58,13 +59,13 @@
   <h2>Contenido</h2>
   <ol>
     <li><a href="#s1">Introducción y motivación</a></li>
-    <li><a href="#s2">Arquitectura del protocolo (Stellar/Soroban)</a></li>
-    <li><a href="#s3">Modelo de generación de intereses (yield)</a></li>
-    <li><a href="#s4">Modelo de reparto: porcentajes</a></li>
-    <li><a href="#s5">Modelo de reputación (Score)</a></li>
-    <li><a href="#s6">Modelo de probabilidad y sorteo</a></li>
-    <li><a href="#s7">Rentabilidades</a></li>
-    <li><a href="#s8">Parámetros del protocolo</a></li>
+    <li><a href="#s2">Arquitectura (Stellar/Soroban)</a></li>
+    <li><a href="#s3">Generación de rendimiento</a></li>
+    <li><a href="#s4">Reparto del rendimiento (60 / 30 / 10)</a></li>
+    <li><a href="#s5">Sorteo promocional</a></li>
+    <li><a href="#s6">Patrocinadores</a></li>
+    <li><a href="#s7">Reserva, liquidez y retiros</a></li>
+    <li><a href="#s8">Ejemplo numérico y parámetros</a></li>
     <li><a href="#s9">Seguridad y gestión de riesgos</a></li>
     <li><a href="#s10">Cumplimiento regulatorio</a></li>
     <li><a href="#s11">Gobernanza</a></li>
@@ -78,26 +79,24 @@
 <!-- ══ 1 ══ -->
 <section id="s1">
   <h1 class="section-title">1. Introducción y motivación</h1>
-  <p>El ahorrador minorista se enfrenta a una disyuntiva: cuentas corrientes que pierden poder adquisitivo por la inflación, o loterías donde el capital apostado se pierde. N0Loss separa el capital de participación del coste de oportunidad: en lugar de perder dinero para financiar premios, captura el rendimiento que genera ese capital y lo redistribuye, manteniendo el principal intacto.</p>
-  <p>El modelo de ahorro con premio tiene precedentes sólidos (los Premium Bonds británicos de NS&amp;I; protocolos como PoolTogether). N0Loss lo adapta al inversor minorista de España y Latinoamérica, apoyándose en RWA regulados ya vivos en Stellar y eliminando la fricción cripto mediante abstracción de cuentas y rampas fiat.</p>
+  <p>Muchas familias no tienen un colchón de ahorro para imprevistos. Las cuentas corrientes apenas remuneran y los productos de ahorro tradicionales exigen inmovilizar el dinero. N0Loss ofrece una cuenta de ahorro no custodial con acceso inmediato al principal, que abona cada semana una parte del rendimiento generado y añade un incentivo para ahorrar con constancia: un sorteo promocional gratuito.</p>
+  <p>Los productos de ahorro con premio tienen precedentes (los Premium Bonds británicos de NS&amp;I, las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU.). N0Loss se diferencia en que el ahorrador cobra siempre su propio rendimiento y los premios se financian con la comisión de la plataforma y con patrocinadores, no con el rendimiento de otros ahorradores.</p>
 </section>
 
 <!-- ══ 2 ══ -->
 <section id="s2">
-  <h1 class="section-title">2. Arquitectura del protocolo (Stellar/Soroban)</h1>
-  <p>La arquitectura se describe a nivel de <strong>módulos funcionales</strong>. La implementación de referencia (contratos Soroban en Rust, pruebas y despliegue) será desarrollada por un equipo técnico especializado; este documento fija el comportamiento económico que dichos módulos deben cumplir.</p>
+  <h1 class="section-title">2. Arquitectura (Stellar/Soroban)</h1>
+  <p>La arquitectura se describe a nivel de <strong>módulos funcionales</strong>. Este documento fija el comportamiento económico que dichos módulos deben cumplir.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
       <tbody>
-        <tr><td><strong>Vault</strong></td><td>Depósito/retiro no custodial; contabilidad de participaciones.</td><td>SAC / SEP-41; bóvedas DeFindex</td></tr>
-        <tr><td><strong>YieldManager</strong></td><td>Enruta el capital a los RWA; mantiene el colchón de liquidez.</td><td>DeFindex + Blend; RWA (USDY/BENJI/Spiko/Etherfuse)</td></tr>
-        <tr><td><strong>Distribution</strong></td><td>Aplica el reparto α/β/γ del rendimiento y separa base y sorteo.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>DistributionEngine</strong></td><td>Sorteo: ponderación por Score y pago pull.</td><td>PRNG de Soroban (aleatoriedad verificable)</td></tr>
-        <tr><td><strong>Reputation</strong></td><td>Cálculo del Score por ciclo (capital/tiempo/fidelidad).</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>LPPool</strong></td><td>Depósito separado para proveedores de liquidez.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>Pricing/NAV</strong></td><td>Valoración on-chain de los RWA.</td><td>Oráculo RedStone (SEP-40)</td></tr>
-        <tr><td><strong>Onboarding</strong></td><td>KYC y rampa fiat ↔ USDC/EURC.</td><td>Anchors SEP-12/24; MoneyGram Ramps</td></tr>
+        <tr><td><strong>Vault</strong></td><td>Depósito/retiro no custodial; contabilidad de saldos; tope por persona.</td><td>SAC / SEP-41</td></tr>
+        <tr><td><strong>YieldRouter</strong></td><td>Enruta el capital a las bóvedas; mantiene la reserva de liquidez (~5%).</td><td>Bóvedas DeFindex</td></tr>
+        <tr><td><strong>Distribution</strong></td><td>Aplica el reparto semanal 60/30/10 del rendimiento.</td><td>Contrato Soroban</td></tr>
+        <tr><td><strong>PrizePool</strong></td><td>Bolsa de premios; presupuesto trimestral; pago pull de premios.</td><td>Contrato Soroban + aleatoriedad verificable</td></tr>
+        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador; dona solo su rendimiento.</td><td>Bóvedas DeFindex</td></tr>
+        <tr><td><strong>Onboarding</strong></td><td>KYC (una persona, una cuenta) y rampa euro ↔ USDC/EURC.</td><td>Anchors SEP-12/24; MoneyGram Ramps</td></tr>
       </tbody>
     </table>
   </div>
@@ -106,152 +105,113 @@
 
 <!-- ══ 3 ══ -->
 <section id="s3">
-  <h1 class="section-title">3. Modelo de generación de intereses (yield)</h1>
-  <p>El capital agregado se invierte en renta fija tokenizada de bajo riesgo. El YieldManager selecciona el RWA según la divisa del usuario y mantiene un <strong>colchón de liquidez</strong> en USDC/EURC sin invertir para atender retiros sin depender de los canales de reembolso del emisor.</p>
-
-  <h2 class="subsection-title">3.1 Activos subyacentes por divisa</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Divisa</th><th>RWA (emisor)</th><th>Subyacente</th><th>APR ref. aprox.</th></tr></thead>
-      <tbody>
-        <tr><td>USD</td><td>Ondo USDY / Franklin BENJI</td><td>Letras del Tesoro US a corto plazo</td><td>~3,5–4,5%</td></tr>
-        <tr><td>EUR</td><td>Spiko EUTBL (UCITS, AMF)</td><td>Letras del Tesoro eurozona (€STR)</td><td>~2,0–3,0%</td></tr>
-        <tr><td>LatAm</td><td>Etherfuse CETES / EUROB</td><td>Deuda soberana MX / eurozona</td><td>~7–9% (CETES)</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">APR de referencia, variable y no garantizado. La rentabilidad efectiva depende del rendimiento realmente generado.</p>
-
-  <h2 class="subsection-title">3.2 Rendimiento bruto del periodo</h2>
-  <div class="equation"><code>TVL = tickets_totales × 10 USDC</code></div>
-  <div class="equation"><code>Rendimiento_anual = TVL × APR_suavizado   (media móvil de 4 semanas)</code></div>
-  <div class="equation"><code>Rendimiento_semanal = Rendimiento_anual / 52</code></div>
-  <div class="note">El colchón de liquidez (propuesta inicial: 30% del capital gestionado) permite atender retiros sin fricción; el reequilibrio es manual en Fase 1 y automatizado a escala.</div>
+  <h1 class="section-title">3. Generación de rendimiento</h1>
+  <p>El capital de los ahorradores se deposita en bóvedas de <strong>DeFindex</strong>, que lo prestan en mercados de préstamo de Stellar (como Blend). El tipo que pagan los prestatarios es <strong>variable</strong>: depende de la utilización de cada mercado y puede caer de forma significativa.</p>
+  <p>Una pequeña parte del saldo (~5%) se mantiene sin invertir como reserva de liquidez para retiros (ver sección 7).</p>
+  <div class="equation"><code>S_total = Σ saldo_i      (saldos de todos los ahorradores)</code></div>
+  <div class="equation"><code>Y_semana = S_total × 0,95 × APR_semana / 52</code></div>
+  <p class="caption">APR_semana: rendimiento anual efectivo de las bóvedas en la semana, observado on-chain. Variable y no garantizado.</p>
+  <p>El rendimiento de fondos tokenizados de deuda pública (RWA) no forma parte del modelo actual; podría incorporarse como <strong>posible fase posterior</strong>, sujeto a análisis de riesgo y regulatorio.</p>
 </section>
 
 <!-- ══ 4 ══ -->
 <section id="s4">
-  <h1 class="section-title">4. Modelo de reparto del rendimiento (porcentajes)</h1>
-  <p>El rendimiento generado —<strong>nunca el principal</strong>— se reparte cada semana en tres destinos con coeficientes fijos:</p>
+  <h1 class="section-title">4. Reparto del rendimiento (60 / 30 / 10)</h1>
+  <p>El rendimiento generado —<strong>nunca el principal</strong>— se reparte cada semana así:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Destino</th><th>Peso</th><th>Descripción</th></tr></thead>
       <tbody>
-        <tr><td>Fondo de premios</td><td>α = 70%</td><td>Financia el reparto entre participantes.</td></tr>
-        <tr><td>Incentivo a liquidez (LP)</td><td>β = 15%</td><td>Compensa a los proveedores de liquidez.</td></tr>
-        <tr><td>Tesorería (reserva y costes)</td><td>γ = 15%</td><td>Reserva de salvaguarda y costes operativos.</td></tr>
+        <tr><td>Ahorrador</td><td>60%</td><td>Sobre su propio saldo y en proporción a él. Siempre lo cobra, participe o no en el sorteo.</td></tr>
+        <tr><td>Sorteo promocional</td><td>30%</td><td>Parte de la comisión de N0Loss. Va a la bolsa de premios.</td></tr>
+        <tr><td>Operación y reserva</td><td>10%</td><td>Parte de la comisión de N0Loss. Costes operativos y reserva.</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="equation"><code>Fondo_premios = Y·0,70    LP = Y·0,15    Tesorería = Y·0,15   (Y = rendimiento del periodo)</code></div>
-
-  <h2 class="subsection-title">4.1 Dentro del fondo de premios: base + sorteo</h2>
-  <p>El fondo de premios (el 70%) se divide, a su vez, en una parte garantizada y otra sorteada:</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Fondo de premios (70%)</th><th>Peso</th><th>Cómo se asigna</th></tr></thead>
-      <tbody>
-        <tr><td>Rendimiento base</td><td>20%</td><td>Proporcional a los tickets de cada participante. Se recibe siempre.</td></tr>
-        <tr><td>Sorteo semanal</td><td>80%</td><td>Se sortea cada viernes, con probabilidad ponderada por reputación.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="equation"><code>Base_total = Fondo_premios · 0,20     Sorteo_total = Fondo_premios · 0,80</code></div>
-  <div class="equation"><code>Base_usuario = Fondo_premios · 0,20 · (tickets_i / tickets_totales)</code></div>
-  <p class="caption">El reparto se aplica siempre sobre el rendimiento del periodo, en la misma proporción, sea cual sea la rentabilidad obtenida. El principal queda fuera de este reparto.</p>
+  <div class="equation"><code>Rend_usuario_i = saldo_i × 0,95 × APR × 0,60 / 52      (por semana)</code></div>
+  <div class="equation"><code>Bolsa_N0Loss = Y_semana × 0,30        Operación = Y_semana × 0,10</code></div>
+  <p class="caption">La comisión de N0Loss es el 40% del rendimiento (30 + 10 puntos). Sin comisión de entrada ni penalización por retiro.</p>
 </section>
 
 <!-- ══ 5 ══ -->
 <section id="s5">
-  <h1 class="section-title">5. Modelo de reputación (Score)</h1>
-  <p>Cada usuario tiene un <strong>Score de reputación</strong> que pondera su probabilidad en el sorteo. Combina capital, constancia y fidelidad histórica:</p>
-  <div class="equation"><code>Score_i = 0,70·CapitalScore_i + 0,20·TimeScore_i + 0,10·LoyaltyScore_i</code></div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Componente</th><th>Definición</th><th>Peso</th></tr></thead>
-      <tbody>
-        <tr><td>CapitalScore</td><td>Tickets del usuario frente al ticket medio de participantes.</td><td>70%</td></tr>
-        <tr><td>TimeScore</td><td>Ciclos consecutivos sin retirar; satura a 1,0 a los 52 ciclos (1 año).</td><td>20%</td></tr>
-        <tr><td>LoyaltyScore</td><td>Ciclos totales participados a lo largo de la vida del protocolo.</td><td>10%</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">TimeScore se reinicia a cero al retirar; LoyaltyScore nunca decrece y se pausa durante los periodos de exclusión.</p>
+  <h1 class="section-title">5. Sorteo promocional</h1>
+  <p>El sorteo es <strong>gratuito y automático</strong>. No se compran participaciones; no se pueden transferir ni vender. Quien se excluye mantiene exactamente las mismas condiciones. El rendimiento de un usuario nunca paga el premio de otro y el principal nunca se usa para premios.</p>
+
+  <h2 class="subsection-title">5.1 Bolsa de premios</h2>
+  <div class="equation"><code>Entrada_semana = Y_semana × 0,30 + Patrocinio_semana</code></div>
+
+  <h2 class="subsection-title">5.2 Presupuesto trimestral</h2>
+  <p>Los premios se fijan por adelantado en <strong>bases trimestrales públicas</strong>. El presupuesto semanal del trimestre se calcula con lo que entró en la bolsa las 13 semanas anteriores:</p>
+  <div class="equation"><code>Presupuesto_semana = 0,90 × media(Entrada_semana, últimas 13 semanas)</code></div>
+  <p>La bolsa mantiene un colchón de unas 4 semanas de presupuesto. No hay bote acumulado: lo que no se reparte se queda en la bolsa y alimenta el colchón. Existe un premio máximo por persona, fijado en las bases.</p>
+
+  <h2 class="subsection-title">5.3 Participaciones</h2>
+  <div class="equation"><code>peso_i = saldo_i × (1 + 0,5 × mín(semanas_ahorrando_i / 52, 1))</code></div>
+  <p>El peso premia la constancia: al cumplir 52 semanas ahorrando, cada euro cuenta un 50% más. El peso tiene un tope por persona, y cada persona verificada (KYC) solo puede tener una cuenta.</p>
+  <div class="equation"><code>P(premio_i en un sorteo) = peso_i / Σ peso_j      (∀ j que no se han excluido)</code></div>
+  <p>Los agraciados se seleccionan on-chain con aleatoriedad verificable de Soroban, con prueba pública que impide predicción o manipulación.</p>
 </section>
 
 <!-- ══ 6 ══ -->
 <section id="s6">
-  <h1 class="section-title">6. Modelo de probabilidad y sorteo</h1>
-  <p>La probabilidad de ganar el sorteo de cada usuario es su Score relativo sobre el total de participantes activos:</p>
-  <div class="equation"><code>P(gana_i) = Score_i / Σ Score_j     (∀ j ∈ participantes_activos)</code></div>
-  <p>El ganador se selecciona con el <strong>PRNG nativo de Soroban</strong> como fuente de aleatoriedad verificable on-chain, con prueba pública que impide predicción o manipulación (sustituye a Chainlink VRF de la v1.3).</p>
-  <h2 class="subsection-title">6.1 Regímenes de premio según TVL</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Régimen</th><th>Reparto del sorteo (80% del fondo de premios)</th></tr></thead>
-      <tbody>
-        <tr><td>Ganador único (TVL &lt; 100M USDC)</td><td>1 ganador recibe el 100% del sorteo semanal.</td></tr>
-        <tr><td>Multi-nivel (TVL ≥ 100M USDC)</td><td>1º premio: 50% · 2º premios (×2): 30% · 3º premios (×3): 20%.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">El rendimiento base (20%) se reparte siempre de forma proporcional a los tickets, con independencia del régimen del sorteo.</p>
+  <h1 class="section-title">6. Patrocinadores</h1>
+  <p>Las empresas pueden financiar premios de dos formas:</p>
+  <ul>
+    <li><strong>Capital protegido:</strong> depositan capital en una bóveda propia (SponsorVault), conservan el principal y donan solo su rendimiento a la bolsa de premios.</li>
+    <li><strong>Pago directo de premios:</strong> aportan premios concretos, que se anuncian en las bases del trimestre.</li>
+  </ul>
+  <div class="equation"><code>Patrocinio_semana = Σ (capital_k × 0,95 × APR / 52) + Σ premios_directos</code></div>
+  <p>A cambio, su marca aparece en los premios que financian. N0Loss no promete rentabilidad a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores.</p>
 </section>
 
 <!-- ══ 7 ══ -->
 <section id="s7">
-  <h1 class="section-title">7. Rentabilidades</h1>
-  <p>Conviene distinguir dos componentes de rentabilidad para el usuario:</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Componente</th><th>Naturaleza</th><th>Cómo se calcula</th></tr></thead>
-      <tbody>
-        <tr><td>Rendimiento base</td><td>Garantizado (proporcional a tickets)</td><td>Parte fija que recibe cada participante.</td></tr>
-        <tr><td>Premio del sorteo</td><td>Probabilístico</td><td>Valor esperado = probabilidad × premio.</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="equation"><code>Base_usuario_anual = depósito · APR · 0,70 · 0,20 = depósito · APR · 0,14</code></div>
-  <div class="equation"><code>Premio_semanal_sorteo = (Rendimiento_anual · 0,70 · 0,80) / 52</code></div>
-  <div class="equation"><code>VE_sorteo_usuario = P(gana_i) · Premio_del_sorteo</code></div>
-
-  <h2 class="subsection-title">7.1 Ejemplo numérico</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
-      <tbody>
-        <tr><td>TVL del pool</td><td>5.000.000 USDC (500.000 tickets de 10 $)</td></tr>
-        <tr><td>APR subyacente (USDY/BENJI)</td><td>4,2%</td></tr>
-        <tr><td>Rendimiento anual bruto</td><td>210.000 $</td></tr>
-        <tr><td>Fondo de premios (70%)</td><td>147.000 $</td></tr>
-        <tr><td>Rendimiento base total (20% del fondo)</td><td>29.400 $/año</td></tr>
-        <tr><td>Bolsa de sorteo (80% del fondo)</td><td>117.600 $/año ≈ 2.262 $/semana</td></tr>
-        <tr><td>LP (15%) / Tesorería (15%)</td><td>31.500 $ / 31.500 $</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>Un usuario con 250 tickets (2.500 $, cuota 0,05%) recibe un <strong>rendimiento base</strong> ≈ 2.500 · 4,2% · 0,14 ≈ <strong>14,7 $/año garantizados</strong>, más su valor esperado del sorteo. El principal permanece intacto en todos los casos.</p>
-  <div class="note">Los importes son ilustrativos. El algoritmo definitivo se publicará junto con la auditoría técnica; ninguna rentabilidad o premio está garantizado.</div>
+  <h1 class="section-title">7. Reserva, liquidez y retiros</h1>
+  <ul>
+    <li><strong>Retiros:</strong> el usuario puede retirar su principal en cualquier momento, sin penalización.</li>
+    <li><strong>Liquidez:</strong> se mantiene ~5% del saldo sin invertir para atender retiros, además de la liquidez disponible en las bóvedas de DeFindex. Si la utilización de los mercados de préstamo es muy alta, un retiro grande podría tardar más.</li>
+    <li><strong>Reserva:</strong> parte de los 10 puntos de operación y reserva se destina a un fondo para incidencias operativas. <span class="pending">[PENDIENTE: política de la reserva y su porcentaje]</span></li>
+    <li><strong>Colchón de premios:</strong> la bolsa mantiene unas 4 semanas de presupuesto para que los premios anunciados puedan pagarse aunque el rendimiento baje.</li>
+  </ul>
 </section>
 
 <!-- ══ 8 ══ -->
 <section id="s8">
-  <h1 class="section-title">8. Parámetros del protocolo</h1>
+  <h1 class="section-title">8. Ejemplo numérico y parámetros</h1>
+  <h2 class="subsection-title">8.1 Ejemplo ilustrativo</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Ahorro total en N0Loss</td><td>1.000.000 €</td></tr>
+        <tr><td>Rendimiento anual de mercado (supuesto)</td><td>4,5%</td></tr>
+        <tr><td>Rendimiento semanal total (95% invertido)</td><td>≈ 822 €</td></tr>
+        <tr><td>Para los ahorradores (60%)</td><td>≈ 493 €/semana</td></tr>
+        <tr><td>Bolsa de premios (30%, sin patrocinadores)</td><td>≈ 247 €/semana</td></tr>
+        <tr><td>Presupuesto de premios (90%)</td><td>≈ 222 €/semana</td></tr>
+        <tr><td>Operación y reserva (10%)</td><td>≈ 82 €/semana</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Un ahorrador con <strong>1.000 €</strong> recibe ≈ 1.000 × 4,5% × 0,95 × 0,60 ≈ <strong>25,65 €/año</strong> (≈ 0,49 €/semana), es decir, un rendimiento efectivo de ≈ 2,57% anual. Participe o no en el sorteo.</p>
+  <div class="note">Cifras ilustrativas. El rendimiento es variable y no está garantizado. Los premios reales se fijan cada trimestre en las bases.</div>
+
+  <h2 class="subsection-title">8.2 Parámetros</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Depósito mínimo</td><td>10 USDC (1 ticket = 10 $)</td></tr>
-        <tr><td>Depósito máximo inicial por usuario</td><td>100.000 USDC</td></tr>
-        <tr><td>Duración del ciclo</td><td>7 días</td></tr>
-        <tr><td>Umbral TVL para sorteo multi-nivel</td><td>100.000.000 USDC</td></tr>
-        <tr><td>Pesos del Score</td><td>70% capital / 20% constancia / 10% fidelidad</td></tr>
-        <tr><td>Saturación del TimeScore</td><td>52 ciclos consecutivos (1 año)</td></tr>
-        <tr><td>Reparto del rendimiento</td><td>70% premios / 15% LP / 15% tesorería</td></tr>
-        <tr><td>Fondo de premios</td><td>20% rendimiento base / 80% sorteo semanal</td></tr>
-        <tr><td>Colchón de liquidez</td><td>30% del capital gestionado (inicial)</td></tr>
-        <tr><td>Suavizado de APR</td><td>media móvil de 4 semanas</td></tr>
-        <tr><td>Red de despliegue</td><td>Stellar (Soroban), gas subvencionado por el protocolo</td></tr>
+        <tr><td>Tope de ahorro por persona</td><td><span class="pending">[PENDIENTE: importe definitivo]</span></td></tr>
+        <tr><td>Comisión de entrada / retiro</td><td>0 / 0</td></tr>
+        <tr><td>Reparto del rendimiento</td><td>60% ahorrador / 30% sorteo / 10% operación y reserva</td></tr>
+        <tr><td>Ciclo de reparto y sorteo</td><td>7 días</td></tr>
+        <tr><td>Presupuesto de premios</td><td>90% de la media de las 13 semanas anteriores</td></tr>
+        <tr><td>Colchón de premios</td><td>~4 semanas</td></tr>
+        <tr><td>Bonificación por constancia</td><td>+50% de peso a las 52 semanas</td></tr>
+        <tr><td>Premio máximo por persona</td><td>Fijado en las bases trimestrales</td></tr>
+        <tr><td>Reserva de liquidez</td><td>~5% del saldo + liquidez de DeFindex</td></tr>
+        <tr><td>Red de despliegue</td><td>Stellar (Soroban)</td></tr>
       </tbody>
     </table>
   </div>
@@ -264,14 +224,13 @@
     <table>
       <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
       <tbody>
-        <tr><td>Exploit de contrato</td><td>Auditoría interna + mínimo 2 auditorías externas y bug bounty antes de mainnet; Audit Bank del SCF.</td></tr>
-        <tr><td>Colapso del rendimiento</td><td>Suavizado a 4 semanas + diversificación de RWA a escala.</td></tr>
-        <tr><td>Manipulación de aleatoriedad</td><td>PRNG nativo de Soroban con prueba verificable on-chain.</td></tr>
-        <tr><td>Manipulación de precio/NAV</td><td>Oráculo RedStone (SEP-40) con múltiples fuentes; evitar pools DEX poco líquidos (lección del exploit de ~10 M$ en Stellar).</td></tr>
-        <tr><td>Ataque de gobernanza</td><td>Timelocks + multisig en fase inicial.</td></tr>
-        <tr><td>Concentración de RWA</td><td>Diversificación obligatoria al alcanzar 100M USDC.</td></tr>
-        <tr><td>Descalce de liquidez (bóveda↔RWA)</td><td>Dimensionado y monitorización del colchón USDC; reequilibrio manual en Fase 1.</td></tr>
-        <tr><td>Control del emisor</td><td>Uso de flags SEP-8 (autorización) y clawback nativos para cumplimiento.</td></tr>
+        <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de mainnet; tope por persona.</td></tr>
+        <tr><td>Fallo o impago en los protocolos subyacentes (DeFindex, mercados de préstamo)</td><td>Selección de bóvedas auditadas; tope por persona; monitorización. No puede eliminarse: puede afectar al principal.</td></tr>
+        <tr><td>Desanclaje de stablecoins (USDC, EURC)</td><td>Uso de stablecoins de emisores regulados. No puede eliminarse.</td></tr>
+        <tr><td>Caída del rendimiento</td><td>Premios fijados con la media de 13 semanas y colchón de ~4 semanas; el ahorrador asume la variación de su 60%.</td></tr>
+        <tr><td>Descalce de liquidez</td><td>Reserva ~5% + liquidez de DeFindex; seguimiento de la utilización de los mercados.</td></tr>
+        <tr><td>Manipulación del sorteo</td><td>Aleatoriedad verificable on-chain; KYC (una persona, una cuenta); tope de peso por persona.</td></tr>
+        <tr><td>Ataque de gobernanza</td><td>Multisig y timelocks en fase inicial.</td></tr>
       </tbody>
     </table>
   </div>
@@ -280,11 +239,10 @@
 <!-- ══ 10 ══ -->
 <section id="s10">
   <h1 class="section-title">10. Cumplimiento regulatorio</h1>
-  <p>N0Loss se apoya en el marco de cada emisor de RWA en lugar de asumir la carga regulatoria del subyacente: Ondo USDY (Reg S, no-US), Franklin BENJI (fondo Ley 1940/SEC), Spiko (UCITS/AMF) y Etherfuse (sandbox aprobado en México).</p>
   <ul>
-    <li><strong>KYC/AML:</strong> onboarding vía anchors de Stellar (SEP-12/24) y rampas como MoneyGram; autorización de wallets mediante flags del emisor cuando el activo lo exige.</li>
-    <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020). En Latinoamérica, identificación de licencias país por país.</li>
-    <li><strong>Naturaleza del producto:</strong> el tratamiento del componente de premio varía por jurisdicción; el marco se cerrará con asesoría legal especializada antes del lanzamiento en cada país. No se aceptan depósitos reales hasta entonces.</li>
+    <li><strong>KYC/AML:</strong> onboarding vía anchors de Stellar (SEP-12/24) y rampas como MoneyGram. Una persona verificada, una cuenta.</li>
+    <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
+    <li><strong>Sorteo promocional:</strong> gratuito, sin compra de participaciones y con bases públicas. Su encaje legal en cada jurisdicción se cerrará con asesoría especializada antes del lanzamiento. No se aceptan depósitos reales hasta entonces.</li>
   </ul>
 </section>
 
@@ -292,9 +250,9 @@
 <section id="s11">
   <h1 class="section-title">11. Gobernanza</h1>
   <ul>
-    <li><strong>Inicial (MVP):</strong> multisig 3-de-5 con timelocks de 48 h. Parámetros controlados: pesos del reparto, topes de depósito, frecuencia de sorteo y coeficientes del Score.</li>
-    <li><strong>Transición (≥100M USDC):</strong> los parámetros del sorteo multi-nivel pasan a voto de la DAO.</li>
-    <li><strong>Descentralizada (a escala):</strong> gobernanza DAO con voto ponderado por reputación; sin token de gobernanza inicial para evitar distorsión especulativa.</li>
+    <li><strong>Inicial (MVP):</strong> multisig con timelocks. Parámetros controlados: tope por persona, reparto del rendimiento, reserva de liquidez y bóvedas autorizadas.</li>
+    <li><strong>Premios:</strong> se fijan cada trimestre en bases públicas y no se modifican durante el trimestre.</li>
+    <li><strong>A escala:</strong> mayor descentralización de los parámetros, sin token de gobernanza inicial.</li>
   </ul>
 </section>
 
@@ -306,10 +264,10 @@
       <thead><tr><th>Fase</th><th>Estado</th><th>Hito</th></tr></thead>
       <tbody>
         <tr><td>0 — Validación</td><td><span class="badge badge-done">Completa</span></td><td>Landing, lista de espera, feedback de usuarios.</td></tr>
-        <tr><td>1 — Núcleo MVP (base EVM)</td><td><span class="badge badge-done">Completa</span></td><td>Modelos económicos definidos; auditoría interna.</td></tr>
-        <tr><td>2 — Migración a Stellar</td><td><span class="badge badge-progress">En curso</span></td><td>Reescritura en Soroban; integración DeFindex/Blend/RWA; testnet; 2+ auditorías externas.</td></tr>
-        <tr><td>3 — Lanzamiento</td><td><span class="badge badge-planned">Planificado</span></td><td>Stellar mainnet (beta cerrada); dashboard completo; USDC.</td></tr>
-        <tr><td>4 — Escala</td><td><span class="badge badge-planned">Planificado</span></td><td>Gobernanza DAO; diversificación RWA; multi-nivel activo; EURC y Etherfuse (LatAm).</td></tr>
+        <tr><td>1 — Modelo y contratos</td><td><span class="badge badge-progress">En curso</span></td><td>Modelo de ahorro con sorteo promocional; contratos Soroban; integración DeFindex; testnet.</td></tr>
+        <tr><td>2 — Auditoría</td><td><span class="badge badge-planned">Planificado</span></td><td>Auditoría externa vía Audit Bank del SCF. <span class="pending">[PENDIENTE: fecha]</span></td></tr>
+        <tr><td>3 — Lanzamiento</td><td><span class="badge badge-planned">Planificado</span></td><td>Beta cerrada en España con tope por persona; EURC/USDC; MoneyGram.</td></tr>
+        <tr><td>4 — Escala</td><td><span class="badge badge-planned">Planificado</span></td><td>Patrocinadores; Latinoamérica; posible fase posterior con fondos tokenizados.</td></tr>
       </tbody>
     </table>
   </div>
@@ -320,24 +278,22 @@
   <h1 class="section-title">13. Building blocks y referencias</h1>
   <ul>
     <li><strong>Soroban:</strong> plataforma de contratos inteligentes de Stellar (Rust).</li>
-    <li><strong>DeFindex:</strong> infraestructura de bóvedas de rendimiento que enruta a estrategias como Blend.</li>
-    <li><strong>Blend:</strong> protocolo de préstamo/mercado monetario (fuente de yield en USDC/EURC).</li>
-    <li><strong>RWA regulados:</strong> Franklin Templeton (BENJI), Spiko (EUTBL, UCITS/AMF), Ondo (USDY, Reg S), Etherfuse (CETES/EUROB).</li>
-    <li><strong>RedStone (SEP-40):</strong> oráculo de precios para RWA on-chain, auditado.</li>
-    <li><strong>MoneyGram Ramps (SEP-24):</strong> rampa de entrada/salida de USDC en 170+ países.</li>
-    <li><strong>SEP-8 / flags / clawback:</strong> controles de emisor a nivel de protocolo para activos regulados.</li>
+    <li><strong>DeFindex:</strong> infraestructura de bóvedas de rendimiento que enruta a estrategias de préstamo como Blend.</li>
+    <li><strong>Blend:</strong> protocolo de mercados de préstamo sobre Stellar (fuente de rendimiento en USDC/EURC).</li>
+    <li><strong>MoneyGram Ramps (SEP-24):</strong> rampa de entrada y salida en efectivo y moneda local.</li>
+    <li><strong>SEP-12 / SEP-24:</strong> estándares de KYC y depósito/retiro con anchors.</li>
   </ul>
   <div class="legal-notice">
     <strong>Aviso</strong>
-    Documento técnico-económico con fines informativos; no constituye asesoramiento financiero, legal ni fiscal. Cifras ilustrativas y sujetas a cambio. Puedes consultar la versión anterior en el <a href="whitepaper-v1.html">Whitepaper v1.3</a>.
+    Documento técnico-económico con fines informativos; no constituye asesoramiento financiero, legal ni fiscal. Cifras ilustrativas y sujetas a cambio.
   </div>
 </section>
 
 </main>
 
 <footer>
-  <p>© 2026 N0Loss — Whitepaper v2.0. Protege lo que construyes.</p>
-  <p><a class="wp-btn" href="index.html">← Volver a la web</a> <a class="wp-btn" href="whitepaper-v1.html">📄 Ver Whitepaper v1.3</a></p>
+  <p>© 2026 N0Loss — Whitepaper v3.0.</p>
+  <p><a class="wp-btn" href="index.html">← Volver a la web</a> <a class="wp-btn" href="bases.html">📄 Bases del sorteo</a></p>
 </footer>
 
 </body>

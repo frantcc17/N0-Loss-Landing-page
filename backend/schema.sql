@@ -20,7 +20,7 @@ SELECT
   COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '24 hours')  AS last_24h
 FROM waitlist;
 
--- Inversores / proveedores de liquidez / patrocinadores (POST /investors)
+-- Patrocinadores (POST /investors)
 CREATE TABLE IF NOT EXISTS investors (
   id         SERIAL PRIMARY KEY,
   email      VARCHAR(320)  NOT NULL,
@@ -33,6 +33,10 @@ CREATE TABLE IF NOT EXISTS investors (
 );
 
 CREATE INDEX IF NOT EXISTS idx_investors_created ON investors (created_at DESC);
+
+-- Formulario de patrocinadores: empresa y persona de contacto
+ALTER TABLE investors ADD COLUMN IF NOT EXISTS company      VARCHAR(200);
+ALTER TABLE investors ADD COLUMN IF NOT EXISTS contact_name VARCHAR(200);
 
 -- Smart accounts vinculadas a la beta (POST /beta/link-wallet)
 CREATE TABLE IF NOT EXISTS beta_accounts (
