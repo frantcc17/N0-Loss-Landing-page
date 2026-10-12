@@ -106,7 +106,7 @@
       <thead><tr><th>Módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
       <tbody>
         <tr><td><strong>Vault</strong></td><td>Depósito/retiro no custodial; contabilidad de saldos; tope por persona.</td><td>SAC / SEP-41</td></tr>
-        <tr><td><strong>YieldRouter</strong></td><td>Reparte el capital entre deuda tokenizada, préstamos y pools según los límites de asignación; mantiene la reserva de liquidez (~5%).</td><td>Activos tokenizados (SAC / SEP-41); Blend; AMM nativo, Soroswap, Aquarius; DeFindex como posible enrutador</td></tr>
+        <tr><td><strong>YieldRouter</strong></td><td>Reparte el capital entre deuda tokenizada, préstamos y pools según los límites de asignación; aplica la política de liquidez (sección 7.1).</td><td>Activos tokenizados (SAC / SEP-41); Blend; AMM nativo, Soroswap, Aquarius; DeFindex como posible enrutador</td></tr>
         <tr><td><strong>Pricing/NAV</strong></td><td>Valoración de la deuda tokenizada y de las posiciones en pools.</td><td>Oráculo de precios (p. ej. RedStone, SEP-40)</td></tr>
         <tr><td><strong>Distribution</strong></td><td>Aplica el reparto semanal 60/30/10 del rendimiento.</td><td>Contrato Soroban</td></tr>
         <tr><td><strong>PrizePool</strong></td><td>Bolsa de premios; presupuesto trimestral; pago pull de premios.</td><td>Contrato Soroban + aleatoriedad verificable</td></tr>
@@ -142,7 +142,7 @@
   </ul>
 
   <h3 class="subsection-title">3.2 Rendimiento del periodo</h3>
-  <p>Una pequeña parte del saldo (~5%) se mantiene sin invertir como reserva de liquidez para retiros (ver sección 7). El resto se reparte entre los bloques con pesos <code>w_k</code>:</p>
+  <p>Una parte del saldo se mantiene sin invertir como reserva en EURC/USDC para atender retiros (ver la política de liquidez, sección 7.1). En el ejemplo de este documento se supone un 95% invertido. El resto se reparte entre los bloques con pesos <code>w_k</code>:</p>
   <div class="equation"><code>S_total = Σ saldo_i      (saldos de todos los ahorradores)</code></div>
   <div class="equation"><code>APR_cartera = Σ_k w_k × APR_k      (Σ w_k = 1)</code></div>
   <div class="equation"><code>Y_semana = S_total × 0,95 × APR_cartera / 52</code></div>
@@ -219,10 +219,35 @@
   <h2 class="section-title">7. Reserva, liquidez y retiros</h2>
   <ul>
     <li><strong>Retiros:</strong> el usuario puede retirar su principal en cualquier momento, sin penalización.</li>
-    <li><strong>Liquidez:</strong> se mantiene ~5% del saldo sin invertir para atender retiros. Los pools y los préstamos suelen poder deshacerse rápido; la deuda tokenizada depende del plazo de reembolso de cada emisor. En momentos de tensión, un retiro grande podría tardar más. <span class="pending">[PENDIENTE: validar que el 5% basta con la asignación definitiva]</span></li>
+    <li><strong>Liquidez:</strong> los retiros se atienden con la parte de la cartera disponible al momento, según la política de la sección 7.1. En momentos de tensión, un retiro grande podría tardar más.</li>
     <li><strong>Reserva:</strong> parte de los 10 puntos de operación y reserva se destina a un fondo para incidencias operativas. <span class="pending">[PENDIENTE: política de la reserva y su porcentaje]</span></li>
     <li><strong>Colchón de premios:</strong> la bolsa mantiene unas 4 semanas de presupuesto para que los premios anunciados puedan pagarse aunque el rendimiento baje.</li>
   </ul>
+
+  <h3 class="subsection-title">7.1 Política de liquidez</h3>
+  <p>La promesa de retiro en cualquier momento no depende de cada protocolo, sino de que la parte líquida de la cartera cubra los retiros. La deuda tokenizada (por ejemplo, Spiko EUTBL) acumula intereses todos los días naturales, pero solo se reembolsa en días hábiles, con hora límite y sin liquidación instantánea; sus tokens solo pueden estar en carteras autorizadas por el emisor.</p>
+  <p><strong>Orden de retirada.</strong> Un retiro se atiende, por este orden, con:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Orden</th><th>Fuente</th><th>Disponibilidad</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Reserva en EURC/USDC</td><td>Inmediata</td></tr>
+        <tr><td>2</td><td>Préstamos con garantía (Blend)</td><td>Inmediata si el mercado tiene liquidez libre (depende de la utilización)</td></tr>
+        <tr><td>3</td><td>Pools de monedas estables</td><td>Inmediata; el valor puede verse afectado en momentos de tensión</td></tr>
+        <tr><td>4</td><td>Deuda tokenizada (Spiko y otros emisores)</td><td>Reembolso en el siguiente día hábil, para reponer las fuentes anteriores</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Regla de dimensionado.</strong> La liquidez disponible al momento debe cubrir en todo momento los retiros previsibles del peor caso, definido como un periodo de varios días seguidos sin poder reembolsar deuda tokenizada (por ejemplo, un puente festivo en Francia de 4 días). Para el cálculo, la reserva cuenta al 100% y Blend y los pools cuentan con un descuento, porque su liquidez no está asegurada en momentos de tensión. De esta regla se deriva el peso máximo de la deuda tokenizada en la cartera.</p>
+  <div class="equation"><code>Reserva + d_B × Blend + d_P × Pools ≥ Retiros_peor_caso(4 días)</code></div>
+  <p><strong>Reequilibrio.</strong> Si la liquidez disponible baja del mínimo, se dejan de destinar fondos a deuda tokenizada y se reembolsa la cantidad necesaria en el siguiente día hábil.</p>
+  <ul>
+    <li>Reserva mínima en EURC/USDC: <span class="pending">[PENDIENTE]</span></li>
+    <li>Descuentos de liquidez <code>d_B</code> (Blend) y <code>d_P</code> (pools): <span class="pending">[PENDIENTE]</span></li>
+    <li>Peso máximo de la deuda tokenizada: <span class="pending">[PENDIENTE: derivado de la regla anterior]</span></li>
+    <li>Estimación de retiros del peor caso: <span class="pending">[PENDIENTE: a calibrar con datos de la beta]</span></li>
+  </ul>
+  <p>El pago semanal del 60% en EURC se financia reembolsando la parte de intereses de la deuda tokenizada en un día hábil antes de la hora límite, o adelantándolo desde la reserva.</p>
 </section>
 
 <!-- ══ 8 ══ -->
@@ -259,7 +284,7 @@
         <tr><td>Colchón de premios</td><td>~4 semanas</td></tr>
         <tr><td>Bonificación por constancia</td><td>+50% de peso a las 52 semanas</td></tr>
         <tr><td>Premio máximo por persona</td><td>Fijado en las bases trimestrales</td></tr>
-        <tr><td>Reserva de liquidez</td><td>~5% del saldo <span class="pending">[PENDIENTE: validar con la asignación]</span></td></tr>
+        <tr><td>Liquidez</td><td>Política de la sección 7.1: reserva en EURC/USDC + Blend y pools con descuento ≥ retiros del peor caso (4 días) <span class="pending">[PENDIENTE: porcentajes]</span></td></tr>
         <tr><td>Fuentes de rendimiento</td><td>Deuda soberana tokenizada, préstamos con garantía, pools de liquidez</td></tr>
         <tr><td>Red de despliegue</td><td>Stellar (Soroban)</td></tr>
       </tbody>
@@ -281,7 +306,7 @@
         <tr><td>Pérdida impermanente en pools de liquidez</td><td>Solo pares de monedas estables; límite de peso del bloque; seguimiento de la paridad.</td></tr>
         <tr><td>Desanclaje de stablecoins (USDC, EURC)</td><td>Uso de stablecoins de emisores regulados. No puede eliminarse.</td></tr>
         <tr><td>Caída del rendimiento</td><td>Premios fijados con la media de 13 semanas y colchón de ~4 semanas; el ahorrador asume la variación de su 60%.</td></tr>
-        <tr><td>Descalce de liquidez</td><td>Reserva ~5%; preferencia por activos de reembolso rápido; seguimiento de plazos de reembolso y utilización.</td></tr>
+        <tr><td>Descalce de liquidez (deuda tokenizada reembolsable solo en días hábiles)</td><td>Política de liquidez (sección 7.1): orden de retirada, liquidez inmediata dimensionada para 4 días sin reembolsos y reequilibrio; seguimiento de la utilización de Blend.</td></tr>
         <tr><td>Manipulación del sorteo</td><td>Aleatoriedad verificable on-chain; KYC (una persona, una cuenta); tope de peso por persona.</td></tr>
         <tr><td>Ataque de gobernanza</td><td>Multisig y timelocks en fase inicial.</td></tr>
       </tbody>
