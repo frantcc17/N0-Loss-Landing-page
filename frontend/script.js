@@ -18,13 +18,21 @@ function initLoader() {
   const pctLabel = document.getElementById('loader-pct');
   if (!loader) return;
 
+  // La intro solo se muestra la primera vez en cada sesión (ver el script
+  // inline del HTML, que la oculta antes de pintarse si ya se vio).
+  if (document.documentElement.classList.contains('no-intro')) {
+    loader.remove();
+    return;
+  }
+  try { sessionStorage.setItem('n0loss_intro', '1'); } catch (_err) { /* sin almacenamiento: se verá de nuevo */ }
+
   document.body.classList.add('loading');
 
   const finish = () => {
     if (loader.classList.contains('hide')) return; // ya lo retiró la red de seguridad inline
     loader.classList.add('hide');
     document.body.classList.remove('loading');
-    setTimeout(() => loader.remove(), 950);
+    setTimeout(() => loader.remove(), 650);
   };
 
   let reduceMotion = false;
@@ -38,13 +46,13 @@ function initLoader() {
   // versiones entre HTML y JS), no animamos, pero tampoco bloqueamos:
   // retiramos el loader tras una pausa corta y fija.
   if (reduceMotion || !ringFill || !pctLabel) {
-    setTimeout(finish, reduceMotion ? 0 : 900);
+    setTimeout(finish, reduceMotion ? 0 : 400);
     return;
   }
 
   const CIRCUMFERENCE = 389.6;
   let progress = 0;
-  const duration = 1400;
+  const duration = 700;
   const start = performance.now();
 
   function tick(now) {
@@ -56,7 +64,7 @@ function initLoader() {
     if (progress < 1) {
       requestAnimationFrame(tick);
     } else {
-      setTimeout(finish, 380);
+      setTimeout(finish, 100);
     }
   }
   requestAnimationFrame(tick);
@@ -696,71 +704,34 @@ function initValueBump() {
 }
 
 /* =======================================================
-   VISTAS: Patrocinadores y FAQ no forman parte de la página
-   principal. Se muestran solas al elegirlas en el menú
-   (/#patrocinadores, /#faq); cualquier otro enlace vuelve
-   a la página principal y baja hasta su sección.
+   MENÚ Y ENLACES ANTIGUOS
+   Patrocinadores, Seguridad y FAQ son páginas propias (/patrocinadores,
+   /seguridad, /faq). Los enlaces antiguos con # se redirigen a ellas.
    ======================================================= */
-function initViews() {
-  const main = document.querySelector('main');
-  if (!main) return;
-  const views = [...main.querySelectorAll('[data-view]')];
-  if (!views.length) return;
-  const homeEls = [...main.children].filter(el => !el.hasAttribute('data-view'));
-  const navLinks = [...document.querySelectorAll('.nav-links a')];
-  let current = null;
-  const homeTitle = document.title;
-  const titles = {
-    faq: 'Preguntas frecuentes | N0Loss, app de ahorro con premios',
-    patrocinadores: 'Patrocina premios para ahorradores | N0Loss',
-    security: 'Seguridad y riesgos | N0Loss',
-  };
+const LEGACY_HASHES = { '#faq': '/faq', '#patrocinadores': '/patrocinadores', '#security': '/seguridad' };
 
-  function setView(next) {
-    if (next === current) return false;
-    document.title = titles[next] || homeTitle;
-    homeEls.forEach(el => { el.hidden = next !== 'home'; });
-    views.forEach(v => { v.hidden = v.dataset.view !== next; });
-    if (current !== null) {
-      main.classList.remove('view-enter');
-      void main.offsetWidth; // reinicia la animación de entrada
-      main.classList.add('view-enter');
-    }
-    // El canvas del hero mide su contenedor: recalcula al volver a mostrarlo.
-    if (next === 'home') window.dispatchEvent(new Event('resize'));
-    current = next;
-    document.body.dataset.view = next;
-    return true;
+function redirectLegacyHash() {
+  const target = LEGACY_HASHES[location.hash];
+  if (target && (location.pathname === '/' || location.pathname.endsWith('/index.html'))) location.replace(target);
+}
+
+function initNavActive() {
+  // Normaliza "/guias/", "/faq.html" o "/index.html" a "/guias", "/faq" y "/".
+  const here = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const active = links.find(a => {
+    const path = new URL(a.href, location.href).pathname;
+    if (path === '/') return false; // las secciones de la portada no se marcan
+    return here === path || here.startsWith(`${path}/`);
+  });
+  if (!active) return;
+  active.classList.add('active');
+  active.setAttribute('aria-current', 'page');
+  // En móvil el menú es una fila deslizable: centra la opción activa.
+  const strip = active.parentElement;
+  if (strip && strip.scrollWidth > strip.clientWidth) {
+    strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
   }
-
-  function route() {
-    const id = decodeURIComponent(location.hash.slice(1));
-    const view = views.find(v => v.dataset.view === id);
-    const target = id && !view ? document.getElementById(id) : null;
-
-    // Destinos fuera de <main> (lista de espera, avisos): no cambian la vista.
-    const outsideMain = target && !main.contains(target);
-    const changed = outsideMain ? false : setView(view ? id : 'home');
-
-    navLinks.forEach(a => {
-      const href = a.getAttribute('href').slice(1);
-      a.classList.toggle('active', href === current);
-    });
-    // En móvil el menú es una fila deslizable: centra la opción activa.
-    const active = navLinks.find(l => l.classList.contains('active'));
-    const strip = active?.parentElement;
-    if (strip && strip.scrollWidth > strip.clientWidth) {
-      strip.scrollTo({ left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
-    }
-
-    requestAnimationFrame(() => {
-      if (view || (!target && changed)) window.scrollTo({ top: 0, behavior: 'auto' });
-      else if (target) target.scrollIntoView({ behavior: changed ? 'auto' : 'smooth', block: 'start' });
-    });
-  }
-
-  window.addEventListener('hashchange', route);
-  route();
 }
 
 /* =======================================================
@@ -771,8 +742,9 @@ async function initPage() {
   // existe en esta versión del HTML), no debe impedir que el resto de
   // la página — y sobre todo el loader — se inicialice con normalidad.
   const steps = [
+    redirectLegacyHash,
     initLoader,
-    initViews,
+    initNavActive,
     initAccordions,
     initFaq,
     initScrollButtons,

@@ -2,10 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://n0loss.com/</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-10-12</lastmod>
   </url>
   <url>
-    <loc>https://n0loss.com/whitepaper.html</loc>
-    <lastmod>2026-10-09</lastmod>
+    <loc>https://n0loss.com/faq</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/seguridad</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/patrocinadores</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/guias</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/guias/colchon-de-ahorro-familiar</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/guias/que-es-eurc</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/guias/letras-del-tesoro-tokenizadas</loc>
+    <lastmod>2026-10-12</lastmod>
+  </url>
+  <url>
+    <loc>https://n0loss.com/whitepaper</loc>
+    <lastmod>2026-10-12</lastmod>
   </url>
 </urlset>

@@ -4,6 +4,10 @@
   "buildCommand": "",
   "outputDirectory": "frontend",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" }
-  ]
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    }
+  ],
+  "cleanUrls": true
 }
