@@ -735,6 +735,24 @@ function initNavActive() {
 }
 
 /* =======================================================
+   VÍDEO: miniatura que carga YouTube solo al pulsarla, para no
+   descargar el reproductor al entrar en la página.
+   ======================================================= */
+function initVideoFacade() {
+  document.querySelectorAll('.n0-video-facade').forEach(button => {
+    button.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${button.dataset.videoId}?rel=0&modestbranding=1&autoplay=1`;
+      iframe.title = 'N0Loss — Presentación';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      button.replaceWith(iframe);
+    }, { once: true });
+  });
+}
+
+/* =======================================================
    INIT
    ======================================================= */
 async function initPage() {
@@ -755,6 +773,7 @@ async function initPage() {
     renderCap,
     initCalculator,
     initParamInfoToggles,
+    initVideoFacade,
     initHero3D,
     initReveal,
     initTilt,

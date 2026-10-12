@@ -210,15 +210,18 @@ for (const p of PAGES) {
   sitemap.push({ loc: url, lastmod: p.updated });
 }
 
+// Tarjetas de guías (índice /guias y bloque de la portada)
+const guideCards = (heading, indent) => GUIDES.map(g => `<a class="guide-card" href="/guias/${g.slug}">
+  <span class="guide-card-tag">Guía · ${readingMinutes(read(path.join(CONTENT, 'guias', `${g.slug}.html`)))} min</span>
+  <${heading}>${esc(g.h1)}</${heading}>
+  <p>${esc(g.lead)}</p>
+  <span class="guide-card-more">Leer la guía →</span>
+</a>`).join('\n').replace(/^/gm, indent);
+
 // Índice de guías
 {
   const url = `${SITE}/guias`;
-  const cards = GUIDES.map(g => `      <a class="guide-card" href="/guias/${g.slug}">
-        <span class="guide-card-tag">Guía · ${readingMinutes(read(path.join(CONTENT, 'guias', `${g.slug}.html`)))} min</span>
-        <h2>${esc(g.h1)}</h2>
-        <p>${esc(g.lead)}</p>
-        <span class="guide-card-more">Leer la guía →</span>
-      </a>`).join('\n');
+  const cards = guideCards('h2', '      ');
   const main = `    <section class="sec page-sec guides-index">
       ${crumbsHtml([['Inicio', '/'], ['Guías', '/guias']])}
       <div class="sec-head">
@@ -301,6 +304,17 @@ ${related}
     mainHtml: main,
   }));
   sitemap.push({ loc: url, lastmod: g.updated });
+}
+
+// Bloque de guías de la portada: se sustituye lo que haya entre los marcadores.
+{
+  const START = '<!-- GUIDES:START (lo rellena scripts/build-pages.js) -->';
+  const END = '<!-- GUIDES:END -->';
+  const a = index.indexOf(START);
+  const b = index.indexOf(END, a);
+  if (a < 0 || b < 0) throw new Error('No se encuentran los marcadores GUIDES en la portada');
+  const updated = `${index.slice(0, a + START.length)}\n${guideCards('h3', '        ')}\n        ${index.slice(b)}`;
+  if (updated !== index) write('index.html', updated);
 }
 
 sitemap.push({ loc: `${SITE}/whitepaper`, lastmod: '2026-10-12' });

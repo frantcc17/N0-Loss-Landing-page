@@ -1871,3 +1871,13 @@ main.view-enter { animation: view-in .55s cubic-bezier(.2,.7,.2,1); }
   .guide-cta { padding: 24px 20px; }
   .prose .comparison-table th, .prose .comparison-table td { padding: 12px; }
 }
+
+/* Bloque de guías de la portada */
+.guide-card h3 {
+  font-family: var(--f-display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.guides-all { margin-top: 26px; text-decoration: none; }
