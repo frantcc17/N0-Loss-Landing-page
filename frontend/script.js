@@ -258,7 +258,7 @@ function renderWaitlistCount() {
    separada de "waitlist") de forma best-effort: si falla el guardado
    en BD, no afecta al mailto ni se muestra error al usuario.
    ======================================================= */
-const COLLAB_EMAIL = 'n0loss@hotmail.com';
+const COLLAB_EMAIL = 'contact@n0loss.com';
 
 async function submitInvestor(data) {
   const response = await fetch(`${API_BASE}/investors`, {
