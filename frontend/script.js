@@ -652,7 +652,7 @@ function initVideoFacade() {
     button.addEventListener('click', () => {
       const iframe = document.createElement('iframe');
       iframe.src = `https://www.youtube-nocookie.com/embed/${button.dataset.videoId}?rel=0&modestbranding=1&autoplay=1`;
-      iframe.title = 'N0Loss — Presentación';
+      iframe.title = 'Cómo funciona N0Loss';
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       iframe.allowFullscreen = true;
