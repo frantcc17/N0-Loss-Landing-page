@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/whitepaper-styles.css">
 <style>
   /* ---- barra superior de navegación del documento ---- */
@@ -194,6 +194,9 @@
     </table>
   </div>
   <p>La bolsa mantiene un colchón de unas 4 semanas de presupuesto. No hay bote acumulado: lo que no se reparte se queda en la bolsa y alimenta el colchón. Existe un premio máximo por persona, fijado en las bases.</p>
+  <p><strong>Cláusula de reducción.</strong> Con un presupuesto del 90% de la media y un colchón de ~4 semanas, la bolsa puede absorber durante un trimestre completo una caída de la entrada de hasta un ~38%:</p>
+  <div class="equation"><code>13 × 0,90 × M ≤ 4 × 0,90 × M + 13 × M × (1 − d)   ⇒   d ≤ 4,9 / 13 ≈ 37,7%</code></div>
+  <p>Si la entrada cae más de un 38% respecto a la media <code>M</code> usada para fijar el presupuesto, los premios de las semanas restantes del trimestre se reducen de forma proporcional, con aviso previo. La cláusula figura en las bases.</p>
 
   <h3 class="subsection-title">5.3 Participaciones</h3>
   <div class="equation"><code>peso_i = saldo_i × (1 + 0,5 × mín(semanas_ahorrando_i / 52, 1))</code></div>
@@ -276,7 +279,7 @@
     <table>
       <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Tope de ahorro por persona</td><td><span class="pending">[PENDIENTE: importe definitivo]</span></td></tr>
+        <tr><td>Tope de ahorro por persona</td><td>10.000 €, revisable según métricas de uso y escenarios adversos</td></tr>
         <tr><td>Comisión de entrada / retiro</td><td>0 / 0</td></tr>
         <tr><td>Reparto del rendimiento</td><td>60% ahorrador / 30% sorteo / 10% operación y reserva</td></tr>
         <tr><td>Ciclo de reparto y sorteo</td><td>7 días</td></tr>

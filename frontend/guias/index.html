@@ -66,55 +66,40 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <style>
-    /* ---- Espacio para el vídeo de presentación (YouTube) ---- */
-    .n0-video-section{max-width:900px;margin:0 auto;padding:28px 24px 4px;}
-    .n0-video-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
-      border:1px solid rgba(16,22,15,.12);background:#10160F;box-shadow:0 10px 40px rgba(16,22,15,.08);}
-    .n0-video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
-    .n0-video-facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;cursor:pointer;background:#10160F;}
-    .n0-video-facade img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;transition:opacity .25s;}
-    .n0-video-facade:hover img{opacity:1;}
-    .n0-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .25s;}
-    .n0-video-facade:hover .n0-video-play{transform:translate(-50%,-50%) scale(1.08);}
-    .n0-video-facade:focus-visible{outline:3px solid #0CA968;outline-offset:-3px;}
-    .n0-video-note{margin-top:10px;font-size:12.5px;line-height:1.55;color:#667066;text-align:center;}
-    @media (max-width:600px){.n0-video-section{padding:20px 16px 0;}}
-  </style>
 </head>
 <body>
 
 
- <nav class="nav">
-  <a href="/" class="logo">
-    <div class="logo-icon" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-      </svg>
-    </div>
-    <span><span class="n0">N0</span>Loss</span>
-  </a>
+  <header class="site-header">
+    <nav class="nav" aria-label="Principal">
+      <a href="/" class="logo" aria-label="N0Loss, inicio">
+        <span class="logo-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </span>
+        <span class="logo-word"><span class="n0">N0</span>Loss</span>
+      </a>
 
-  <!-- Este bloque se ocultará en móvil, escondiendo solo las secciones internas -->
-  <div class="nav-links">
-    <a href="/#how">Cómo funciona</a>
-    <a href="/#reparto">Reparto</a>
-    <a href="/#premios">Premios</a>
-    <a href="/patrocinadores">Patrocinadores</a>
-    <a href="/seguridad">Seguridad</a>
-    <a href="/faq">FAQ</a>
-    <a href="/guias">Guías</a>
-  </div>
+      <div class="nav-links" id="nav-menu">
+        <a href="/#how">Cómo funciona</a>
+        <a href="/#reparto">Reparto</a>
+        <a href="/#premios">Premios</a>
+        <a href="/patrocinadores">Patrocinadores</a>
+        <a href="/seguridad">Seguridad</a>
+        <a href="/faq">FAQ</a>
+        <a href="/guias">Guías</a>
+        <a href="/whitepaper" target="_blank" rel="noopener noreferrer" class="nav-wp">Whitepaper</a>
+      </div>
 
-  <!-- NUEVO: Este bloque se queda visible en móviles -->
-  <div class="nav-actions">
-    <a href="/whitepaper" target="_blank" rel="noopener noreferrer" class="wp-nav-link">Doc</a>
-    <button class="btn" data-scroll="#waitlist">Lista de espera</button>
-  </div>
-</nav>
+      <div class="nav-actions">
+        <button class="btn btn-sm" type="button" data-scroll="#waitlist">Lista de espera</button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
   <main class="page-main">
     <section class="sec page-sec guides-index">
       <nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a><span class="crumbs-sep" aria-hidden="true">›</span><span aria-current="page">Guías</span></nav>
@@ -147,36 +132,38 @@
   </main>
 
   <section class="cta-sec" id="waitlist">
-    <div class="hero-aurora cta-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="eyebrow">Lista de espera abierta</div>
-    <h2>Sé de los primeros en acceder</h2>
-    <p>Sin spam. Solo actualizaciones corporativas de N0Loss.</p>
-    <form class="form-row" id="waitlist-form">
-      <input class="inp" type="email" name="email" placeholder="tu@email.com" required>
-
-      <select class="sel" name="country" required>
-        <option value="">Selecciona tu país</option>
-        <option value="ES">España</option>
-        <option value="MX">México</option>
-        <option value="AR">Argentina</option>
-        <option value="CO">Colombia</option>
-        <option value="US">Estados Unidos</option>
-         <option value="US">Otro</option>
-      </select>
-
-      <select class="sel" name="size" required>
-        <option value="">¿Cuánto aportarías?</option>
-        <option>Menos del equivalente a 100 €/$</option>
-        <option>Entre 100 y 500 €/$</option>
-        <option>Entre 500 y 5.000 €/$</option>
-        <option>Más del equivalente a 5.000 €/$</option>
-      </select>
-      <button class="btn btn-lg" type="submit">Únete →</button>
-    </form>
-    <p class="micro"><span id="waitlist-count">Sé de los 1.000 primeros en apuntarte</span></p>
-    <p class="micro">Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país.</p>
-    <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
-    <p class="micro">¿Dudas? Escríbenos directamente a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
+    <div class="cta-card">
+      <div class="eyebrow">Lista de espera abierta</div>
+      <h2 data-split>Sé de los primeros <span class="hl-accent">en acceder</span></h2>
+      <p class="cta-sub">Sin spam. Solo actualizaciones corporativas de N0Loss.</p>
+      <form class="form-row" id="waitlist-form">
+        <label class="sr-only" for="wl-email">Email</label>
+        <input class="inp" id="wl-email" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
+        <label class="sr-only" for="wl-country">País</label>
+        <select class="sel" id="wl-country" name="country" required>
+          <option value="">Selecciona tu país</option>
+          <option value="ES">España</option>
+          <option value="MX">México</option>
+          <option value="AR">Argentina</option>
+          <option value="CO">Colombia</option>
+          <option value="US">Estados Unidos</option>
+          <option value="OTHER">Otro</option>
+        </select>
+        <label class="sr-only" for="wl-size">¿Cuánto aportarías?</label>
+        <select class="sel" id="wl-size" name="size" required>
+          <option value="">¿Cuánto aportarías?</option>
+          <option>Menos del equivalente a 100 €/$</option>
+          <option>Entre 100 y 500 €/$</option>
+          <option>Entre 500 y 5.000 €/$</option>
+          <option>Más del equivalente a 5.000 €/$</option>
+        </select>
+        <button class="btn btn-lg btn-cream" type="submit">Únete →</button>
+      </form>
+      <p class="micro"><span id="waitlist-count">Sé de los 1.000 primeros en apuntarte</span></p>
+      <p class="micro">Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país.</p>
+      <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
+      <p class="micro">¿Dudas? Escríbenos directamente a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
+    </div>
   </section>
 
   <!-- ============ AVISOS IMPORTANTES (bloque único) ============ -->
@@ -358,6 +345,10 @@
       <p>Las cookies técnicas estrictamente necesarias están activas por defecto y no requieren tu consentimiento (art. 22.2 LSSI). No usamos cookies de analítica, preferencias ni publicidad, y no realizaremos ese tratamiento sin tu consentimiento explícito si algún día las incorporamos.</p>
       <button class="btn btn-sm" id="close-cookie-config">Cerrar</button>
     </div>
+  </div>
+
+  <div class="mobile-cta" id="mobile-cta" aria-hidden="true">
+    <button class="btn btn-lg" type="button" data-scroll="#waitlist" tabindex="-1">Únete a la lista de espera</button>
   </div>
 
   <script src="/script.js"></script>

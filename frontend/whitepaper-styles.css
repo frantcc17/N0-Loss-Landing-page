@@ -1,25 +1,46 @@
+/* Fuente de respaldo ajustada a las medidas de Geist (evita saltos al cargar) */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial');
+  size-adjust: 102.45%;
+  ascent-override: 98.58%;
+  descent-override: 29.28%;
+  line-gap-override: 0%;
+}
+
+/* Respaldo para la negrita (Arial Bold tiene otras proporciones) */
+@font-face {
+  font-family: 'Geist Fallback';
+  font-weight: 600 700;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 100.23%;
+  ascent-override: 100.77%;
+  descent-override: 29.93%;
+  line-gap-override: 0%;
+}
+
 :root {
-  /* ---- mismos tokens de color que el site principal ---- */
-  --bg:        #F7F6F1;
+  /* ---- mismos tokens que la web (styles.css) ---- */
+  --bg:        #F2EEE5;
   --bg-raise:  #FFFFFF;
   --ink:       #10160F;
-  --ink-soft:  #384038;
-  --muted:     #667066;
-  --line:      rgba(16, 22, 15, 0.12);
-  --line-soft: rgba(16, 22, 15, 0.07);
-  --green:     #0CA968;
-  --green-deep:#0B3D2A;
-  --green-soft:rgba(12, 169, 104, 0.09);
-  --green-line:rgba(12, 169, 104, 0.28);
-  --bad:       #A23B33;
-  --bad-soft:  rgba(162, 59, 51, 0.08);
-  --amber:     #9A6B12;
-  --amber-soft:rgba(154, 107, 18, 0.09);
+  --ink-soft:  #4E5348;
+  --muted:     #62665C;
+  --line:      #E4DED1;
+  --line-soft: #EEE8DC;
+  --green:     #2E6B45;
+  --green-deep:#1F4A30;
+  --green-soft:#EEF4EE;
+  --green-line:#DCE8DD;
+  --bad:       #9A3B33;
+  --bad-soft:  #F6E7E3;
+  --amber:     #7E5A28;
+  --amber-soft:#F1E6D2;
 
-  /* ---- misma tipografía ---- */
-  --f-display: 'Fraunces', serif;
-  --f-body:    'DM Sans', system-ui, sans-serif;
-  --f-mono:    'Space Mono', monospace;
+  /* ---- misma tipografía: una sola familia ---- */
+  --f-display: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --f-body:    'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --f-mono:    'Geist', 'Geist Fallback', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,6 +52,8 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--f-body);
+  background-image: radial-gradient(#E2DCCF 1.3px, transparent 1.3px);
+  background-size: 28px 28px;
   background: var(--bg);
   color: var(--ink-soft);
   line-height: 1.7;

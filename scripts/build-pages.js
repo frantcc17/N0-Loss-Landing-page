@@ -31,7 +31,7 @@ const PAGES = [
     slug: 'faq',
     content: 'pages/faq.html',
     title: 'Preguntas frecuentes | N0Loss, app de ahorro con premios',
-    description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde salen los intereses y los premios, si tu dinero está garantizado y qué riesgos existen.',
+    description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde salen el rendimiento y los premios, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
     updated: '2026-10-12',
   },
@@ -126,8 +126,11 @@ const mainOpen = index.indexOf('  <main>');
 const mainClose = index.indexOf('  </main>');
 if (bodyOpen < 0 || mainOpen < 0 || mainClose < 0) throw new Error('Plantilla sin <body> o <main>');
 let top = index.slice(bodyOpen, mainOpen);
-const [ldA, ldB] = between(top, '  <!-- LOADER:START', '<!-- LOADER:END -->\n', 'LOADER:START/END');
-top = top.slice(0, ldA) + top.slice(ldB);
+// La portada ya no tiene pantalla de carga; si se recupera, se quita del resto de páginas.
+if (top.includes('<!-- LOADER:START')) {
+  const [ldA, ldB] = between(top, '  <!-- LOADER:START', '<!-- LOADER:END -->\n', 'LOADER:START/END');
+  top = top.slice(0, ldA) + top.slice(ldB);
+}
 const bottom = index.slice(mainClose);
 
 function seoBlock({ url, title, description, type, jsonld }) {
@@ -273,7 +276,7 @@ ${body.replace(/^/gm, '        ')}
       </div>
       <aside class="guide-cta">
         <h2>Ahorra con N0Loss</h2>
-        <p>Cobra cada semana el 60% de los intereses de tu saldo y participa gratis en premios. Estamos en fase de pre-lanzamiento: apúntate a la lista de espera y te avisaremos cuando abramos.</p>
+        <p>Cobra cada semana el 60% del rendimiento de tu saldo y participa gratis en premios. Estamos en fase de pre-lanzamiento: apúntate a la lista de espera y te avisaremos cuando abramos.</p>
         <button class="btn btn-lg" type="button" data-scroll="#waitlist">Únete a la lista de espera</button>
       </aside>
       <p class="guide-disclaimer">Esta guía es información general y no constituye asesoramiento financiero, fiscal ni legal. N0Loss está en fase de pre-lanzamiento y no acepta depósitos reales. El rendimiento es variable y no está garantizado.</p>

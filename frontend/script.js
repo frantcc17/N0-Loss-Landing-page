@@ -10,67 +10,6 @@ const state = {
 };
 
 /* =======================================================
-   LOADER / INTRO ANIMATION
-   ======================================================= */
-function initLoader() {
-  const loader = document.getElementById('loader');
-  const ringFill = document.getElementById('loader-ring-fill');
-  const pctLabel = document.getElementById('loader-pct');
-  if (!loader) return;
-
-  // La intro solo se muestra la primera vez en cada sesión (ver el script
-  // inline del HTML, que la oculta antes de pintarse si ya se vio).
-  if (document.documentElement.classList.contains('no-intro')) {
-    loader.remove();
-    return;
-  }
-  try { sessionStorage.setItem('n0loss_intro', '1'); } catch (_err) { /* sin almacenamiento: se verá de nuevo */ }
-
-  document.body.classList.add('loading');
-
-  const finish = () => {
-    if (loader.classList.contains('hide')) return; // ya lo retiró la red de seguridad inline
-    loader.classList.add('hide');
-    document.body.classList.remove('loading');
-    setTimeout(() => loader.remove(), 650);
-  };
-
-  let reduceMotion = false;
-  try {
-    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch (_err) {
-    reduceMotion = false;
-  }
-
-  // Si faltan los elementos del anillo (por ejemplo, un desajuste de
-  // versiones entre HTML y JS), no animamos, pero tampoco bloqueamos:
-  // retiramos el loader tras una pausa corta y fija.
-  if (reduceMotion || !ringFill || !pctLabel) {
-    setTimeout(finish, reduceMotion ? 0 : 400);
-    return;
-  }
-
-  const CIRCUMFERENCE = 389.6;
-  let progress = 0;
-  const duration = 700;
-  const start = performance.now();
-
-  function tick(now) {
-    const elapsed = now - start;
-    progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    ringFill.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - eased));
-    pctLabel.textContent = `${Math.round(eased * 100)}%`;
-    if (progress < 1) {
-      requestAnimationFrame(tick);
-    } else {
-      setTimeout(finish, 100);
-    }
-  }
-  requestAnimationFrame(tick);
-}
-
-/* =======================================================
    ACCORDION / FAQ / SCROLL / MODALS / COOKIES
    ======================================================= */
 function initAccordions() {
@@ -334,7 +273,7 @@ function initCollabForm() {
    ======================================================= */
 
 // Parámetros del modelo, en un único sitio.
-// cap: tope de ahorro por persona en euros [PENDIENTE: confirmar importe definitivo].
+// cap: tope de ahorro por persona en euros (10.000 €, revisable según métricas y escenarios adversos).
 const CFG = {
   cap: 10000,
   userShare: 0.60,
@@ -515,192 +454,162 @@ function initParamInfoToggles() {
 
 /* =======================================================
    MOVIMIENTO
-   Fondo 3D de la portada (anillo de partículas que evoca el "0"
-   de la marca), apariciones al hacer scroll, contadores,
-   inclinación de tarjetas y "latido" del resultado de la
-   calculadora. Con prefers-reduced-motion todo queda estático.
+   Titulares que aparecen palabra a palabra, tarjetas que entran al
+   hacer scroll y barra 60/30/10 que se rellena. Las animaciones son
+   CSS; aquí solo se divide el texto y se observa el scroll. Con
+   prefers-reduced-motion todo queda visible desde el inicio.
    ======================================================= */
 const prefersReducedMotion = (() => {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   catch (_err) { return false; }
 })();
 
-function initHero3D() {
-  const canvas = document.getElementById('hero-3d');
-  const hero = document.getElementById('home');
-  if (!canvas || !hero || !canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
-
-  // Anillo (toro) de puntos + partículas sueltas orbitando alrededor.
-  const small = window.innerWidth < 640;
-  const ringCount = small ? 520 : 1100;
-  const dustCount = small ? 70 : 160;
-  const R = 1, r = 0.26;
-  const points = [];
-  for (let i = 0; i < ringCount; i++) {
-    const u = Math.random() * Math.PI * 2;
-    const v = Math.random() * Math.PI * 2;
-    points.push({
-      x: (R + r * Math.cos(v)) * Math.cos(u),
-      y: (R + r * Math.cos(v)) * Math.sin(u),
-      z: r * Math.sin(v),
-      s: 0.6 + Math.random() * 0.9,
+// Divide un titular en palabras (spans) sin cambiar su texto: el h1/h2 sigue
+// conteniendo la frase completa y los lectores de pantalla la leen igual.
+function splitWords(el) {
+  let i = 0;
+  const walk = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const span = document.createElement('span');
+          span.className = 'w';
+          span.style.setProperty('--i', i++);
+          span.textContent = part;
+          frag.appendChild(span);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child);
+      }
     });
-  }
-  for (let i = 0; i < dustCount; i++) {
-    const u = Math.random() * Math.PI * 2;
-    const rad = 1.5 + Math.random() * 1.1;
-    points.push({ x: rad * Math.cos(u), y: rad * Math.sin(u), z: (Math.random() - 0.5) * 1.2, s: 0.5 + Math.random() * 0.8, dust: true });
-  }
-
-  let w = 0, h = 0, scale = 1, cx = 0, cy = 0;
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = hero.clientWidth; h = hero.clientHeight;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    scale = Math.min(w, h) * (w < 640 ? 0.34 : 0.3);
-    cx = w / 2; cy = h * 0.47;
-  }
-
-  let tiltX = 0, tiltY = 0, targetX = 0, targetY = 0;
-  hero.addEventListener('pointermove', e => {
-    const rect = hero.getBoundingClientRect();
-    targetY = ((e.clientX - rect.left) / rect.width - 0.5) * 0.6;
-    targetX = ((e.clientY - rect.top) / rect.height - 0.5) * 0.4;
-  });
-  hero.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
-
-  function draw(t) {
-    ctx.clearRect(0, 0, w, h);
-    tiltX += (targetX - tiltX) * 0.05;
-    tiltY += (targetY - tiltY) * 0.05;
-    const a = 1.05 + tiltX + Math.sin(t * 0.00023) * 0.12; // inclinación sobre X
-    const b = t * 0.00016 + tiltY;                         // giro sobre Y
-    const c = t * 0.00009;                                 // giro del anillo sobre sí mismo
-    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
-    const persp = 3.2;
-
-    for (const p of points) {
-      const x = p.x * cc - p.y * sc, y = p.x * sc + p.y * cc, z = p.z;
-      const y1 = y * ca - z * sa, z1 = y * sa + z * ca;
-      const x2 = x * cb + z1 * sb, z2 = -x * sb + z1 * cb;
-      const k = persp / (persp + z2);
-      const px = cx + x2 * k * scale, py = cy + y1 * k * scale;
-      const depth = (1 - z2) / 2;                         // 0 = detrás, 1 = delante
-      const alpha = (p.dust ? 0.12 + depth * 0.25 : 0.1 + depth * 0.55) * (small ? 0.75 : 0.9);
-      const size = p.s * k * (p.dust ? 1.1 : 1.4);
-      ctx.fillStyle = depth > 0.72 && !p.dust ? `rgba(111,224,172,${alpha})` : `rgba(12,169,104,${alpha})`;
-      ctx.beginPath();
-      ctx.arc(px, py, size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  resize();
-  window.addEventListener('resize', resize);
-  canvas.classList.add('ready');
-
-  if (prefersReducedMotion) { draw(0); return; }
-
-  let visible = true, raf = 0;
-  const loop = t => { draw(t); raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0; };
-  const resume = () => { if (visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); };
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resume(); }).observe(hero);
-  }
-  document.addEventListener('visibilitychange', resume);
-  resume();
+  };
+  walk(el);
 }
 
-function initReveal() {
-  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+function initMotion() {
+  if (prefersReducedMotion) return;
+  document.querySelectorAll('.hero-title[data-split]').forEach(splitWords);
+  if (!('IntersectionObserver' in window)) return;
 
-  // Grupos cuyos hijos entran escalonados.
-  const staggered = ['.sgrid-compact > *', '.faq > .faq-item', '.team-compact-list > *', '.contrast-cards > *'];
-  const single = ['.acc', '.calc-wrap', '.table-container', '.split-wrap', '.split-note',
-                  '.collab-wrap', '.pending-block', '.stats', '.n0-video-section', '.see-math[href]',
-                  '.cta-sec > h2', '.cta-sec > .form-row'];
-
-  const io = new IntersectionObserver(entries => {
+  const onceVisible = (threshold, onIn) => new IntersectionObserver((entries, io) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      entry.target.classList.add('in');
+      onIn(entry.target);
       io.unobserve(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold, rootMargin: '0px 0px -40px 0px' });
 
-  single.forEach(sel => document.querySelectorAll(sel).forEach(el => {
-    el.classList.add('reveal');
-    io.observe(el);
-  }));
-  staggered.forEach(sel => document.querySelectorAll(sel).forEach((el, i) => {
-    el.style.setProperty('--reveal-delay', `${(i % 6) * 0.07}s`);
-    el.classList.add('reveal');
-    io.observe(el);
-  }));
-  // Cabeceras de sección: solo animan la línea bajo el eyebrow.
-  document.querySelectorAll('.sec-head').forEach(el => io.observe(el));
+  // H2 de sección: palabras desde el desenfoque al entrar en pantalla.
+  const headings = onceVisible(0.3, el => el.classList.add('in'));
+  document.querySelectorAll('h2[data-split]').forEach(h => { splitWords(h); headings.observe(h); });
 
-  // Barra del reparto: se rellena al verla.
+  // Tarjetas: entrada escalonada (80 ms) dentro de cada grupo.
+  const cards = onceVisible(0.12, el => el.classList.add('in'));
+  ['.kpis', '.steps', '.sgrid-compact', '.split-legend', '.guide-cards', '.team-compact-list'].forEach(sel =>
+    document.querySelectorAll(sel).forEach(group => {
+      [...group.children].forEach((card, i) => {
+        card.style.setProperty('--d', `${i * 80}ms`);
+        card.classList.add('reveal');
+        cards.observe(card);
+      });
+    }));
+  ['.table-container', '.split-chart', '.calc-wrap', '.n0-video-section', '.faq', '.pending-block', '.collab-wrap', '.cta-card'].forEach(sel =>
+    document.querySelectorAll(sel).forEach(el => { el.classList.add('reveal'); cards.observe(el); }));
+
+  // Barra del reparto: los segmentos crecen de izquierda a derecha.
   const bar = document.querySelector('.split-bar');
   if (bar) {
     bar.classList.add('js-anim');
-    io.observe(bar);
+    onceVisible(0.4, el => el.classList.add('in')).observe(bar);
   }
-
-  // Contadores (data-count).
-  const counters = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      counters.unobserve(entry.target);
-      const el = entry.target;
-      const end = parseFloat(el.dataset.count);
-      const suffix = el.dataset.suffix || '';
-      const start = performance.now();
-      const tick = now => {
-        const p = Math.min((now - start) / 1400, 1);
-        el.textContent = `${Math.round(end * (1 - Math.pow(1 - p, 3)))}${suffix}`;
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
-  }, { threshold: 0.6 });
-  document.querySelectorAll('[data-count]').forEach(el => counters.observe(el));
 }
 
-function initTilt() {
-  if (prefersReducedMotion) return;
-  let finePointer = false;
-  try { finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (_err) { finePointer = false; }
-  if (!finePointer) return;
+/* =======================================================
+   MENÚ DESPLEGABLE (☰), FORMULARIO DEL HERO, BARRA FIJA EN MÓVIL
+   Y RELLENO DE LOS SLIDERS
+   ======================================================= */
+function initNavToggle() {
+  const header = document.querySelector('.site-header');
+  const toggle = header?.querySelector('.nav-toggle');
+  if (!toggle) return;
+  const setOpen = open => {
+    header.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Cerrar el menú' : 'Abrir el menú');
+  };
+  toggle.addEventListener('click', () => setOpen(!header.classList.contains('is-open')));
+  header.querySelectorAll('.nav-links a, .nav-actions .btn').forEach(el => el.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
+  document.addEventListener('click', event => { if (!header.contains(event.target)) setOpen(false); });
+}
 
-  document.querySelectorAll('.scard-inline, .team-compact-item, .result-block-primary').forEach(card => {
-    card.classList.add('tilt');
-    card.addEventListener('pointermove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(800px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-2px)`;
-    });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+// El email del hero no se envía solo: rellena el formulario completo de la
+// lista de espera (que pide también país y aportación) y lleva hasta él.
+function initHeroForm() {
+  const form = document.getElementById('hero-form');
+  const waitlistForm = document.getElementById('waitlist-form');
+  if (!form || !waitlistForm) return;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const email = form.querySelector('input[type="email"]');
+    if (!email.checkValidity()) { email.reportValidity(); return; }
+    waitlistForm.querySelector('input[name="email"]').value = email.value.trim();
+    document.getElementById('waitlist')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => waitlistForm.querySelector('select[name="country"]')?.focus({ preventScroll: true }), prefersReducedMotion ? 0 : 650);
   });
 }
 
-// "Latido" del resultado principal de la calculadora cuando cambia.
-function initValueBump() {
-  if (prefersReducedMotion || !('MutationObserver' in window)) return;
-  const target = document.getElementById('calc-yield-year');
-  const value = target?.closest('.cr-value');
-  if (!value) return;
-  let last = target.textContent;
-  new MutationObserver(() => {
-    if (target.textContent === last) return;
-    last = target.textContent;
-    value.classList.remove('bump');
-    void value.offsetWidth; // reinicia la animación
-    value.classList.add('bump');
-  }).observe(target, { childList: true, characterData: true, subtree: true });
+// Botón fijo «Únete a la lista de espera» en móvil: aparece al pasar el
+// formulario del hero y se esconde cuando la lista de espera está a la vista
+// (o ya se ha pasado) y mientras se muestra el aviso de cookies.
+function initMobileCta() {
+  const bar = document.getElementById('mobile-cta');
+  const waitlist = document.getElementById('waitlist');
+  if (!bar || !waitlist || !('IntersectionObserver' in window)) return;
+  const heroForm = document.getElementById('hero-form');
+  const banner = document.getElementById('cookie-banner');
+  const button = bar.querySelector('button');
+  let pastHero = !heroForm;
+  let nearWaitlist = false;
+
+  const update = () => {
+    const bannerOpen = banner && !banner.classList.contains('hidden');
+    const show = pastHero && !nearWaitlist && !bannerOpen;
+    bar.classList.toggle('is-visible', show);
+    bar.setAttribute('aria-hidden', String(!show));
+    if (button) button.tabIndex = show ? 0 : -1;
+  };
+  if (heroForm) {
+    new IntersectionObserver(([entry]) => {
+      pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      update();
+    }).observe(heroForm);
+  }
+  new IntersectionObserver(([entry]) => {
+    nearWaitlist = entry.isIntersecting || entry.boundingClientRect.top < 0;
+    update();
+  }).observe(waitlist);
+  if (banner) new MutationObserver(update).observe(banner, { attributes: true, attributeFilter: ['class'] });
+  update();
+}
+
+// Pinta en verde la parte recorrida de cada slider (Chrome/Safari no lo hacen solos).
+function initRangeFill() {
+  const ranges = [...document.querySelectorAll('input[type="range"]')];
+  if (!ranges.length) return;
+  const paint = input => {
+    const min = parseFloat(input.min) || 0;
+    const max = parseFloat(input.max) || 100;
+    const pct = ((parseFloat(input.value) - min) / (max - min)) * 100;
+    input.style.setProperty('--fill', `${Math.min(Math.max(pct, 0), 100)}%`);
+  };
+  ranges.forEach(paint);
+  // La calculadora también mueve los sliders desde el campo numérico.
+  document.addEventListener('input', () => ranges.forEach(paint));
 }
 
 /* =======================================================
@@ -761,7 +670,7 @@ async function initPage() {
   // la página — y sobre todo el loader — se inicialice con normalidad.
   const steps = [
     redirectLegacyHash,
-    initLoader,
+    initNavToggle,
     initNavActive,
     initAccordions,
     initFaq,
@@ -769,15 +678,15 @@ async function initPage() {
     initModals,
     initCookieBanner,
     initWaitlistForm,
+    initHeroForm,
     initCollabForm,
     renderCap,
     initCalculator,
+    initRangeFill,
     initParamInfoToggles,
     initVideoFacade,
-    initHero3D,
-    initReveal,
-    initTilt,
-    initValueBump,
+    initMotion,
+    initMobileCta,
     renderWaitlistCount,
   ];
 
