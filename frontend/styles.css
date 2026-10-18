@@ -1065,3 +1065,64 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
     background: linear-gradient(to left, rgba(16,22,15,.10), transparent) right / 28px 100% no-repeat scroll, var(--surface);
   }
 }
+
+/* =======================================================
+   GUÍAS: avisos, preguntas frecuentes, fuentes, guía completa
+   ======================================================= */
+.callout {
+  padding: 18px 22px;
+  background: var(--green-tint); border: 1px solid var(--green-soft);
+  border-radius: var(--r-md);
+  font-size: 16px; line-height: 1.6; color: var(--ink-2);
+}
+.callout strong { color: var(--ink); }
+.callout-debate { background: var(--gold-soft); border-color: #E6D5B5; }
+.table-note { font-size: 14px !important; color: var(--ink-3) !important; }
+
+.guide-faq { margin-top: 48px; padding-top: 8px; }
+.guide-faq-item { padding: 18px 0; border-bottom: 1px solid var(--border); }
+.guide-faq-item:last-child { border-bottom: none; }
+.prose .guide-faq-item h3 { margin-top: 0; font-size: 18px; }
+.guide-faq-item p { margin-top: 8px; }
+
+.guide-bridge {
+  margin-top: 40px; padding: 22px 26px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+}
+.guide-bridge p { font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.guide-bridge a { color: var(--green); font-weight: 500; }
+
+.guide-sources { margin-top: 32px; }
+.guide-sources h2 { margin-bottom: 12px; font-size: 14px; font-weight: 500; letter-spacing: .4px; text-transform: uppercase; color: var(--gold); }
+.guide-sources ul { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.guide-sources li { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.guide-sources a { color: var(--ink-2); text-underline-offset: 3px; }
+.guide-sources a:hover { color: var(--green); }
+
+.prose .pillar-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.pillar-list li {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
+}
+.pillar-list li + li { margin-top: 0; }
+.pillar-list a { font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.pillar-list a:hover { color: var(--green); }
+.pillar-list span { font-size: 15px; color: var(--ink-2); line-height: 1.5; }
+
+/* Índice de guías */
+.guides-index > .guide-card-pillar { margin-bottom: 56px; }
+.guide-card-pillar { background: var(--dark); border-color: var(--dark); }
+.guide-card-pillar .guide-card-tag { color: var(--dark-accent); }
+.guide-card-pillar h2, .guide-card-pillar h3 { color: #fff; font-size: 28px; letter-spacing: -.8px; }
+.guide-card-pillar p { color: rgba(255,255,255,.72); }
+.guide-card-pillar .guide-card-more { color: var(--dark-accent); }
+.guide-card-pillar:hover { border-color: var(--dark); }
+.guide-card-pillar:focus-visible { outline-color: var(--dark-accent); }
+.guides-block { margin-top: 56px; }
+.guides-block h2 { font-size: 34px; font-weight: 600; letter-spacing: -1px; }
+.guides-block-intro { margin: 8px 0 22px; font-size: 17px; color: var(--ink-2); }
+@media (max-width: 900px) {
+  .guide-card-pillar h2, .guide-card-pillar h3 { font-size: 22px; }
+  .guides-block h2 { font-size: 26px; }
+}
