@@ -346,10 +346,25 @@ function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
   const userYear   = S * APR * CFG.investedRatio * CFG.userShare;
   const userMonth  = userYear / 12;
   const effRate    = S > 0 ? userYear / S : 0;
-  const poolMonth  = tvl * APR * CFG.investedRatio / 12 * CFG.poolShare + sponsorMonth;
+  const yieldPool  = tvl * APR * CFG.investedRatio / 12 * CFG.poolShare;
+  const poolMonth  = yieldPool + sponsorMonth;
   const league     = CFG.leagues.find(l => S <= l.max) || CFG.leagues[CFG.leagues.length - 1];
-  const leagueShare = CFG.moneyWeight * (league.share * league.avg) / avgAll + (1 - CFG.moneyWeight) * league.share;
-  const leaguePool = poolMonth * leagueShare;
+  const shareOf = l => CFG.moneyWeight * (l.share * l.avg) / avgAll + (1 - CFG.moneyWeight) * l.share;
+  // Patrocinio a las ligas de mayor saldo: primero cubre lo que cada liga aporta
+  // de más a la bolsa (de la más alta a la más baja) y el resto va a la más alta.
+  const sponsorTo = new Map();
+  let left = sponsorMonth;
+  [...CFG.leagues].sort((a, b) => b.max - a.max).forEach(l => {
+    const deficit = Math.max(0, yieldPool * ((l.share * l.avg) / avgAll - shareOf(l)));
+    const give = Math.min(left, deficit);
+    sponsorTo.set(l, give);
+    left -= give;
+  });
+  const top = CFG.leagues.reduce((a, b) => (b.max > a.max ? b : a));
+  sponsorTo.set(top, sponsorTo.get(top) + left);
+  const leagueShare = shareOf(league);
+  const leagueSponsor = sponsorTo.get(league);
+  const leaguePool = yieldPool * leagueShare + leagueSponsor;
   const nL         = N * league.share;
   let prevCut = 0;
   const tiers = CFG.tiers.map(t => {
@@ -357,7 +372,7 @@ function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
     prevCut = t.cut;
     return { winners, prize: Math.min(leaguePool * t.share / winners, S) };
   });
-  return { avgAll, tvl, userYear, userMonth, effRate, poolMonth, league, leagueShare, leaguePool, nL, tiers };
+  return { avgAll, tvl, userYear, userMonth, effRate, yieldPool, poolMonth, league, leagueShare, leagueSponsor, leaguePool, nL, tiers };
 }
 
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
@@ -414,7 +429,8 @@ function initCalculator() {
     $('calc-winners').textContent = `${fmtInt(t1.winners)} + ${fmtInt(t2.winners)}`;
 
     $('cb-pool').textContent = fmtEur(r.poolMonth, 2);
-    $('cb-league-share').textContent = `${fmtPct(r.leagueShare * 100, 1)} · ${fmtEur(r.leaguePool, 2)}`;
+    $('cb-league-share').textContent = `${fmtPct(r.leagueShare * 100, 1)} · ${fmtEur(r.yieldPool * r.leagueShare, 2)}`;
+    if ($('cb-sponsor')) $('cb-sponsor').textContent = fmtEur(r.leagueSponsor, 2);
     $('cb-league-n').textContent = fmtInt(r.nL);
     $('cb-tier1').textContent = `${fmtEur(r.leaguePool * CFG.tiers[0].share, 2)} ÷ ${fmtInt(t1.winners)}`;
     $('cb-tier2').textContent = `${fmtEur(r.leaguePool * CFG.tiers[1].share, 2)} ÷ ${fmtInt(t2.winners)}`;

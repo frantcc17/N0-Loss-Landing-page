@@ -323,7 +323,7 @@
                   </div>
                 </div>
                 <input type="range" id="calc-sponsors" min="0" max="5000" step="50" value="0">
-                <p class="info-text" id="info-sponsors">Lo que aportan los patrocinadores a la bolsa de premios cada mes. Se suma a la bolsa; no cambia tus intereses.</p>
+                <p class="info-text" id="info-sponsors">Lo que aportan los patrocinadores a la bolsa de premios cada mes. Se dirige primero a las ligas de mayor saldo; no cambia tus intereses.</p>
               </div>
             </details>
           </div>
@@ -381,7 +381,7 @@
                   <span class="cr-cell-value" id="calc-winners">—</span>
                 </div>
               </div>
-              <p class="result-note">Sin azar: ganan quienes muestran más constancia y superan su propio ritmo. Participar es gratis y voluntario.</p>
+              <p class="result-note">Sin azar: ganan quienes muestran más constancia y superan su propio ritmo. Si hay empate, hay más premios de menor importe. Participar es gratis y voluntario.</p>
 
               <button class="calc-toggle" type="button" id="calc-breakdown-toggle" aria-expanded="false">
                 Ver cómo se calcula
@@ -390,6 +390,7 @@
               <div class="calc-breakdown" id="calc-breakdown">
                 <div class="cb-row"><span>Bolsa de premios del mes (30% de lo que genera el ahorro de todos + patrocinadores)</span><span id="cb-pool">—</span></div>
                 <div class="cb-row"><span>Parte de tu liga: 50% según su dinero y 50% según su número de ahorradores</span><span id="cb-league-share">—</span></div>
+                <div class="cb-row"><span>Patrocinio para tu liga (va primero a las ligas de mayor saldo)</span><span id="cb-sponsor">—</span></div>
                 <div class="cb-row"><span>Ahorradores en tu liga (supuesto de la beta)</span><span id="cb-league-n">—</span></div>
                 <div class="cb-row"><span>Top 0,5%: 65% de la bolsa de la liga ÷ ganadores</span><span id="cb-tier1">—</span></div>
                 <div class="cb-row"><span>Del 0,5% al 1%: 35% de la bolsa de la liga ÷ ganadores</span><span id="cb-tier2">—</span></div>
