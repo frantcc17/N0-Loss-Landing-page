@@ -139,12 +139,12 @@
 
       <div class="nav-links" id="nav-menu">
         <a href="/#how">Cómo funciona</a>
-        <a href="/#reparto">Reparto</a>
-        <a href="/#premios">Premios</a>
+        <a href="/ligas">Ligas</a>
         <a href="/patrocinadores">Patrocinadores</a>
         <a href="/seguridad">Seguridad</a>
         <a href="/faq">FAQ</a>
         <a href="/guias">Guías</a>
+        <a href="/nosotros">Nosotros</a>
         <a href="/whitepaper" target="_blank" rel="noopener noreferrer" class="nav-wp">Whitepaper</a>
       </div>
 
@@ -256,15 +256,17 @@
         <label class="sr-only" for="wl-size">¿Cuánto aportarías?</label>
         <select class="sel" id="wl-size" name="size" required>
           <option value="">¿Cuánto aportarías?</option>
-          <option>Menos del equivalente a 100 €/$</option>
-          <option>Entre 100 y 500 €/$</option>
-          <option>Entre 500 y 5.000 €/$</option>
-          <option>Más del equivalente a 5.000 €/$</option>
+          <option>Menos de 100 €</option>
+          <option>Entre 100 y 250 €</option>
+          <option>Entre 250 y 500 €</option>
+          <option>Entre 500 y 1.000 €</option>
+          <option>Más de 1.000 € (cuando se amplíe)</option>
         </select>
         <button class="btn btn-lg btn-cream" type="submit">Únete →</button>
       </form>
+      <p class="micro waitlist-status" id="waitlist-status" role="status" hidden></p>
       <p class="micro"><span id="waitlist-count">Sé de los 1.000 primeros en apuntarte</span></p>
-      <p class="micro">Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país.</p>
+      <p class="micro">Te enviaremos un correo para confirmar tu email: el alta cuenta cuando lo confirmes. Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país.</p>
       <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
       <p class="micro">¿Dudas? Escríbenos directamente a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
     </div>
@@ -278,10 +280,10 @@
         <li>N0Loss está en fase de pre-lanzamiento y de constitución legal. Aún no cuenta con entidad regulada, licencia ni autorización de ningún supervisor (CNMV, Banco de España u otro). Nada en esta página es una oferta de servicios financieros ni una afirmación de estar ya autorizados.</li>
         <li>Nuestra intención es solicitar el acceso al sandbox regulatorio español (Ley 7/2020); hoy no formamos parte de él. En Latinoamérica estamos en fase de identificación de licencias, país por país.</li>
         <li>No se aceptan depósitos reales todavía. Unirte a la lista de espera es gratuito, no supone ningún compromiso económico y no garantiza acceso ni fecha de lanzamiento en tu país.</li>
-        <li>El rendimiento es variable y no está garantizado. Tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos y están expuestos a riesgos de las inversiones subyacentes (bóvedas y plataformas de préstamo y, más adelante, emisores de deuda tokenizada) y de desanclaje de las stablecoins (USDC, EURC).</li>
-        <li>El sorteo promocional es gratuito y voluntario, y se rige por sus bases trimestrales. Los premios los financian N0Loss y sus patrocinadores; nunca el principal ni el rendimiento de otros ahorradores.</li>
+        <li>El rendimiento es variable y no está garantizado. Tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos y están expuestos a riesgos de las inversiones subyacentes (préstamos con garantía a través de bóvedas de DeFindex) y de desanclaje de las stablecoins (USDC, EURC).</li>
+        <li>Las ligas de constancia son gratuitas y voluntarias, no tienen ningún componente de azar y se rigen por sus reglas públicas. Los premios dependen del rendimiento real y no están garantizados.</li>
         <li>La calculadora es un modelo ilustrativo con los supuestos indicados y puede diferir del funcionamiento final del producto.</li>
-        <li>El tratamiento fiscal del rendimiento y de los premios varía según tu país y situación personal. No ofrecemos asesoramiento fiscal ni financiero.</li>
+        <li>El tratamiento fiscal de los intereses y de los premios varía según tu país y situación personal. No ofrecemos asesoramiento fiscal ni financiero.</li>
       </ul>
     </div>
   </section>
@@ -294,7 +296,7 @@
       <span><span class="n0">N0</span>Loss</span>
     </a>
     <div class="flinks">
-      <a class="link-button" href="/bases">Bases del sorteo</a>
+      <a class="link-button" href="/bases">Reglas de las ligas</a>
       <button class="link-button" data-modal-target="modal-legal">Aviso legal</button>
       <button class="link-button" data-modal-target="modal-privacy">Política de privacidad</button>
       <button class="link-button" data-modal-target="modal-terms">Términos de servicio</button>
@@ -307,19 +309,19 @@
   <div class="modal-bg" id="modal-example" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
-      <h3 id="modal-example-title">Reparto semanal del rendimiento</h3>
-      <p>Sea cual sea el rendimiento que genere la cartera en cada semana, el reparto se aplica siempre en la misma proporción sobre ese rendimiento, nunca sobre tu principal.</p>
+      <h3 id="modal-example-title">Cómo se reparte lo que genera tu ahorro</h3>
+      <p>Sea cual sea lo que genere la cartera, el reparto se aplica siempre en la misma proporción sobre ese rendimiento, nunca sobre tu dinero.</p>
       <table class="mtable">
-        <thead><tr><th>Destino</th><th>% del rendimiento</th></tr></thead>
+        <thead><tr><th>Destino</th><th>% de lo generado</th></tr></thead>
         <tbody>
           <tr><td class="hl">Para ti (sobre tu propio saldo)</td><td class="hl">60%</td></tr>
-          <tr><td>Sorteo promocional (de la comisión de N0Loss)</td><td>30%</td></tr>
-          <tr><td>Operación y reserva (de la comisión de N0Loss)</td><td>10%</td></tr>
+          <tr><td>Bolsa de premios de las ligas</td><td>30%</td></tr>
+          <tr><td>N0Loss (operación y reserva técnica)</td><td>10%</td></tr>
         </tbody>
       </table>
-      <p>Tu <strong>60%</strong> se calcula sobre tu propio saldo y lo cobras siempre, participes o no en el sorteo. La <strong>comisión de N0Loss</strong> es el 40% restante: 30 puntos financian el sorteo promocional, junto con lo que aporten los patrocinadores, y 10 puntos cubren la operación y una reserva.</p>
+      <p>Tu <strong>60%</strong> se calcula sobre tu propio saldo, se acumula cada día y lo cobras siempre, participes o no en las ligas. El <strong>30%</strong> se reparte íntegramente entre los ahorradores cada mes, junto con lo que aporten los patrocinadores. El <strong>10%</strong> es el único ingreso de N0Loss por comisión. El contrato fija un mínimo del 60% para ti y un máximo del 10% para N0Loss.</p>
       <div class="modal-footnote">
-        <p>El rendimiento procede, en una primera fase, de préstamos con garantía a través de bóvedas de DeFindex sobre Stellar y, más adelante, también de deuda pública tokenizada. Es variable y no está garantizado. Los premios se fijan cada trimestre en las <a href="/bases">bases</a>.</p>
+        <p>El rendimiento procede de préstamos con garantía a través de bóvedas de DeFindex sobre Stellar. Es variable y no está garantizado. Los premios se rigen por las <a href="/bases">reglas de las ligas</a>.</p>
       </div>
     </div>
   </div>
@@ -345,7 +347,7 @@
         <h4>¿Qué datos recogemos?</h4>
         <p>Solo los necesarios para operar la web y la lista de espera:</p>
         <ul>
-          <li><strong>Datos de la lista de espera:</strong> el email que nos facilitas voluntariamente al apuntarte, junto con la fecha y hora de tu registro.</li>
+          <li><strong>Datos de la lista de espera:</strong> el email que nos facilitas voluntariamente al apuntarte, el país y el tramo de ahorro que eliges, la fecha y hora de tu registro y de la confirmación de tu email, y la dirección IP desde la que te apuntas.</li>
           <li><strong>Datos de uso:</strong> información recogida automáticamente al visitar la web, como tu IP, tipo de navegador, sistema operativo, tipo de dispositivo, idioma, ubicación aproximada (país), páginas visitadas y horarios de acceso, mediante registros de servidor y las tecnologías descritas en nuestra Política de Cookies.</li>
           <li><strong>Formulario de patrocinadores:</strong> el nombre de la empresa, la persona de contacto, el correo, el país, el tipo de patrocinio, el importe orientativo y el mensaje que incluyas. Guardamos una copia de estos datos en nuestra base de datos y, además, el formulario abre tu propio cliente de correo con un mensaje pre-rellenado dirigido a contact@n0loss.com, que solo se envía si tú lo confirmas desde tu correo.</li>
         </ul>
@@ -362,7 +364,7 @@
         <p>No vendemos tus datos, no los usamos para publicidad de terceros y no tomamos decisiones automatizadas, incluida la elaboración de perfiles, que produzcan efectos legales sobre ti.</p>
 
         <h4>¿Con quién compartimos tus datos?</h4>
-        <p>Solo con proveedores que nos ayudan a operar la web, como encargados del tratamiento (art. 28 RGPD): el proveedor de hosting de la web y el proveedor del formulario/servicio de email de la lista de espera. También podemos compartir datos con autoridades públicas cuando la ley lo exija, y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
+        <p>Solo con proveedores que nos ayudan a operar la web, como encargados del tratamiento (art. 28 RGPD): el proveedor de hosting de la web y Resend, el servicio que usamos para enviarte el correo de confirmación de tu email y el de bienvenida de la lista de espera. <span class="pending-inline">[PENDIENTE: revisión legal del encargo de tratamiento con Resend y de la transferencia internacional de datos]</span> También podemos compartir datos con autoridades públicas cuando la ley lo exija, y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
 
         <h4>Transferencias internacionales</h4>
         <p>Algunos proveedores pueden estar fuera del Espacio Económico Europeo, en particular en Estados Unidos. En esos casos nos basamos en una decisión de adecuación de la Comisión Europea (incluido, en su caso, el EU-U.S. Data Privacy Framework) o en garantías adecuadas como las Cláusulas Contractuales Tipo. Puedes escribirnos a contact@n0loss.com para más información.</p>

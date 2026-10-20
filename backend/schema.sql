@@ -13,11 +13,22 @@ CREATE TABLE IF NOT EXISTS waitlist (
 CREATE INDEX IF NOT EXISTS idx_waitlist_email   ON waitlist (email);
 CREATE INDEX IF NOT EXISTS idx_waitlist_created ON waitlist (created_at DESC);
 
+-- Doble opt-in: solo cuentan las altas con el email confirmado.
+-- Al crear confirmed_at, DEFAULT NOW() rellena las altas que ya existían (se
+-- dan por confirmadas); después se quita el valor por defecto, así que las
+-- altas nuevas empiezan sin confirmar. El token se guarda como hash SHA-256.
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ DEFAULT NOW();
+ALTER TABLE waitlist ALTER COLUMN confirmed_at DROP DEFAULT;
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS confirm_token_hash CHAR(64);
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS confirm_sent_at TIMESTAMPTZ;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_confirm_token ON waitlist (confirm_token_hash);
+
 CREATE OR REPLACE VIEW waitlist_stats AS
 SELECT
-  COUNT(*)                                                            AS total,
-  COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '7 days')    AS last_7_days,
-  COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '24 hours')  AS last_24h
+  COUNT(*) FILTER (WHERE confirmed_at IS NOT NULL)                                                AS total,
+  COUNT(*) FILTER (WHERE confirmed_at IS NOT NULL AND created_at > NOW() - INTERVAL '7 days')   AS last_7_days,
+  COUNT(*) FILTER (WHERE confirmed_at IS NOT NULL AND created_at > NOW() - INTERVAL '24 hours') AS last_24h,
+  COUNT(*) FILTER (WHERE confirmed_at IS NULL)                                                    AS pending
 FROM waitlist;
 
 -- Patrocinadores (POST /investors)

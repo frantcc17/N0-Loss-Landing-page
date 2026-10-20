@@ -36,26 +36,51 @@ const PAGES = [
   {
     slug: 'faq',
     content: 'pages/faq.html',
-    title: 'Preguntas frecuentes | N0Loss, app de ahorro con premios',
-    description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde salen el rendimiento y los premios, si tu dinero está garantizado y qué riesgos existen.',
+    title: 'Preguntas frecuentes | N0Loss, app de ahorro que premia la constancia',
+    description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde salen tus intereses, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
-    updated: '2026-10-15',
+    updated: '2026-10-20',
   },
   {
     slug: 'seguridad',
     content: 'pages/seguridad.html',
     title: 'Seguridad y riesgos | N0Loss',
-    description: 'Cómo protege N0Loss el sistema (contratos abiertos, auditoría, tope por persona, KYC) y qué riesgos tiene ahorrar en una cartera de deuda tokenizada, préstamos y pools.',
+    description: 'Cómo protege N0Loss el sistema (contratos abiertos, auditoría, tope por persona, KYC) y qué riesgos tiene ahorrar en préstamos con garantía a través de DeFindex.',
     crumb: 'Seguridad',
-    updated: '2026-10-15',
+    updated: '2026-10-20',
+  },
+  {
+    slug: 'ligas',
+    content: 'pages/ligas.html',
+    title: 'Ligas de constancia: premios por ahorrar, sin azar | N0Loss',
+    description: 'Cómo funcionan las ligas de constancia de N0Loss: ligas por saldo, puntuación por constancia, ahorro nuevo y racha, premios mensuales y reparto 60/30/10.',
+    crumb: 'Ligas',
+    updated: '2026-10-20',
+  },
+  {
+    slug: 'nosotros',
+    content: 'pages/nosotros.html',
+    title: 'Quiénes somos y fases del lanzamiento | N0Loss',
+    description: 'El equipo de N0Loss y las fases de lanzamiento: testnet, beta en mainnet con tope de 1.000 € y apertura por fases.',
+    crumb: 'Nosotros',
+    updated: '2026-10-20',
+  },
+  {
+    slug: 'confirmar',
+    content: 'pages/confirmar.html',
+    title: 'Confirma tu email | N0Loss',
+    description: 'Confirma tu email para entrar en la lista de espera de N0Loss.',
+    crumb: 'Confirmar email',
+    updated: '2026-10-20',
+    noindex: true,
   },
   {
     slug: 'patrocinadores',
     content: 'pages/patrocinadores.html',
-    title: 'Patrocina premios para ahorradores | N0Loss',
-    description: 'Empresas que financian premios para familias que ahorran: capital protegido en una bóveda propia o pago directo de premios, con visibilidad y transparencia on-chain.',
+    title: 'Patrocina premios para ahorradores constantes | N0Loss',
+    description: 'Empresas que patrocinan premios para familias que ahorran con constancia: aportación a la bolsa de premios, retos patrocinados o capital protegido en una bóveda propia.',
     crumb: 'Patrocinadores',
-    updated: '2026-10-15',
+    updated: '2026-10-20',
   },
 ];
 
@@ -148,10 +173,10 @@ if (top.includes('<!-- LOADER:START')) {
 }
 const bottom = index.slice(mainClose);
 
-function seoBlock({ url, title, description, type, jsonld }) {
+function seoBlock({ url, title, description, type, jsonld, noindex }) {
   return `  <!-- Generado por scripts/build-pages.js: no editar a mano -->
   <title>${esc(title)}</title>
-  <meta name="description" content="${esc(description)}">
+  <meta name="description" content="${esc(description)}">${noindex ? '\n  <meta name="robots" content="noindex">' : ''}
   <link rel="canonical" href="${url}">
   <meta name="theme-color" content="#10160F">
 
@@ -229,6 +254,7 @@ for (const p of PAGES) {
       title: p.title,
       description: p.description,
       type: 'website',
+      noindex: p.noindex,
       jsonld: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -240,7 +266,7 @@ for (const p of PAGES) {
     },
     mainHtml: body,
   }));
-  sitemap.push({ loc: url, lastmod: p.updated });
+  if (!p.noindex) sitemap.push({ loc: url, lastmod: p.updated });
 }
 
 // Índice de guías: guía completa destacada y artículos agrupados por bloque
@@ -378,11 +404,12 @@ ${related}
   const END = '<!-- GUIDES:END -->';
   const a = index.indexOf(START);
   const b = index.indexOf(END, a);
-  if (a < 0 || b < 0) throw new Error('No se encuentran los marcadores GUIDES en la portada');
+  if (a >= 0 && b >= 0) {
   const featured = GUIDES.filter(g => g.featured).slice(0, 3);
   const cards = indent(featured.map(g => guideCard(g, 'h3')).join('\n'), 8);
   const updated = `${index.slice(0, a + START.length)}\n${cards}\n        ${index.slice(b)}`;
   if (updated !== index) write('index.html', updated);
+  }
 }
 
 sitemap.push({ loc: `${SITE}/whitepaper`, lastmod: '2026-10-15' });

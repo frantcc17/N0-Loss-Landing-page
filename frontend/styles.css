@@ -2,7 +2,7 @@
    N0Loss — estilos
    Estética «producto premium cálido»: fondo crema con cuadrícula de
    puntos, tarjetas blancas muy redondeadas y una sola familia (Geist).
-   Regla de color: verde = tu dinero / para ti; dorado = sorteo / premios.
+   Regla de color: verde = tu dinero / para ti; dorado = premios de las ligas.
    ======================================================= */
 
 /* Fuente de respaldo ajustada a las medidas de Geist (evita saltos al cargar) */
@@ -360,7 +360,7 @@ main { display: block; }
 
 .app-bars {
   margin-top: auto; padding-top: 22px;
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
   height: 190px; align-items: end;
 }
 .app-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
@@ -372,6 +372,7 @@ main { display: block; }
 }
 .app-bar.is-last .app-bar-fill { background: var(--green); }
 .app-bar-label { font-size: 12px; color: var(--ink-3); }
+.app-league { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-3); }
 
 .app-toast {
   position: absolute; left: 50%; bottom: 0;
@@ -475,6 +476,9 @@ main { display: block; }
    PASOS (acordeón en tarjetas)
    ======================================================= */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: start; }
+.steps-5 { grid-template-columns: repeat(5, 1fr); }
+.steps-5 .acc-item { padding: 22px 18px; }
+.steps-5 .acc-h { grid-template-columns: 40px 1fr 24px; gap: 10px; }
 .acc-item {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--r-lg); box-shadow: var(--shadow-card);
@@ -710,7 +714,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 }
 .t-avatar-wrapper { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: var(--surface-soft); border: 1px solid var(--border); }
 .t-avatar-img { width: 100%; height: 100%; object-fit: cover; }
-.t-info h3 { font-size: 19px; font-weight: 600; letter-spacing: -.3px; line-height: 1.3; }
+.t-info h2, .t-info h3 { font-size: 19px; font-weight: 600; letter-spacing: -.3px; line-height: 1.3; }
 .team-ln-link { text-decoration: none; }
 .team-ln-link:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
 .role-text { margin: 4px 0 10px; font-size: 14px; font-weight: 500; color: var(--gold); }
@@ -1001,7 +1005,7 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
    RESPONSIVE
    ======================================================= */
 @media (max-width: 1060px) {
-  .steps { grid-template-columns: 1fr 1fr; }
+  .steps, .steps-5 { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 900px) {
   :root { --section-gap: 88px; --gutter: 20px; }
@@ -1016,7 +1020,8 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
   .app-amount-sm { font-size: 36px; }
   .app-bars { height: 150px; }
   .app-toast { font-size: 14px; }
-  .kpis, .sgrid-compact, .guide-cards, .team-compact-list, .split-legend, .steps, .calc-body, .notice-list { grid-template-columns: 1fr; }
+  .kpis, .sgrid-compact, .guide-cards, .team-compact-list, .split-legend, .steps, .steps-5, .calc-body, .notice-list,
+  .league-grid, .score-grid, .tier-grid, .phase-list { grid-template-columns: 1fr; }
   .kpi-val { font-size: 44px; }
   .calc-wrap { padding: 24px 18px; }
   .calc-head h3 { font-size: 28px; }
@@ -1125,4 +1130,90 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 @media (max-width: 900px) {
   .guide-card-pillar h2, .guide-card-pillar h3 { font-size: 22px; }
   .guides-block h2 { font-size: 26px; }
+}
+
+/* =======================================================
+   LIGAS DE CONSTANCIA Y FASES (portada)
+   ======================================================= */
+.sec .block-title { margin: 44px 0 16px; font-size: 21px; font-weight: 600; letter-spacing: -.3px; }
+#ligas .sec-head + .block-title { margin-top: 0; }
+.block-note { margin-top: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.6; max-width: 760px; }
+.league-grid, .score-grid, .phase-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.league-card, .score-card, .tier-card, .phase-card {
+  padding: 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+}
+.league-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.league-card strong { font-size: 24px; font-weight: 600; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.score-weight { display: block; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -1.5px; color: var(--green); }
+.score-card h3 { margin-top: 12px; font-size: 18px; font-weight: 600; }
+.score-card p, .phase-card p { margin-top: 8px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
+.tier-card { display: flex; flex-direction: column; gap: 6px; background: var(--gold-soft); border-color: #E6D5B5; }
+.tier-card strong { font-size: 24px; font-weight: 600; letter-spacing: -.5px; color: var(--gold); }
+.tier-card span { font-size: 15px; color: var(--ink-2); }
+.tier-card b { color: var(--ink); }
+.rules-list { list-style: none; display: grid; gap: 10px; }
+.rules-list li {
+  position: relative; padding: 14px 18px 14px 44px;
+  background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--r-md);
+  font-size: 15px; color: var(--ink-2); line-height: 1.55;
+}
+.rules-list li::before {
+  content: ""; position: absolute; left: 18px; top: 21px;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--green);
+}
+.rules-list strong { color: var(--ink); }
+#ligas .callout { margin-top: 28px; }
+.phase-list { list-style: none; }
+.phase-card .snum { display: inline-grid; }
+.phase-card h3 { margin-top: 12px; font-size: 19px; font-weight: 600; letter-spacing: -.3px; }
+.sponsor-terms { margin-top: 28px; }
+.sponsor-terms ul { margin: 8px 0 0 20px; display: grid; gap: 6px; }
+@media (max-width: 900px) {
+  .league-grid, .score-grid, .tier-grid, .phase-list { grid-template-columns: 1fr; }
+  .league-card strong, .tier-card strong { font-size: 21px; }
+}
+.calc-links { margin-top: 24px; }
+
+/* Acceso compacto a las guías (portada) */
+.guides-band-card {
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px 40px; align-items: center;
+  padding: 36px 40px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); box-shadow: var(--shadow-card);
+}
+.sec .guides-band-text h2 { margin-top: 8px; font-size: 32px; letter-spacing: -1px; text-align: left; }
+.guides-band-text .eyebrow { text-align: left; }
+.guides-band-text p { margin-top: 10px; font-size: 16px; color: var(--ink-2); line-height: 1.6; }
+.guides-band-links { list-style: none; display: grid; gap: 4px; }
+.guides-band-links a {
+  display: block; padding: 12px 0; border-bottom: 1px solid var(--border-soft);
+  font-size: 16px; font-weight: 500; color: var(--ink); text-decoration: none; transition: color .2s;
+}
+.guides-band-links a:hover { color: var(--green); }
+.guides-band-btn { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 900px) {
+  .guides-band-card { grid-template-columns: 1fr; padding: 26px 20px; }
+  .sec .guides-band-text h2 { font-size: 26px; }
+}
+
+/* Doble opt-in: aviso bajo el formulario y página /confirmar */
+.waitlist-status { margin-top: 14px; padding: 12px 16px; border-radius: var(--r-md); background: rgba(74,222,128,.14); color: #fff; font-weight: 500; }
+.waitlist-status.is-error { background: rgba(239,68,68,.18); }
+.confirm-sec { display: flex; justify-content: center; }
+.confirm-card {
+  width: 100%; max-width: 620px; padding: 44px 40px; text-align: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); box-shadow: var(--shadow-card);
+}
+.confirm-card h1 { margin-top: 10px; font-size: 40px; }
+.confirm-card .lead { margin: 14px auto 26px; max-width: 480px; }
+.confirm-card .premios-links { margin-top: 8px; }
+.confirm-help { margin-top: 28px; color: var(--ink-3); }
+.confirm-help a { color: var(--green); }
+@media (max-width: 900px) {
+  .confirm-card { padding: 32px 20px; }
+  .sec .confirm-card h1, .confirm-card h1 { font-size: 30px; }
 }

@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Whitepaper de N0Loss: modelo de ahorro con premios en Stellar</title>
-<meta name="description" content="Modelo económico de N0Loss: reparto 60/30/10 del rendimiento, préstamos con garantía vía DeFindex y, más adelante, deuda pública tokenizada; premios y riesgos.">
+<title>Whitepaper de N0Loss: el ahorro que premia la constancia en Stellar</title>
+<meta name="description" content="Modelo de N0Loss: ahorro no custodial en Stellar, reparto 60/30/10 de lo que genera el ahorro vía DeFindex y ligas de constancia sin azar, con ranking verificable.">
 <link rel="canonical" href="https://n0loss.com/whitepaper">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="N0Loss">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="Whitepaper de N0Loss: modelo de ahorro con premios en Stellar">
-<meta property="og:description" content="Reparto 60/30/10 del rendimiento, fuentes de rendimiento por fases, sorteo promocional, patrocinadores y riesgos.">
+<meta property="og:title" content="Whitepaper de N0Loss: el ahorro que premia la constancia en Stellar">
+<meta property="og:description" content="Reparto 60/30/10, rendimiento vía bóvedas de DeFindex, ligas de constancia sin azar con ranking verificable, patrocinadores, liquidez y riesgos.">
 <meta property="og:url" content="https://n0loss.com/whitepaper">
 <meta property="og:image" content="https://n0loss.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -42,7 +42,7 @@
 <div class="wp-topbar">
   <a class="wp-btn" href="/">← Volver a la web</a>
   <div class="wp-actions">
-    <a class="wp-btn" href="/bases">📄 Bases del sorteo</a>
+    <a class="wp-btn" href="/bases">📄 Reglas de las ligas</a>
     <a class="wp-btn wp-btn-primary" href="#s1">Empezar a leer ↓</a>
   </div>
 </div>
@@ -51,8 +51,8 @@
 <header class="cover">
   <div class="cover-inner">
     <h1>N0LOSS</h1>
-    <p class="tagline">Ahorro familiar no custodial con sorteo promocional sobre Stellar / Soroban</p>
-    <p class="meta">Versión v3.0 — Documento consolidado</p>
+    <p class="tagline">El ahorro que premia la constancia: ahorro no custodial con ligas de constancia sobre Stellar / Soroban</p>
+    <p class="meta">Versión v4.0 — Documento consolidado</p>
     <p class="meta">Fecha: Octubre 2026</p>
     <p class="meta">Estado: Pre-lanzamiento — modelo económico definido; sin depósitos reales</p>
     <p class="meta">Licencia: Creative Commons BY-NC 4.0</p>
@@ -61,8 +61,8 @@
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es una <strong>aplicación no custodial de ahorro con sorteo promocional</strong> construida sobre <strong>Stellar/Soroban</strong>, pensada para que las familias de España (y más adelante de Latinoamérica) construyan un colchón de ahorro. El usuario aporta USDC o EURC, con entrada y salida en euros vía MoneyGram, hasta un tope por persona. El dinero se invierte por fases: primero en <strong>bóvedas de DeFindex</strong>, que prestan con garantía en mercados de préstamo de Stellar como Blend, y más adelante también en <strong>deuda soberana tokenizada</strong>. El rendimiento es variable y no está garantizado.</p>
-  <p>Cada semana, el <strong>60%</strong> del rendimiento se abona a cada ahorrador sobre su propio saldo, participe o no en el sorteo. El <strong>40%</strong> restante es la comisión de N0Loss: <strong>30 puntos</strong> financian un sorteo promocional gratuito y <strong>10 puntos</strong> van a operación y reserva. Los patrocinadores pueden aportar el rendimiento de su propio capital o pagar premios directamente. El principal nunca se usa para premios y el rendimiento de un usuario nunca paga el premio de otro.</p>
+  <p>N0Loss es una <strong>aplicación de ahorro no custodial</strong> construida sobre <strong>Stellar/Soroban</strong> que premia el hábito de ahorrar, no la suerte ni el dinero que se tiene. Está pensada para que las familias de España (y después de Latinoamérica) construyan un colchón de ahorro. El usuario ingresa euros vía MoneyGram, que se convierten en EURC (por defecto en España) o USDC, en una cuenta que solo él controla, sin comisión de entrada ni de salida. El saldo se invierte en <strong>bóvedas de DeFindex</strong> (préstamos con garantía). El rendimiento es variable y no está garantizado.</p>
+  <p>De lo que genera el ahorro, el <strong>60%</strong> es para cada ahorrador sobre su propio saldo, se acumula de forma continua y lo cobra siempre. El <strong>30%</strong> forma la bolsa de premios de las <strong>ligas de constancia</strong>, que se reparte íntegramente entre los ahorradores cada mes mediante un ranking determinista, sin ningún elemento de azar. El <strong>10%</strong> es para N0Loss. El mínimo del 60% y el máximo del 10% están fijados en el contrato.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
     Documento informativo; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de constitución legal, no cuenta con autorización ni licencia y no acepta depósitos reales. Las cifras son estimaciones ilustrativas; el rendimiento es variable y no está garantizado.
@@ -76,9 +76,9 @@
     <li><a href="#s2">Arquitectura (Stellar/Soroban)</a></li>
     <li><a href="#s3">Generación de rendimiento</a></li>
     <li><a href="#s4">Reparto del rendimiento (60 / 30 / 10)</a></li>
-    <li><a href="#s5">Sorteo promocional</a></li>
+    <li><a href="#s5">Ligas de constancia</a></li>
     <li><a href="#s6">Patrocinadores</a></li>
-    <li><a href="#s7">Reserva, liquidez y retiros</a></li>
+    <li><a href="#s7">Liquidez, retiros y pérdidas</a></li>
     <li><a href="#s8">Ejemplo numérico y parámetros</a></li>
     <li><a href="#s9">Seguridad y gestión de riesgos</a></li>
     <li><a href="#s10">Cumplimiento regulatorio</a></li>
@@ -93,215 +93,255 @@
 <!-- ══ 1 ══ -->
 <section id="s1">
   <h2 class="section-title">1. Introducción y motivación</h2>
-  <p>Muchas familias no tienen un colchón de ahorro para imprevistos. Las cuentas corrientes apenas remuneran y los productos de ahorro tradicionales exigen inmovilizar el dinero. N0Loss ofrece una cuenta de ahorro no custodial con acceso inmediato al principal, que abona cada semana una parte del rendimiento generado y añade un incentivo para ahorrar con constancia: un sorteo promocional gratuito.</p>
-  <p>Los productos de ahorro con premio tienen precedentes (los Premium Bonds británicos de NS&amp;I, las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU.). N0Loss se diferencia en que el ahorrador cobra siempre su propio rendimiento y los premios se financian con la comisión de la plataforma y con patrocinadores, no con el rendimiento de otros ahorradores.</p>
+  <p>Muchas familias no tienen un colchón de ahorro para imprevistos. Las cuentas corrientes apenas remuneran y los productos de ahorro tradicionales exigen inmovilizar el dinero. Ahorrar cuesta sobre todo por falta de hábito: el incentivo para apartar una cantidad cada mes es débil y llega tarde.</p>
+  <p>Los productos de ahorro con premios tienen precedentes, como los Premium Bonds británicos de NS&amp;I o las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU., y muestran que un premio visible anima a ahorrar. N0Loss toma esa idea, pero <strong>sin azar</strong>: el ahorrador cobra siempre su propio rendimiento, y los premios se reparten con un ranking público que mide la constancia y el ahorro frente al propio ritmo de cada persona, dentro de ligas de saldo parecido. Se gana por constancia, no por suerte ni por lo que se tiene.</p>
 </section>
 
 <!-- ══ 2 ══ -->
 <section id="s2">
   <h2 class="section-title">2. Arquitectura (Stellar/Soroban)</h2>
-  <p>La arquitectura se describe a nivel de <strong>módulos funcionales</strong>. Este documento fija el comportamiento económico que dichos módulos deben cumplir.</p>
+  <p>La arquitectura se describe a nivel de <strong>contratos y módulos funcionales</strong>. Este documento fija el comportamiento económico que deben cumplir.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
+      <thead><tr><th>Contrato / módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
       <tbody>
-        <tr><td><strong>SavingsVault</strong></td><td>Depósito/retiro no custodial; contabilidad de saldos; tope por persona.</td><td>SAC / SEP-41</td></tr>
-        <tr><td><strong>YieldRouter</strong></td><td>Deposita el capital en las fuentes autorizadas (fase 1: adaptador de las bóvedas de DeFindex; fase 2: también deuda tokenizada) según los límites de asignación; aplica la política de liquidez (sección 7.1).</td><td>Bóvedas DeFindex (estrategias sobre Blend); activos tokenizados (SAC / SEP-41) en fase 2</td></tr>
-        <tr><td><strong>Pricing/NAV</strong></td><td>Valoración de las posiciones en bóvedas y, en fase 2, de la deuda tokenizada.</td><td>Oráculo de precios (p. ej. RedStone, SEP-40)</td></tr>
-        <tr><td><strong>FeeSplitter</strong></td><td>Aplica el reparto semanal del rendimiento: 60% a cada ahorrador sobre su saldo, 30 puntos a PromoVault y 10 a operación y reserva.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>PromoVault</strong></td><td>Bolsa de premios: recibe los 30 puntos de la comisión y lo que donan los patrocinadores; presupuesto trimestral y colchón. Ningún contrato puede mover fondos de ahorradores a PromoVault.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>Draw</strong></td><td>Foto semanal de participaciones, aleatoriedad por compromiso y revelación (sección 5.4) y pago de premios desde PromoVault, que cada agraciado reclama.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador; dona solo su rendimiento a PromoVault.</td><td>Contrato Soroban + YieldRouter</td></tr>
-        <tr><td><strong>Onboarding</strong></td><td>KYC (una persona, una cuenta) y rampa euro ↔ USDC/EURC.</td><td>Anchors SEP-12/24; MoneyGram Ramps</td></tr>
+        <tr><td><strong>Vault</strong></td><td>Uno por activo (EURC, USDC). Depósito y retiro no custodial; el principal se contabiliza en cuotas (shares) de la bóveda; tope por persona. Los retiros no se pueden pausar.</td><td>SAC / SEP-41</td></tr>
+        <tr><td><strong>Strategy Router</strong></td><td>Asigna el capital a las estrategias autorizadas dentro de sus límites; mantiene un colchón de liquidez y gestiona la cola de retiros (sección 7).</td><td>Contrato Soroban</td></tr>
+        <tr><td><strong>Adaptador DeFindex</strong></td><td>Deposita y retira de las bóvedas de DeFindex y lee su valor. En el futuro, un adaptador de Spiko con la misma interfaz.</td><td>Bóvedas DeFindex</td></tr>
+        <tr><td><strong>FeeSplitter</strong></td><td>Reparte lo que genera el ahorro: 60% al ahorrador (se queda en la Vault y sube el valor de su cuota), 30% a LeagueVault y 10% a N0Loss. Los límites 60% mínimo y 10% máximo son inmutables.</td><td>Contrato Soroban</td></tr>
+        <tr><td><strong>LeagueVault</strong></td><td>Bolsa de premios de las ligas y su reserva. Recibe el 30% y las aportaciones de patrocinadores; publica la raíz de Merkle mensual y paga los premios reclamados.</td><td>Contrato Soroban</td></tr>
+        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador: conserva su principal, dona su rendimiento a LeagueVault y aplica el preaviso de retiro de 30 días. También custodia el importe de los retos patrocinados.</td><td>Contrato Soroban + Strategy Router</td></tr>
+        <tr><td><strong>Governance</strong></td><td>Multifirma y timelock de al menos 30 días para cualquier cambio de contratos o parámetros; aplica los límites inmutables.</td><td>Contrato Soroban (OpenZeppelin Stellar)</td></tr>
+        <tr><td><strong>Onboarding</strong></td><td>KYC (una persona, una cuenta) y rampa euro ↔ EURC/USDC.</td><td>MoneyGram Ramps (SEP-24); SEP-12</td></tr>
+        <tr><td><strong>Wallets con passkey</strong></td><td>Cuentas inteligentes que el usuario controla con la biometría de su móvil, sin frases semilla.</td><td>Smart Account Kit; SEP-45</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="caption">Finalidad de liquidación en pocos segundos y comisiones inferiores al céntimo sobre Stellar.</p>
+  <p class="caption">El cálculo del ranking se hace fuera de la cadena con la fórmula pública; en la cadena solo se publica y se verifica su raíz de Merkle (sección 5.7). Liquidación en pocos segundos y comisiones inferiores al céntimo sobre Stellar.</p>
 </section>
 
 <!-- ══ 3 ══ -->
 <section id="s3">
   <h2 class="section-title">3. Generación de rendimiento</h2>
-  <p>El rendimiento se obtiene <strong>por fases</strong>, empezando por la fuente más líquida y sumando después la deuda tokenizada. Todos los rendimientos son <strong>variables y no garantizados</strong>.</p>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Fase</th><th>Fuente</th><th>Ejemplos en Stellar</th><th>De dónde sale el rendimiento</th><th>Riesgos principales</th><th>Liquidez</th></tr></thead>
-      <tbody>
-        <tr><td><strong>1 (lanzamiento)</strong></td><td>Préstamos con garantía</td><td>Bóvedas de DeFindex que asignan a mercados de préstamo como Blend</td><td>Intereses pagados por prestatarios con garantía superior al préstamo</td><td>Contrato de la bóveda y del mercado; liquidaciones fallidas; oráculos</td><td>Inmediata salvo utilización muy alta del mercado</td></tr>
-        <tr><td><strong>2 (posterior)</strong></td><td>Deuda soberana tokenizada</td><td>Spiko EUTBL (letras del Tesoro de la zona euro; referencia principal). Para Latinoamérica, Etherfuse (CETES, México), sujeto a análisis</td><td>Intereses de la deuda</td><td>Emisor y custodio; riesgo soberano; tipo de cambio (fuera del euro); restricciones de acceso del emisor</td><td>Reembolso en días hábiles, en el plazo que fije cada emisor</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="caption">Los emisores y protocolos citados son ejemplos del ecosistema Stellar, no acuerdos ni integraciones cerradas. Solo se consideran emisores accesibles a inversores minoristas de la UE: por ejemplo, Ondo USDY queda excluido porque en el EEE solo está disponible para clientes profesionales o inversores cualificados, y Franklin Templeton BENJI hasta confirmar el acceso minorista europeo a sus clases no estadounidenses.</p>
-
-  <h3 class="subsection-title">3.1 Asignación y límites</h3>
+  <p>Todos los rendimientos son <strong>variables y no garantizados</strong>.</p>
   <ul>
-    <li>Momento de incorporación de la fase 2 y peso de cada fuente: <span class="pending">[PENDIENTE]</span></li>
-    <li>Límite máximo por emisor y por protocolo: <span class="pending">[PENDIENTE]</span></li>
-    <li>Requisitos de acceso de cada emisor de deuda tokenizada (KYC, jurisdicción, tipo de inversor): <span class="pending">[PENDIENTE: análisis por emisor]</span></li>
+    <li><strong>Fuente principal: bóvedas de DeFindex.</strong> Asignan el capital a mercados de préstamo con garantía de Stellar (por ejemplo, Blend, siempre a través de DeFindex). El rendimiento son los intereses que pagan prestatarios que dejan una garantía superior al préstamo. Riesgos: contrato de la bóveda y del mercado, liquidaciones fallidas, oráculos y utilización alta del mercado.</li>
+    <li><strong>Segunda fuente, prevista tras mainnet: Spiko.</strong> Fondo monetario de letras del Tesoro de la zona euro, ya emitido en Stellar. Su incorporación está sujeta a la autorización de Spiko, a una opinión legal y a una auditoría. Particularidades: el token solo puede estar en carteras autorizadas por el emisor (permisos del token), el reembolso se hace en días hábiles y el fondo cobra su propia comisión.</li>
+    <li><strong>Otros activos tokenizados</strong> (por ejemplo, Etherfuse para Latinoamérica): solo como posible fase posterior, sujeta a análisis.</li>
+  </ul>
+  <ul>
+    <li>Límite máximo por estrategia y por protocolo: <span class="pending">[PENDIENTE]</span></li>
+    <li>Peso de Spiko en la cartera cuando se incorpore: <span class="pending">[PENDIENTE: derivado de la política de liquidez]</span></li>
   </ul>
 
-  <h3 class="subsection-title">3.2 Rendimiento del periodo</h3>
-  <p>Una parte del saldo se mantiene sin invertir como reserva en EURC/USDC para atender retiros (ver la política de liquidez, sección 7.1). En el ejemplo de este documento se supone un 95% invertido. El resto se reparte entre las fuentes activas con pesos <code>w_k</code> (en la fase 1, una sola: DeFindex):</p>
+  <h3 class="subsection-title">3.1 Rendimiento del periodo</h3>
+  <p>Una parte del saldo se mantiene sin invertir como colchón de liquidez en EURC/USDC. En los ejemplos de este documento se supone un 95% invertido. El resto se reparte entre las estrategias activas con pesos <code>w_k</code> (al lanzamiento, una sola: DeFindex):</p>
   <div class="equation"><code>S_total = Σ saldo_i      (saldos de todos los ahorradores)</code></div>
   <div class="equation"><code>APR_cartera = Σ_k w_k × APR_k      (Σ w_k = 1)</code></div>
-  <div class="equation"><code>Y_semana = S_total × 0,95 × APR_cartera / 52</code></div>
-  <p class="caption">APR_k: rendimiento anual efectivo de cada bloque en la semana, observado on-chain y valorado con oráculo. Variable y no garantizado.</p>
+  <div class="equation"><code>Y_mes ≈ S_total × 0,95 × APR_cartera / 12</code></div>
+  <p class="caption">APR_k: rendimiento anual efectivo de cada estrategia, observado en la cadena. Variable y no garantizado.</p>
 </section>
 
 <!-- ══ 4 ══ -->
 <section id="s4">
   <h2 class="section-title">4. Reparto del rendimiento (60 / 30 / 10)</h2>
-  <p>El rendimiento generado —<strong>nunca el principal</strong>— se reparte cada semana así:</p>
+  <p>Lo que genera el ahorro —<strong>nunca el principal</strong>— se reparte así cada vez que FeeSplitter lo registra:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Destino</th><th>Peso</th><th>Descripción</th></tr></thead>
       <tbody>
-        <tr><td>Ahorrador</td><td>60%</td><td>Sobre su propio saldo y en proporción a él. Siempre lo cobra, participe o no en el sorteo.</td></tr>
-        <tr><td>Sorteo promocional</td><td>30%</td><td>Parte de la comisión de N0Loss. Va a la bolsa de premios.</td></tr>
-        <tr><td>Operación y reserva</td><td>10%</td><td>Parte de la comisión de N0Loss. Costes operativos y reserva.</td></tr>
+        <tr><td>Ahorrador</td><td>60%</td><td>Sobre su propio saldo y en proporción a él. Se acumula de forma continua y lo cobra siempre, participe o no en las ligas.</td></tr>
+        <tr><td>Bolsa de premios de las ligas</td><td>30%</td><td>Va a LeagueVault y se reparte íntegramente entre los ahorradores cada mes.</td></tr>
+        <tr><td>N0Loss</td><td>10%</td><td>Operación y reserva técnica. Único ingreso de N0Loss por comisión.</td></tr>
       </tbody>
     </table>
   </div>
-  <div class="equation"><code>Rend_usuario_i = saldo_i × 0,95 × APR × 0,60 / 52      (por semana)</code></div>
-  <div class="equation"><code>Bolsa_N0Loss = Y_semana × 0,30        Operación = Y_semana × 0,10</code></div>
-  <p class="caption">La comisión de N0Loss es el 40% del rendimiento (30 + 10 puntos). Sin comisión de entrada ni penalización por retiro.</p>
+  <div class="equation"><code>Y = valor_activos(t) − valor_activos(t − 1)      (rendimiento registrado)</code></div>
+  <div class="equation"><code>Ahorradores = 0,60 · Y      LeagueVault = 0,30 · Y      N0Loss = 0,10 · Y</code></div>
+  <div class="equation"><code>Rend_usuario_i ≈ saldo_i × 0,95 × APR × 0,60      (por año)</code></div>
+  <p>El 60% se queda en la Vault y se refleja en el valor de la cuota de cada ahorrador, de modo que se acumula de forma continua. <strong>Límites inmutables:</strong> la parte del ahorrador no puede bajar del 60% y la de N0Loss no puede superar el 10%. Sin comisión de entrada ni de salida.</p>
 </section>
 
 <!-- ══ 5 ══ -->
 <section id="s5">
-  <h2 class="section-title">5. Sorteo promocional</h2>
-  <p>El sorteo es <strong>gratuito y automático</strong>. No se compran participaciones; no se pueden transferir ni vender. Quien se excluye mantiene exactamente las mismas condiciones. El rendimiento de un usuario nunca paga el premio de otro y el principal nunca se usa para premios.</p>
+  <h2 class="section-title">5. Ligas de constancia</h2>
+  <p>Participar es <strong>gratuito y voluntario</strong>: quien no participa cobra exactamente lo mismo. No hay ningún elemento de azar: los ganadores salen de un ranking determinista con fórmula pública.</p>
 
-  <h3 class="subsection-title">5.1 Bolsa de premios</h3>
-  <div class="equation"><code>Entrada_semana = Y_semana × 0,30 + Patrocinio_semana</code></div>
-
-  <h3 class="subsection-title">5.2 Presupuesto trimestral</h3>
-  <p>Los premios se fijan por adelantado en <strong>bases trimestrales públicas</strong>. El presupuesto semanal del trimestre se calcula con lo que entró en la bolsa las 13 semanas anteriores:</p>
-  <div class="equation"><code>Presupuesto_semana = 0,90 × media(Entrada_semana, últimas 13 semanas)</code></div>
-  <p>El presupuesto semanal (B) se reparte así, siendo N el número de ahorradores que participan esa semana:</p>
-  <div class="equation"><code>Premio_principal = mín(0,40 · B, 10.000 €)</code></div>
-  <div class="equation"><code>n = mín(⌊N / 100⌋, ⌊(B − Premio_principal) / 10 €⌋)      Premio_resto = (B − Premio_principal) / n</code></div>
-  <p>Como la bolsa y el número de ahorradores crecen a la vez, el importe de los demás premios se mantiene estable y la frecuencia con la que un ahorrador medio recibe un premio no depende del tamaño de la plataforma (con 1 premio por cada 100 ahorradores, del orden de una vez cada dos años). Solo crece el premio principal, hasta su tope.</p>
+  <h3 class="subsection-title">5.1 Ligas y fases</h3>
+  <p>Cada ahorrador compite en una liga con gente de saldo parecido. La liga se asigna por el <strong>saldo medio diario de los últimos 3 meses</strong>.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Ahorro total (saldo medio 2.000 €, APR 4,5 %)</th><th>Ahorradores</th><th>Premio principal</th><th>Demás premios</th></tr></thead>
+      <thead><tr><th>Fase</th><th>Usuarios</th><th>Tope por persona</th><th>Ligas</th></tr></thead>
       <tbody>
-        <tr><td>1 M€</td><td>500</td><td>≈ 89 €</td><td>5 × ≈ 27 €</td></tr>
-        <tr><td>10 M€</td><td>5.000</td><td>≈ 888 €</td><td>50 × ≈ 27 €</td></tr>
-        <tr><td>100 M€</td><td>50.000</td><td>≈ 8.879 €</td><td>500 × ≈ 27 €</td></tr>
+        <tr><td>Testnet</td><td>Piloto con fondos de prueba</td><td>—</td><td>Pruebas</td></tr>
+        <tr><td>Beta en mainnet</td><td>1.000–2.000, por invitación</td><td>1.000 €</td><td>Hasta 250 € · de 250 a 500 € · de 500 a 1.000 €</td></tr>
+        <tr><td>Después de la beta</td><td>Apertura por fases</td><td>Ampliable</td><td>Nuevas ligas que se desbloquean por fases: primero hasta 10.000 €, luego más</td></tr>
       </tbody>
     </table>
   </div>
-  <p>La bolsa mantiene un colchón de unas 4 semanas de presupuesto. No hay bote acumulado: lo que no se reparte se queda en la bolsa y alimenta el colchón. Existe un premio máximo por persona, fijado en las bases.</p>
-  <p><strong>Cláusula de reducción.</strong> Con un presupuesto del 90% de la media y un colchón de ~4 semanas, la bolsa puede absorber durante un trimestre completo una caída de la entrada de hasta un ~38%:</p>
-  <div class="equation"><code>13 × 0,90 × M ≤ 4 × 0,90 × M + 13 × M × (1 − d)   ⇒   d ≤ 4,9 / 13 ≈ 37,7%</code></div>
-  <p>Si la entrada cae más de un 38% respecto a la media <code>M</code> usada para fijar el presupuesto, los premios de las semanas restantes del trimestre se reducen de forma proporcional, con aviso previo. La cláusula figura en las bases.</p>
 
-  <h3 class="subsection-title">5.3 Participaciones</h3>
-  <div class="equation"><code>peso_i = saldo_i × (1 + 0,5 × mín(semanas_ahorrando_i / 52, 1))</code></div>
-  <p>El peso premia la constancia: al cumplir 52 semanas ahorrando, cada euro cuenta un 50% más. El peso tiene un tope por persona, y cada persona verificada (KYC) solo puede tener una cuenta.</p>
-  <div class="equation"><code>P(premio_i en un sorteo) = peso_i / Σ peso_j      (∀ j que no se han excluido)</code></div>
+  <h3 class="subsection-title">5.2 Bolsa de cada liga</h3>
+  <p>La bolsa del mes se reparte entre las ligas un 50% según su dinero y un 50% según su número de participantes. La liga con más usuarios y más dinero genera más premios.</p>
+  <div class="equation"><code>Bolsa_mes = 0,30 · Y_mes + Patrocinio_mes − Retención_reserva + Uso_reserva</code></div>
+  <div class="equation"><code>Bolsa_L = Bolsa_mes × ( 0,5 × S_L / S_total + 0,5 × N_L / N_total )</code></div>
+  <p class="caption">S_L: saldo de los participantes de la liga L. N_L: número de participantes de la liga L.</p>
 
-  <h3 class="subsection-title">5.4 Aleatoriedad: compromiso y revelación (commit-reveal)</h3>
-  <p>El generador pseudoaleatorio nativo de Soroban no se usa para elegir a los agraciados: no ofrece garantías suficientes frente a la manipulación cuando hay valor económico en juego. En su lugar, el contrato <strong>Draw</strong> combina las semillas de dos partes, N0Loss y una parte independiente, mediante un esquema de compromiso y revelación:</p>
-  <ol>
-    <li><strong>Compromiso:</strong> antes de que se cierre la foto semanal de participaciones, cada parte publica en la red la huella de una semilla secreta: <code>c_A = H(s_A)</code> y <code>c_B = H(s_B)</code>.</li>
-    <li><strong>Foto:</strong> se fijan los saldos, los pesos y las exclusiones de la semana y se publica su raíz (<code>raíz_foto</code>).</li>
-    <li><strong>Revelación:</strong> después de la foto, cada parte revela su semilla; Draw comprueba que coincide con su compromiso.</li>
-    <li><strong>Sorteo:</strong> la semilla final es <code>H(s_A ‖ s_B ‖ raíz_foto ‖ semana)</code>, y de ella se derivan los agraciados por selección ponderada sin reemplazo. Cualquiera puede repetir el cálculo.</li>
-  </ol>
-  <p>Como los compromisos se publican antes de conocer las participaciones y la semilla final depende de las dos partes, ninguna puede predecir el resultado ni elegirlo por su cuenta. El riesgo que queda es que una parte se niegue a revelar al ver el resultado; para evitarlo, cada parte deposita una fianza que pierde si no revela a tiempo, el sorteo se resuelve con una semilla de respaldo comprometida de antemano y la incidencia se publica. El equipo de N0Loss no puede participar en los sorteos.</p>
+  <h3 class="subsection-title">5.3 Escalones</h3>
+  <p>Dentro de cada liga hay dos escalones cada mes:</p>
+  <div class="equation"><code>Top 0,5%:        n₁ = máx(1, round(0,005 × N_L))      Premio₁ = 0,65 × Bolsa_L / n₁</code></div>
+  <div class="equation"><code>Del 0,5% al 1%:  n₂ = máx(1, round(0,005 × N_L))      Premio₂ = 0,35 × Bolsa_L / n₂</code></div>
+  <div class="equation"><code>Premio_i = mín(Premio_escalón, saldo_medio_i)</code></div>
+  <p>El premio se abona al saldo del ganador. Destino del importe que exceda el premio máximo: <span class="pending">[PENDIENTE]</span></p>
+
+  <h3 class="subsection-title">5.4 Puntuación</h3>
+  <p>La puntuación mensual de cada participante combina tres criterios, cada uno normalizado entre 0 y 1:</p>
+  <div class="equation"><code>Puntuación_i = 0,50 × C_i + 0,35 × A_i + 0,15 × R_i</code></div>
   <ul>
-    <li>Parte independiente que aporta la segunda semilla (por ejemplo, el fedatario de las bases): <span class="pending">[PENDIENTE]</span></li>
-    <li>Importe de la fianza y plazos de revelación: <span class="pending">[PENDIENTE]</span></li>
+    <li><strong>Constancia (C, 50%):</strong> meses seguidos sin retirada neta, en una ventana móvil de 12 meses. Los nuevos se miden sobre los meses que llevan y pueden optar a premio desde el tercer mes.
+      <div class="equation"><code>C_i = meses_seguidos_sin_retirada_neta_i / mín(antigüedad_i, 12)</code></div></li>
+    <li><strong>Ahorro nuevo (A, 35%):</strong> lo que se ahorra en el mes frente al propio historial, con un máximo del 100% del objetivo. Cada persona compite contra sí misma, no contra quien tiene más.
+      <div class="equation"><code>objetivo_i = máx(mediana(ahorro_neto_i, 6 meses anteriores), 10 €)      A_i = mín(ahorro_neto_mes_i / objetivo_i, 1)</code></div></li>
+    <li><strong>Racha (R, 15%):</strong> meses seguidos con al menos 2 aportaciones de 5 € o más. Normalización: <span class="pending">[PENDIENTE]</span></li>
   </ul>
-  <p class="caption">Si en Stellar se dispone de un oráculo de aleatoriedad verificable (VRF) auditado, podrá sustituir o complementar este esquema.</p>
+  <p>Tratamiento de quienes llevan menos de 6 meses en el cálculo del objetivo: <span class="pending">[PENDIENTE]</span></p>
+
+  <h3 class="subsection-title">5.5 Reglas</h3>
+  <ul>
+    <li><strong>Descanso:</strong> 3 meses tras ganar cualquier premio.</li>
+    <li><strong>Desempate:</strong> quien menos premios ha ganado en 12 meses; después, la racha más larga; después, la antigüedad.</li>
+    <li><strong>Retirada de emergencia:</strong> una al año, de hasta el 25% del saldo, no rompe la constancia.</li>
+    <li><strong>Premio máximo</strong> por persona y mes: su saldo medio.</li>
+    <li><strong>Saldo mínimo</strong> para competir: 50 €.</li>
+    <li><strong>Historial por persona verificada</strong> (KYC: una persona, una cuenta).</li>
+    <li><strong>Voluntario:</strong> quien no participa cobra exactamente lo mismo.</li>
+  </ul>
+
+  <h3 class="subsection-title">5.6 Reserva de un mes</h3>
+  <p>Los premios no se anuncian por adelantado: dependen del rendimiento real del mes y se conocen al cierre. Para mantenerlos en meses de menor rendimiento, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco. La reserva forma parte de la bolsa de los ahorradores.</p>
+  <ul>
+    <li>Ritmo de retención y regla de uso de la reserva: <span class="pending">[PENDIENTE]</span></li>
+  </ul>
+
+  <h3 class="subsection-title">5.7 Ranking verificable</h3>
+  <ol>
+    <li><strong>Cálculo:</strong> al cierre del mes, el ranking se calcula fuera de la cadena con la fórmula pública y los datos de la cadena (saldos, aportaciones y retiradas).</li>
+    <li><strong>Publicación:</strong> se publica en LeagueVault una raíz de Merkle con los ganadores y sus importes, junto con los datos para reproducir el cálculo.</li>
+    <li><strong>Impugnación:</strong> hay un plazo durante el cual cualquiera puede impugnar el resultado. <span class="pending">[PENDIENTE: duración y procedimiento]</span></li>
+    <li><strong>Cobro:</strong> después, cada ganador reclama su premio con su prueba de Merkle y se abona a su saldo.</li>
+  </ol>
+  <p>Cada usuario puede comprobar su propia posición. El equipo de N0Loss no puede participar en las ligas.</p>
 </section>
 
 <!-- ══ 6 ══ -->
 <section id="s6">
   <h2 class="section-title">6. Patrocinadores</h2>
-  <p>Las empresas pueden financiar premios de dos formas:</p>
+  <p>Las empresas pueden apoyar el ahorro de tres formas:</p>
   <ul>
-    <li><strong>Capital protegido:</strong> depositan capital en una bóveda propia (SponsorVault), conservan el principal y donan solo su rendimiento a la bolsa de premios.</li>
-    <li><strong>Pago directo de premios:</strong> aportan premios concretos, que se anuncian en las bases del trimestre.</li>
+    <li><strong>Aportación a la bolsa de premios</strong> de las ligas.</li>
+    <li><strong>Retos patrocinados:</strong> un premio garantizado al cumplir un hito (por ejemplo, 6 meses de racha), con el importe depositado por adelantado.</li>
+    <li><strong>Capital en una bóveda propia (SponsorVault):</strong> el patrocinador conserva su principal, dona su rendimiento a LeagueVault y tiene un preaviso de retiro de 30 días.</li>
   </ul>
-  <div class="equation"><code>Patrocinio_semana = Σ (capital_k × 0,95 × APR / 52) + Σ premios_directos</code></div>
-  <p>A cambio, su marca aparece en los premios que financian. N0Loss no promete rentabilidad a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores.</p>
+  <div class="equation"><code>Patrocinio_mes = Σ aportaciones + Σ (capital_k × 0,95 × APR / 12)</code></div>
+  <p>Los patrocinadores pagan a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de lo que aportan a premios. <span class="pending">[PENDIENTE: importe]</span> N0Loss no promete rentabilidad a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo, juego y otros que se definirán. <span class="pending">[PENDIENTE: lista completa]</span></p>
 </section>
 
 <!-- ══ 7 ══ -->
 <section id="s7">
-  <h2 class="section-title">7. Reserva, liquidez y retiros</h2>
-  <ul>
-    <li><strong>Retiros:</strong> el usuario puede retirar su principal en cualquier momento, sin penalización.</li>
-    <li><strong>Liquidez:</strong> los retiros se atienden con la parte de la cartera disponible al momento, según la política de la sección 7.1. En momentos de tensión, un retiro grande podría tardar más.</li>
-    <li><strong>Reserva:</strong> parte de los 10 puntos de operación y reserva se destina a un fondo para incidencias operativas. <span class="pending">[PENDIENTE: política de la reserva y su porcentaje]</span></li>
-    <li><strong>Colchón de premios:</strong> la bolsa mantiene unas 4 semanas de presupuesto para que los premios anunciados puedan pagarse aunque el rendimiento baje.</li>
-  </ul>
+  <h2 class="section-title">7. Liquidez, retiros y pérdidas</h2>
+  <p>El usuario puede retirar su dinero en cualquier momento, sin comisión. Los retiros <strong>nunca se pueden pausar</strong>: ningún rol de gobernanza tiene esa capacidad.</p>
 
-  <h3 class="subsection-title">7.1 Política de liquidez</h3>
-  <p>La promesa de retiro en cualquier momento no depende de cada protocolo, sino de que la parte líquida de la cartera cubra los retiros. La deuda tokenizada (por ejemplo, Spiko EUTBL) acumula intereses todos los días naturales, pero solo se reembolsa en días hábiles, con hora límite y sin liquidación instantánea; sus tokens solo pueden estar en carteras autorizadas por el emisor.</p>
-  <p><strong>Orden de retirada.</strong> Un retiro se atiende, por este orden, con:</p>
+  <h3 class="subsection-title">7.1 Orden de liquidez</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Orden</th><th>Fuente</th><th>Disponibilidad</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>Reserva en EURC/USDC</td><td>Inmediata</td></tr>
-        <tr><td>2</td><td>Posiciones en bóvedas de DeFindex (préstamos con garantía)</td><td>Inmediata si el mercado tiene liquidez libre (depende de la utilización)</td></tr>
-        <tr><td>3</td><td>Deuda tokenizada (fase 2: Spiko y otros emisores)</td><td>Reembolso en el siguiente día hábil, para reponer las fuentes anteriores</td></tr>
+        <tr><td>1</td><td>Colchón de liquidez en EURC/USDC</td><td>Inmediata</td></tr>
+        <tr><td>2</td><td>Posiciones en bóvedas de DeFindex</td><td>Inmediata si los mercados de préstamo tienen liquidez libre (depende de su utilización)</td></tr>
+        <tr><td>3</td><td>Spiko (en el futuro)</td><td>Reembolso en el siguiente día hábil, para reponer las fuentes anteriores</td></tr>
       </tbody>
     </table>
   </div>
-  <p><strong>Regla de dimensionado.</strong> La liquidez disponible al momento debe cubrir en todo momento los retiros previsibles del peor caso, definido como un periodo de varios días seguidos sin poder reembolsar deuda tokenizada (por ejemplo, un puente festivo en Francia de 4 días). Para el cálculo, la reserva cuenta al 100% y las posiciones en DeFindex cuentan con un descuento, porque su liquidez depende de la utilización de los mercados de préstamo. De esta regla se deriva el peso máximo de la deuda tokenizada en la cartera. En la fase 1, sin deuda tokenizada, el riesgo principal es una utilización muy alta de los mercados de préstamo, que impediría retirar de las bóvedas hasta que entre nueva liquidez.</p>
-  <div class="equation"><code>Reserva + d_D × DeFindex ≥ Retiros_peor_caso(4 días)</code></div>
-  <p><strong>Reequilibrio.</strong> Si la liquidez disponible baja del mínimo, se dejan de destinar fondos a deuda tokenizada y se reembolsa la cantidad necesaria en el siguiente día hábil.</p>
+  <p><strong>Regla de dimensionado.</strong> La liquidez disponible al momento debe cubrir los retiros previsibles del peor caso. El colchón cuenta al 100% y las posiciones en DeFindex con un descuento <code>d_D</code>, porque su liquidez depende de la utilización. Cuando se incorpore Spiko, el peor caso incluirá varios días seguidos sin reembolsos (por ejemplo, un puente festivo), y de esta regla saldrá su peso máximo.</p>
+  <div class="equation"><code>Colchón + d_D × DeFindex ≥ Retiros_peor_caso</code></div>
   <ul>
-    <li>Reserva mínima en EURC/USDC: <span class="pending">[PENDIENTE]</span></li>
-    <li>Descuento de liquidez <code>d_D</code> de las posiciones en DeFindex: <span class="pending">[PENDIENTE]</span></li>
-    <li>Peso máximo de la deuda tokenizada: <span class="pending">[PENDIENTE: derivado de la regla anterior]</span></li>
+    <li>Tamaño del colchón: <span class="pending">[PENDIENTE]</span></li>
+    <li>Descuento de liquidez <code>d_D</code>: <span class="pending">[PENDIENTE]</span></li>
     <li>Estimación de retiros del peor caso: <span class="pending">[PENDIENTE: a calibrar con datos de la beta]</span></li>
   </ul>
-  <p>El pago semanal del 60% en EURC se financia con el rendimiento de las bóvedas y, en la fase 2, reembolsando la parte de intereses de la deuda tokenizada en un día hábil antes de la hora límite, o adelantándolo desde la reserva.</p>
+
+  <h3 class="subsection-title">7.2 Cola de retiros justa</h3>
+  <p>Si un retiro no puede atenderse al momento (por ejemplo, porque los mercados de préstamo están casi totalmente prestados), entra en una cola por orden de llegada. La cola se atiende a medida que entra liquidez, sin que nadie pueda adelantarse, y cada retiro en cola sigue valorándose al valor de la cuota.</p>
+
+  <h3 class="subsection-title">7.3 Modo pérdida</h3>
+  <p>Si una estrategia sufre una pérdida, el valor de la cuota de la Vault se ajusta a la baja y la pérdida se reparte de forma proporcional entre todos los ahorradores. Nadie cobra entero mientras otros esperan: quien retira durante el modo pérdida lo hace al valor ajustado. Mientras dure, FeeSplitter no envía rendimiento a LeagueVault ni a N0Loss hasta recuperar el valor previo. <span class="pending">[PENDIENTE: confirmar esta regla y cómo se comunica]</span></p>
 </section>
 
 <!-- ══ 8 ══ -->
 <section id="s8">
   <h2 class="section-title">8. Ejemplo numérico y parámetros</h2>
-  <h3 class="subsection-title">8.1 Ejemplo ilustrativo</h3>
+  <h3 class="subsection-title">8.1 Ejemplo ilustrativo: la beta</h3>
+  <p>Supuestos: 1.500 usuarios repartidos un 40% en la liga hasta 250 € (saldo medio 150 €), un 35% en la de 250 a 500 € (375 €) y un 25% en la de 500 a 1.000 € (750 €), lo que da unos 380 € de media (378,75 €); cartera al 4,5%; 95% invertido; sin patrocinadores y con la reserva llena.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Ahorro total en N0Loss</td><td>1.000.000 €</td></tr>
-        <tr><td>Rendimiento anual de mercado (supuesto)</td><td>4,5%</td></tr>
-        <tr><td>Rendimiento semanal total (95% invertido)</td><td>≈ 822 €</td></tr>
-        <tr><td>Para los ahorradores (60%)</td><td>≈ 493 €/semana</td></tr>
-        <tr><td>Bolsa de premios (30%, sin patrocinadores)</td><td>≈ 247 €/semana</td></tr>
-        <tr><td>Presupuesto de premios (90%)</td><td>≈ 222 €/semana</td></tr>
-        <tr><td>Operación y reserva (10%)</td><td>≈ 82 €/semana</td></tr>
+        <tr><td>Ahorro total</td><td>≈ 568.125 €</td></tr>
+        <tr><td>Rendimiento generado (95% invertido, 4,5%)</td><td>≈ 2.024 €/mes</td></tr>
+        <tr><td>Para los ahorradores (60%)</td><td>≈ 1.214 €/mes</td></tr>
+        <tr><td>Bolsa de premios de las ligas (30%)</td><td>≈ 607 €/mes</td></tr>
+        <tr><td>N0Loss (10%)</td><td>≈ 202 €/mes</td></tr>
       </tbody>
     </table>
   </div>
-  <p>Un ahorrador con <strong>1.000 €</strong> recibe ≈ 1.000 × 4,5% × 0,95 × 0,60 ≈ <strong>25,65 €/año</strong> (≈ 0,49 €/semana), es decir, un rendimiento efectivo de ≈ 2,57% anual. Participe o no en el sorteo.</p>
-  <div class="note">Cifras ilustrativas. El rendimiento es variable y no está garantizado. Los premios reales se fijan cada trimestre en las bases.</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Liga</th><th>Participantes</th><th>Bolsa de la liga</th><th>Top 0,5%</th><th>Del 0,5% al 1%</th></tr></thead>
+      <tbody>
+        <tr><td>Hasta 250 €</td><td>600</td><td>≈ 169,53 €</td><td>3 × ≈ 36,73 €</td><td>3 × ≈ 19,78 €</td></tr>
+        <tr><td>De 250 a 500 €</td><td>525</td><td>≈ 211,46 €</td><td>3 × ≈ 45,82 €</td><td>3 × ≈ 24,67 €</td></tr>
+        <tr><td>De 500 a 1.000 €</td><td>375</td><td>≈ 226,19 €</td><td>2 × ≈ 73,51 €</td><td>2 × ≈ 39,58 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Un ahorrador con <strong>500 €</strong> recibe ≈ 500 × 4,5% × 0,95 × 0,60 ≈ <strong>12,83 €/año</strong> (≈ 2,57% anual), participe o no en las ligas. Con <strong>1.000 €</strong>, ≈ 25,65 €/año.</p>
 
-  <h3 class="subsection-title">8.2 Parámetros</h3>
+  <h3 class="subsection-title">8.2 Escenario a escala: 10 M€</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Ahorro total</td><td>10.000.000 €</td></tr>
+        <tr><td>Rendimiento generado (95% invertido, 4,5%)</td><td>≈ 35.625 €/mes</td></tr>
+        <tr><td>Para los ahorradores (60%)</td><td>≈ 21.375 €/mes</td></tr>
+        <tr><td>Bolsa de premios de las ligas (30%)</td><td>≈ 10.688 €/mes</td></tr>
+        <tr><td>N0Loss (10%)</td><td>≈ 3.563 €/mes</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>El reparto entre ligas dependerá de las ligas desbloqueadas y de cómo se distribuyan los saldos. <span class="pending">[PENDIENTE: ligas a escala]</span></p>
+  <div class="note">Cifras ilustrativas. El rendimiento es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes.</div>
+
+  <h3 class="subsection-title">8.3 Parámetros</h3>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Tope de ahorro por persona</td><td>10.000 €, revisable según métricas de uso y escenarios adversos</td></tr>
-        <tr><td>Comisión de entrada / retiro</td><td>0 / 0</td></tr>
-        <tr><td>Reparto del rendimiento</td><td>60% ahorrador / 30% sorteo / 10% operación y reserva</td></tr>
-        <tr><td>Ciclo de reparto y sorteo</td><td>7 días</td></tr>
-        <tr><td>Presupuesto de premios</td><td>90% de la media de las 13 semanas anteriores</td></tr>
-        <tr><td>Colchón de premios</td><td>~4 semanas</td></tr>
-        <tr><td>Bonificación por constancia</td><td>+50% de peso a las 52 semanas</td></tr>
-        <tr><td>Premio máximo por persona</td><td>Fijado en las bases trimestrales</td></tr>
-        <tr><td>Liquidez</td><td>Política de la sección 7.1: reserva en EURC/USDC + posiciones en DeFindex con descuento ≥ retiros del peor caso (4 días) <span class="pending">[PENDIENTE: porcentajes]</span></td></tr>
-        <tr><td>Fuentes de rendimiento</td><td>Fase 1: préstamos con garantía vía bóvedas de DeFindex. Fase 2: también deuda soberana tokenizada</td></tr>
+        <tr><td>Tope de ahorro por persona</td><td>1.000 € en la beta, ampliable por fases</td></tr>
+        <tr><td>Comisión de entrada / salida</td><td>0 / 0</td></tr>
+        <tr><td>Reparto del rendimiento</td><td>60% ahorrador / 30% bolsa de las ligas / 10% N0Loss (límites inmutables: ≥ 60% y ≤ 10%)</td></tr>
+        <tr><td>Intereses del ahorrador</td><td>Acumulación continua</td></tr>
+        <tr><td>Ciclo de las ligas</td><td>Mensual</td></tr>
+        <tr><td>Asignación de liga</td><td>Saldo medio diario de los últimos 3 meses</td></tr>
+        <tr><td>Reparto entre ligas</td><td>50% dinero / 50% participantes</td></tr>
+        <tr><td>Escalones</td><td>Top 0,5%: 65% · del 0,5% al 1%: 35% · mínimo 1 ganador por escalón</td></tr>
+        <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% · racha 15%</td></tr>
+        <tr><td>Descanso tras ganar</td><td>3 meses</td></tr>
+        <tr><td>Premio máximo por persona y mes</td><td>Su saldo medio</td></tr>
+        <tr><td>Saldo mínimo para competir</td><td>50 €</td></tr>
+        <tr><td>Retirada de emergencia</td><td>1 al año, hasta el 25% del saldo</td></tr>
+        <tr><td>Reserva de premios</td><td>1 mes de bolsa</td></tr>
+        <tr><td>Timelock</td><td>≥ 30 días</td></tr>
+        <tr><td>Fuentes de rendimiento</td><td>Bóvedas de DeFindex; Spiko prevista tras mainnet</td></tr>
         <tr><td>Red de despliegue</td><td>Stellar (Soroban)</td></tr>
       </tbody>
     </table>
@@ -311,19 +351,18 @@
 <!-- ══ 9 ══ -->
 <section id="s9">
   <h2 class="section-title">9. Seguridad y gestión de riesgos</h2>
+  <p>El nombre «N0Loss» no es una garantía: el dinero de los ahorradores no está garantizado ni cubierto por el Fondo de Garantía de Depósitos.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
       <tbody>
-        <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de mainnet; tope por persona.</td></tr>
-        <tr><td>Emisor o custodio de la deuda tokenizada, en la fase 2 (retrasos de reembolso, bloqueo de tokens, quiebra)</td><td>Emisores regulados; límite por emisor; diversificación entre emisores. No puede eliminarse.</td></tr>
-        <tr><td>Riesgo soberano y de tipo de cambio</td><td>Prioridad a deuda en euros de emisores con alta calificación; límite a deuda en otras divisas.</td></tr>
-        <tr><td>Fallo o exploit en las bóvedas de DeFindex o en los mercados de préstamo</td><td>Protocolos auditados; límite por protocolo; monitorización de garantías. No puede eliminarse: puede afectar al principal.</td></tr>
-        <tr><td>Desanclaje de stablecoins (USDC, EURC)</td><td>Uso de stablecoins de emisores regulados. No puede eliminarse.</td></tr>
-        <tr><td>Caída del rendimiento</td><td>Premios fijados con la media de 13 semanas y colchón de ~4 semanas; el ahorrador asume la variación de su 60%.</td></tr>
-        <tr><td>Descalce de liquidez (deuda tokenizada reembolsable solo en días hábiles)</td><td>Política de liquidez (sección 7.1): orden de retirada, liquidez inmediata dimensionada para 4 días sin reembolsos y reequilibrio; seguimiento de la utilización de Blend.</td></tr>
-        <tr><td>Manipulación del sorteo</td><td>Compromiso y revelación entre dos partes con fianza (sección 5.4); KYC (una persona, una cuenta); tope de peso por persona; el equipo no participa.</td></tr>
-        <tr><td>Ataque de gobernanza</td><td>Multisig y timelocks en fase inicial.</td></tr>
+        <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de recibir fondos reales; tope por persona.</td></tr>
+        <tr><td>Fallo o exploit en las bóvedas de DeFindex o en los mercados de préstamo</td><td>Protocolos auditados; límite por estrategia; monitorización de garantías; modo pérdida con reparto proporcional (sección 7.3). No puede eliminarse: puede afectar al principal.</td></tr>
+        <tr><td>Desanclaje de stablecoins (EURC, USDC)</td><td>Stablecoins de emisores regulados. No puede eliminarse.</td></tr>
+        <tr><td>Caída del rendimiento</td><td>El ahorrador asume la variación de su 60%; los premios dependen del rendimiento real y la reserva de un mes los suaviza.</td></tr>
+        <tr><td>Liquidez (utilización alta; en el futuro, reembolsos de Spiko solo en días hábiles)</td><td>Orden de liquidez, colchón dimensionado para el peor caso y cola de retiros justa (sección 7).</td></tr>
+        <tr><td>Upgrades o cambios de parámetros maliciosos</td><td>Multifirma y timelock de al menos 30 días con aviso en la app; límites inmutables; los retiros no se pueden pausar, así que cualquiera puede salir antes de que un cambio entre en vigor.</td></tr>
+        <tr><td>Manipulación del ranking</td><td>Fórmula pública; raíz de Merkle en la cadena; plazo de impugnación; KYC (una persona, una cuenta); el equipo no participa.</td></tr>
       </tbody>
     </table>
   </div>
@@ -333,11 +372,11 @@
 <section id="s10">
   <h2 class="section-title">10. Cumplimiento regulatorio</h2>
   <ul>
-    <li><strong>KYC/AML:</strong> onboarding vía anchors de Stellar (SEP-12/24) y rampas como MoneyGram. Una persona verificada, una cuenta.</li>
+    <li><strong>Sin azar, no es juego:</strong> las ligas no tienen ningún componente de azar ni requieren pagar por participar. Los premios se asignan con un ranking determinista y una fórmula pública.</li>
+    <li><strong>Origen del rendimiento:</strong> el rendimiento no lo paga el emisor de la stablecoin: procede de invertir el saldo en otros activos (préstamos con garantía a través de DeFindex y, en el futuro, letras del Tesoro tokenizadas) y se reparte a cada ahorrador en proporción a su saldo. Solo el reparto del 30% de la bolsa de premios depende de la constancia y de otros factores de la puntuación (ahorro nuevo y racha). <span class="pending">[PENDIENTE: opinión legal sobre el encaje del producto en MiCA, incluido su artículo 50, y sobre si constituye un servicio de inversión]</span></li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
-    <li><strong>Inversión en deuda tokenizada:</strong> el acceso depende de los requisitos de cada emisor, y la tenencia de estos activos por cuenta de los usuarios puede tener encaje regulatorio propio (por ejemplo, como servicio de inversión). Se analizará con asesoría especializada. <span class="pending">[PENDIENTE]</span></li>
-    <li><strong>Rendimiento sobre stablecoins:</strong> en la fase 1 el rendimiento procede de prestar EURC/USDC. El artículo 50 de MiCA prohíbe a los emisores de fichas de dinero electrónico, y a los proveedores de servicios de criptoactivos en servicios relacionados con ellas, conceder intereses o cualquier beneficio ligado al tiempo de tenencia. El encaje del producto se analizará con asesoría especializada antes del lanzamiento. <span class="pending">[PENDIENTE]</span></li>
-    <li><strong>Sorteo promocional:</strong> gratuito, sin compra de participaciones y con bases públicas. Su encaje legal en cada jurisdicción se cerrará con asesoría especializada antes del lanzamiento. No se aceptan depósitos reales hasta entonces.</li>
+    <li><strong>KYC/AML:</strong> onboarding vía MoneyGram y anchors de Stellar (SEP-12/24). Una persona verificada, una cuenta.</li>
+    <li>No se aceptan depósitos reales hasta cerrar estos puntos.</li>
   </ul>
 </section>
 
@@ -345,9 +384,11 @@
 <section id="s11">
   <h2 class="section-title">11. Gobernanza</h2>
   <ul>
-    <li><strong>Inicial (MVP):</strong> multisig con timelocks. Parámetros controlados: tope por persona, reparto del rendimiento, reserva de liquidez y bóvedas autorizadas.</li>
-    <li><strong>Premios:</strong> se fijan cada trimestre en bases públicas y no se modifican durante el trimestre.</li>
-    <li><strong>A escala:</strong> mayor descentralización de los parámetros, sin token de gobernanza inicial.</li>
+    <li><strong>Parámetros editables, dentro de límites:</strong> tope por persona, ligas y sus tramos, pesos de la puntuación, escalones, reserva de premios, colchón de liquidez y estrategias autorizadas.</li>
+    <li><strong>Inmutables:</strong> el 60% mínimo para el ahorrador, el 10% máximo para N0Loss y la imposibilidad de pausar los retiros.</li>
+    <li><strong>Timelock:</strong> cualquier cambio en los contratos o en los parámetros pasa por un timelock de al menos 30 días, con aviso en la app. Control inicial por multifirma.</li>
+    <li><strong>Cambios no retroactivos:</strong> no afectan a meses ya cerrados, y las reglas del ranking cambian como máximo una vez por trimestre.</li>
+    <li><strong>A escala:</strong> mayor descentralización de los parámetros, sin token de gobernanza.</li>
   </ul>
 </section>
 
@@ -359,10 +400,12 @@
       <thead><tr><th>Fase</th><th>Estado</th><th>Hito</th></tr></thead>
       <tbody>
         <tr><td>0 — Validación</td><td><span class="badge badge-done">Completa</span></td><td>Landing, lista de espera, feedback de usuarios.</td></tr>
-        <tr><td>1 — Modelo y contratos</td><td><span class="badge badge-progress">En curso</span></td><td>Modelo de ahorro con sorteo promocional; contratos Soroban; integración con bóvedas de DeFindex; testnet.</td></tr>
-        <tr><td>2 — Auditoría</td><td><span class="badge badge-planned">Planificado</span></td><td>Auditoría externa vía Audit Bank del SCF. <span class="pending">[PENDIENTE: fecha]</span></td></tr>
-        <tr><td>3 — Lanzamiento</td><td><span class="badge badge-planned">Planificado</span></td><td>Beta cerrada en España con tope por persona; EURC/USDC; MoneyGram.</td></tr>
-        <tr><td>4 — Escala</td><td><span class="badge badge-planned">Planificado</span></td><td>Patrocinadores; Latinoamérica; incorporación de deuda soberana tokenizada.</td></tr>
+        <tr><td>1 — Testnet (tramo 2 del SCF)</td><td><span class="badge badge-progress">En curso</span></td><td>Contratos Soroban, adaptador DeFindex y ligas en testnet con fondos de prueba; auditoría vía Audit Bank del SCF. <span class="pending">[PENDIENTE: fecha]</span></td></tr>
+        <tr><td>2 — Beta en mainnet (tramo 3 del SCF)</td><td><span class="badge badge-planned">Planificado</span></td><td>1.000–2.000 usuarios por invitación, tope de 1.000 € y tres ligas; EURC/USDC; MoneyGram.</td></tr>
+        <tr><td>3 — Recalibración</td><td><span class="badge badge-planned">Planificado</span></td><td>Ajuste de parámetros con los datos de la beta.</td></tr>
+        <tr><td>4 — Apertura por fases</td><td><span class="badge badge-planned">Planificado</span></td><td>Nuevas ligas y topes; marketing; patrocinadores.</td></tr>
+        <tr><td>5 — Spiko</td><td><span class="badge badge-planned">Planificado</span></td><td>Segunda fuente de rendimiento, sujeta a autorización de Spiko, opinión legal y auditoría.</td></tr>
+        <tr><td>6 — Latinoamérica</td><td><span class="badge badge-planned">Planificado</span></td><td>Licencias país por país; posibles activos locales.</td></tr>
       </tbody>
     </table>
   </div>
@@ -373,12 +416,12 @@
   <h2 class="section-title">13. Building blocks y referencias</h2>
   <ul>
     <li><strong>Soroban:</strong> plataforma de contratos inteligentes de Stellar (Rust).</li>
-    <li><strong>Deuda soberana tokenizada en Stellar (fase 2):</strong> Spiko EUTBL (letras del Tesoro de la zona euro, fondo supervisado por la AMF y abierto a minoristas con KYC); Etherfuse (CETES, México) como opción para Latinoamérica.</li>
-    <li><strong>Blend:</strong> protocolo de préstamos con garantía sobre Stellar.</li>
-    <li><strong>DeFindex:</strong> bóvedas de rendimiento que asignan capital a estrategias de préstamo como Blend; fuente de rendimiento de la fase 1.</li>
-    <li><strong>RedStone (SEP-40):</strong> oráculo de precios para activos tokenizados.</li>
+    <li><strong>DeFindex:</strong> bóvedas que asignan capital a estrategias de préstamo con garantía en Stellar; fuente principal de rendimiento.</li>
+    <li><strong>Spiko (futuro):</strong> fondo monetario de letras del Tesoro de la zona euro emitido en Stellar; segunda fuente prevista tras mainnet.</li>
     <li><strong>MoneyGram Ramps (SEP-24):</strong> rampa de entrada y salida en efectivo y moneda local.</li>
-    <li><strong>SEP-12 / SEP-24:</strong> estándares de KYC y depósito/retiro con anchors.</li>
+    <li><strong>SEP-12 / SEP-24 / SEP-45:</strong> KYC, depósito y retiro con anchors, y autenticación web de cuentas de contrato.</li>
+    <li><strong>Smart Account Kit:</strong> cuentas inteligentes con passkey.</li>
+    <li><strong>OpenZeppelin Stellar:</strong> librerías de contratos (control de acceso, timelock, tokens).</li>
   </ul>
   <div class="legal-notice">
     <strong>Aviso</strong>
@@ -389,8 +432,8 @@
 </main>
 
 <footer>
-  <p>© 2026 N0Loss — Whitepaper v3.0.</p>
-  <p><a class="wp-btn" href="/">← Volver a la web</a> <a class="wp-btn" href="/bases">📄 Bases del sorteo</a></p>
+  <p>© 2026 N0Loss — Whitepaper v4.0.</p>
+  <p><a class="wp-btn" href="/">← Volver a la web</a> <a class="wp-btn" href="/bases">📄 Reglas de las ligas</a></p>
 </footer>
 
 </body>

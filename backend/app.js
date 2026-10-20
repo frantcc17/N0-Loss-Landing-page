@@ -5,6 +5,7 @@
 
 require('dotenv').config();
 
+const crypto     = require('crypto');
 const express    = require('express');
 const cors       = require('cors');
 const helmet     = require('helmet');
@@ -12,6 +13,7 @@ const rateLimit  = require('express-rate-limit');
 const { body, query, validationResult } = require('express-validator');
 
 const db = require('./db');
+const mail = require('./mail');
 
 const app    = express();
 const router = express.Router();
@@ -89,6 +91,15 @@ const checkLimiter = rateLimit({
   message: { ok: false, message: 'Demasiadas comprobaciones. Inténtalo más tarde.' },
 });
 
+// Confirmación del email (doble opt-in).
+const confirmLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Demasiados intentos. Inténtalo en 15 minutos.' },
+});
+
 const globalLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 120,
@@ -130,9 +141,11 @@ router.use(async (_req, res, next) => {
   }
 });
 
+const COUNT_CONFIRMED = 'SELECT COUNT(*)::int AS count FROM waitlist WHERE confirmed_at IS NOT NULL';
+
 router.get('/waitlist/count', async (_req, res) => {
   try {
-    const { rows } = await db.query('SELECT COUNT(*)::int AS count FROM waitlist');
+    const { rows } = await db.query(COUNT_CONFIRMED);
     res.json({ ok: true, count: rows[0].count });
   } catch (err) {
     console.error('[GET /waitlist/count]', err.message);
@@ -159,7 +172,7 @@ router.get('/waitlist/check', checkLimiter, checkValidation, async (req, res) =>
 
   try {
     const { rows } = await db.query(
-      'SELECT 1 FROM waitlist WHERE email = $1 LIMIT 1',
+      'SELECT 1 FROM waitlist WHERE email = $1 AND confirmed_at IS NOT NULL LIMIT 1',
       [email]
     );
     return res.json({ ok: true, allowed: rows.length > 0 });
@@ -182,6 +195,13 @@ function getClientIp(req) {
   return ip || null;
 }
 
+const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
+const CONFIRM_HOURS = 48;   // validez del enlace de confirmación
+const RESEND_MINUTES = 2;   // tiempo mínimo entre dos correos de confirmación al mismo email
+
+// Alta en la lista de espera con doble opt-in: se guarda sin confirmar y se
+// envía un enlace de confirmación. Si el email ya estaba pendiente, se
+// actualizan sus datos y se reenvía el enlace (como mucho cada 2 minutos).
 router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -194,35 +214,132 @@ router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) =
 
   const { email, country, size, source } = req.body;
   const ip = getClientIp(req);
+  const token = crypto.randomBytes(32).toString('base64url');
 
   try {
     const { rows } = await db.query(
-      `INSERT INTO waitlist (email, country, deposit_size, source, ip_address)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, email, created_at`,
-      [email, country, size, source || 'landing_waitlist', ip]
+      `INSERT INTO waitlist (email, country, deposit_size, source, ip_address, confirm_token_hash, confirm_sent_at)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW())
+       ON CONFLICT (email) DO UPDATE SET
+         country = EXCLUDED.country,
+         deposit_size = EXCLUDED.deposit_size,
+         source = EXCLUDED.source,
+         ip_address = EXCLUDED.ip_address,
+         confirm_token_hash = EXCLUDED.confirm_token_hash,
+         confirm_sent_at = NOW()
+       WHERE waitlist.confirmed_at IS NULL
+         AND (waitlist.confirm_sent_at IS NULL
+              OR waitlist.confirm_sent_at < NOW() - make_interval(mins => $7))
+       RETURNING id`,
+      [email, country, size, source || 'landing_waitlist', ip, sha256(token), RESEND_MINUTES]
     );
 
-    const { rows: countRows } = await db.query(
-      'SELECT COUNT(*)::int AS count FROM waitlist'
-    );
+    if (rows.length === 0) {
+      // No se insertó ni se actualizó: o ya está confirmado, o acabamos de enviarle el correo.
+      const { rows: existing } = await db.query(
+        'SELECT confirmed_at FROM waitlist WHERE email = $1',
+        [email]
+      );
+      if (existing[0]?.confirmed_at) {
+        return res.status(409).json({
+          ok: false,
+          message: 'Este email ya está registrado en la lista de espera.',
+        });
+      }
+      return res.status(202).json({
+        ok: true,
+        pending: true,
+        message: 'Ya te hemos enviado el correo de confirmación hace un momento. Revisa tu bandeja de entrada y la carpeta de spam.',
+      });
+    }
 
-    return res.status(201).json({
+    try {
+      await mail.sendEmail({ to: email, ...mail.confirmationEmail(token) });
+    } catch (err) {
+      console.error('[POST /waitlist] Error enviando la confirmación:', err.message);
+      // Permite reintentar al momento.
+      await db.query('UPDATE waitlist SET confirm_sent_at = NULL WHERE id = $1', [rows[0].id]);
+      return res.status(502).json({
+        ok: false,
+        message: 'No hemos podido enviarte el correo de confirmación. Inténtalo de nuevo en unos minutos.',
+      });
+    }
+
+    return res.status(202).json({
       ok: true,
-      message: '¡Gracias! Ya estás en la lista de espera de N0Loss.',
-      id: rows[0].id,
-      email: rows[0].email,
+      pending: true,
+      message: `Te hemos enviado un correo a ${email}. Abre el enlace para confirmar tu email y entrar en la lista de espera.`,
+    });
+  } catch (err) {
+    console.error('[POST /waitlist]', err.message);
+    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
+
+// Confirmación del email. La página /confirmar envía el token con un POST al
+// pulsar el botón, para que los antivirus que abren los enlaces de los
+// correos no confirmen el alta por su cuenta.
+const confirmValidation = [
+  body('token').isString().trim().isLength({ min: 20, max: 100 }).withMessage('Enlace no válido'),
+];
+
+router.post('/waitlist/confirm', confirmLimiter, confirmValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, status: 'invalid', message: errors.array()[0].msg });
+  }
+
+  const tokenHash = sha256(req.body.token);
+
+  try {
+    const { rows } = await db.query(
+      `UPDATE waitlist SET confirmed_at = NOW()
+       WHERE confirm_token_hash = $1
+         AND confirmed_at IS NULL
+         AND confirm_sent_at > NOW() - make_interval(hours => $2)
+       RETURNING email`,
+      [tokenHash, CONFIRM_HOURS]
+    );
+
+    if (rows.length === 0) {
+      const { rows: found } = await db.query(
+        'SELECT confirmed_at FROM waitlist WHERE confirm_token_hash = $1',
+        [tokenHash]
+      );
+      if (found[0]?.confirmed_at) {
+        return res.json({ ok: true, status: 'already', message: 'Tu email ya estaba confirmado.' });
+      }
+      if (found.length) {
+        return res.status(410).json({
+          ok: false,
+          status: 'expired',
+          message: 'El enlace ha caducado. Vuelve a apuntarte y te enviaremos uno nuevo.',
+        });
+      }
+      return res.status(404).json({
+        ok: false,
+        status: 'invalid',
+        message: 'El enlace no es válido. Comprueba que lo has copiado entero o vuelve a apuntarte.',
+      });
+    }
+
+    // La bienvenida no condiciona la confirmación: si falla, queda en los logs.
+    try {
+      await mail.sendEmail({ to: rows[0].email, ...mail.welcomeEmail() });
+    } catch (err) {
+      console.error('[POST /waitlist/confirm] Error enviando la bienvenida:', err.message);
+    }
+
+    const { rows: countRows } = await db.query(COUNT_CONFIRMED);
+    return res.json({
+      ok: true,
+      status: 'confirmed',
+      message: 'Tu email está confirmado. Ya estás en la lista de espera.',
       waitlist_count: countRows[0].count,
     });
   } catch (err) {
-    if (err.code === '23505') {
-      return res.status(409).json({
-        ok: false,
-        message: 'Este email ya está registrado en la lista de espera.',
-      });
-    }
-    console.error('[POST /waitlist]', err.message);
-    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+    console.error('[POST /waitlist/confirm]', err.message);
+    return res.status(500).json({ ok: false, status: 'error', message: 'Error interno del servidor' });
   }
 });
 
@@ -248,7 +365,7 @@ router.post('/beta/link-wallet', waitlistLimiter, linkValidation, async (req, re
 
   try {
     const { rows: wl } = await db.query(
-      'SELECT 1 FROM waitlist WHERE email = $1 LIMIT 1',
+      'SELECT 1 FROM waitlist WHERE email = $1 AND confirmed_at IS NOT NULL LIMIT 1',
       [email]
     );
     if (wl.length === 0) {
@@ -277,7 +394,7 @@ const investorsValidation = [
   body('company').trim().notEmpty().isLength({ max: 200 }).withMessage('Empresa requerida'),
   body('contact').trim().notEmpty().isLength({ max: 200 }).withMessage('Persona de contacto requerida'),
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
-  body('reason').trim().isIn(['Capital protegido', 'Pago directo de premios'])
+  body('reason').trim().isIn(['Aportación a la bolsa de premios', 'Retos patrocinados', 'Capital protegido'])
     .withMessage('Tipo de patrocinio inválido'),
   body('country').trim().notEmpty().isLength({ max: 10 }).withMessage('País requerido'),
   body('amount').trim().notEmpty().isLength({ max: 100 }).withMessage('Importe requerido'),

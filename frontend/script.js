@@ -123,13 +123,10 @@ function initWaitlistForm() {
         source:  'landing_waitlist',
       });
 
-      submitBtn.textContent = '¡Gracias! 🎉';
+      // Doble opt-in: el alta cuenta cuando se confirma el email.
+      submitBtn.textContent = 'Revisa tu email 📩';
       submitBtn.classList.add('btn-success');
-
-      if (typeof result.waitlist_count === 'number') {
-        state.waitlistCount = result.waitlist_count;
-        renderWaitlistCount();
-      }
+      showWaitlistStatus(result.message || 'Te hemos enviado un correo para confirmar tu email.', false);
 
       form.reset();
 
@@ -139,11 +136,61 @@ function initWaitlistForm() {
         submitBtn.classList.remove('btn-success');
       }, 4000);
     } catch (error) {
-      submitBtn.textContent = error.message || 'Error. Reintenta';
+      submitBtn.textContent = 'Error. Reintenta';
+      showWaitlistStatus(error.message || 'No se pudo guardar tu solicitud.', true);
       setTimeout(() => {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Únete →';
       }, 2500);
+    }
+  });
+}
+
+function showWaitlistStatus(message, isError) {
+  const status = document.getElementById('waitlist-status');
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle('is-error', isError);
+  status.hidden = false;
+}
+
+/* =======================================================
+   CONFIRMACIÓN DEL EMAIL (/confirmar?token=...)
+   El token se envía al pulsar el botón, no al cargar la página, para que
+   los antivirus que abren los enlaces de los correos no confirmen solos.
+   ======================================================= */
+function initConfirmPage() {
+  const card = document.getElementById('confirm-card');
+  if (!card) return;
+  const button = document.getElementById('confirm-btn');
+  const token = new URLSearchParams(location.search).get('token');
+
+  const show = (name, message) => {
+    card.querySelectorAll('.confirm-state').forEach(el => { el.hidden = el.dataset.for !== name; });
+    if (message) document.getElementById('confirm-error-msg').textContent = message;
+  };
+  if (!token) {
+    show('error', 'Falta el código de confirmación. Abre el enlace del correo que te enviamos.');
+    return;
+  }
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    button.textContent = 'Confirmando…';
+    try {
+      const response = await fetch(`${API_BASE}/waitlist/confirm`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && result.status === 'already') show('already');
+      else if (response.ok) show('confirmed');
+      else show('error', result.message);
+    } catch (_err) {
+      // Sin conexión: se queda en el paso de confirmar para poder reintentar.
+      button.disabled = false;
+      button.textContent = 'Sin conexión. Reintentar';
     }
   });
 }
@@ -267,155 +314,121 @@ function initCollabForm() {
 
 /* =======================================================
    CALCULADORA DE AHORRO
-   Bloque principal: tu rendimiento (60% del rendimiento de tu saldo).
-   Bloque secundario: estimación del sorteo promocional de una semana,
-   financiado por la comisión de N0Loss (30 puntos) y patrocinadores.
+   Bloque principal: tus intereses (60% de lo que genera tu saldo).
+   Bloque secundario: los premios de tu liga en un mes, pagados con
+   el 30% de lo que genera el ahorro de todos y los patrocinadores.
+   Sin azar: ganan el 0,5% y el 1% con mejor puntuación de cada liga.
    ======================================================= */
 
 // Parámetros del modelo, en un único sitio.
-// cap: tope de ahorro por persona en euros (10.000 €, revisable según métricas y escenarios adversos).
 const CFG = {
-  cap: 10000,
-  userShare: 0.60,
-  promoShare: 0.30,
-  opsShare: 0.10,
-  investedRatio: 0.95,
-  avgMultiplier: 1.25,
-  budgetRatio: 0.90,
-  loyaltyBonus: 0.5,
-  loyaltyWeeks: 52,
-  // Estructura de premios semanal (ver prizeStructure)
-  prizes: {
-    mainShare: 0.40,      // parte del presupuesto para el premio principal
-    prizeCap: 10000,      // importe máximo de cualquier premio (€)
-    perSavers: 100,       // 1 premio más por cada N ahorradores que participan
-    minPrize: 10,         // importe mínimo de cada uno de los demás premios (€)
-  },
+  userShare: 0.60, poolShare: 0.30, opsShare: 0.10, investedRatio: 0.95,
+  moneyWeight: 0.5,                    // reparto entre ligas: 50% dinero, 50% personas
+  tiers: [ { cut: 0.005, share: 0.65 }, { cut: 0.01, share: 0.35 } ],
+  capBeta: 1000,
+  minBalance: 50,                      // saldo mínimo para competir en las ligas
+  leagues: [                           // supuestos de la beta: % de ahorradores y saldo medio
+    { name: 'Liga 1', max: 250,  share: 0.40, avg: 150 },
+    { name: 'Liga 2', max: 500,  share: 0.35, avg: 375 },
+    { name: 'Liga 3', max: 1000, share: 0.25, avg: 750 },
+  ],
 };
 
 const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
 
-// Reparte el presupuesto semanal de premios. Devuelve los importes, de mayor a menor.
-// - Premio principal: mainShare del presupuesto, con máximo prizeCap.
-// - Demás premios: 1 por cada perSavers participantes, a partes iguales con el resto
-//   (cada uno de al menos minPrize; si no llega, hay menos premios). Lo que no se
-//   reparte se queda en la bolsa.
-function prizeStructure(budget, participants) {
-  const P = CFG.prizes;
-  if (budget <= 0) return [];
-  const main = Math.min(budget * P.mainShare, P.prizeCap);
-  const rest = budget - main;
-  const n = Math.max(0, Math.min(Math.floor(participants / P.perSavers), Math.floor(rest / P.minPrize)));
-  if (n === 0) return [Math.min(budget, P.prizeCap)];
-  return [main, ...Array(n).fill(Math.min(rest / n, P.prizeCap))];
-}
-
 // Cálculo puro, separado del DOM para poder probarlo.
-// S: aportación (€), weeks: semanas ahorrando, APR: rendimiento anual (0,045),
-// TVL: ahorro total en N0Loss (€), avgBalance: saldo medio por ahorrador (€),
-// sponsorsWeek: aportación semanal de patrocinadores (€).
-function computeSavings({ S, weeks, APR, TVL, avgBalance = 2000, sponsorsWeek = 0 }) {
-  const yieldUserYear = S * APR * CFG.investedRatio * CFG.userShare;
-  const yieldUserWeek = yieldUserYear / 52;
-  const effectiveRate = S > 0 ? yieldUserYear / S : 0;
-  const weight        = S * (1 + CFG.loyaltyBonus * Math.min(weeks / CFG.loyaltyWeeks, 1));
-  const totalWeight   = Math.max(TVL * CFG.avgMultiplier, weight);
-  const participants  = Math.max(Math.round(TVL / avgBalance), 1);
-  const promoWeek     = TVL * APR * CFG.investedRatio * CFG.promoShare / 52 + sponsorsWeek;
-  const budgetWeek    = promoWeek * CFG.budgetRatio;
-  const prizes        = prizeStructure(budgetWeek, participants);
-  const mainPrize     = prizes[0] || 0;
-  const otherPrizes   = prizes.slice(1);
-  const nPrizes       = prizes.length;
-  const pAnyPrizeWeek = totalWeight > 0 ? 1 - Math.pow(1 - weight / totalWeight, nPrizes) : 0; // aproximación
-
-  return { yieldUserYear, yieldUserWeek, effectiveRate, weight, totalWeight, participants,
-           promoWeek, budgetWeek, mainPrize, otherPrizes, nPrizes, pAnyPrizeWeek };
+// S: tu ahorro (€), APR: rendimiento anual de la cartera (0,045),
+// N: ahorradores en N0Loss, sponsorMonth: aportación mensual de patrocinadores (€).
+function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
+  const avgAll     = CFG.leagues.reduce((sum, l) => sum + l.share * l.avg, 0); // saldo medio de la plataforma
+  const tvl        = N * avgAll;
+  const userYear   = S * APR * CFG.investedRatio * CFG.userShare;
+  const userMonth  = userYear / 12;
+  const effRate    = S > 0 ? userYear / S : 0;
+  const poolMonth  = tvl * APR * CFG.investedRatio / 12 * CFG.poolShare + sponsorMonth;
+  const league     = CFG.leagues.find(l => S <= l.max) || CFG.leagues[CFG.leagues.length - 1];
+  const leagueShare = CFG.moneyWeight * (league.share * league.avg) / avgAll + (1 - CFG.moneyWeight) * league.share;
+  const leaguePool = poolMonth * leagueShare;
+  const nL         = N * league.share;
+  let prevCut = 0;
+  const tiers = CFG.tiers.map(t => {
+    const winners = Math.max(1, Math.round(nL * (t.cut - prevCut)));
+    prevCut = t.cut;
+    return { winners, prize: Math.min(leaguePool * t.share / winners, S) };
+  });
+  return { avgAll, tvl, userYear, userMonth, effRate, poolMonth, league, leagueShare, leaguePool, nL, tiers };
 }
 
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
-  document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.cap); });
+  document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
 }
 
 function initCalculator() {
   const els = {
-    amount:     document.getElementById('calc-amount'),
-    amountNum:  document.getElementById('calc-amount-num'),
-    weeks:      document.getElementById('calc-weeks'),
-    apr:        document.getElementById('calc-apr'),
-    tvl:        document.getElementById('calc-tvl'),
-    sponsors:   document.getElementById('calc-sponsors'),
-    avgBalance: document.getElementById('calc-avg-balance'),
+    amount:    document.getElementById('calc-amount'),
+    amountNum: document.getElementById('calc-amount-num'),
+    apr:       document.getElementById('calc-apr'),
+    savers:    document.getElementById('calc-savers'),
+    sponsors:  document.getElementById('calc-sponsors'),
   };
   if (!els.amount) return;
 
-  els.amount.max = String(CFG.cap);
-  els.amountNum.max = String(CFG.cap);
+  els.amount.max = String(CFG.capBeta);
+  els.amountNum.max = String(CFG.capBeta);
 
   const $ = id => document.getElementById(id);
   const capMsg = $('calc-cap-msg');
+  const minMsg = $('calc-min-msg');
   const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
   const fmtInt = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
-  const fmtSmallEur = n => fmtEur(n, n < 100 ? 2 : 0);
-  // Agrupa importes iguales: "9 × 12,33 €" o "14 × 10.000 € + 5 × 2.000 €".
-  const describePrizes = list => {
-    if (!list.length) return 'Ninguno';
-    const groups = [];
-    list.forEach(v => {
-      const last = groups[groups.length - 1];
-      if (last && Math.abs(last.v - v) < 0.005) last.n += 1; else groups.push({ v, n: 1 });
-    });
-    return groups.map(g => `${g.n} × ${fmtSmallEur(g.v)}`).join(' + ');
-  };
 
   function compute() {
     const S = parseFloat(els.amount.value) || 0;
-    const weeks = parseFloat(els.weeks.value) || 0;
     const APR = (parseFloat(els.apr.value) || 0) / 100;
-    const TVL = Math.max(parseFloat(els.tvl.value) || 0, S);
-    const sponsorsWeek = parseFloat(els.sponsors?.value) || 0;
-    const avgBalance = parseFloat(els.avgBalance?.value) || 2000;
+    const N = parseFloat(els.savers.value) || 0;
+    const sponsorMonth = parseFloat(els.sponsors?.value) || 0;
 
-    const r = computeSavings({ S, weeks, APR, TVL, avgBalance, sponsorsWeek });
+    const r = computeSavings({ S, APR, N, sponsorMonth });
+    const [t1, t2] = r.tiers;
+    const competes = S >= CFG.minBalance;
+    if (minMsg) minMsg.hidden = competes;
 
-    $('calc-weeks-val').textContent = fmtInt(weeks);
     $('calc-apr-val').textContent = fmtPct(APR * 100, 1);
-    $('calc-tvl-val').textContent = fmtEur(TVL);
-    if ($('calc-avg-balance-val')) $('calc-avg-balance-val').textContent = fmtEur(avgBalance);
-    if ($('cb-participants')) $('cb-participants').textContent = fmtInt(r.participants);
-    if ($('calc-sponsors-val')) $('calc-sponsors-val').textContent = fmtEur(sponsorsWeek);
+    $('calc-savers-val').textContent = fmtInt(N);
+    if ($('calc-sponsors-val')) $('calc-sponsors-val').textContent = fmtEur(sponsorMonth);
 
-    // Bloque principal: ahorro
-    $('calc-yield-year').textContent = fmtEur(r.yieldUserYear, 2);
-    $('calc-yield-week').textContent = fmtEur(r.yieldUserWeek, 2);
-    $('calc-effective').textContent = fmtPct(r.effectiveRate * 100, 2);
+    // Bloque principal: intereses
+    $('calc-yield-year').textContent = fmtEur(r.userYear, 2);
+    $('calc-yield-month').textContent = fmtEur(r.userMonth, 2);
+    // Redondeo a 2 decimales hacia arriba en el medio (2,565% → 2,57%).
+    $('calc-effective').textContent = fmtPct(Math.round(r.effRate * 1e4 + 1e-6) / 100, 2);
     $('calc-principal').textContent = fmtEur(S);
 
-    // Bloque secundario: sorteo promocional
-    $('calc-main-prize').textContent = fmtSmallEur(r.mainPrize);
-    $('calc-other-prizes').textContent = describePrizes(r.otherPrizes);
-    $('calc-n-prizes').textContent = fmtInt(r.nPrizes);
-    $('calc-weight').textContent = fmtInt(r.weight);
-    $('calc-p-any').textContent = fmtPct(r.pAnyPrizeWeek * 100, r.pAnyPrizeWeek * 100 < 0.1 ? 3 : 2);
+    // Bloque secundario: tu liga
+    $('calc-league').textContent = `${r.league.name} (hasta ${fmtEur(r.league.max)})`;
+    $('calc-league-pool').textContent = fmtEur(r.leaguePool, 2);
+    $('calc-tier1').textContent = competes ? fmtEur(t1.prize, 2) : '—';
+    $('calc-tier2').textContent = competes ? fmtEur(t2.prize, 2) : '—';
+    $('calc-winners').textContent = `${fmtInt(t1.winners)} + ${fmtInt(t2.winners)}`;
 
-    $('cb-promo-week').textContent = fmtSmallEur(r.promoWeek);
-    $('cb-budget-week').textContent = fmtSmallEur(r.budgetWeek);
-    $('cb-main-prize').textContent = fmtSmallEur(r.mainPrize);
-    $('cb-weight').textContent = fmtInt(r.weight);
-    $('cb-total-weight').textContent = fmtInt(r.totalWeight);
-    $('cb-p-any').textContent = $('calc-p-any').textContent;
+    $('cb-pool').textContent = fmtEur(r.poolMonth, 2);
+    $('cb-league-share').textContent = `${fmtPct(r.leagueShare * 100, 1)} · ${fmtEur(r.leaguePool, 2)}`;
+    $('cb-league-n').textContent = fmtInt(r.nL);
+    $('cb-tier1').textContent = `${fmtEur(r.leaguePool * CFG.tiers[0].share, 2)} ÷ ${fmtInt(t1.winners)}`;
+    $('cb-tier2').textContent = `${fmtEur(r.leaguePool * CFG.tiers[1].share, 2)} ÷ ${fmtInt(t2.winners)}`;
+    $('cb-cap').textContent = fmtEur(S);
   }
 
   function setAmount(raw, fromNumberField) {
     let v = parseFloat(raw);
     if (!Number.isFinite(v)) return;
-    const over = v > CFG.cap;
+    const over = v > CFG.capBeta;
     // El aviso se mantiene hasta que el usuario baja de nuevo por debajo del tope.
     if (over) capMsg.hidden = false;
-    else if (v < CFG.cap) capMsg.hidden = true;
-    v = Math.min(Math.max(v, 10), CFG.cap);
+    else if (v < CFG.capBeta) capMsg.hidden = true;
+    v = Math.min(Math.max(v, 10), CFG.capBeta);
     els.amount.value = String(v);
     if (!fromNumberField || over) els.amountNum.value = String(v);
     compute();
@@ -424,7 +437,7 @@ function initCalculator() {
   els.amount.addEventListener('input', () => setAmount(els.amount.value, false));
   els.amountNum.addEventListener('input', () => setAmount(els.amountNum.value, true));
   els.amountNum.addEventListener('change', () => setAmount(els.amountNum.value, false));
-  [els.weeks, els.apr, els.tvl, els.sponsors, els.avgBalance].forEach(input => input?.addEventListener('input', compute));
+  [els.apr, els.savers, els.sponsors].forEach(input => input?.addEventListener('input', compute));
   compute();
 
   const toggle = $('calc-breakdown-toggle');
@@ -617,7 +630,11 @@ function initRangeFill() {
    Patrocinadores, Seguridad y FAQ son páginas propias (/patrocinadores,
    /seguridad, /faq). Los enlaces antiguos con # se redirigen a ellas.
    ======================================================= */
-const LEGACY_HASHES = { '#faq': '/faq', '#patrocinadores': '/patrocinadores', '#security': '/seguridad' };
+const LEGACY_HASHES = {
+  '#faq': '/faq', '#patrocinadores': '/patrocinadores', '#security': '/seguridad',
+  '#ligas': '/ligas', '#premios': '/ligas', '#reparto': '/ligas#reparto',
+  '#team': '/nosotros', '#fases': '/nosotros#fases',
+};
 
 function redirectLegacyHash() {
   const target = LEGACY_HASHES[location.hash];
@@ -678,6 +695,7 @@ async function initPage() {
     initModals,
     initCookieBanner,
     initWaitlistForm,
+    initConfirmPage,
     initHeroForm,
     initCollabForm,
     renderCap,

@@ -1,7 +1,7 @@
 {
   "name": "N0Loss",
   "short_name": "N0Loss",
-  "description": "App de ahorro familiar con intereses semanales y premios gratis.",
+  "description": "App de ahorro familiar que premia la constancia: intereses variables y premios mensuales, sin azar.",
   "lang": "es",
   "start_url": "/",
   "display": "browser",
