@@ -394,7 +394,8 @@ const investorsValidation = [
   body('company').trim().notEmpty().isLength({ max: 200 }).withMessage('Empresa requerida'),
   body('contact').trim().notEmpty().isLength({ max: 200 }).withMessage('Persona de contacto requerida'),
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
-  body('reason').trim().isIn(['Aportación a la bolsa de premios', 'Retos patrocinados', 'Capital protegido'])
+  // 'Capital protegido' se mantiene por compatibilidad con páginas en caché.
+  body('reason').trim().isIn(['Aportación a la bolsa de premios', 'Retos patrocinados', 'Bóveda propia', 'Capital protegido'])
     .withMessage('Tipo de patrocinio inválido'),
   body('country').trim().notEmpty().isLength({ max: 10 }).withMessage('País requerido'),
   body('amount').trim().notEmpty().isLength({ max: 100 }).withMessage('Importe requerido'),

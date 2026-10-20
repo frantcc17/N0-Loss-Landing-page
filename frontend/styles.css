@@ -1217,3 +1217,5 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
   .confirm-card { padding: 32px 20px; }
   .sec .confirm-card h1, .confirm-card h1 { font-size: 30px; }
 }
+#tecnologia .tech-table { min-width: 720px; }
+#tecnologia .table-container + .block-title { margin-top: 40px; }

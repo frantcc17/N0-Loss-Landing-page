@@ -136,7 +136,7 @@
     </table>
   </div>
   <ul>
-    <li><strong>Fuente principal: bóvedas de DeFindex.</strong> Asignan el capital a mercados de préstamo con garantía de Stellar (por ejemplo, Blend, siempre a través de DeFindex). El rendimiento son los intereses que pagan prestatarios que dejan una garantía superior al préstamo. Riesgos: contrato de la bóveda y del mercado, liquidaciones fallidas, oráculos y utilización alta del mercado.</li>
+    <li><strong>Fuente principal: bóvedas de DeFindex.</strong> Asignan el capital a mercados de préstamo con garantía de Stellar; N0Loss solo se integra con DeFindex, no directamente con esos mercados. El rendimiento son los intereses que pagan prestatarios que dejan una garantía superior al préstamo. Riesgos: contrato de la bóveda y del mercado, liquidaciones fallidas, oráculos y utilización alta del mercado.</li>
     <li><strong>Segunda fuente, prevista tras mainnet: Spiko.</strong> Fondo monetario de letras del Tesoro de la zona euro, ya emitido en Stellar. Su incorporación está sujeta a la autorización de Spiko, a una opinión legal y a una auditoría. Particularidades: el token solo puede estar en carteras autorizadas por el emisor (permisos del token), el reembolso se hace en días hábiles y el fondo cobra su propia comisión.</li>
     <li><strong>Otros activos tokenizados</strong> (letras de EE. UU. para la bóveda en dólares, Etherfuse para monedas locales de Latinoamérica): solo como fase posterior, sujeta a análisis.</li>
   </ul>
@@ -205,7 +205,7 @@
   <div class="equation"><code>Top 0,5%:        n₁ = máx(1, round(0,005 × N_L))      Premio₁ = 0,65 × Bolsa_L / n₁</code></div>
   <div class="equation"><code>Del 0,5% al 1%:  n₂ = máx(1, round(0,005 × N_L))      Premio₂ = 0,35 × Bolsa_L / n₂</code></div>
   <div class="equation"><code>Premio_i = mín(Premio_escalón, saldo_medio_i)</code></div>
-  <p>El premio se abona al saldo del ganador. Destino del importe que exceda el premio máximo: <span class="pending">[PENDIENTE]</span></p>
+  <p>El premio se abona al saldo del ganador. El importe que exceda el premio máximo va a la reserva de premios (sección 5.6).</p>
 
   <h3 class="subsection-title">5.4 Puntuación</h3>
   <p>La puntuación mensual de cada participante combina tres criterios, cada uno normalizado entre 0 y 1:</p>
@@ -215,16 +215,16 @@
       <div class="equation"><code>C_i = meses_seguidos_sin_retirada_neta_i / mín(antigüedad_i, 12)</code></div></li>
     <li><strong>Ahorro nuevo (A, 35%):</strong> lo que se ahorra en el mes frente al propio historial, con un máximo del 100% del objetivo. Cada persona compite contra sí misma, no contra quien tiene más.
       <div class="equation"><code>objetivo_i = máx(mediana(ahorro_neto_i, 6 meses anteriores), 30 €)      A_i = mín(ahorro_neto_mes_i / objetivo_i, 1)</code></div></li>
-    <li><strong>Racha (R, 15%):</strong> meses seguidos ahorrando al menos 30 €, en una o varias aportaciones. Normalización: <span class="pending">[PENDIENTE]</span></li>
+    <li><strong>Racha (R, 15%):</strong> meses seguidos ahorrando al menos 30 €, en una o varias aportaciones. A diferencia de la constancia, no se divide por la antigüedad: cuenta hasta 24 meses, de modo que la antigüedad pesa en la puntuación y hay menos empates exactos.
+      <div class="equation"><code>R_i = mín(racha_i, 24) / 24</code></div></li>
   </ul>
-  <p>Tratamiento de quienes llevan menos de 6 meses en el cálculo del objetivo: <span class="pending">[PENDIENTE]</span></p>
+  <p>Quien lleva menos de 6 meses se mide con la mediana de los meses que lleva; sin historial, su objetivo es el mínimo de 30 €.</p>
 
   <h3 class="subsection-title">5.5 Reglas</h3>
   <ul>
     <li><strong>Descanso:</strong> 3 meses tras ganar cualquier premio.</li>
     <li><strong>Antigüedad y hábito:</strong> el diseño premia expresamente la antigüedad y el hábito de ahorro.</li>
-    <li><strong>Empates:</strong> todos los empatados en el corte de un escalón entran en él y se reparten su parte a partes iguales, con un premio mínimo por persona <span class="pending">[PENDIENTE: importe del premio mínimo]</span>. Si no alcanza para todos, entran por orden de antigüedad:
-      <div class="equation"><code>n_k = mín(empatados_k, ⌊ parte_escalón_k / premio_mínimo ⌋)      Premio_k = parte_escalón_k / n_k</code></div></li>
+    <li><strong>Desempate:</strong> quien menos premios ha ganado en 12 meses; después, la racha más larga; después, la antigüedad.</li>
     <li><strong>Retirada de emergencia:</strong> una al año, de hasta el 25% del saldo, no rompe la constancia.</li>
     <li><strong>Premio máximo</strong> por persona y mes: su saldo medio.</li>
     <li><strong>Saldo mínimo</strong> para competir: 50 €.</li>
@@ -233,7 +233,7 @@
   </ul>
 
   <h3 class="subsection-title">5.6 Reserva de un mes</h3>
-  <p>Los premios no se anuncian por adelantado: dependen del rendimiento real del mes y se conocen al cierre. Para mantenerlos en meses de menor rendimiento, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco. La reserva forma parte de la bolsa de los ahorradores.</p>
+  <p>Los premios no se anuncian por adelantado: dependen del rendimiento real del mes y se conocen al cierre. Para mantenerlos en meses de menor rendimiento, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco y que también recibe lo que sobra cuando se aplica el premio máximo. La reserva forma parte de la bolsa de los ahorradores.</p>
   <ul>
     <li>Ritmo de retención y regla de uso de la reserva: <span class="pending">[PENDIENTE]</span></li>
   </ul>
@@ -367,8 +367,8 @@
         <tr><td>Asignación de liga</td><td>Saldo medio diario de los últimos 3 meses</td></tr>
         <tr><td>Reparto entre ligas</td><td>50% dinero / 50% participantes</td></tr>
         <tr><td>Escalones</td><td>Top 0,5%: 65% · del 0,5% al 1%: 35% · mínimo 1 ganador por escalón</td></tr>
-        <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% (objetivo mínimo 30 €) · racha 15% (al menos 30 € al mes)</td></tr>
-        <tr><td>Empates</td><td>Más premios de menor importe, con premio mínimo; si no alcanza, por antigüedad</td></tr>
+        <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% (objetivo mínimo 30 €) · racha 15% (al menos 30 € al mes; cuenta hasta 24 meses)</td></tr>
+        <tr><td>Desempate</td><td>Menos premios en 12 meses → racha más larga → antigüedad</td></tr>
         <tr><td>Patrocinio</td><td>Dirigido a las ligas de mayor saldo</td></tr>
         <tr><td>Descanso tras ganar</td><td>3 meses</td></tr>
         <tr><td>Premio máximo por persona y mes</td><td>Su saldo medio</td></tr>

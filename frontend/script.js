@@ -96,8 +96,8 @@ function initCookieBanner() {
     localStorage.setItem('n0loss_cookie_consent', 'true');
     banner.classList.add('hidden');
   });
-  configBtn.addEventListener('click', () => configPanel.classList.toggle('hidden'));
-  closeConfig.addEventListener('click', () => configPanel.classList.add('hidden'));
+  configBtn?.addEventListener('click', () => configPanel?.classList.toggle('hidden'));
+  closeConfig?.addEventListener('click', () => configPanel?.classList.add('hidden'));
 }
 
 function initWaitlistForm() {

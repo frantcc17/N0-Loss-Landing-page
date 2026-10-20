@@ -143,6 +143,37 @@
       </div>
     </section>
     
+    <section class="sec" id="tecnologia">
+      <div class="sec-head">
+        <div class="eyebrow">Tecnología</div>
+        <h2 data-split>Construido sobre <span class="hl-green">Stellar</span></h2>
+        <p class="lead">Contratos inteligentes en Soroban, rendimiento a través de DeFindex y entrada y salida en euros con MoneyGram.</p>
+      </div>
+    
+      <div class="table-container">
+        <table class="comparison-table tech-table">
+          <thead><tr><th>Pieza</th><th>Qué hace</th><th>Tecnología de Stellar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Contratos de N0Loss</strong></td><td>Vault (depósitos y retiros, tope por persona), Strategy Router, adaptador DeFindex, FeeSplitter (60/30/10), LeagueVault (bolsa de premios y reserva), SponsorVault y Governance (multifirma y timelock de 30 días)</td><td>Soroban (Rust), OpenZeppelin Stellar</td></tr>
+            <tr><td><strong>Rendimiento</strong></td><td>El saldo se invierte en bóvedas de préstamos con garantía</td><td>DeFindex</td></tr>
+            <tr><td><strong>Dinero</strong></td><td>Euros digitales por defecto en España; dólares digitales como alternativa</td><td>EURC y USDC (SEP-41)</td></tr>
+            <tr><td><strong>Entrada y salida</strong></td><td>Ingresar y retirar euros, con verificación de identidad</td><td>MoneyGram Ramps (SEP-24, SEP-12)</td></tr>
+            <tr><td><strong>Cuenta del usuario</strong></td><td>Cuenta inteligente controlada con la huella o la cara del móvil, sin frases semilla</td><td>Smart Account Kit (passkeys), SEP-45</td></tr>
+            <tr><td><strong>Ranking verificable</strong></td><td>Cálculo con fórmula pública y raíz de Merkle publicada en la red, con plazo de impugnación</td><td>Soroban</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+      <h3 class="block-title">Estado del desarrollo</h3>
+      <ul class="rules-list">
+        <li><strong>Modelo económico y reglas de las ligas:</strong> definidos. Detalle técnico en el <a href="/whitepaper">whitepaper</a>.</li>
+        <li><strong>Contratos en testnet:</strong> en desarrollo; corresponden al tramo 2 de nuestra solicitud al Stellar Community Fund (SCF). <span class="pending-inline">[PENDIENTE: enlace al contrato en testnet]</span></li>
+        <li><strong>Código abierto:</strong> <span class="pending-inline">[PENDIENTE: enlace al repositorio público]</span></li>
+        <li><strong>Demo:</strong> <span class="pending-inline">[PENDIENTE: enlace a la demo]</span></li>
+        <li><strong>Auditoría:</strong> prevista a través del Audit Bank del SCF, antes de recibir fondos reales.</li>
+      </ul>
+    </section>
+    
     <section class="sec" id="fases">
       <div class="sec-head">
         <div class="eyebrow">Fases</div>
@@ -319,7 +350,9 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-terms-title">
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-terms-title">Términos de servicio</h3>
-      <p>El acceso y uso de las funcionalidades de N0Loss se somete a las condiciones contractuales de uso de la plataforma. Mientras el proyecto esté en fase de constitución legal, la web se limita a fines informativos y a la gestión de la lista de espera, sin que ello implique la prestación de servicios financieros ni la aceptación de depósitos reales.</p>
+      <p>Mientras N0Loss esté en fase de pre-lanzamiento y de constitución legal, esta web solo tiene fines informativos y sirve para gestionar la lista de espera. No presta servicios financieros ni acepta depósitos reales.</p>
+      <p>Las condiciones de uso de la app se publicarán antes de que se pueda ahorrar con dinero real, y habrá que aceptarlas expresamente para usarla. <span class="pending-inline">[PENDIENTE: condiciones de uso de la app]</span></p>
+      <p>Las ligas de constancia se rigen por sus <a href="/bases">reglas</a>. Para cualquier duda, escríbenos a contact@n0loss.com.</p>
     </div>
   </div>
 
@@ -349,7 +382,7 @@
         </table>
 
         <h4>¿Cómo puedes gestionar las cookies?</h4>
-        <p>Salvo las estrictamente necesarias, el uso de cookies depende de tu elección, que puedes cambiar en cualquier momento, o gestionarlas/eliminarlas desde tu navegador. Bloquear o eliminar algunas cookies puede afectar al funcionamiento de la web.</p>
+        <p>Como solo usamos almacenamiento técnico, no te pedimos consentimiento. Puedes gestionar o eliminar las cookies y el almacenamiento local desde tu navegador. Bloquear o eliminar algunas cookies puede afectar al funcionamiento de la web.</p>
         <p>Instrucciones para los navegadores más comunes: Chrome (Ajustes → Privacidad y seguridad → Cookies de terceros / Configuración de sitios), Firefox (Ajustes → Privacidad y seguridad → Cookies y datos del sitio), Safari (Ajustes → Privacidad y seguridad), Edge (Ajustes → Cookies y permisos del sitio).</p>
 
         <h4>Datos personales recogidos mediante cookies</h4>
@@ -366,15 +399,10 @@
 
   <div class="cookie-banner" id="cookie-banner" aria-live="polite">
     <div class="cookie-content">
-      <p><strong>Cookies y consentimiento RGPD:</strong> Solo usamos cookies técnicas estrictamente necesarias para que la web funcione y para recordar tu registro de acceso. No usamos cookies de analítica ni publicitarias. Puedes aceptar o ver el detalle en nuestra <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
+      <p><strong>Sin cookies de seguimiento:</strong> esta web solo usa almacenamiento técnico necesario para funcionar. No usamos cookies de analítica ni de publicidad. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
       <div class="cookie-actions">
-        <button class="btn btn-sm" id="accept-cookies">Aceptar todo</button>
-        <button class="btn-ghost btn-sm" id="config-cookies">Configurar</button>
+        <button class="btn btn-sm" id="accept-cookies">Entendido</button>
       </div>
-    </div>
-    <div class="cookie-config hidden" id="cookie-config-panel">
-      <p>Las cookies técnicas estrictamente necesarias están activas por defecto y no requieren tu consentimiento (art. 22.2 LSSI). No usamos cookies de analítica, preferencias ni publicidad, y no realizaremos ese tratamiento sin tu consentimiento explícito si algún día las incorporamos.</p>
-      <button class="btn btn-sm" id="close-cookie-config">Cerrar</button>
     </div>
   </div>
 
