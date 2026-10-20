@@ -130,7 +130,7 @@
       <thead><tr><th>Bóveda</th><th>Para</th><th>Activos</th></tr></thead>
       <tbody>
         <tr><td><strong>EUR</strong></td><td>España y la UE (lanzamiento)</td><td>Bóvedas de DeFindex en EURC; después, letras del Tesoro de la zona euro tokenizadas (Spiko EUTBL)</td></tr>
-        <tr><td><strong>USD</strong></td><td>Latinoamérica (fase posterior)</td><td>Bóvedas de DeFindex en USDC; letras del Tesoro de EE. UU. tokenizadas <span class="pending">[PENDIENTE: emisor con acceso minorista y disponible en Stellar]</span></td></tr>
+        <tr><td><strong>USD</strong></td><td>Latinoamérica (fase posterior)</td><td>Bóvedas de DeFindex en USDC; letras del Tesoro de EE. UU. tokenizadas, solo de un emisor con acceso minorista en los países de destino y disponible en Stellar</td></tr>
         <tr><td><strong>Moneda local</strong></td><td>Por país (fase posterior)</td><td>Deuda pública local tokenizada, por ejemplo CETES con Etherfuse en México, sujeta a análisis</td></tr>
       </tbody>
     </table>
@@ -141,8 +141,8 @@
     <li><strong>Otros activos tokenizados</strong> (letras de EE. UU. para la bóveda en dólares, Etherfuse para monedas locales de Latinoamérica): solo como fase posterior, sujeta a análisis.</li>
   </ul>
   <ul>
-    <li>Límite máximo por estrategia y por protocolo: <span class="pending">[PENDIENTE]</span></li>
-    <li>Peso de Spiko en la cartera cuando se incorpore: <span class="pending">[PENDIENTE: derivado de la política de liquidez]</span></li>
+    <li><strong>Límites por estrategia:</strong> durante la beta hay una sola estrategia, las bóvedas de DeFindex en EURC. Al añadir fuentes, ninguna estrategia ni ningún protocolo de préstamo subyacente podrá superar el 60% de lo invertido.</li>
+    <li><strong>Peso de Spiko:</strong> como máximo el 40% de lo invertido. Con ese límite se sigue cumpliendo la regla de dimensionado de la sección 7.1, incluso con varios días sin reembolsos.</li>
   </ul>
 
   <h3 class="subsection-title">3.1 Rendimiento del periodo</h3>
@@ -235,15 +235,16 @@
   <h3 class="subsection-title">5.6 Reserva de un mes</h3>
   <p>Los premios no se anuncian por adelantado: dependen del rendimiento real del mes y se conocen al cierre. Para mantenerlos en meses de menor rendimiento, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco y que también recibe lo que sobra cuando se aplica el premio máximo. La reserva forma parte de la bolsa de los ahorradores.</p>
   <ul>
-    <li>Ritmo de retención y regla de uso de la reserva: <span class="pending">[PENDIENTE]</span></li>
+    <li><strong>Retención:</strong> se guarda el 10% de la bolsa de cada mes hasta que la reserva alcanza la bolsa media de los 3 últimos meses. Mientras está llena, no se retiene nada, y lo que la supere se reparte al mes siguiente.</li>
+    <li><strong>Uso:</strong> si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completa hasta ese 80%, mientras tenga saldo.</li>
   </ul>
 
   <h3 class="subsection-title">5.7 Ranking verificable</h3>
   <ol>
     <li><strong>Cálculo:</strong> al cierre del mes, el ranking se calcula fuera de la cadena con la fórmula pública y los datos de la cadena (saldos, aportaciones y retiradas).</li>
     <li><strong>Publicación:</strong> se publica en LeagueVault una raíz de Merkle con los ganadores y sus importes, junto con los datos para reproducir el cálculo.</li>
-    <li><strong>Impugnación:</strong> hay un plazo durante el cual cualquiera puede impugnar el resultado. <span class="pending">[PENDIENTE: duración y procedimiento]</span></li>
-    <li><strong>Cobro:</strong> después, cada ganador reclama su premio con su prueba de Merkle y se abona a su saldo.</li>
+    <li><strong>Impugnación (7 días naturales):</strong> cualquiera puede reproducir el cálculo con los datos publicados y señalar una discrepancia, desde la app o en contact@n0loss.com. Si es válida, se corrige el ranking, se publica una nueva raíz y el plazo vuelve a empezar.</li>
+    <li><strong>Cobro (90 días):</strong> después, cada ganador reclama su premio con su prueba de Merkle y se abona a su saldo. Lo que no se reclame en 90 días va a la reserva de premios.</li>
   </ol>
   <p>Cada usuario puede comprobar su propia posición. El equipo de N0Loss no puede participar en las ligas.</p>
 </section>
@@ -258,7 +259,7 @@
     <li><strong>Capital en una bóveda propia (SponsorVault):</strong> el patrocinador conserva su principal, dona su rendimiento a LeagueVault y tiene un preaviso de retiro de 30 días.</li>
   </ul>
   <div class="equation"><code>Patrocinio_mes = Σ aportaciones + Σ (capital_k × 0,95 × APR / 12)</code></div>
-  <p>Las aportaciones a la bolsa y el rendimiento donado desde las SponsorVault se dirigen a las ligas de mayor saldo (sección 5.2). Los patrocinadores pagan a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de lo que aportan a premios. <span class="pending">[PENDIENTE: importe]</span> N0Loss no promete rentabilidad a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo, juego y otros que se definirán. <span class="pending">[PENDIENTE: lista completa]</span></p>
+  <p>Las aportaciones a la bolsa y el rendimiento donado desde las SponsorVault se dirigen a las ligas de mayor saldo (sección 5.2). Los patrocinadores pagan a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de lo que aportan a premios. N0Loss no promete rentabilidad a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo y préstamos rápidos, juego y apuestas, tabaco, bebidas alcohólicas, armas y promotores de criptoactivos especulativos.</p>
 
   <h3 class="subsection-title">6.1 Modelo de negocio</h3>
   <p>El 10% del rendimiento cubre la operación y crece con el ahorro total, pero no basta por sí solo: con unos costes de 300.000 €/año (supuesto ilustrativo) y la cartera al 4%, harían falta unos 79 M€ de ahorro. Por eso los ingresos principales son los servicios a terceros:</p>
@@ -273,8 +274,8 @@
     </table>
   </div>
   <ul>
-    <li>Precios de la cuota de patrocinio y de los programas B2B2C: <span class="pending">[PENDIENTE]</span></li>
-    <li>Estructura de costes y punto de equilibrio: <span class="pending">[PENDIENTE: plan financiero]</span></li>
+    <li><strong>Precios:</strong> cuota mensual fija por patrocinador según el nivel de visibilidad, y precio por participante y año en los programas B2B2C. Los importes se fijarán con los primeros patrocinadores y programas piloto durante la beta.</li>
+    <li><strong>Financiación y punto de equilibrio:</strong> el desarrollo hasta la beta se financia con la solicitud al SCF (tramos 2 y 3). Los ingresos de patrocinio y B2B2C empiezan con la apertura por fases. El punto de equilibrio se calculará con los costes reales y los datos de la beta.</li>
   </ul>
 </section>
 
@@ -297,16 +298,17 @@
   <p><strong>Regla de dimensionado.</strong> La liquidez disponible al momento debe cubrir los retiros previsibles del peor caso. El colchón cuenta al 100% y las posiciones en DeFindex con un descuento <code>d_D</code>, porque su liquidez depende de la utilización. Cuando se incorpore Spiko, el peor caso incluirá varios días seguidos sin reembolsos (por ejemplo, un puente festivo), y de esta regla saldrá su peso máximo.</p>
   <div class="equation"><code>Colchón + d_D × DeFindex ≥ Retiros_peor_caso</code></div>
   <ul>
-    <li>Tamaño del colchón: <span class="pending">[PENDIENTE]</span></li>
-    <li>Descuento de liquidez <code>d_D</code>: <span class="pending">[PENDIENTE]</span></li>
-    <li>Estimación de retiros del peor caso: <span class="pending">[PENDIENTE: a calibrar con datos de la beta]</span></li>
+    <li><strong>Colchón:</strong> el 5% del saldo total, en EURC/USDC.</li>
+    <li><strong>Descuento de liquidez</strong> <code>d_D</code>: 50%. Solo se cuenta la mitad de lo invertido en DeFindex como disponible al momento.</li>
+    <li><strong>Retiros del peor caso:</strong> hasta tener datos de la beta, se supone que se pide retirar el 15% del saldo total en 48 horas.</li>
   </ul>
+  <p>Con estos valores, la liquidez disponible es 5% + 50% × 95% = 52,5% del saldo, más de tres veces el peor caso supuesto. Son valores iniciales: se recalibrarán con los datos de la beta.</p>
 
   <h3 class="subsection-title">7.2 Cola de retiros justa</h3>
   <p>Si un retiro no puede atenderse al momento (por ejemplo, porque los mercados de préstamo están casi totalmente prestados), entra en una cola por orden de llegada. La cola se atiende a medida que entra liquidez, sin que nadie pueda adelantarse, y cada retiro en cola sigue valorándose al valor de la cuota.</p>
 
   <h3 class="subsection-title">7.3 Modo pérdida</h3>
-  <p>Si una estrategia sufre una pérdida, el valor de la cuota de la Vault se ajusta a la baja y la pérdida se reparte de forma proporcional entre todos los ahorradores. Nadie cobra entero mientras otros esperan: quien retira durante el modo pérdida lo hace al valor ajustado. Mientras dure, FeeSplitter no envía rendimiento a LeagueVault ni a N0Loss hasta recuperar el valor previo. <span class="pending">[PENDIENTE: confirmar esta regla y cómo se comunica]</span></p>
+  <p>Si una estrategia sufre una pérdida, el valor de la cuota de la Vault se ajusta a la baja y la pérdida se reparte de forma proporcional entre todos los ahorradores. Nadie cobra entero mientras otros esperan: quien retira durante el modo pérdida lo hace al valor ajustado. Mientras dure, FeeSplitter no envía rendimiento a LeagueVault ni a N0Loss: todo lo que se genere va a los ahorradores hasta recuperar el valor de cuota anterior a la pérdida. La pérdida se comunica en la app y en la web en cuanto se detecta, con su importe y el nuevo valor de la cuota.</p>
 </section>
 
 <!-- ══ 8 ══ -->
@@ -351,7 +353,7 @@
       </tbody>
     </table>
   </div>
-  <p>El reparto entre ligas dependerá de las ligas desbloqueadas y de cómo se distribuyan los saldos. <span class="pending">[PENDIENTE: ligas a escala]</span></p>
+  <p>Propuesta inicial de ligas a escala, que se recalibrará con los datos de la beta: hasta 250 € · de 250 a 500 € · de 500 a 1.000 € · de 1.000 a 2.500 € · de 2.500 a 5.000 € · de 5.000 a 10.000 €. Se mantienen el reparto 50/50 entre ligas y el patrocinio dirigido a las de mayor saldo.</p>
   <div class="note">Cifras ilustrativas. El rendimiento es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes.</div>
 
   <h3 class="subsection-title">8.3 Parámetros</h3>
@@ -374,7 +376,10 @@
         <tr><td>Premio máximo por persona y mes</td><td>Su saldo medio</td></tr>
         <tr><td>Saldo mínimo para competir</td><td>50 €</td></tr>
         <tr><td>Retirada de emergencia</td><td>1 al año, hasta el 25% del saldo</td></tr>
-        <tr><td>Reserva de premios</td><td>1 mes de bolsa</td></tr>
+        <tr><td>Reserva de premios</td><td>1 mes de bolsa; retención del 10% hasta llenarla; uso por debajo del 80% de la media</td></tr>
+        <tr><td>Impugnación / cobro de premios</td><td>7 días / 90 días (lo no reclamado va a la reserva)</td></tr>
+        <tr><td>Colchón de liquidez / descuento DeFindex</td><td>5% / 50%</td></tr>
+        <tr><td>Límite por estrategia / Spiko</td><td>60% / 40% de lo invertido</td></tr>
         <tr><td>Timelock</td><td>≥ 30 días</td></tr>
         <tr><td>Fuentes de rendimiento</td><td>Bóvedas por moneda. EUR: DeFindex; Spiko prevista tras mainnet. USD y monedas locales: fase posterior</td></tr>
         <tr><td>Red de despliegue</td><td>Stellar (Soroban)</td></tr>
@@ -435,7 +440,7 @@
       <thead><tr><th>Fase</th><th>Estado</th><th>Hito</th></tr></thead>
       <tbody>
         <tr><td>0 — Validación</td><td><span class="badge badge-done">Completa</span></td><td>Landing, lista de espera, feedback de usuarios.</td></tr>
-        <tr><td>1 — Testnet (tramo 2 del SCF)</td><td><span class="badge badge-progress">En curso</span></td><td>Contratos Soroban, adaptador DeFindex y ligas en testnet con fondos de prueba; auditoría vía Audit Bank del SCF. <span class="pending">[PENDIENTE: fecha]</span></td></tr>
+        <tr><td>1 — Testnet (tramo 2 del SCF)</td><td><span class="badge badge-progress">En curso</span></td><td>Contratos Soroban, adaptador DeFindex y ligas en testnet con fondos de prueba; auditoría vía Audit Bank del SCF. Plazo: en los 3 meses siguientes a la concesión del tramo 2.</td></tr>
         <tr><td>2 — Beta en mainnet (tramo 3 del SCF)</td><td><span class="badge badge-planned">Planificado</span></td><td>1.000–2.000 usuarios por invitación, tope de 1.000 € y tres ligas; EURC/USDC; MoneyGram.</td></tr>
         <tr><td>3 — Recalibración</td><td><span class="badge badge-planned">Planificado</span></td><td>Ajuste de parámetros con los datos de la beta.</td></tr>
         <tr><td>4 — Apertura por fases</td><td><span class="badge badge-planned">Planificado</span></td><td>Nuevas ligas y topes; marketing; patrocinadores y programas B2B2C.</td></tr>
