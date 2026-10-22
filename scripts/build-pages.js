@@ -37,7 +37,7 @@ const PAGES = [
     slug: 'faq',
     content: 'pages/faq.html',
     title: 'Preguntas frecuentes | N0Loss, app de ahorro que premia la constancia',
-    description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde salen tus intereses, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
+    description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde sale lo que genera tu ahorro, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
     updated: '2026-10-20',
   },
@@ -77,8 +77,8 @@ const PAGES = [
   {
     slug: 'patrocinadores',
     content: 'pages/patrocinadores.html',
-    title: 'Patrocina premios para ahorradores constantes | N0Loss',
-    description: 'Empresas que patrocinan premios para familias que ahorran con constancia: aportación a la bolsa de premios, retos patrocinados o capital protegido en una bóveda propia.',
+    title: 'Patrocina premios para familias que ahorran | N0Loss',
+    description: 'Patrocina las ligas de constancia de N0Loss: aporta a la bolsa de premios, financia retos o deposita capital en una bóveda propia y dona lo que genera. Visibilidad con métricas de impacto.',
     crumb: 'Patrocinadores',
     updated: '2026-10-20',
   },
@@ -412,7 +412,8 @@ ${related}
   }
 }
 
-sitemap.push({ loc: `${SITE}/whitepaper`, lastmod: '2026-10-15' });
+sitemap.push({ loc: `${SITE}/whitepaper`, lastmod: '2026-10-22' });
+sitemap.push({ loc: `${SITE}/whitepaper-en`, lastmod: '2026-10-22' });
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemap.map(u => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n  </url>`).join('\n')}

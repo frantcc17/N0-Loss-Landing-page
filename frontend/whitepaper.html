@@ -6,13 +6,15 @@
 <title>Whitepaper de N0Loss: el ahorro que premia la constancia en Stellar</title>
 <meta name="description" content="Modelo de N0Loss: ahorro no custodial en Stellar, reparto 60/30/10 de lo que genera el ahorro vía DeFindex y ligas de constancia sin azar, con ranking verificable.">
 <link rel="canonical" href="https://n0loss.com/whitepaper">
+<link rel="alternate" hreflang="es" href="https://n0loss.com/whitepaper">
+<link rel="alternate" hreflang="en" href="https://n0loss.com/whitepaper-en">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="N0Loss">
 <meta property="og:locale" content="es_ES">
 <meta property="og:title" content="Whitepaper de N0Loss: el ahorro que premia la constancia en Stellar">
-<meta property="og:description" content="Reparto 60/30/10, rendimiento vía bóvedas de DeFindex, ligas de constancia sin azar con ranking verificable, patrocinadores, liquidez y riesgos.">
+<meta property="og:description" content="Reparto 60/30/10 de lo que genera el ahorro en bóvedas de DeFindex, ligas de constancia sin azar con ranking verificable, patrocinadores, liquidez y riesgos.">
 <meta property="og:url" content="https://n0loss.com/whitepaper">
 <meta property="og:image" content="https://n0loss.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -42,6 +44,7 @@
 <div class="wp-topbar">
   <a class="wp-btn" href="/">← Volver a la web</a>
   <div class="wp-actions">
+    <a class="wp-btn" href="/whitepaper-en" hreflang="en" lang="en">English</a>
     <a class="wp-btn" href="/bases">📄 Reglas de las ligas</a>
     <a class="wp-btn wp-btn-primary" href="#s1">Empezar a leer ↓</a>
   </div>
@@ -52,7 +55,7 @@
   <div class="cover-inner">
     <h1>N0LOSS</h1>
     <p class="tagline">El ahorro que premia la constancia: ahorro no custodial con ligas de constancia sobre Stellar / Soroban</p>
-    <p class="meta">Versión v4.0 — Documento consolidado</p>
+    <p class="meta">Versión v4.1 — Documento consolidado</p>
     <p class="meta">Fecha: Octubre 2026</p>
     <p class="meta">Estado: Pre-lanzamiento — modelo económico definido; sin depósitos reales</p>
     <p class="meta">Licencia: Creative Commons BY-NC 4.0</p>
@@ -61,11 +64,11 @@
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es una <strong>aplicación de ahorro no custodial</strong> construida sobre <strong>Stellar/Soroban</strong> que premia el hábito de ahorrar, no la suerte ni el dinero que se tiene. Está pensada para que las familias de España (y después de Latinoamérica) construyan un colchón de ahorro. El usuario ingresa euros vía MoneyGram, que se convierten en EURC (por defecto en España) o USDC, en una cuenta que solo él controla, sin comisión de entrada ni de salida. El saldo se invierte en <strong>bóvedas de DeFindex</strong> (préstamos con garantía). El rendimiento es variable y no está garantizado.</p>
+  <p>N0Loss es una <strong>aplicación de ahorro no custodial</strong> construida sobre <strong>Stellar/Soroban</strong> que premia el hábito de ahorrar, no la suerte ni el dinero que se tiene. Está pensada para que las familias de España (y después de Latinoamérica) construyan un colchón de ahorro. El usuario ingresa euros vía MoneyGram, que se convierten en EURC (por defecto en España) o USDC, en una cuenta que solo él controla, sin comisión de entrada ni de salida. El saldo se invierte en <strong>bóvedas de DeFindex</strong> (préstamos con garantía). Lo generado es variable y no está garantizado.</p>
   <p>De lo que genera el ahorro, el <strong>60%</strong> es para cada ahorrador sobre su propio saldo, se acumula de forma continua y lo cobra siempre. El <strong>30%</strong> forma la bolsa de premios de las <strong>ligas de constancia</strong>, que se reparte íntegramente entre los ahorradores cada mes mediante un ranking determinista, sin ningún elemento de azar. El <strong>10%</strong> es para N0Loss. El mínimo del 60% y el máximo del 10% están fijados en el contrato.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
-    Documento informativo; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de constitución legal, no cuenta con autorización ni licencia y no acepta depósitos reales. Las cifras son estimaciones ilustrativas; el rendimiento es variable y no está garantizado.
+    Documento informativo; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de constitución legal, no cuenta con autorización ni licencia y no acepta depósitos reales. Las cifras son estimaciones ilustrativas; lo generado es variable y no está garantizado.
   </div>
 </div>
 
@@ -74,8 +77,8 @@
   <ol>
     <li><a href="#s1">Introducción y motivación</a></li>
     <li><a href="#s2">Arquitectura (Stellar/Soroban)</a></li>
-    <li><a href="#s3">Generación de rendimiento</a></li>
-    <li><a href="#s4">Reparto del rendimiento (60 / 30 / 10)</a></li>
+    <li><a href="#s3">Origen del excedente</a></li>
+    <li><a href="#s4">Reparto del excedente (60 / 30 / 10)</a></li>
     <li><a href="#s5">Ligas de constancia</a></li>
     <li><a href="#s6">Patrocinadores</a></li>
     <li><a href="#s7">Liquidez, retiros y pérdidas</a></li>
@@ -94,7 +97,7 @@
 <section id="s1">
   <h2 class="section-title">1. Introducción y motivación</h2>
   <p>Muchas familias no tienen un colchón de ahorro para imprevistos. Las cuentas corrientes apenas remuneran y los productos de ahorro tradicionales exigen inmovilizar el dinero. Ahorrar cuesta sobre todo por falta de hábito: el incentivo para apartar una cantidad cada mes es débil y llega tarde.</p>
-  <p>Los productos de ahorro con premios tienen precedentes, como los Premium Bonds británicos de NS&amp;I o las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU., y muestran que un premio visible anima a ahorrar. N0Loss toma esa idea, pero <strong>sin azar</strong>: el ahorrador cobra siempre su propio rendimiento, y los premios se reparten con un ranking público que mide la constancia y el ahorro frente al propio ritmo de cada persona, dentro de ligas de saldo parecido. Se gana por constancia, no por suerte ni por lo que se tiene.</p>
+  <p>Los productos de ahorro con premios tienen precedentes, como los Premium Bonds británicos de NS&amp;I o las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU., y muestran que un premio visible anima a ahorrar. N0Loss toma esa idea, pero <strong>sin azar</strong>: el ahorrador recibe siempre su parte de lo que genera su ahorro, y los premios se reparten con un ranking público que mide la constancia y el ahorro frente al propio ritmo de cada persona, dentro de ligas de saldo parecido. Los premios van a la constancia, no a la suerte ni a lo que se tiene.</p>
 </section>
 
 <!-- ══ 2 ══ -->
@@ -110,7 +113,7 @@
         <tr><td><strong>Adaptador DeFindex</strong></td><td>Deposita y retira de las bóvedas de DeFindex y lee su valor. En el futuro, un adaptador de Spiko con la misma interfaz.</td><td>Bóvedas DeFindex</td></tr>
         <tr><td><strong>FeeSplitter</strong></td><td>Reparte lo que genera el ahorro: 60% al ahorrador (se queda en la Vault y sube el valor de su cuota), 30% a LeagueVault y 10% a N0Loss. Los límites 60% mínimo y 10% máximo son inmutables.</td><td>Contrato Soroban</td></tr>
         <tr><td><strong>LeagueVault</strong></td><td>Bolsa de premios de las ligas y su reserva. Recibe el 30% y las aportaciones de patrocinadores; publica la raíz de Merkle mensual y paga los premios reclamados.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador: conserva su principal, dona su rendimiento a LeagueVault y aplica el preaviso de retiro de 30 días. También custodia el importe de los retos patrocinados.</td><td>Contrato Soroban + Strategy Router</td></tr>
+        <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador: conserva su principal, dona lo que genera a LeagueVault y aplica el preaviso de retiro de 30 días. También custodia el importe de los retos patrocinados.</td><td>Contrato Soroban + Strategy Router</td></tr>
         <tr><td><strong>Governance</strong></td><td>Multifirma y timelock de al menos 30 días para cualquier cambio de contratos o parámetros; aplica los límites inmutables.</td><td>Contrato Soroban (OpenZeppelin Stellar)</td></tr>
         <tr><td><strong>Onboarding</strong></td><td>KYC (una persona, una cuenta) y rampa euro ↔ EURC/USDC.</td><td>MoneyGram Ramps (SEP-24); SEP-12</td></tr>
         <tr><td><strong>Wallets con passkey</strong></td><td>Cuentas inteligentes que el usuario controla con la biometría de su móvil, sin frases semilla.</td><td>Smart Account Kit; SEP-45</td></tr>
@@ -122,9 +125,9 @@
 
 <!-- ══ 3 ══ -->
 <section id="s3">
-  <h2 class="section-title">3. Generación de rendimiento</h2>
-  <p>Todos los rendimientos son <strong>variables y no garantizados</strong>.</p>
-  <p><strong>Bóvedas por moneda.</strong> Cada Vault invierte solo en activos de su propia moneda, para que el ahorrador no asuma riesgo de tipo de cambio entre lo que deposita y lo que se invierte. Invertir los euros en bonos en dólares o en libras exigiría cubrir la divisa, y esa cobertura cuesta aproximadamente la diferencia de tipos de interés entre las dos monedas: el rendimiento cubierto acaba siendo parecido al de un activo en euros. Por eso no se promete en euros el rendimiento de los bonos en otras monedas.</p>
+  <h2 class="section-title">3. Origen del excedente</h2>
+  <p>Todo lo generado es <strong>variable y no está garantizado</strong>.</p>
+  <p><strong>Bóvedas por moneda.</strong> Cada Vault invierte solo en activos de su propia moneda, para que el ahorrador no asuma riesgo de tipo de cambio entre lo que deposita y lo que se invierte. Invertir los euros en bonos en dólares o en libras exigiría cubrir la divisa, y esa cobertura cuesta aproximadamente la diferencia de tipos de interés entre las dos monedas: lo generado con cobertura acaba siendo parecido a lo que genera un activo en euros. Por eso no se promete en euros lo que generan los bonos en otras monedas.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Bóveda</th><th>Para</th><th>Activos</th></tr></thead>
@@ -136,7 +139,7 @@
     </table>
   </div>
   <ul>
-    <li><strong>Fuente principal: bóvedas de DeFindex.</strong> Asignan el capital a mercados de préstamo con garantía de Stellar; N0Loss solo se integra con DeFindex, no directamente con esos mercados. El rendimiento son los intereses que pagan prestatarios que dejan una garantía superior al préstamo. Riesgos: contrato de la bóveda y del mercado, liquidaciones fallidas, oráculos y utilización alta del mercado.</li>
+    <li><strong>Fuente principal: bóvedas de DeFindex.</strong> Asignan el capital a mercados de préstamo con garantía de Stellar; N0Loss solo se integra con DeFindex, no directamente con esos mercados. Lo generado procede de lo que pagan por sus préstamos los prestatarios, que dejan una garantía superior al préstamo. Riesgos: contrato de la bóveda y del mercado, liquidaciones fallidas, oráculos y utilización alta del mercado.</li>
     <li><strong>Segunda fuente, prevista tras mainnet: Spiko.</strong> Fondo monetario de letras del Tesoro de la zona euro, ya emitido en Stellar. Su incorporación está sujeta a la autorización de Spiko, a una opinión legal y a una auditoría. Particularidades: el token solo puede estar en carteras autorizadas por el emisor (permisos del token), el reembolso se hace en días hábiles y el fondo cobra su propia comisión.</li>
     <li><strong>Otros activos tokenizados</strong> (letras de EE. UU. para la bóveda en dólares, Etherfuse para monedas locales de Latinoamérica): solo como fase posterior, sujeta a análisis.</li>
   </ul>
@@ -145,17 +148,17 @@
     <li><strong>Peso de Spiko:</strong> como máximo el 40% de lo invertido. Con ese límite se sigue cumpliendo la regla de dimensionado de la sección 7.1, incluso con varios días sin reembolsos.</li>
   </ul>
 
-  <h3 class="subsection-title">3.1 Rendimiento del periodo</h3>
+  <h3 class="subsection-title">3.1 Excedente del periodo</h3>
   <p>Una parte del saldo se mantiene sin invertir como colchón de liquidez en EURC/USDC. En los ejemplos de este documento se supone un 95% invertido. El resto se reparte entre las estrategias activas con pesos <code>w_k</code> (al lanzamiento, una sola: DeFindex):</p>
   <div class="equation"><code>S_total = Σ saldo_i      (saldos de todos los ahorradores)</code></div>
   <div class="equation"><code>APR_cartera = Σ_k w_k × APR_k      (Σ w_k = 1)</code></div>
   <div class="equation"><code>Y_mes ≈ S_total × 0,95 × APR_cartera / 12</code></div>
-  <p class="caption">APR_k: rendimiento anual efectivo de cada estrategia, observado en la cadena. Variable y no garantizado.</p>
+  <p class="caption">APR_k: tasa anual efectiva que genera cada estrategia, observado en la cadena. Variable y no garantizado.</p>
 </section>
 
 <!-- ══ 4 ══ -->
 <section id="s4">
-  <h2 class="section-title">4. Reparto del rendimiento (60 / 30 / 10)</h2>
+  <h2 class="section-title">4. Reparto del excedente (60 / 30 / 10)</h2>
   <p>Lo que genera el ahorro —<strong>nunca el principal</strong>— se reparte así cada vez que FeeSplitter lo registra:</p>
   <div class="table-wrap">
     <table>
@@ -167,9 +170,9 @@
       </tbody>
     </table>
   </div>
-  <div class="equation"><code>Y = valor_activos(t) − valor_activos(t − 1)      (rendimiento registrado)</code></div>
+  <div class="equation"><code>Y = valor_activos(t) − valor_activos(t − 1)      (excedente registrado)</code></div>
   <div class="equation"><code>Ahorradores = 0,60 · Y      LeagueVault = 0,30 · Y      N0Loss = 0,10 · Y</code></div>
-  <div class="equation"><code>Rend_usuario_i ≈ saldo_i × 0,95 × APR × 0,60      (por año)</code></div>
+  <div class="equation"><code>Parte_usuario_i ≈ saldo_i × 0,95 × APR × 0,60      (por año)</code></div>
   <p>El 60% se queda en la Vault y se refleja en el valor de la cuota de cada ahorrador, de modo que se acumula de forma continua. <strong>Límites inmutables:</strong> la parte del ahorrador no puede bajar del 60% y la de N0Loss no puede superar el 10%. Sin comisión de entrada ni de salida.</p>
 </section>
 
@@ -194,10 +197,10 @@
   <h3 class="subsection-title">5.2 Bolsa de cada liga</h3>
   <p>La bolsa del mes se reparte entre las ligas un 50% según su dinero y un 50% según su número de participantes. La liga con más usuarios y más dinero genera más premios.</p>
   <div class="equation"><code>Bolsa_mes = 0,30 · Y_mes + Patrocinio_mes − Retención_reserva + Uso_reserva</code></div>
-  <div class="equation"><code>Bolsa_L = Bolsa_rend × ( 0,5 × S_L / S_total + 0,5 × N_L / N_total ) + Patrocinio_L</code></div>
-  <p class="caption">S_L: saldo de los participantes de la liga L. N_L: número de participantes de la liga L. Bolsa_rend: la parte de la bolsa que procede del rendimiento.</p>
+  <div class="equation"><code>Bolsa_L = Bolsa_exc × ( 0,5 × S_L / S_total + 0,5 × N_L / N_total ) + Patrocinio_L</code></div>
+  <p class="caption">S_L: saldo de los participantes de la liga L. N_L: número de participantes de la liga L. Bolsa_exc: la parte de la bolsa que procede del excedente.</p>
   <p><strong>Patrocinio dirigido a las ligas de mayor saldo.</strong> Con el reparto 50/50, las ligas de saldo alto aportan a la bolsa más de lo que reciben. Las aportaciones de patrocinadores corrigen ese efecto: se asignan primero, de la liga más alta a la más baja, a cubrir ese déficit, y el resto va a la liga más alta.</p>
-  <div class="equation"><code>Déficit_L = máx(0, Bolsa_rend × (S_L / S_total − cuota_L))      cuota_L = 0,5 × S_L / S_total + 0,5 × N_L / N_total</code></div>
+  <div class="equation"><code>Déficit_L = máx(0, Bolsa_exc × (S_L / S_total − cuota_L))      cuota_L = 0,5 × S_L / S_total + 0,5 × N_L / N_total</code></div>
   <p class="caption">En el ejemplo de la beta (sección 8), la liga de 500 a 1.000 € aporta ≈ 300,59 €/mes y recibe ≈ 226,19 €: unos 74 €/mes de patrocinio la equilibran.</p>
 
   <h3 class="subsection-title">5.3 Escalones</h3>
@@ -233,7 +236,7 @@
   </ul>
 
   <h3 class="subsection-title">5.6 Reserva de un mes</h3>
-  <p>Los premios no se anuncian por adelantado: dependen del rendimiento real del mes y se conocen al cierre. Para mantenerlos en meses de menor rendimiento, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco y que también recibe lo que sobra cuando se aplica el premio máximo. La reserva forma parte de la bolsa de los ahorradores.</p>
+  <p>Los premios no se anuncian por adelantado: dependen de lo que se genere realmente en el mes y se conocen al cierre. Para mantenerlos en los meses flojos, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco y que también recibe lo que sobra cuando se aplica el premio máximo. La reserva forma parte de la bolsa de los ahorradores.</p>
   <ul>
     <li><strong>Retención:</strong> se guarda el 10% de la bolsa de cada mes hasta que la reserva alcanza la bolsa media de los 3 últimos meses. Mientras está llena, no se retiene nada, y lo que la supere se reparte al mes siguiente.</li>
     <li><strong>Uso:</strong> si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completa hasta ese 80%, mientras tenga saldo.</li>
@@ -256,20 +259,20 @@
   <ul>
     <li><strong>Aportación a la bolsa de premios</strong> de las ligas.</li>
     <li><strong>Retos patrocinados:</strong> un premio garantizado al cumplir un hito (por ejemplo, 6 meses de racha), con el importe depositado por adelantado.</li>
-    <li><strong>Capital en una bóveda propia (SponsorVault):</strong> el patrocinador conserva su principal, dona su rendimiento a LeagueVault y tiene un preaviso de retiro de 30 días.</li>
+    <li><strong>Capital en una bóveda propia (SponsorVault):</strong> el patrocinador conserva su principal, dona lo que genera a LeagueVault y tiene un preaviso de retiro de 30 días.</li>
   </ul>
   <div class="equation"><code>Patrocinio_mes = Σ aportaciones + Σ (capital_k × 0,95 × APR / 12)</code></div>
-  <p>Las aportaciones a la bolsa y el rendimiento donado desde las SponsorVault se dirigen a las ligas de mayor saldo (sección 5.2). Los patrocinadores pagan a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de lo que aportan a premios. N0Loss no promete rentabilidad a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo y préstamos rápidos, juego y apuestas, tabaco, bebidas alcohólicas, armas y promotores de criptoactivos especulativos.</p>
+  <p>Las aportaciones a la bolsa y lo que generan y donan las SponsorVault se dirigen a las ligas de mayor saldo (sección 5.2). Los patrocinadores pagan a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de lo que aportan a premios. N0Loss no promete ningún retorno a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo y préstamos rápidos, juego y apuestas, tabaco, bebidas alcohólicas, armas y promotores de criptoactivos especulativos.</p>
 
   <h3 class="subsection-title">6.1 Modelo de negocio</h3>
-  <p>El 10% del rendimiento cubre la operación y crece con el ahorro total, pero no basta por sí solo: con unos costes de 300.000 €/año (supuesto ilustrativo) y la cartera al 4%, harían falta unos 79 M€ de ahorro. Por eso los ingresos principales son los servicios a terceros:</p>
+  <p>El 10% del excedente cubre la operación y crece con el ahorro total, pero no basta por sí solo: con unos costes de 300.000 €/año (supuesto ilustrativo) y la cartera al 4%, harían falta unos 79 M€ de ahorro. Por eso los ingresos principales son los servicios a terceros:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Fuente de ingresos</th><th>Quién paga</th><th>Qué recibe</th></tr></thead>
       <tbody>
         <tr><td><strong>Cuota de patrocinio</strong></td><td>Marcas que aportan a la bolsa, financian retos o depositan en SponsorVault</td><td>Visibilidad ante un público que ahorra, métricas de impacto agregadas y asociación a un hábito positivo</td></tr>
         <tr><td><strong>Programas B2B2C de bienestar financiero</strong></td><td>Empresas, ayuntamientos, ONG y aseguradoras</td><td>Ligas y retos para su plantilla o sus usuarios, con aportaciones propias a la bolsa, y medición del cambio de hábito (porcentaje que ahorra cada mes, retención, crecimiento del ahorro), siempre agregada</td></tr>
-        <tr><td><strong>10% del rendimiento</strong></td><td>Lo genera el ahorro depositado</td><td>Operación y reserva técnica</td></tr>
+        <tr><td><strong>10% del excedente</strong></td><td>Lo genera el ahorro depositado</td><td>Operación y reserva técnica</td></tr>
       </tbody>
     </table>
   </div>
@@ -308,7 +311,7 @@
   <p>Si un retiro no puede atenderse al momento (por ejemplo, porque los mercados de préstamo están casi totalmente prestados), entra en una cola por orden de llegada. La cola se atiende a medida que entra liquidez, sin que nadie pueda adelantarse, y cada retiro en cola sigue valorándose al valor de la cuota.</p>
 
   <h3 class="subsection-title">7.3 Modo pérdida</h3>
-  <p>Si una estrategia sufre una pérdida, el valor de la cuota de la Vault se ajusta a la baja y la pérdida se reparte de forma proporcional entre todos los ahorradores. Nadie cobra entero mientras otros esperan: quien retira durante el modo pérdida lo hace al valor ajustado. Mientras dure, FeeSplitter no envía rendimiento a LeagueVault ni a N0Loss: todo lo que se genere va a los ahorradores hasta recuperar el valor de cuota anterior a la pérdida. La pérdida se comunica en la app y en la web en cuanto se detecta, con su importe y el nuevo valor de la cuota.</p>
+  <p>Si una estrategia sufre una pérdida, el valor de la cuota de la Vault se ajusta a la baja y la pérdida se reparte de forma proporcional entre todos los ahorradores. Nadie cobra entero mientras otros esperan: quien retira durante el modo pérdida lo hace al valor ajustado. Mientras dure, FeeSplitter no envía nada a LeagueVault ni a N0Loss: todo lo que se genere va a los ahorradores hasta recuperar el valor de cuota anterior a la pérdida. La pérdida se comunica en la app y en la web en cuanto se detecta, con su importe y el nuevo valor de la cuota.</p>
 </section>
 
 <!-- ══ 8 ══ -->
@@ -321,7 +324,7 @@
       <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
       <tbody>
         <tr><td>Ahorro total</td><td>≈ 568.125 €</td></tr>
-        <tr><td>Rendimiento generado (95% invertido, 4,5%)</td><td>≈ 2.024 €/mes</td></tr>
+        <tr><td>Excedente generado (95% invertido, 4,5%)</td><td>≈ 2.024 €/mes</td></tr>
         <tr><td>Para los ahorradores (60%)</td><td>≈ 1.214 €/mes</td></tr>
         <tr><td>Bolsa de premios de las ligas (30%)</td><td>≈ 607 €/mes</td></tr>
         <tr><td>N0Loss (10%)</td><td>≈ 202 €/mes</td></tr>
@@ -346,7 +349,7 @@
       <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
       <tbody>
         <tr><td>Ahorro total</td><td>10.000.000 €</td></tr>
-        <tr><td>Rendimiento generado (95% invertido, 4,5%)</td><td>≈ 35.625 €/mes</td></tr>
+        <tr><td>Excedente generado (95% invertido, 4,5%)</td><td>≈ 35.625 €/mes</td></tr>
         <tr><td>Para los ahorradores (60%)</td><td>≈ 21.375 €/mes</td></tr>
         <tr><td>Bolsa de premios de las ligas (30%)</td><td>≈ 10.688 €/mes</td></tr>
         <tr><td>N0Loss (10%)</td><td>≈ 3.563 €/mes</td></tr>
@@ -354,7 +357,7 @@
     </table>
   </div>
   <p>Propuesta inicial de ligas a escala, que se recalibrará con los datos de la beta: hasta 250 € · de 250 a 500 € · de 500 a 1.000 € · de 1.000 a 2.500 € · de 2.500 a 5.000 € · de 5.000 a 10.000 €. Se mantienen el reparto 50/50 entre ligas y el patrocinio dirigido a las de mayor saldo.</p>
-  <div class="note">Cifras ilustrativas. El rendimiento es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes.</div>
+  <div class="note">Cifras ilustrativas. Lo generado es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes.</div>
 
   <h3 class="subsection-title">8.3 Parámetros</h3>
   <div class="table-wrap">
@@ -363,8 +366,8 @@
       <tbody>
         <tr><td>Tope de ahorro por persona</td><td>1.000 € en la beta, ampliable por fases</td></tr>
         <tr><td>Comisión de entrada / salida</td><td>0 / 0</td></tr>
-        <tr><td>Reparto del rendimiento</td><td>60% ahorrador / 30% bolsa de las ligas / 10% N0Loss (límites inmutables: ≥ 60% y ≤ 10%)</td></tr>
-        <tr><td>Intereses del ahorrador</td><td>Acumulación continua</td></tr>
+        <tr><td>Reparto del excedente</td><td>60% ahorrador / 30% bolsa de las ligas / 10% N0Loss (límites inmutables: ≥ 60% y ≤ 10%)</td></tr>
+        <tr><td>Parte del ahorrador</td><td>Acumulación continua</td></tr>
         <tr><td>Ciclo de las ligas</td><td>Mensual</td></tr>
         <tr><td>Asignación de liga</td><td>Saldo medio diario de los últimos 3 meses</td></tr>
         <tr><td>Reparto entre ligas</td><td>50% dinero / 50% participantes</td></tr>
@@ -381,7 +384,7 @@
         <tr><td>Colchón de liquidez / descuento DeFindex</td><td>5% / 50%</td></tr>
         <tr><td>Límite por estrategia / Spiko</td><td>60% / 40% de lo invertido</td></tr>
         <tr><td>Timelock</td><td>≥ 30 días</td></tr>
-        <tr><td>Fuentes de rendimiento</td><td>Bóvedas por moneda. EUR: DeFindex; Spiko prevista tras mainnet. USD y monedas locales: fase posterior</td></tr>
+        <tr><td>Estrategias</td><td>Bóvedas por moneda. EUR: DeFindex; Spiko prevista tras mainnet. USD y monedas locales: fase posterior</td></tr>
         <tr><td>Red de despliegue</td><td>Stellar (Soroban)</td></tr>
       </tbody>
     </table>
@@ -399,10 +402,39 @@
         <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de recibir fondos reales; tope por persona.</td></tr>
         <tr><td>Fallo o exploit en las bóvedas de DeFindex o en los mercados de préstamo</td><td>Protocolos auditados; límite por estrategia; monitorización de garantías; modo pérdida con reparto proporcional (sección 7.3). No puede eliminarse: puede afectar al principal.</td></tr>
         <tr><td>Desanclaje de stablecoins (EURC, USDC)</td><td>Stablecoins de emisores regulados. No puede eliminarse.</td></tr>
-        <tr><td>Caída del rendimiento</td><td>El ahorrador asume la variación de su 60%; los premios dependen del rendimiento real y la reserva de un mes los suaviza.</td></tr>
+        <tr><td>Caída de lo generado</td><td>El ahorrador asume la variación de su 60%; los premios dependen de lo generado realmente y la reserva de un mes los suaviza.</td></tr>
         <tr><td>Liquidez (utilización alta; en el futuro, reembolsos de Spiko solo en días hábiles)</td><td>Orden de liquidez, colchón dimensionado para el peor caso y cola de retiros justa (sección 7).</td></tr>
         <tr><td>Upgrades o cambios de parámetros maliciosos</td><td>Multifirma y timelock de al menos 30 días con aviso en la app; límites inmutables; los retiros no se pueden pausar, así que cualquiera puede salir antes de que un cambio entre en vigor.</td></tr>
         <tr><td>Manipulación del ranking</td><td>Fórmula pública; raíz de Merkle en la cadena; plazo de impugnación; KYC (una persona, una cuenta); el equipo no participa.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="subsection-title">9.1 Modelo de amenazas</h3>
+  <p>Lo que hay que proteger: los saldos de los ahorradores (Vault), la bolsa de premios y su reserva (LeagueVault), el capital de los patrocinadores (SponsorVault) y la integridad del ranking. Lo que sigue son <strong>requisitos de diseño</strong> que los contratos deben cumplir; se comprobarán con tests y en la auditoría, y el modelo completo se publicará junto al repositorio.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Amenaza</th><th>Cómo se mitiga</th><th>Riesgo que queda</th></tr></thead>
+      <tbody>
+        <tr><td colspan="3"><strong>A. Contratos de N0Loss</strong></td></tr>
+        <tr><td>Error de contabilidad en las cuotas (redondeos, ataque de inflación del primer depósito)</td><td>Redondeo siempre a favor de la Vault; depósito inicial de N0Loss que no se puede retirar; invariante «valor de las cuotas = activos de la Vault» comprobado en tests de propiedades.</td><td>Errores no detectados por los tests ni por la auditoría.</td></tr>
+        <tr><td>Reparto incorrecto del excedente</td><td>Los porcentajes se comprueban en el contrato (≥ 60% para el ahorrador, ≤ 10% para N0Loss). Solo se reparte lo que supera el valor de cuota máximo anterior, así que nunca se cobra sobre el principal ni dos veces sobre lo mismo.</td><td>Bajo.</td></tr>
+        <tr><td>Bloqueo de retiros</td><td>No existe ninguna función para pausar retiros. Si falta liquidez, la cola por orden de llegada se atiende en cuanto entra; el tope por persona limita su tamaño.</td><td>Esperas en momentos de liquidez muy baja.</td></tr>
+        <tr><td colspan="3"><strong>B. Claves de administración</strong></td></tr>
+        <tr><td>Robo o mal uso de una clave de administración, también desde dentro del equipo</td><td>Multifirma con claves en dispositivos separados <span class="pending">[PENDIENTE: umbral y firmantes]</span>. Todo cambio pasa por un timelock de 30 días visible en la red y avisado en la app, y como los retiros no se pueden pausar, cualquiera puede salir antes de que entre en vigor. Ningún rol puede mover fondos de la Vault a otra dirección, cambiar los límites inmutables ni pausar retiros.</td><td>Que los usuarios no reaccionen dentro del plazo de 30 días.</td></tr>
+        <tr><td>Retirada urgente de una estrategia</td><td>La única acción sin timelock es devolver fondos de una estrategia a la Vault: solo puede ir en esa dirección, nunca hacia fuera.</td><td>Bajo.</td></tr>
+        <tr><td colspan="3"><strong>C. DeFindex (dependencia externa)</strong></td></tr>
+        <tr><td>Fallo, exploit o insolvencia de la bóveda o del mercado de préstamo subyacente</td><td>Límite por estrategia; seguimiento del valor de cuota de DeFindex y de la utilización; retirada urgente a la Vault; modo pérdida con reparto proporcional (sección 7.3).</td><td>Pérdida de parte del principal: no se puede eliminar.</td></tr>
+        <tr><td>Cambios en DeFindex hechos por sus propios administradores, fuera del timelock de N0Loss</td><td>Elegir bóvedas cuya gobernanza tenga sus propios plazos <span class="pending">[PENDIENTE: verificar las garantías de la bóveda elegida]</span>; seguimiento de sus cambios y retirada a la Vault si un cambio aumenta el riesgo.</td><td>Cambios que se apliquen sin aviso previo.</td></tr>
+        <tr><td>Valor de cuota de DeFindex manipulado, para retirar más de lo debido</td><td>Las retiradas se valoran con el menor entre el valor actual y el último valor validado. El excedente solo se registra si el valor sube dentro de un margen razonable entre dos lecturas; los saltos anómalos no se reparten y quedan para revisión.</td><td>Manipulaciones pequeñas, por debajo del margen.</td></tr>
+        <tr><td colspan="3"><strong>D. Manipulación del ranking</strong></td></tr>
+        <tr><td>Varias cuentas de una misma persona</td><td>KYC (una persona, una cuenta), tope por persona y saldo mínimo de 50 € para competir.</td><td>Fraude de identidad que supere el KYC.</td></tr>
+        <tr><td>Retirar y volver a ingresar para inflar el ahorro nuevo</td><td>Se mide el ahorro neto del mes (aportaciones menos retiradas); una retirada neta rompe la constancia; el objetivo es la mediana propia y la nota tiene un máximo del 100%.</td><td>Bajo.</td></tr>
+        <tr><td>Movimientos de última hora antes del cierre del mes</td><td>La liga se asigna por saldo medio diario de 3 meses, no por el saldo en un momento concreto.</td><td>Bajo.</td></tr>
+        <tr><td>Que el operador publique un ranking erróneo o interesado</td><td>Fórmula, código del cálculo y datos públicos para que cualquiera lo reproduzca; 7 días de impugnación; el contrato rechaza una raíz cuyos premios sumen más que la bolsa disponible de cada liga; el equipo no puede participar.</td><td>Errores que nadie impugne a tiempo.</td></tr>
+        <tr><td colspan="3"><strong>E. Fuera de la cadena</strong></td></tr>
+        <tr><td>Suplantación de la web o de la app (phishing)</td><td>Cuentas con passkey (WebAuthn), ligadas al dominio y resistentes al phishing; sin frases semilla que se puedan robar.</td><td>Ataques al dispositivo del usuario.</td></tr>
+        <tr><td>Filtración de datos de identidad</td><td>El KYC lo hace el anchor (MoneyGram); N0Loss guarda el mínimo para garantizar «una persona, una cuenta».</td><td>Incidentes en los proveedores.</td></tr>
       </tbody>
     </table>
   </div>
@@ -413,7 +445,7 @@
   <h2 class="section-title">10. Cumplimiento regulatorio</h2>
   <ul>
     <li><strong>Sin azar, no es juego:</strong> las ligas no tienen ningún componente de azar ni requieren pagar por participar. Los premios se asignan con un ranking determinista y una fórmula pública.</li>
-    <li><strong>Origen del rendimiento:</strong> el rendimiento no lo paga el emisor de la stablecoin: procede de invertir el saldo en otros activos (préstamos con garantía a través de DeFindex y, en el futuro, letras del Tesoro tokenizadas) y se reparte a cada ahorrador en proporción a su saldo. Solo el reparto del 30% de la bolsa de premios depende de la constancia y de otros factores de la puntuación (ahorro nuevo y racha). <span class="pending">[PENDIENTE: opinión legal sobre el encaje del producto en MiCA, incluido su artículo 50, y sobre si constituye un servicio de inversión]</span></li>
+    <li><strong>Origen del excedente:</strong> el excedente no lo paga el emisor de la stablecoin: procede de invertir el saldo en otros activos (préstamos con garantía a través de DeFindex y, en el futuro, letras del Tesoro tokenizadas) y se reparte a cada ahorrador en proporción a su saldo. Solo el reparto del 30% de la bolsa de premios depende de la constancia y de otros factores de la puntuación (ahorro nuevo y racha). <span class="pending">[PENDIENTE: opinión legal sobre el encaje del producto en MiCA, incluido su artículo 50, y sobre si constituye un servicio de inversión]</span></li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
     <li><strong>KYC/AML:</strong> onboarding vía MoneyGram y anchors de Stellar (SEP-12/24). Una persona verificada, una cuenta.</li>
     <li>No se aceptan depósitos reales hasta cerrar estos puntos.</li>
@@ -435,20 +467,21 @@
 <!-- ══ 12 ══ -->
 <section id="s12">
   <h2 class="section-title">12. Hoja de ruta</h2>
+  <p>La validación (web, lista de espera con doble confirmación y modelo económico) está completa. Esta es la propuesta a partir de la concesión del SCF; los meses se cuentan desde la concesión y se ajustarán a los plazos reales del programa.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Fase</th><th>Estado</th><th>Hito</th></tr></thead>
+      <thead><tr><th>Etapa</th><th>Duración orientativa</th><th>Qué se cierra</th></tr></thead>
       <tbody>
-        <tr><td>0 — Validación</td><td><span class="badge badge-done">Completa</span></td><td>Landing, lista de espera, feedback de usuarios.</td></tr>
-        <tr><td>1 — Testnet (tramo 2 del SCF)</td><td><span class="badge badge-progress">En curso</span></td><td>Contratos Soroban, adaptador DeFindex y ligas en testnet con fondos de prueba; auditoría vía Audit Bank del SCF. Plazo: en los 3 meses siguientes a la concesión del tramo 2.</td></tr>
-        <tr><td>2 — Beta en mainnet (tramo 3 del SCF)</td><td><span class="badge badge-planned">Planificado</span></td><td>1.000–2.000 usuarios por invitación, tope de 1.000 € y tres ligas; EURC/USDC; MoneyGram.</td></tr>
-        <tr><td>3 — Recalibración</td><td><span class="badge badge-planned">Planificado</span></td><td>Ajuste de parámetros con los datos de la beta.</td></tr>
-        <tr><td>4 — Apertura por fases</td><td><span class="badge badge-planned">Planificado</span></td><td>Nuevas ligas y topes; marketing; patrocinadores y programas B2B2C.</td></tr>
-        <tr><td>5 — Spiko</td><td><span class="badge badge-planned">Planificado</span></td><td>Segunda fuente de rendimiento, sujeta a autorización de Spiko, opinión legal y auditoría.</td></tr>
-        <tr><td>6 — Latinoamérica</td><td><span class="badge badge-planned">Planificado</span></td><td>Licencias país por país; bóveda en dólares y, después, en monedas locales.</td></tr>
+        <tr><td>Arranque</td><td>Mes 0–1</td><td>Sociedad constituida, encargo de la opinión legal, repositorio público, modelo de amenazas completo y especificación de los contratos.</td></tr>
+        <tr><td>Tramo 2: testnet</td><td>Meses 1–3</td><td>Contratos e integración con DeFindex en testnet, servicio del ranking, demo de la app y solicitud de auditoría al Audit Bank del SCF.</td></tr>
+        <tr><td>Entre tramos</td><td>Meses 3–5</td><td>Auditoría y correcciones, opinión legal recibida, acuerdo con MoneyGram, reglas y condiciones definitivas, y solicitud al sandbox regulatorio.</td></tr>
+        <tr><td>Tramo 3: beta en mainnet</td><td>Meses 5–9</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, tres ligas y métricas semanales.</td></tr>
+        <tr><td>Recalibración</td><td>Meses 9–10</td><td>Ajuste de parámetros, ampliación de topes y ligas, primeros patrocinadores y pilotos B2B2C.</td></tr>
+        <tr><td>Después</td><td>—</td><td>Spiko como segunda estrategia, bóveda en dólares y Latinoamérica.</td></tr>
       </tbody>
     </table>
   </div>
+  <p class="caption">Lo que más puede retrasar el calendario: la opinión legal (si el encaje en la UE no sale favorable) y el acuerdo con MoneyGram. Por eso ambos se inician en el primer mes.</p>
 </section>
 
 <!-- ══ 13 ══ -->
@@ -456,7 +489,7 @@
   <h2 class="section-title">13. Building blocks y referencias</h2>
   <ul>
     <li><strong>Soroban:</strong> plataforma de contratos inteligentes de Stellar (Rust).</li>
-    <li><strong>DeFindex:</strong> bóvedas que asignan capital a estrategias de préstamo con garantía en Stellar; fuente principal de rendimiento.</li>
+    <li><strong>DeFindex:</strong> bóvedas que asignan capital a estrategias de préstamo con garantía en Stellar; estrategia principal.</li>
     <li><strong>Spiko (futuro):</strong> fondo monetario de letras del Tesoro de la zona euro emitido en Stellar; segunda fuente prevista tras mainnet.</li>
     <li><strong>MoneyGram Ramps (SEP-24):</strong> rampa de entrada y salida en efectivo y moneda local.</li>
     <li><strong>SEP-12 / SEP-24 / SEP-45:</strong> KYC, depósito y retiro con anchors, y autenticación web de cuentas de contrato.</li>
@@ -472,7 +505,7 @@
 </main>
 
 <footer>
-  <p>© 2026 N0Loss — Whitepaper v4.0.</p>
+  <p>© 2026 N0Loss — Whitepaper v4.1. <a href="/whitepaper-en" hreflang="en" lang="en">Read in English</a></p>
   <p><a class="wp-btn" href="/">← Volver a la web</a> <a class="wp-btn" href="/bases">📄 Reglas de las ligas</a></p>
 </footer>
 

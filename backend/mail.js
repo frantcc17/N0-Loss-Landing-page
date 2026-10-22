@@ -84,10 +84,10 @@ function welcomeEmail() {
       <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">¡Bienvenido a N0Loss!</h1>
       <p style="margin:0 0 14px">Tu email está confirmado y ya estás en la lista de espera.</p>
       <p style="margin:0 0 14px"><strong>Qué viene ahora:</strong> abriremos una beta por invitación, por fases, con un tope de ahorro de 1.000 € por persona. Te escribiremos en cuanto puedas acceder. Apuntarte no supone ningún compromiso ni garantiza una fecha de acceso.</p>
-      <p style="margin:0 0 14px"><strong>Cómo funciona:</strong> cobras siempre el 60% de lo que genera tu ahorro y puedes competir, gratis y de forma voluntaria, en ligas de constancia con gente de saldo parecido. Sin azar: se gana por constancia, no por suerte ni por lo que tienes.</p>
+      <p style="margin:0 0 14px"><strong>Cómo funciona:</strong> el 60% de lo que genera tu ahorro es siempre para ti y puedes competir, gratis y de forma voluntaria, en ligas de constancia con gente de saldo parecido. Sin azar: los premios van a la constancia, no a la suerte ni a lo que tienes.</p>
       ${button(`${SITE}/ligas`, 'Ver cómo funcionan las ligas')}
       <p style="margin:0 0 14px">Mientras tanto, puedes empezar por lo básico: <a href="${SITE}/guias/colchon-de-ahorro-familiar" style="color:#2E6B45">cómo crear un colchón de ahorro familiar</a>.</p>
-      <p style="margin:0;font-size:14px;color:#62665C">Los intereses son variables y no están garantizados, y N0Loss no está cubierto por el Fondo de Garantía de Depósitos. Te lo explicamos en <a href="${SITE}/seguridad" style="color:#2E6B45">Seguridad</a>. Si quieres salir de la lista, responde a este correo y te daremos de baja.</p>`,
+      <p style="margin:0;font-size:14px;color:#62665C">Lo que genera tu ahorro es variable y no está garantizado, y N0Loss no está cubierto por el Fondo de Garantía de Depósitos. Te lo explicamos en <a href="${SITE}/seguridad" style="color:#2E6B45">Seguridad</a>. Si quieres salir de la lista, responde a este correo y te daremos de baja.</p>`,
   });
   const text = `¡Bienvenido a N0Loss!
 
@@ -98,7 +98,7 @@ Qué viene ahora: abriremos una beta por invitación, por fases, con un tope de 
 Cómo funcionan las ligas: ${SITE}/ligas
 Cómo crear un colchón de ahorro familiar: ${SITE}/guias/colchon-de-ahorro-familiar
 
-Los intereses son variables y no están garantizados, y N0Loss no está cubierto por el Fondo de Garantía de Depósitos: ${SITE}/seguridad
+Lo que genera tu ahorro es variable y no está garantizado, y N0Loss no está cubierto por el Fondo de Garantía de Depósitos: ${SITE}/seguridad
 Si quieres salir de la lista, responde a este correo y te daremos de baja.
 
 N0Loss está en fase de pre-lanzamiento: no acepta depósitos reales ni cuenta todavía con licencia o autorización de ningún supervisor.`;

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N0Loss Whitepaper: savings that reward consistency, on Stellar</title>
+<meta name="description" content="N0Loss model: non-custodial savings on Stellar, a 60/30/10 split of what savings generate through DeFindex vaults, and Consistency Leagues with no randomness and a verifiable ranking.">
+<link rel="canonical" href="https://n0loss.com/whitepaper-en">
+<link rel="alternate" hreflang="es" href="https://n0loss.com/whitepaper">
+<link rel="alternate" hreflang="en" href="https://n0loss.com/whitepaper-en">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="N0Loss">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="N0Loss Whitepaper: savings that reward consistency, on Stellar">
+<meta property="og:description" content="60/30/10 split of what savings generate in DeFindex vaults, Consistency Leagues with no randomness and a verifiable ranking, sponsors, liquidity, threat model and risks.">
+<meta property="og:url" content="https://n0loss.com/whitepaper-en">
+<meta property="og:image" content="https://n0loss.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/whitepaper-styles.css">
+<style>
+  /* ---- document top bar ---- */
+  .wp-topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;
+    background:var(--bg);z-index:20;}
+  .wp-topbar .wp-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .wp-btn{display:inline-flex;align-items:center;gap:7px;font-family:var(--f-sans,inherit);
+    font-size:13px;font-weight:600;text-decoration:none;border-radius:999px;padding:9px 16px;
+    border:1px solid var(--line);color:var(--ink);background:var(--bg-raise);transition:.15s;cursor:pointer;}
+  .wp-btn:hover{border-color:var(--green-line);color:var(--green-deep);}
+  .wp-btn-primary{background:var(--green-deep);color:#fff;border-color:var(--green-deep);}
+  .wp-btn-primary:hover{color:#fff;opacity:.92;}
+  .pending{color:var(--bad);font-weight:600;}
+  @media (max-width:600px){.wp-topbar{padding:12px 16px;}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ TOP BAR ══════════════════ -->
+<div class="wp-topbar">
+  <a class="wp-btn" href="/">← Back to the website (Spanish)</a>
+  <div class="wp-actions">
+    <a class="wp-btn" href="/whitepaper" hreflang="es" lang="es">Español</a>
+    <a class="wp-btn" href="/bases" hreflang="es">📄 League rules (Spanish)</a>
+    <a class="wp-btn wp-btn-primary" href="#s1">Start reading ↓</a>
+  </div>
+</div>
+
+<!-- ══════════════════ COVER ══════════════════ -->
+<header class="cover">
+  <div class="cover-inner">
+    <h1>N0LOSS</h1>
+    <p class="tagline">Savings that reward consistency: non-custodial savings with Consistency Leagues on Stellar / Soroban</p>
+    <p class="meta">Version v4.1 — Consolidated document (English translation of the Spanish original)</p>
+    <p class="meta">Date: October 2026</p>
+    <p class="meta">Status: Pre-launch — economic model defined; no real deposits</p>
+    <p class="meta">License: Creative Commons BY-NC 4.0</p>
+  </div>
+</header>
+
+<div class="abstract-box">
+  <h2>Abstract</h2>
+  <p>N0Loss is a <strong>non-custodial savings app</strong> built on <strong>Stellar/Soroban</strong> that rewards the habit of saving, not luck or how much money someone has. It is designed to help families in Spain (and later in Latin America) build an emergency fund. Users deposit euros through MoneyGram, converted into EURC (the default in Spain) or USDC, into an account that only they control, with no deposit or withdrawal fees. Balances are placed in <strong>DeFindex vaults</strong> (over-collateralised lending). What they generate is variable and not guaranteed.</p>
+  <p>Of what savings generate, <strong>60%</strong> goes to each saver on their own balance, accrues continuously and is always paid. <strong>30%</strong> funds the prize pool of the <strong>Consistency Leagues</strong>, distributed in full among savers every month through a deterministic ranking with no element of chance. <strong>10%</strong> goes to N0Loss. The 60% minimum and the 10% maximum are fixed in the contract.</p>
+  <div class="legal-notice">
+    <strong>Legal notice</strong>
+    Informational document; it is not financial, investment or legal advice. N0Loss is in the process of incorporation, holds no authorisation or licence and does not accept real deposits. Figures are illustrative estimates; what savings generate is variable and not guaranteed. In case of discrepancy, the Spanish version prevails.
+  </div>
+</div>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">Introduction and motivation</a></li>
+    <li><a href="#s2">Architecture (Stellar/Soroban)</a></li>
+    <li><a href="#s3">Source of the surplus</a></li>
+    <li><a href="#s4">Surplus split (60 / 30 / 10)</a></li>
+    <li><a href="#s5">Consistency Leagues</a></li>
+    <li><a href="#s6">Sponsors</a></li>
+    <li><a href="#s7">Liquidity, withdrawals and losses</a></li>
+    <li><a href="#s8">Numerical example and parameters</a></li>
+    <li><a href="#s9">Security and risk management</a></li>
+    <li><a href="#s10">Regulatory compliance</a></li>
+    <li><a href="#s11">Governance</a></li>
+    <li><a href="#s12">Roadmap</a></li>
+    <li><a href="#s13">Building blocks and references</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ══ 1 ══ -->
+<section id="s1">
+  <h2 class="section-title">1. Introduction and motivation</h2>
+  <p>Many families have no savings cushion for emergencies. Current accounts pay almost nothing and traditional savings products lock the money away. Saving is hard mostly because of habit: the incentive to put a little aside every month is weak and comes late.</p>
+  <p>Prize-linked savings products have precedents, such as NS&amp;I Premium Bonds in the UK or prize-linked savings accounts at US credit unions, and they show that a visible prize encourages saving. N0Loss takes that idea, but <strong>with no randomness</strong>: savers always receive their share of what their savings generate, and prizes are allocated through a public ranking that measures consistency and saving against each person's own pace, within leagues of similar balances. Prizes go to consistency, not to luck or to how much someone has.</p>
+</section>
+
+<!-- ══ 2 ══ -->
+<section id="s2">
+  <h2 class="section-title">2. Architecture (Stellar/Soroban)</h2>
+  <p>The architecture is described at the level of <strong>contracts and functional modules</strong>. This document sets the economic behaviour they must follow.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Contract / module</th><th>Function</th><th>Stellar building block</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Vault</strong></td><td>One per asset (EURC, USDC). Non-custodial deposits and withdrawals; principal accounted for in vault shares; per-person cap. Withdrawals cannot be paused.</td><td>SAC / SEP-41</td></tr>
+        <tr><td><strong>Strategy Router</strong></td><td>Allocates capital to authorised strategies within their limits; keeps a liquidity buffer and manages the withdrawal queue (section 7).</td><td>Soroban contract</td></tr>
+        <tr><td><strong>DeFindex adapter</strong></td><td>Deposits into and withdraws from DeFindex vaults and reads their value. Later, a Spiko adapter with the same interface.</td><td>DeFindex vaults</td></tr>
+        <tr><td><strong>FeeSplitter</strong></td><td>Splits what savings generate: 60% to the saver (it stays in the Vault and raises their share value), 30% to LeagueVault and 10% to N0Loss. The 60% minimum and 10% maximum are immutable.</td><td>Soroban contract</td></tr>
+        <tr><td><strong>LeagueVault</strong></td><td>League prize pool and its reserve. Receives the 30% and sponsor contributions; publishes the monthly Merkle root and pays claimed prizes.</td><td>Soroban contract</td></tr>
+        <tr><td><strong>SponsorVault</strong></td><td>A sponsor's own vault: the sponsor keeps its principal, donates what it generates to LeagueVault and is subject to a 30-day withdrawal notice. It also holds the funds for sponsored challenges.</td><td>Soroban contract + Strategy Router</td></tr>
+        <tr><td><strong>Governance</strong></td><td>Multisig and a timelock of at least 30 days for any change to contracts or parameters; enforces the immutable limits.</td><td>Soroban contract (OpenZeppelin Stellar)</td></tr>
+        <tr><td><strong>Onboarding</strong></td><td>KYC (one person, one account) and euro ↔ EURC/USDC ramp.</td><td>MoneyGram Ramps (SEP-24); SEP-12</td></tr>
+        <tr><td><strong>Passkey wallets</strong></td><td>Smart accounts controlled with the phone's biometrics, with no seed phrases.</td><td>Smart Account Kit; SEP-45</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">The ranking is computed off-chain with the public formula; only its Merkle root is published and verified on-chain (section 5.7). Settlement in a few seconds and sub-cent fees on Stellar.</p>
+</section>
+
+<!-- ══ 3 ══ -->
+<section id="s3">
+  <h2 class="section-title">3. Source of the surplus</h2>
+  <p>Everything generated is <strong>variable and not guaranteed</strong>.</p>
+  <p><strong>One vault per currency.</strong> Each Vault invests only in assets of its own currency, so savers take no exchange-rate risk between what they deposit and what is invested. Investing euros in dollar or sterling bonds would require hedging the currency, and that hedge costs roughly the difference between the two currencies' interest rates: what a hedged position generates ends up close to what a euro asset generates. That is why N0Loss does not promise in euros what bonds in other currencies generate.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Vault</th><th>For</th><th>Assets</th></tr></thead>
+      <tbody>
+        <tr><td><strong>EUR</strong></td><td>Spain and the EU (launch)</td><td>DeFindex vaults in EURC; later, tokenised euro-area Treasury bills (Spiko EUTBL)</td></tr>
+        <tr><td><strong>USD</strong></td><td>Latin America (later phase)</td><td>DeFindex vaults in USDC; tokenised US Treasury bills, only from an issuer with retail access in the target countries and available on Stellar</td></tr>
+        <tr><td><strong>Local currency</strong></td><td>Country by country (later phase)</td><td>Tokenised local government debt, for example CETES through Etherfuse in Mexico, subject to analysis</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Main source: DeFindex vaults.</strong> They allocate capital to over-collateralised lending markets on Stellar; N0Loss integrates only with DeFindex, not directly with those markets. The surplus comes from what borrowers pay for their loans, while posting collateral worth more than the loan. Risks: vault and market contracts, failed liquidations, oracles and high market utilisation.</li>
+    <li><strong>Second source, planned after mainnet: Spiko.</strong> A money-market fund of euro-area Treasury bills, already issued on Stellar. Adding it is subject to Spiko's authorisation, a legal opinion and an audit. Specifics: the token can only be held by wallets authorised by the issuer, redemptions happen on business days and the fund charges its own fee.</li>
+    <li><strong>Other tokenised assets</strong> (US Treasury bills for the dollar vault, Etherfuse for local Latin American currencies): later phase only, subject to analysis.</li>
+  </ul>
+  <ul>
+    <li><strong>Per-strategy limits:</strong> during the beta there is a single strategy, DeFindex vaults in EURC. Once more sources are added, no strategy and no underlying lending protocol may exceed 60% of what is invested.</li>
+    <li><strong>Spiko weight:</strong> at most 40% of what is invested. With that limit the sizing rule in section 7.1 still holds, even with several days without redemptions.</li>
+  </ul>
+
+  <h3 class="subsection-title">3.1 Surplus for the period</h3>
+  <p>Part of the balance stays uninvested as a liquidity buffer in EURC/USDC. The examples in this document assume 95% invested. The rest is spread across active strategies with weights <code>w_k</code> (at launch, only one: DeFindex):</p>
+  <div class="equation"><code>S_total = Σ balance_i      (balances of all savers)</code></div>
+  <div class="equation"><code>APR_portfolio = Σ_k w_k × APR_k      (Σ w_k = 1)</code></div>
+  <div class="equation"><code>Y_month ≈ S_total × 0.95 × APR_portfolio / 12</code></div>
+  <p class="caption">APR_k: effective annual rate generated by each strategy, observed on-chain. Variable and not guaranteed.</p>
+</section>
+
+<!-- ══ 4 ══ -->
+<section id="s4">
+  <h2 class="section-title">4. Surplus split (60 / 30 / 10)</h2>
+  <p>What savings generate —<strong>never the principal</strong>— is split as follows every time FeeSplitter records it:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Destination</th><th>Weight</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Saver</td><td>60%</td><td>On their own balance and in proportion to it. Accrues continuously and is always paid, whether or not they take part in the leagues.</td></tr>
+        <tr><td>League prize pool</td><td>30%</td><td>Goes to LeagueVault and is distributed in full among savers every month.</td></tr>
+        <tr><td>N0Loss</td><td>10%</td><td>Operations and technical reserve. N0Loss's only fee income.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="equation"><code>Y = asset_value(t) − asset_value(t − 1)      (recorded surplus)</code></div>
+  <div class="equation"><code>Savers = 0.60 · Y      LeagueVault = 0.30 · Y      N0Loss = 0.10 · Y</code></div>
+  <div class="equation"><code>UserShare_i ≈ balance_i × 0.95 × APR × 0.60      (per year)</code></div>
+  <p>The 60% stays in the Vault and is reflected in each saver's share value, so it accrues continuously. <strong>Immutable limits:</strong> the saver's share cannot go below 60% and N0Loss's cannot exceed 10%. No deposit or withdrawal fees.</p>
+</section>
+
+<!-- ══ 5 ══ -->
+<section id="s5">
+  <h2 class="section-title">5. Consistency Leagues</h2>
+  <p>Taking part is <strong>free and voluntary</strong>: those who do not take part receive exactly the same. There is no element of chance: winners come from a deterministic ranking with a public formula.</p>
+
+  <h3 class="subsection-title">5.1 Leagues and phases</h3>
+  <p>Each saver competes in a league with people of similar balances. The league is assigned by the <strong>average daily balance over the last 3 months</strong>.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Phase</th><th>Users</th><th>Per-person cap</th><th>Leagues</th></tr></thead>
+      <tbody>
+        <tr><td>Testnet</td><td>Pilot with test funds</td><td>—</td><td>Testing</td></tr>
+        <tr><td>Mainnet beta</td><td>1,000–2,000, by invitation</td><td>€1,000</td><td>Up to €250 · €250 to €500 · €500 to €1,000</td></tr>
+        <tr><td>After the beta</td><td>Phased opening</td><td>Expandable</td><td>New leagues unlocked in phases: first up to €10,000, then higher</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="subsection-title">5.2 Pool per league</h3>
+  <p>The monthly pool is split across leagues 50% by their money and 50% by their number of participants. The league with more users and more money generates more prizes.</p>
+  <div class="equation"><code>Pool_month = 0.30 · Y_month + Sponsorship_month − Reserve_retention + Reserve_use</code></div>
+  <div class="equation"><code>Pool_L = Pool_surplus × ( 0.5 × S_L / S_total + 0.5 × N_L / N_total ) + Sponsorship_L</code></div>
+  <p class="caption">S_L: balance of league L's participants. N_L: number of participants in league L. Pool_surplus: the part of the pool that comes from the surplus.</p>
+  <p><strong>Sponsorship directed to higher-balance leagues.</strong> With the 50/50 split, high-balance leagues contribute more to the pool than they receive. Sponsor contributions correct this: they are allocated first, from the highest league down, to cover that deficit, and the rest goes to the highest league.</p>
+  <div class="equation"><code>Deficit_L = max(0, Pool_surplus × (S_L / S_total − share_L))      share_L = 0.5 × S_L / S_total + 0.5 × N_L / N_total</code></div>
+  <p class="caption">In the beta example (section 8), the €500 to €1,000 league contributes ≈ €300.59/month and receives ≈ €226.19: about €74/month of sponsorship balances it.</p>
+
+  <h3 class="subsection-title">5.3 Tiers</h3>
+  <p>Within each league there are two tiers every month:</p>
+  <div class="equation"><code>Top 0.5%:        n₁ = max(1, round(0.005 × N_L))      Prize₁ = 0.65 × Pool_L / n₁</code></div>
+  <div class="equation"><code>0.5% to 1%:      n₂ = max(1, round(0.005 × N_L))      Prize₂ = 0.35 × Pool_L / n₂</code></div>
+  <div class="equation"><code>Prize_i = min(Prize_tier, average_balance_i)</code></div>
+  <p>The prize is credited to the winner's balance. Any amount above the maximum prize goes to the prize reserve (section 5.6).</p>
+
+  <h3 class="subsection-title">5.4 Scoring</h3>
+  <p>Each participant's monthly score combines three criteria, each normalised between 0 and 1:</p>
+  <div class="equation"><code>Score_i = 0.50 × C_i + 0.35 × A_i + 0.15 × R_i</code></div>
+  <ul>
+    <li><strong>Consistency (C, 50%):</strong> consecutive months without a net withdrawal, over a rolling 12-month window. Newcomers are measured over the months they have, and can win a prize from their third month.
+      <div class="equation"><code>C_i = consecutive_months_without_net_withdrawal_i / min(tenure_i, 12)</code></div></li>
+    <li><strong>New savings (A, 35%):</strong> what someone saves in the month against their own history, capped at 100% of their target. Each person competes against themselves, not against those who have more.
+      <div class="equation"><code>target_i = max(median(net_savings_i, previous 6 months), €30)      A_i = min(net_savings_month_i / target_i, 1)</code></div></li>
+    <li><strong>Streak (R, 15%):</strong> consecutive months saving at least €30, in one or more contributions. Unlike consistency, it is not divided by tenure: it counts up to 24 months, so tenure weighs in the score and exact ties are rarer.
+      <div class="equation"><code>R_i = min(streak_i, 24) / 24</code></div></li>
+  </ul>
+  <p>Those with less than 6 months are measured with the median of the months they have; with no history, their target is the €30 minimum.</p>
+
+  <h3 class="subsection-title">5.5 Rules</h3>
+  <ul>
+    <li><strong>Rest period:</strong> 3 months after winning any prize.</li>
+    <li><strong>Tenure and habit:</strong> the design explicitly rewards tenure and the saving habit.</li>
+    <li><strong>Tie-break:</strong> fewest prizes won in the last 12 months; then the longest streak; then tenure.</li>
+    <li><strong>Emergency withdrawal:</strong> one per year, of up to 25% of the balance, does not break consistency.</li>
+    <li><strong>Maximum prize</strong> per person per month: their average balance.</li>
+    <li><strong>Minimum balance</strong> to compete: €50.</li>
+    <li><strong>History tied to a verified person</strong> (KYC: one person, one account).</li>
+    <li><strong>Voluntary:</strong> those who do not take part receive exactly the same.</li>
+  </ul>
+
+  <h3 class="subsection-title">5.6 One-month reserve</h3>
+  <p>Prizes are not announced in advance: they depend on what is actually generated in the month and are known at month-end. To keep them steady in weaker months, LeagueVault holds a reserve worth one month of pool, built up gradually, which also receives any excess when the maximum prize applies. The reserve belongs to the savers' pool.</p>
+  <ul>
+    <li><strong>Retention:</strong> 10% of each month's pool is retained until the reserve reaches the average pool of the last 3 months. While it is full nothing is retained, and anything above it is distributed the following month.</li>
+    <li><strong>Use:</strong> if a month's pool falls below 80% of the average of the previous 3 months, the reserve tops it up to that 80%, as long as it has funds.</li>
+  </ul>
+
+  <h3 class="subsection-title">5.7 Verifiable ranking</h3>
+  <ol>
+    <li><strong>Computation:</strong> at month-end, the ranking is computed off-chain with the public formula and on-chain data (balances, contributions and withdrawals).</li>
+    <li><strong>Publication:</strong> a Merkle root with winners and amounts is published in LeagueVault, together with the data needed to reproduce the computation.</li>
+    <li><strong>Challenge period (7 calendar days):</strong> anyone can reproduce the computation with the published data and report a discrepancy, in the app or at contact@n0loss.com. If valid, the ranking is corrected, a new root is published and the period restarts.</li>
+    <li><strong>Claim (90 days):</strong> each winner then claims their prize with their Merkle proof and it is credited to their balance. Anything unclaimed after 90 days goes to the prize reserve.</li>
+  </ol>
+  <p>Every user can check their own position. The N0Loss team cannot take part in the leagues.</p>
+</section>
+
+<!-- ══ 6 ══ -->
+<section id="s6">
+  <h2 class="section-title">6. Sponsors</h2>
+  <p>Companies can support saving in three ways:</p>
+  <ul>
+    <li><strong>Contribution to the league prize pool.</strong></li>
+    <li><strong>Sponsored challenges:</strong> a guaranteed prize for reaching a milestone (for example, a 6-month streak), with the amount deposited upfront.</li>
+    <li><strong>Capital in its own vault (SponsorVault):</strong> the sponsor keeps its principal, donates what it generates to LeagueVault and has a 30-day withdrawal notice.</li>
+  </ul>
+  <div class="equation"><code>Sponsorship_month = Σ contributions + Σ (capital_k × 0.95 × APR / 12)</code></div>
+  <p>Contributions to the pool and what SponsorVaults generate and donate are directed to higher-balance leagues (section 5.2). Sponsors pay N0Loss a <strong>fee for the visibility service</strong>, separate from what they contribute to prizes. N0Loss promises sponsors no return of any kind; their capital is exposed to the same protocol risks as savers' capital. <strong>Excluded sectors:</strong> consumer credit and payday loans, gambling and betting, tobacco, alcoholic beverages, weapons, and promoters of speculative crypto-assets.</p>
+
+  <h3 class="subsection-title">6.1 Business model</h3>
+  <p>The 10% of the surplus covers operations and grows with total savings, but it is not enough on its own: with costs of €300,000/year (illustrative assumption) and vaults generating 4% a year, about €79M in savings would be needed. That is why the main revenue comes from services to third parties:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Revenue source</th><th>Who pays</th><th>What they get</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Sponsorship fee</strong></td><td>Brands that contribute to the pool, fund challenges or deposit in a SponsorVault</td><td>Visibility with an audience that saves, aggregated impact metrics and association with a positive habit</td></tr>
+        <tr><td><strong>B2B2C financial wellbeing programmes</strong></td><td>Employers, city councils, NGOs and insurers</td><td>Leagues and challenges for their staff or users, with their own contributions to the pool, and measurement of habit change (share saving every month, retention, savings growth), always aggregated</td></tr>
+        <tr><td><strong>10% of the surplus</strong></td><td>Generated by the deposited savings</td><td>Operations and technical reserve</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Pricing:</strong> a fixed monthly fee per sponsor depending on the visibility level, and a price per participant per year for B2B2C programmes. Amounts will be set with the first sponsors and pilot programmes during the beta.</li>
+    <li><strong>Funding and break-even:</strong> development up to the beta is funded through the SCF application (tranches 2 and 3). Sponsorship and B2B2C revenue start with the phased opening. Break-even will be calculated with actual costs and beta data.</li>
+  </ul>
+</section>
+
+<!-- ══ 7 ══ -->
+<section id="s7">
+  <h2 class="section-title">7. Liquidity, withdrawals and losses</h2>
+  <p>Users can withdraw their money at any time, free of charge. Withdrawals <strong>can never be paused</strong>: no governance role has that power.</p>
+
+  <h3 class="subsection-title">7.1 Liquidity order</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Source</th><th>Availability</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Liquidity buffer in EURC/USDC</td><td>Immediate</td></tr>
+        <tr><td>2</td><td>Positions in DeFindex vaults</td><td>Immediate if lending markets have free liquidity (depends on utilisation)</td></tr>
+        <tr><td>3</td><td>Spiko (later)</td><td>Redemption on the next business day, to replenish the sources above</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Sizing rule.</strong> Liquidity available on demand must cover worst-case expected withdrawals. The buffer counts at 100% and DeFindex positions at a haircut <code>d_D</code>, because their liquidity depends on utilisation. Once Spiko is added, the worst case will include several consecutive days without redemptions (for example, a bank holiday), and Spiko's maximum weight follows from this rule.</p>
+  <div class="equation"><code>Buffer + d_D × DeFindex ≥ Worst_case_withdrawals</code></div>
+  <ul>
+    <li><strong>Buffer:</strong> 5% of total balance, in EURC/USDC.</li>
+    <li><strong>Liquidity haircut</strong> <code>d_D</code>: 50%. Only half of what is in DeFindex counts as available on demand.</li>
+    <li><strong>Worst-case withdrawals:</strong> until beta data is available, the assumption is requests to withdraw 15% of total balance within 48 hours.</li>
+  </ul>
+  <p>With these values, available liquidity is 5% + 50% × 95% = 52.5% of the balance, more than three times the assumed worst case. These are initial values and will be recalibrated with beta data.</p>
+
+  <h3 class="subsection-title">7.2 Fair withdrawal queue</h3>
+  <p>If a withdrawal cannot be served immediately (for example, because lending markets are almost fully borrowed), it enters a first-come, first-served queue. The queue is served as liquidity comes in, nobody can jump ahead, and each queued withdrawal keeps being valued at the share value.</p>
+
+  <h3 class="subsection-title">7.3 Loss mode</h3>
+  <p>If a strategy suffers a loss, the Vault share value is marked down and the loss is shared proportionally among all savers. Nobody is paid in full while others wait: those who withdraw during loss mode do so at the adjusted value. While it lasts, FeeSplitter sends nothing to LeagueVault or N0Loss: everything generated goes to savers until the share value recovers its pre-loss level. The loss is disclosed in the app and on the website as soon as it is detected, with its amount and the new share value.</p>
+</section>
+
+<!-- ══ 8 ══ -->
+<section id="s8">
+  <h2 class="section-title">8. Numerical example and parameters</h2>
+  <h3 class="subsection-title">8.1 Illustrative example: the beta</h3>
+  <p>Assumptions: 1,500 users, 40% in the league up to €250 (average balance €150), 35% in the €250 to €500 league (€375) and 25% in the €500 to €1,000 league (€750), for an average of about €380 (€378.75); vaults generating 4.5% a year; 95% invested; no sponsors and a full reserve.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Assumption / result</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Total savings</td><td>≈ €568,125</td></tr>
+        <tr><td>Surplus generated (95% invested, 4.5%)</td><td>≈ €2,024/month</td></tr>
+        <tr><td>For savers (60%)</td><td>≈ €1,214/month</td></tr>
+        <tr><td>League prize pool (30%)</td><td>≈ €607/month</td></tr>
+        <tr><td>N0Loss (10%)</td><td>≈ €202/month</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>League</th><th>Participants</th><th>League pool</th><th>Top 0.5%</th><th>0.5% to 1%</th></tr></thead>
+      <tbody>
+        <tr><td>Up to €250</td><td>600</td><td>≈ €169.53</td><td>3 × ≈ €36.73</td><td>3 × ≈ €19.78</td></tr>
+        <tr><td>€250 to €500</td><td>525</td><td>≈ €211.46</td><td>3 × ≈ €45.82</td><td>3 × ≈ €24.67</td></tr>
+        <tr><td>€500 to €1,000</td><td>375</td><td>≈ €226.19</td><td>2 × ≈ €73.51</td><td>2 × ≈ €39.58</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A saver with <strong>€500</strong> receives ≈ 500 × 4.5% × 0.95 × 0.60 ≈ <strong>€12.83/year</strong> (≈ 2.57% a year), whether or not they take part in the leagues. With <strong>€1,000</strong>, ≈ €25.65/year.</p>
+
+  <h3 class="subsection-title">8.2 Scale scenario: €10M</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Assumption / result</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Total savings</td><td>€10,000,000</td></tr>
+        <tr><td>Surplus generated (95% invested, 4.5%)</td><td>≈ €35,625/month</td></tr>
+        <tr><td>For savers (60%)</td><td>≈ €21,375/month</td></tr>
+        <tr><td>League prize pool (30%)</td><td>≈ €10,688/month</td></tr>
+        <tr><td>N0Loss (10%)</td><td>≈ €3,563/month</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Initial proposal for leagues at scale, to be recalibrated with beta data: up to €250 · €250 to €500 · €500 to €1,000 · €1,000 to €2,500 · €2,500 to €5,000 · €5,000 to €10,000. The 50/50 split across leagues and sponsorship directed to higher-balance leagues remain.</p>
+  <div class="note">Illustrative figures. What savings generate is variable and not guaranteed. Actual prizes are known at each month-end.</div>
+
+  <h3 class="subsection-title">8.3 Parameters</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Per-person savings cap</td><td>€1,000 in the beta, expandable in phases</td></tr>
+        <tr><td>Deposit / withdrawal fee</td><td>0 / 0</td></tr>
+        <tr><td>Surplus split</td><td>60% saver / 30% league pool / 10% N0Loss (immutable limits: ≥ 60% and ≤ 10%)</td></tr>
+        <tr><td>Saver's share</td><td>Continuous accrual</td></tr>
+        <tr><td>League cycle</td><td>Monthly</td></tr>
+        <tr><td>League assignment</td><td>Average daily balance over the last 3 months</td></tr>
+        <tr><td>Split across leagues</td><td>50% money / 50% participants</td></tr>
+        <tr><td>Tiers</td><td>Top 0.5%: 65% · 0.5% to 1%: 35% · at least 1 winner per tier</td></tr>
+        <tr><td>Scoring</td><td>Consistency 50% · new savings 35% (minimum target €30) · streak 15% (at least €30 a month; counts up to 24 months)</td></tr>
+        <tr><td>Tie-break</td><td>Fewest prizes in 12 months → longest streak → tenure</td></tr>
+        <tr><td>Sponsorship</td><td>Directed to higher-balance leagues</td></tr>
+        <tr><td>Rest after winning</td><td>3 months</td></tr>
+        <tr><td>Maximum prize per person per month</td><td>Their average balance</td></tr>
+        <tr><td>Minimum balance to compete</td><td>€50</td></tr>
+        <tr><td>Emergency withdrawal</td><td>1 per year, up to 25% of the balance</td></tr>
+        <tr><td>Prize reserve</td><td>1 month of pool; 10% retention until full; used below 80% of the average</td></tr>
+        <tr><td>Challenge / prize claim</td><td>7 days / 90 days (unclaimed goes to the reserve)</td></tr>
+        <tr><td>Liquidity buffer / DeFindex haircut</td><td>5% / 50%</td></tr>
+        <tr><td>Per-strategy limit / Spiko</td><td>60% / 40% of what is invested</td></tr>
+        <tr><td>Timelock</td><td>≥ 30 days</td></tr>
+        <tr><td>Strategies</td><td>One vault per currency. EUR: DeFindex; Spiko planned after mainnet. USD and local currencies: later phase</td></tr>
+        <tr><td>Network</td><td>Stellar (Soroban)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 9 ══ -->
+<section id="s9">
+  <h2 class="section-title">9. Security and risk management</h2>
+  <p>The name «N0Loss» is not a guarantee: savers' money is not guaranteed and is not covered by the Spanish Deposit Guarantee Fund.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>Exploit in N0Loss contracts</td><td>Open source; external audit planned through the SCF Audit Bank before receiving real funds; per-person cap.</td></tr>
+        <tr><td>Failure or exploit in DeFindex vaults or lending markets</td><td>Audited protocols; per-strategy limit; collateral monitoring; loss mode with proportional sharing (section 7.3). Cannot be eliminated: it can affect the principal.</td></tr>
+        <tr><td>Stablecoin depeg (EURC, USDC)</td><td>Stablecoins from regulated issuers. Cannot be eliminated.</td></tr>
+        <tr><td>Drop in what savings generate</td><td>The saver bears the variation of their 60%; prizes depend on what is actually generated and the one-month reserve smooths them.</td></tr>
+        <tr><td>Liquidity (high utilisation; later, Spiko redemptions on business days only)</td><td>Liquidity order, buffer sized for the worst case and fair withdrawal queue (section 7).</td></tr>
+        <tr><td>Malicious upgrades or parameter changes</td><td>Multisig and a timelock of at least 30 days with in-app notice; immutable limits; withdrawals cannot be paused, so anyone can exit before a change takes effect.</td></tr>
+        <tr><td>Ranking manipulation</td><td>Public formula; on-chain Merkle root; challenge period; KYC (one person, one account); the team does not take part.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="subsection-title">9.1 Threat model</h3>
+  <p>What must be protected: savers' balances (Vault), the prize pool and its reserve (LeagueVault), sponsors' capital (SponsorVault) and the integrity of the ranking. What follows are <strong>design requirements</strong> the contracts must meet; they will be checked with tests and in the audit, and the full model will be published with the repository.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Threat</th><th>Mitigation</th><th>Residual risk</th></tr></thead>
+      <tbody>
+        <tr><td colspan="3"><strong>A. N0Loss contracts</strong></td></tr>
+        <tr><td>Share accounting errors (rounding, first-deposit inflation attack)</td><td>Rounding always in the Vault's favour; a non-withdrawable initial deposit by N0Loss; the invariant «value of shares = Vault assets» checked with property-based tests.</td><td>Bugs missed by tests and audit.</td></tr>
+        <tr><td>Incorrect surplus split</td><td>Percentages are enforced in the contract (≥ 60% for the saver, ≤ 10% for N0Loss). Only value above the previous high-water mark is split, so nothing is ever taken from principal or split twice.</td><td>Low.</td></tr>
+        <tr><td>Blocked withdrawals</td><td>There is no function to pause withdrawals. If liquidity is short, the first-come, first-served queue is served as funds arrive; the per-person cap limits its size.</td><td>Waiting times when liquidity is very low.</td></tr>
+        <tr><td colspan="3"><strong>B. Admin keys</strong></td></tr>
+        <tr><td>Theft or misuse of an admin key, including by insiders</td><td>Multisig with keys on separate devices <span class="pending">[PENDING: threshold and signers]</span>. Every change goes through a 30-day timelock visible on-chain and announced in the app, and since withdrawals cannot be paused, anyone can exit before it takes effect. No role can move Vault funds to another address, change the immutable limits or pause withdrawals.</td><td>Users not reacting within the 30-day window.</td></tr>
+        <tr><td>Urgent withdrawal from a strategy</td><td>The only action without a timelock is returning funds from a strategy to the Vault: it can only go in that direction, never outwards.</td><td>Low.</td></tr>
+        <tr><td colspan="3"><strong>C. DeFindex (external dependency)</strong></td></tr>
+        <tr><td>Failure, exploit or insolvency of the vault or the underlying lending market</td><td>Per-strategy limit; monitoring of the DeFindex share value and utilisation; urgent withdrawal to the Vault; loss mode with proportional sharing (section 7.3).</td><td>Loss of part of the principal: cannot be eliminated.</td></tr>
+        <tr><td>Changes made by DeFindex's own administrators, outside N0Loss's timelock</td><td>Choose vaults whose governance has its own delays <span class="pending">[PENDING: verify the guarantees of the chosen vault]</span>; monitor their changes and withdraw to the Vault if a change increases risk.</td><td>Changes applied without prior notice.</td></tr>
+        <tr><td>Manipulated DeFindex share value, to withdraw more than due</td><td>Withdrawals are valued at the lower of the current value and the last validated value. Surplus is only recorded if the value rises within a reasonable margin between two readings; anomalous jumps are not split and are held for review.</td><td>Small manipulations below the margin.</td></tr>
+        <tr><td colspan="3"><strong>D. Ranking manipulation</strong></td></tr>
+        <tr><td>Several accounts held by one person</td><td>KYC (one person, one account), per-person cap and a €50 minimum balance to compete.</td><td>Identity fraud that gets past KYC.</td></tr>
+        <tr><td>Withdrawing and re-depositing to inflate new savings</td><td>Net savings for the month are measured (contributions minus withdrawals); a net withdrawal breaks consistency; the target is one's own median and the score is capped at 100%.</td><td>Low.</td></tr>
+        <tr><td>Last-minute moves before month-end</td><td>Leagues are assigned by 3-month average daily balance, not by the balance at a single point in time.</td><td>Low.</td></tr>
+        <tr><td>Operator publishing a wrong or self-serving ranking</td><td>Formula, computation code and data are public so anyone can reproduce it; 7-day challenge period; the contract rejects a root whose prizes add up to more than each league's available pool; the team cannot take part.</td><td>Errors nobody challenges in time.</td></tr>
+        <tr><td colspan="3"><strong>E. Off-chain</strong></td></tr>
+        <tr><td>Impersonation of the website or app (phishing)</td><td>Passkey accounts (WebAuthn), bound to the domain and phishing-resistant; no seed phrases to steal.</td><td>Attacks on the user's device.</td></tr>
+        <tr><td>Identity data leak</td><td>KYC is done by the anchor (MoneyGram); N0Loss keeps the minimum needed to enforce «one person, one account».</td><td>Incidents at providers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 10 ══ -->
+<section id="s10">
+  <h2 class="section-title">10. Regulatory compliance</h2>
+  <ul>
+    <li><strong>No randomness, not gambling:</strong> the leagues have no element of chance and require no payment to take part. Prizes are allocated through a deterministic ranking with a public formula.</li>
+    <li><strong>Source of the surplus:</strong> the surplus is not paid by the stablecoin issuer: it comes from placing balances in other assets (over-collateralised lending through DeFindex and, later, tokenised Treasury bills) and is split to each saver in proportion to their balance. Only the distribution of the 30% prize pool depends on consistency and the other scoring factors (new savings and streak). <span class="pending">[PENDING: legal opinion on how the product fits MiCA, including its Article 50, and on whether it constitutes an investment service]</span></li>
+    <li><strong>N0Loss as an entity:</strong> being incorporated in Spain; it has prepared its application to the Spanish Regulatory Sandbox (Law 7/2020), to which it has not yet been admitted. In Latin America, licences are being identified country by country.</li>
+    <li><strong>KYC/AML:</strong> onboarding through MoneyGram and Stellar anchors (SEP-12/24). One verified person, one account.</li>
+    <li>No real deposits are accepted until these points are closed.</li>
+  </ul>
+</section>
+
+<!-- ══ 11 ══ -->
+<section id="s11">
+  <h2 class="section-title">11. Governance</h2>
+  <ul>
+    <li><strong>Editable parameters, within limits:</strong> per-person cap, leagues and their brackets, scoring weights, tiers, prize reserve, liquidity buffer and authorised strategies.</li>
+    <li><strong>Immutable:</strong> the 60% minimum for the saver, the 10% maximum for N0Loss and the impossibility of pausing withdrawals.</li>
+    <li><strong>Timelock:</strong> any change to contracts or parameters goes through a timelock of at least 30 days, with in-app notice. Initial control by multisig.</li>
+    <li><strong>No retroactive changes:</strong> they do not affect months already closed, and ranking rules change at most once per quarter.</li>
+    <li><strong>At scale:</strong> greater decentralisation of parameters, with no governance token.</li>
+  </ul>
+</section>
+
+<!-- ══ 12 ══ -->
+<section id="s12">
+  <h2 class="section-title">12. Roadmap</h2>
+  <p>Validation (website, double opt-in waitlist and economic model) is complete. This is the plan from the SCF award; months are counted from the award and will be adjusted to the programme's actual timelines.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Stage</th><th>Indicative duration</th><th>What gets closed</th></tr></thead>
+      <tbody>
+        <tr><td>Kick-off</td><td>Month 0–1</td><td>Company incorporated, legal opinion commissioned, public repository, full threat model and contract specification.</td></tr>
+        <tr><td>Tranche 2: testnet</td><td>Months 1–3</td><td>Contracts and DeFindex integration on testnet, ranking service, app demo and audit request to the SCF Audit Bank.</td></tr>
+        <tr><td>Between tranches</td><td>Months 3–5</td><td>Audit and fixes, legal opinion received, agreement with MoneyGram, final rules and terms, and regulatory sandbox application.</td></tr>
+        <tr><td>Tranche 3: mainnet beta</td><td>Months 5–9</td><td>1,000–2,000 users by invitation, €1,000 cap, three leagues and weekly metrics.</td></tr>
+        <tr><td>Recalibration</td><td>Months 9–10</td><td>Parameter adjustments, higher caps and more leagues, first sponsors and B2B2C pilots.</td></tr>
+        <tr><td>Later</td><td>—</td><td>Spiko as a second strategy, dollar vault and Latin America.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">What could delay the plan the most: the legal opinion (if the EU fit is not favourable) and the MoneyGram agreement. That is why both start in the first month.</p>
+</section>
+
+<!-- ══ 13 ══ -->
+<section id="s13">
+  <h2 class="section-title">13. Building blocks and references</h2>
+  <ul>
+    <li><strong>Soroban:</strong> Stellar's smart contract platform (Rust).</li>
+    <li><strong>DeFindex:</strong> vaults that allocate capital to over-collateralised lending strategies on Stellar; main strategy.</li>
+    <li><strong>Spiko (later):</strong> money-market fund of euro-area Treasury bills issued on Stellar; second source planned after mainnet.</li>
+    <li><strong>MoneyGram Ramps (SEP-24):</strong> cash and local-currency on/off ramp.</li>
+    <li><strong>SEP-12 / SEP-24 / SEP-45:</strong> KYC, deposits and withdrawals with anchors, and web authentication for contract accounts.</li>
+    <li><strong>Smart Account Kit:</strong> passkey smart accounts.</li>
+    <li><strong>OpenZeppelin Stellar:</strong> contract libraries (access control, timelock, tokens).</li>
+  </ul>
+  <div class="legal-notice">
+    <strong>Notice</strong>
+    Technical and economic document for information purposes; it is not financial, legal or tax advice. Figures are illustrative and subject to change.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 N0Loss — Whitepaper v4.1 (English). <a href="/whitepaper" hreflang="es" lang="es">Leer en español</a></p>
+  <p><a class="wp-btn" href="/">← Back to the website (Spanish)</a></p>
+</footer>
+
+</body>
+</html>

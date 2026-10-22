@@ -314,7 +314,7 @@ function initCollabForm() {
 
 /* =======================================================
    CALCULADORA DE AHORRO
-   Bloque principal: tus intereses (60% de lo que genera tu saldo).
+   Bloque principal: tu reparto (60% de lo que genera tu saldo).
    Bloque secundario: los premios de tu liga en un mes, pagados con
    el 30% de lo que genera el ahorro de todos y los patrocinadores.
    Sin azar: ganan el 0,5% y el 1% con mejor puntuación de cada liga.
@@ -338,7 +338,7 @@ const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
 
 // Cálculo puro, separado del DOM para poder probarlo.
-// S: tu ahorro (€), APR: rendimiento anual de la cartera (0,045),
+// S: tu ahorro (€), APR: lo que generan las bóvedas al año (0,045),
 // N: ahorradores en N0Loss, sponsorMonth: aportación mensual de patrocinadores (€).
 function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
   const avgAll     = CFG.leagues.reduce((sum, l) => sum + l.share * l.avg, 0); // saldo medio de la plataforma
@@ -414,9 +414,9 @@ function initCalculator() {
     $('calc-savers-val').textContent = fmtInt(N);
     if ($('calc-sponsors-val')) $('calc-sponsors-val').textContent = fmtEur(sponsorMonth);
 
-    // Bloque principal: intereses
-    $('calc-yield-year').textContent = fmtEur(r.userYear, 2);
-    $('calc-yield-month').textContent = fmtEur(r.userMonth, 2);
+    // Bloque principal: tu reparto
+    $('calc-share-year').textContent = fmtEur(r.userYear, 2);
+    $('calc-share-month').textContent = fmtEur(r.userMonth, 2);
     // Redondeo a 2 decimales hacia arriba en el medio (2,565% → 2,57%).
     $('calc-effective').textContent = fmtPct(Math.round(r.effRate * 1e4 + 1e-6) / 100, 2);
     $('calc-principal').textContent = fmtEur(S);
