@@ -1219,3 +1219,4 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 }
 #tecnologia .tech-table { min-width: 720px; }
 #tecnologia .table-container + .block-title { margin-top: 40px; }
+.draft-note { color: var(--ink-3); font-size: .92em; }

@@ -43,7 +43,7 @@
 
 <div class="abstract-box">
   <h2>Sobre este documento</h2>
-  <p>Esta página recoge las <strong>reglas</strong> que tendrán las ligas de constancia de N0Loss. El texto legal definitivo se redactará con asesoría jurídica y se publicará antes de que haya fondos reales. Los apartados marcados como <span class="pending">[PENDIENTE]</span> aún no están definidos.</p>
+  <p>Esta página recoge las <strong>reglas</strong> que tendrán las ligas de constancia de N0Loss. El texto legal definitivo se redactará con asesoría jurídica y se publicará antes de que haya fondos reales. Los apartados legales (entidad, fiscalidad, protección de datos y ley aplicable) son un borrador pendiente de revisión legal.</p>
   <div class="legal-notice">
     <strong>Aviso</strong>
     N0Loss está en fase de pre-lanzamiento y no acepta depósitos reales. Este documento es un borrador y no es vinculante mientras contenga apartados pendientes.
@@ -74,15 +74,15 @@
 
 <section id="r1">
   <h2 class="section-title">1. Entidad organizadora</h2>
-  <p>Denominación social, NIF y domicilio: <span class="pending">[PENDIENTE: entidad en constitución]</span></p>
+  <p>Hasta que se constituya la sociedad, el promotor del proyecto es Francisco Dylan Sánchez Angulo. Estas reglas se actualizarán con la denominación social, el NIF y el domicilio de la sociedad en cuanto se constituya.</p>
   <p>Contacto: contact@n0loss.com</p>
 </section>
 
 <section id="r2">
   <h2 class="section-title">2. Ámbito y duración</h2>
   <p>Las ligas funcionan por meses naturales: la puntuación y los premios se calculan al cierre de cada mes. Estas reglas se aplican mientras estén publicadas y hasta que se modifiquen según la sección 11.</p>
-  <p>Ámbito territorial: <span class="pending">[PENDIENTE: España y, en su caso, otros países]</span></p>
-  <p>Fecha de inicio: <span class="pending">[PENDIENTE]</span></p>
+  <p>Ámbito territorial: España durante la beta. La ampliación a otros países se anunciará con estas reglas actualizadas.</p>
+  <p>Fecha de inicio: con la apertura de la beta en mainnet. Se comunicará en la app y por email a la lista de espera.</p>
 </section>
 
 <section id="r3">
@@ -92,15 +92,15 @@
     <li>Saldo mínimo para competir: 50 €.</li>
     <li>Las personas nuevas se miden sobre los meses que llevan y pueden optar a premio desde su tercer mes.</li>
   </ul>
-  <p>Edad mínima: <span class="pending">[PENDIENTE: mayoría de edad]</span></p>
-  <p>Residencia y exclusiones: <span class="pending">[PENDIENTE: requisitos legales]</span></p>
+  <p>Edad mínima: 18 años.</p>
+  <p>Residencia y exclusiones: residir en España y haber superado la verificación de identidad. Quedan excluidos los miembros del equipo de N0Loss y quienes incumplan estas reglas o intenten manipular el ranking, por ejemplo con varias cuentas.</p>
 </section>
 
 <section id="r4">
   <h2 class="section-title">4. Participación gratuita y voluntaria</h2>
   <p>Participar en las ligas es gratuito y voluntario. No hay ningún componente de azar: los premios se asignan con un ranking determinista calculado con una fórmula pública.</p>
   <p>Quien no participa cobra exactamente lo mismo: el 60% de lo que genera su ahorro, sobre su propio saldo, y puede retirar su dinero cuando quiera.</p>
-  <p>Procedimiento para dejar de participar y para volver: <span class="pending">[PENDIENTE]</span></p>
+  <p>Puedes dejar de participar y volver desde la app, en cualquier momento. Si dejas de participar, dejas de aparecer en el ranking desde el mes siguiente; si vuelves, tu historial se conserva y compites de nuevo desde el mes siguiente.</p>
 </section>
 
 <section id="r5">
@@ -127,7 +127,11 @@
     <li><strong>Ahorro nuevo (35%):</strong> lo que ahorra en el mes frente a su propio historial (la mediana de sus 6 meses anteriores, con un objetivo mínimo de 30 €), con un máximo del 100% de ese objetivo. Quien lleva menos de 6 meses se mide con la mediana de los meses que lleva, y con el objetivo mínimo mientras no tenga historial.</li>
     <li><strong>Racha (15%):</strong> meses seguidos ahorrando al menos 30 €, en una o varias aportaciones. Cuenta hasta 24 meses y no se ajusta por la antigüedad: a igualdad de lo demás, puntúa más quien lleva más tiempo ahorrando.</li>
   </ul>
-  <p>Fórmula exacta y normalización de cada criterio: <span class="pending">[PENDIENTE: publicar la fórmula completa]</span></p>
+  <p>Fórmula, con cada criterio entre 0 y 1:</p>
+  <div class="equation"><code>Puntuación = 0,50 × C + 0,35 × A + 0,15 × R</code></div>
+  <div class="equation"><code>C = meses seguidos sin retirada neta / mín(antigüedad, 12)</code></div>
+  <div class="equation"><code>A = mín(ahorro neto del mes / objetivo, 1)      objetivo = máx(mediana de los 6 meses anteriores, 30 €)</code></div>
+  <div class="equation"><code>R = mín(racha, 24) / 24</code></div>
   <p>Las ligas premian la antigüedad y el hábito de ahorro.</p>
   <p><strong>Desempate:</strong> gana quien menos premios ha ganado en los últimos 12 meses; si persiste, quien tiene la racha más larga; y si persiste, quien tiene más antigüedad.</p>
 </section>
@@ -176,17 +180,17 @@
 
 <section id="r12">
   <h2 class="section-title">12. Fiscalidad</h2>
-  <p><span class="pending">[PENDIENTE: tratamiento fiscal de los premios y retenciones aplicables]</span></p>
+  <p>Lo que recibes por tu ahorro y los premios pueden tener que declararse en tu IRPF, y los premios por encima de cierto importe pueden llevar retención. Antes del lanzamiento publicaremos una guía fiscal revisada por un asesor. Si recibes ayudas públicas que dependen de tus ingresos o de tu patrimonio, como el Ingreso Mínimo Vital, tu saldo y lo que recibas pueden computar: consúltalo con el organismo que la gestiona.</p>
 </section>
 
 <section id="r13">
   <h2 class="section-title">13. Protección de datos</h2>
-  <p><span class="pending">[PENDIENTE: responsable, finalidad, base legal y derechos]</span></p>
+  <p>Responsable: el promotor del proyecto (hasta la constitución de la sociedad, Francisco Dylan Sánchez Angulo), contact@n0loss.com. Finalidad: gestionar tu participación, calcular el ranking y abonar los premios. Base legal: la aplicación de estas reglas, que aceptas al participar (artículo 6.1.b del RGPD). La verificación de identidad la hace el proveedor de KYC. Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad en contact@n0loss.com, y reclamar ante la Agencia Española de Protección de Datos. Más detalle en la política de privacidad de la web.</p>
 </section>
 
 <section id="r14">
   <h2 class="section-title">14. Ley aplicable</h2>
-  <p><span class="pending">[PENDIENTE: legislación aplicable y jurisdicción]</span></p>
+  <p>Estas reglas se rigen por la legislación española. Para cualquier controversia serán competentes los juzgados y tribunales del domicilio del participante, como establece la normativa de protección de los consumidores.</p>
 </section>
 
 </main>
