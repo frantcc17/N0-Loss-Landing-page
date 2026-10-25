@@ -326,6 +326,24 @@ for (const g of GUIDES) {
 ${g.faq.map(f => `  <div class="guide-faq-item">\n    <h3>${esc(f.q)}</h3>\n    <p>${esc(f.a)}</p>\n  </div>`).join('\n')}
 </section>` : '';
 
+  // Llamada a la acción: tras la respuesta corta y al final del artículo.
+  const ctaHtml = n => g.cta ? `
+<aside class="guide-cta-box" aria-label="Plaza prioritaria en la beta de N0Loss">
+  <p class="guide-cta-text">${esc(g.cta)}</p>
+  <form class="guide-cta-form inline-waitlist" data-source="guia:${g.slug}">
+    <label class="sr-only" for="cta-${g.slug}-${n}">Tu email</label>
+    <input class="inp-light" id="cta-${g.slug}-${n}" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
+    <button class="btn" type="submit">Quiero mi plaza</button>
+  </form>
+  <p class="inline-status" role="status" hidden></p>
+  <p class="guide-cta-micro">Beta por invitación: 1.000–2.000 plazas y tope de 1.000 € por persona. Primero España; Latinoamérica, después: apúntate y te avisamos. Te enviaremos un email para confirmar.</p>
+</aside>`.trim() : '';
+  const withTopCta = html => {
+    if (!g.cta || !html.startsWith('<div class="callout">')) return html;
+    const end = html.indexOf('</div>') + '</div>'.length;
+    return `${html.slice(0, end)}\n${ctaHtml(1)}${html.slice(end)}`;
+  };
+
   const bridgeHtml = g.bridge ? `
 <aside class="guide-bridge">
   <p>${esc(g.bridge.text)} <a href="${g.bridge.href}">${esc(g.bridge.label)}</a></p>
@@ -360,8 +378,9 @@ ${g.sources.map(s => `    <li><a href="${esc(s.url)}" target="_blank" rel="noope
         <p class="guide-meta">Por <a href="${AUTHOR.url}" rel="author noopener" target="_blank">${AUTHOR.name}</a> · ${dates} · ${minutes} min de lectura</p>
       </header>
       <div class="prose">
-${indent(body, 8)}
+${indent(withTopCta(body), 8)}
 ${indent(faqHtml.trim(), 8)}
+${indent(ctaHtml(2), 8)}
       </div>
 ${indent(bridgeHtml.trim(), 6)}
 ${indent(sourcesHtml.trim(), 6)}

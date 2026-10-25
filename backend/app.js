@@ -184,8 +184,9 @@ router.get('/waitlist/check', checkLimiter, checkValidation, async (req, res) =>
 
 const waitlistValidation = [
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
-  body('country').trim().notEmpty().isLength({ max: 100 }).withMessage('País requerido'),
-  body('size').trim().notEmpty().isLength({ max: 50 }).withMessage('Rango de depósito requerido'),
+  // País y tramo son opcionales: los formularios de las guías solo piden el email.
+  body('country').optional({ values: 'falsy' }).trim().isLength({ max: 100 }),
+  body('size').optional({ values: 'falsy' }).trim().isLength({ max: 50 }),
   body('source').optional().trim().isLength({ max: 100 }),
 ];
 
@@ -221,9 +222,9 @@ router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) =
       `INSERT INTO waitlist (email, country, deposit_size, source, ip_address, confirm_token_hash, confirm_sent_at)
        VALUES ($1, $2, $3, $4, $5, $6, NOW())
        ON CONFLICT (email) DO UPDATE SET
-         country = EXCLUDED.country,
-         deposit_size = EXCLUDED.deposit_size,
-         source = EXCLUDED.source,
+         country = CASE WHEN EXCLUDED.country = 'ND' THEN waitlist.country ELSE EXCLUDED.country END,
+         deposit_size = CASE WHEN EXCLUDED.deposit_size = 'ND' THEN waitlist.deposit_size ELSE EXCLUDED.deposit_size END,
+         source = waitlist.source,          -- se conserva el origen de la primera alta
          ip_address = EXCLUDED.ip_address,
          confirm_token_hash = EXCLUDED.confirm_token_hash,
          confirm_sent_at = NOW()
@@ -231,7 +232,7 @@ router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) =
          AND (waitlist.confirm_sent_at IS NULL
               OR waitlist.confirm_sent_at < NOW() - make_interval(mins => $7))
        RETURNING id`,
-      [email, country, size, source || 'landing_waitlist', ip, sha256(token), RESEND_MINUTES]
+      [email, country || 'ND', size || 'ND', source || 'landing_waitlist', ip, sha256(token), RESEND_MINUTES]
     );
 
     if (rows.length === 0) {

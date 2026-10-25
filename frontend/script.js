@@ -110,7 +110,6 @@ function initWaitlistForm() {
     const submitBtn  = form.querySelector('button[type="submit"]');
     const emailInput = form.querySelector('input[name="email"]');
     const country    = form.querySelector('select[name="country"]');
-    const size       = form.querySelector('select[name="size"]');
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Enviando...';
@@ -118,8 +117,7 @@ function initWaitlistForm() {
     try {
       const result = await submitWaitlist({
         email:   emailInput.value,
-        country: country.value,
-        size:    size.value,
+        country: country?.value || undefined,
         source:  'landing_waitlist',
       });
 
@@ -578,17 +576,30 @@ function initNavToggle() {
 
 // El email del hero no se envía solo: rellena el formulario completo de la
 // lista de espera (que pide también país y aportación) y lleva hasta él.
-function initHeroForm() {
-  const form = document.getElementById('hero-form');
-  const waitlistForm = document.getElementById('waitlist-form');
-  if (!form || !waitlistForm) return;
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const email = form.querySelector('input[type="email"]');
-    if (!email.checkValidity()) { email.reportValidity(); return; }
-    waitlistForm.querySelector('input[name="email"]').value = email.value.trim();
-    document.getElementById('waitlist')?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
-    setTimeout(() => waitlistForm.querySelector('select[name="country"]')?.focus({ preventScroll: true }), prefersReducedMotion ? 0 : 650);
+// Formularios de un solo campo (hero y llamadas a la acción de las guías).
+// data-source indica de dónde viene el alta, para medir qué página convierte.
+function initInlineWaitlist() {
+  document.querySelectorAll('form.inline-waitlist').forEach(form => {
+    const status = form.parentElement.querySelector('.inline-status');
+    const button = form.querySelector('button[type="submit"]');
+    const label = button.textContent;
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = form.querySelector('input[type="email"]');
+      if (!email.checkValidity()) { email.reportValidity(); return; }
+      button.disabled = true;
+      button.textContent = 'Enviando…';
+      try {
+        const result = await submitWaitlist({ email: email.value, source: form.dataset.source || 'inline' });
+        button.textContent = 'Revisa tu email 📩';
+        if (status) { status.textContent = result.message || 'Te hemos enviado un correo para confirmar tu email.'; status.classList.remove('is-error'); status.hidden = false; }
+        form.reset();
+      } catch (error) {
+        button.textContent = 'Error. Reintenta';
+        if (status) { status.textContent = error.message || 'No se pudo guardar tu solicitud.'; status.classList.add('is-error'); status.hidden = false; }
+      }
+      setTimeout(() => { button.disabled = false; button.textContent = label; }, 4000);
+    });
   });
 }
 
@@ -712,7 +723,7 @@ async function initPage() {
     initCookieBanner,
     initWaitlistForm,
     initConfirmPage,
-    initHeroForm,
+    initInlineWaitlist,
     initCollabForm,
     renderCap,
     initCalculator,
