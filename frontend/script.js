@@ -185,6 +185,7 @@ function initConfirmPage() {
       if (response.ok && result.status === 'already') show('already');
       else if (response.ok) show('confirmed');
       else show('error', result.message);
+      if (response.ok && result.ref_code) fillShare(card.querySelector('[data-share]'), result.ref_code);
     } catch (_err) {
       // Sin conexión: se queda en el paso de confirmar para poder reintentar.
       button.disabled = false;
@@ -193,14 +194,83 @@ function initConfirmPage() {
   });
 }
 
+/* =======================================================
+   INVITACIONES: enlace propio, compartir y posición en la cola
+   ======================================================= */
+const SITE_URL = 'https://n0loss.com';
+const inviteUrl = code => `${SITE_URL}/?invita=${encodeURIComponent(code)}`;
+
+// Rellena y muestra un bloque [data-share] con el enlace de invitación.
+function fillShare(box, code) {
+  if (!box || !code) return;
+  const url = inviteUrl(code);
+  const input = box.querySelector('.share-link');
+  const copy = box.querySelector('.share-copy');
+  const whatsapp = box.querySelector('.share-wa');
+  const place = box.querySelector('.share-place');
+  input.value = url;
+  const message = `Me he apuntado a la beta de N0Loss, una app de ahorro que premia la constancia, sin azar. Apúntate con mi enlace: ${url}`;
+  if (whatsapp) whatsapp.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  if (place) place.href = `/mi-plaza?codigo=${encodeURIComponent(code)}`;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (_err) {
+      input.select();
+      document.execCommand('copy');
+    }
+    copy.textContent = '¡Copiado!';
+    setTimeout(() => { copy.textContent = 'Copiar'; }, 2000);
+  });
+  input.addEventListener('focus', () => input.select());
+  box.hidden = false;
+}
+
+// /mi-plaza?codigo=XXXX: posición en la cola e invitaciones confirmadas.
+async function initMyPlace() {
+  const card = document.getElementById('place-card');
+  if (!card) return;
+  const msg = document.getElementById('place-msg');
+  const code = (new URLSearchParams(location.search).get('codigo') || '').toUpperCase().trim();
+  if (!code) {
+    msg.textContent = 'Abre el enlace de tu correo de bienvenida para ver tu plaza.';
+    return;
+  }
+  try {
+    const response = await fetch(`${API_BASE}/waitlist/referral?code=${encodeURIComponent(code)}`);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      msg.textContent = result.message || 'No encontramos tu plaza. Revisa el enlace de tu correo de bienvenida.';
+      return;
+    }
+    document.getElementById('place-position').textContent = `${result.position.toLocaleString('es-ES')}.º`;
+    document.getElementById('place-invited').textContent = result.invited.toLocaleString('es-ES');
+    card.querySelector('.place-stats').hidden = false;
+    msg.textContent = `Eres el ${result.position.toLocaleString('es-ES')}.º de ${result.total.toLocaleString('es-ES')} personas en la cola de la beta.`;
+    fillShare(card.querySelector('[data-share]'), code);
+  } catch (_err) {
+    msg.textContent = 'No hemos podido cargar tu plaza. Comprueba tu conexión e inténtalo de nuevo.';
+  }
+}
+
 // Canal de origen: los enlaces que compartimos llevan ?ref=canal (o utm_source).
 // Se recuerda durante la visita y se añade al origen del alta: "hero|ref:stellar".
+// Los enlaces de invitación llevan ?invita=CÓDIGO: se guarda y se envía con el alta.
 function captureRef() {
   try {
     const params = new URLSearchParams(location.search);
     const ref = (params.get('ref') || params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    const invite = (params.get('invita') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
     if (ref) sessionStorage.setItem('n0loss_ref', ref);
+    if (invite) {
+      sessionStorage.setItem('n0loss_invite', invite);
+      if (!ref) sessionStorage.setItem('n0loss_ref', 'invita');
+    }
   } catch (_err) { /* sin almacenamiento: el alta se guarda sin canal */ }
+}
+
+function storedInvite() {
+  try { return sessionStorage.getItem('n0loss_invite') || undefined; } catch (_err) { return undefined; }
 }
 
 function withRef(source) {
@@ -213,7 +283,7 @@ function withRef(source) {
 }
 
 async function submitWaitlist(data) {
-  data = { ...data, source: withRef(data.source || 'landing_waitlist') };
+  data = { ...data, source: withRef(data.source || 'landing_waitlist'), invite: storedInvite() };
   const response = await fetch(`${API_BASE}/waitlist`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -630,6 +700,8 @@ function initMobileCta() {
   const bar = document.getElementById('mobile-cta');
   const waitlist = document.getElementById('waitlist');
   if (!bar || !waitlist || !('IntersectionObserver' in window)) return;
+  // En /confirmar y /mi-plaza la persona ya está apuntada: no se muestra.
+  if (document.getElementById('confirm-card') || document.getElementById('place-card')) return;
   const heroForm = document.getElementById('hero-form');
   const banner = document.getElementById('cookie-banner');
   const button = bar.querySelector('button');
@@ -744,6 +816,7 @@ async function initPage() {
     initCookieBanner,
     initWaitlistForm,
     initConfirmPage,
+    initMyPlace,
     initInlineWaitlist,
     initCollabForm,
     renderCap,

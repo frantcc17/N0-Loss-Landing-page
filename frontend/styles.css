@@ -1237,3 +1237,17 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .guide-cta-form .inp-light { flex: 1 1 220px; min-width: 0; }
 .guide-cta-micro { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
 .prose .guide-cta-box p { margin-top: 0; }
+
+/* Invitaciones: bloque de compartir y página /mi-plaza */
+.share-box { margin: 26px 0 8px; padding: 20px; text-align: left; background: var(--green-tint); border: 1px solid var(--green-soft); border-radius: var(--r-md); }
+.share-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+.share-text { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.share-row { margin-top: 12px; display: flex; gap: 8px; }
+.share-row .share-link { flex: 1 1 auto; min-width: 0; font-size: 14px; }
+.share-actions { margin-top: 12px; justify-content: flex-start; }
+.place-stats { margin: 22px 0 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.place-stat { padding: 16px; background: var(--surface-soft, var(--bg)); border: 1px solid var(--border); border-radius: var(--r-md); display: flex; flex-direction: column; gap: 4px; }
+.place-num { font-size: 34px; font-weight: 600; letter-spacing: -1px; color: var(--green); }
+.place-label { font-size: 13px; color: var(--ink-3); }
+.place-rules { margin-top: 18px; color: var(--ink-3); text-align: left; }
+@media (max-width: 520px) { .share-row { flex-direction: column; } }

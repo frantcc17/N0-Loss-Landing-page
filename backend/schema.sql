@@ -59,3 +59,12 @@ CREATE TABLE IF NOT EXISTS beta_accounts (
 );
 
 CREATE INDEX IF NOT EXISTS idx_beta_accounts_email ON beta_accounts (email);
+
+-- Recordatorio único a quien no confirma y programa de invitaciones.
+-- ref_code: código propio que recibe cada alta al confirmar su email.
+-- referred_by: código de quien le invitó (se fija en la primera alta).
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ;
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS ref_code    VARCHAR(12);
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS referred_by VARCHAR(12);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_ref_code    ON waitlist (ref_code);
+CREATE INDEX        IF NOT EXISTS idx_waitlist_referred_by ON waitlist (referred_by);

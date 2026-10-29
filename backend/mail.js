@@ -21,6 +21,23 @@ async function sendEmail({ to, subject, html, text }) {
   return result; // { id }
 }
 
+// Envío por lotes (hasta 100 correos en una sola petición a Resend).
+async function sendBatch(emails) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error('Falta RESEND_API_KEY');
+  if (!emails.length) return [];
+
+  const response = await fetch('https://api.resend.com/emails/batch', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(emails.map(({ to, subject, html, text }) => ({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }))),
+    signal: AbortSignal.timeout(20_000),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`Resend ${response.status}: ${result.message || 'error desconocido'}`);
+  return result.data || [];
+}
+
 // ---------------------------------------------------------------------
 // Plantillas. HTML con estilos en línea (los clientes de correo ignoran
 // las hojas de estilo) y versión en texto plano.
@@ -75,8 +92,45 @@ Dudas: ${REPLY_TO}`;
   return { subject, html, text };
 }
 
-function welcomeEmail() {
+// Único recordatorio a quien empezó el alta y no confirmó su email.
+function reminderEmail(token) {
+  const link = `${SITE}/confirmar?token=${encodeURIComponent(token)}`;
+  const subject = 'Te falta un paso para entrar en la lista de N0Loss';
+  const html = layout({
+    preheader: 'Confirma tu email para guardar tu plaza en la beta.',
+    title: subject,
+    bodyHtml: `
+      <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">Te falta un paso</h1>
+      <p style="margin:0">Hace unos días empezaste a apuntarte a la beta de N0Loss, la app de ahorro que premia la constancia, pero tu email está sin confirmar. Sin confirmarlo no podemos guardarte la plaza:</p>
+      ${button(link, 'Confirmar mi email')}
+      <p style="margin:0;font-size:14px;color:#62665C">El enlace caduca en 48 horas. Si el botón no funciona, copia y pega esta dirección en tu navegador:<br><a href="${esc(link)}" style="color:#2E6B45;word-break:break-all">${esc(link)}</a></p>
+      <p style="margin:20px 0 0;font-size:14px;color:#62665C">Es el único recordatorio: si no confirmas, no te volveremos a escribir. Y si no te apuntaste tú, ignora este correo.</p>`,
+  });
+  const text = `Te falta un paso
+
+Hace unos días empezaste a apuntarte a la beta de N0Loss, pero tu email está sin confirmar. Sin confirmarlo no podemos guardarte la plaza. Confírmalo aquí (el enlace caduca en 48 horas):
+
+${link}
+
+Es el único recordatorio: si no confirmas, no te volveremos a escribir. Y si no te apuntaste tú, ignora este correo.
+
+Dudas: ${REPLY_TO}`;
+  return { subject, html, text };
+}
+
+// Enlace propio para invitar y página para ver la posición en la cola.
+const inviteLink = code => `${SITE}/?invita=${encodeURIComponent(code)}`;
+const myPlaceLink = code => `${SITE}/mi-plaza?codigo=${encodeURIComponent(code)}`;
+
+function welcomeEmail(code) {
   const subject = 'Ya estás en la lista de espera de N0Loss';
+  const invite = code ? `
+      <div style="margin:24px 0;padding:18px 20px;background:#EEF5EF;border-radius:14px">
+        <p style="margin:0 0 8px;font-weight:bold;color:#10160F">Adelanta tu plaza en la beta</p>
+        <p style="margin:0 0 10px">La beta tiene 1.000–2.000 plazas. Cada persona que se apunte con tu enlace y confirme su email te adelanta en la cola:</p>
+        <p style="margin:0 0 10px"><a href="${esc(inviteLink(code))}" style="color:#2E6B45;font-weight:bold;word-break:break-all">${esc(inviteLink(code))}</a></p>
+        <p style="margin:0;font-size:14px">Consulta tu posición cuando quieras: <a href="${esc(myPlaceLink(code))}" style="color:#2E6B45">tu plaza en la beta</a>.</p>
+      </div>` : '';
   const html = layout({
     preheader: 'Tu email está confirmado. Te avisaremos cuando abramos la beta.',
     title: subject,
@@ -85,6 +139,7 @@ function welcomeEmail() {
       <p style="margin:0 0 14px">Tu email está confirmado y ya estás en la lista de espera.</p>
       <p style="margin:0 0 14px"><strong>Qué viene ahora:</strong> abriremos una beta por invitación, por fases, con un tope de ahorro de 1.000 € por persona. Te escribiremos en cuanto puedas acceder. Apuntarte no supone ningún compromiso ni garantiza una fecha de acceso.</p>
       <p style="margin:0 0 14px"><strong>Cómo funciona:</strong> el 60% de lo que genera tu ahorro es siempre para ti y puedes competir, gratis y de forma voluntaria, en ligas de constancia con gente de saldo parecido. Sin azar: los premios van a la constancia, no a la suerte ni a lo que tienes.</p>
+      ${invite}
       ${button(`${SITE}/ligas`, 'Ver cómo funcionan las ligas')}
       <p style="margin:0 0 14px">Mientras tanto, puedes empezar por lo básico: <a href="${SITE}/guias/colchon-de-ahorro-familiar" style="color:#2E6B45">cómo crear un colchón de ahorro familiar</a>.</p>
       <p style="margin:0;font-size:14px;color:#62665C">Lo que genera tu ahorro es variable y no está garantizado, y N0Loss no está cubierto por el Fondo de Garantía de Depósitos. Te lo explicamos en <a href="${SITE}/seguridad" style="color:#2E6B45">Seguridad</a>. Si quieres salir de la lista, responde a este correo y te daremos de baja.</p>`,
@@ -94,7 +149,11 @@ function welcomeEmail() {
 Tu email está confirmado y ya estás en la lista de espera.
 
 Qué viene ahora: abriremos una beta por invitación, por fases, con un tope de ahorro de 1.000 € por persona. Te escribiremos en cuanto puedas acceder. Apuntarte no supone ningún compromiso ni garantiza una fecha de acceso.
-
+${code ? `
+Adelanta tu plaza: cada persona que se apunte con tu enlace y confirme su email te adelanta en la cola de la beta.
+Tu enlace: ${inviteLink(code)}
+Tu posición: ${myPlaceLink(code)}
+` : ''}
 Cómo funcionan las ligas: ${SITE}/ligas
 Cómo crear un colchón de ahorro familiar: ${SITE}/guias/colchon-de-ahorro-familiar
 
@@ -105,4 +164,4 @@ N0Loss está en fase de pre-lanzamiento: no acepta depósitos reales ni cuenta t
   return { subject, html, text };
 }
 
-module.exports = { sendEmail, confirmationEmail, welcomeEmail };
+module.exports = { sendEmail, sendBatch, confirmationEmail, reminderEmail, welcomeEmail };

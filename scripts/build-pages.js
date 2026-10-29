@@ -75,6 +75,15 @@ const PAGES = [
     noindex: true,
   },
   {
+    slug: 'mi-plaza',
+    content: 'pages/mi-plaza.html',
+    title: 'Tu plaza en la beta | N0Loss',
+    description: 'Consulta tu posición en la cola de la beta de N0Loss y comparte tu enlace de invitación.',
+    crumb: 'Tu plaza',
+    updated: '2026-10-29',
+    noindex: true,
+  },
+  {
     slug: 'patrocinadores',
     content: 'pages/patrocinadores.html',
     title: 'Patrocina premios para familias que ahorran | N0Loss',

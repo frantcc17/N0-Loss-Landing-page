@@ -188,6 +188,8 @@ const waitlistValidation = [
   body('country').optional({ values: 'falsy' }).trim().isLength({ max: 100 }),
   body('size').optional({ values: 'falsy' }).trim().isLength({ max: 50 }),
   body('source').optional().trim().isLength({ max: 100 }),
+  // Código de invitación de quien compartió el enlace (?invita=CÓDIGO). Si no es válido, se ignora.
+  body('invite').optional({ values: 'falsy' }).trim().toUpperCase(),
 ];
 
 function getClientIp(req) {
@@ -197,6 +199,27 @@ function getClientIp(req) {
 }
 
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
+
+// Códigos de invitación: 8 caracteres sin los que se confunden (0/O, 1/I).
+const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const REF_CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
+const newRefCode = () => Array.from({ length: 8 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('');
+
+// Asigna un código propio a una alta confirmada (si aún no lo tiene) y lo devuelve.
+async function ensureRefCode(id) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const { rows } = await db.query(
+        `UPDATE waitlist SET ref_code = COALESCE(ref_code, $1) WHERE id = $2 RETURNING ref_code`,
+        [newRefCode(), id]
+      );
+      return rows[0]?.ref_code || null;
+    } catch (err) {
+      if (err.code !== '23505') throw err; // código repetido: se reintenta con otro
+    }
+  }
+  throw new Error('No se pudo generar un código de invitación único');
+}
 const CONFIRM_HOURS = 48;   // validez del enlace de confirmación
 const RESEND_MINUTES = 2;   // tiempo mínimo entre dos correos de confirmación al mismo email
 
@@ -214,17 +237,19 @@ router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) =
   }
 
   const { email, country, size, source } = req.body;
+  const invite = REF_CODE_RE.test(req.body.invite || '') ? req.body.invite : null;
   const ip = getClientIp(req);
   const token = crypto.randomBytes(32).toString('base64url');
 
   try {
     const { rows } = await db.query(
-      `INSERT INTO waitlist (email, country, deposit_size, source, ip_address, confirm_token_hash, confirm_sent_at)
-       VALUES ($1, $2, $3, $4, $5, $6, NOW())
+      `INSERT INTO waitlist (email, country, deposit_size, source, ip_address, confirm_token_hash, confirm_sent_at, referred_by)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW(), $8)
        ON CONFLICT (email) DO UPDATE SET
          country = CASE WHEN EXCLUDED.country = 'ND' THEN waitlist.country ELSE EXCLUDED.country END,
          deposit_size = CASE WHEN EXCLUDED.deposit_size = 'ND' THEN waitlist.deposit_size ELSE EXCLUDED.deposit_size END,
          source = waitlist.source,          -- se conserva el origen de la primera alta
+         referred_by = COALESCE(waitlist.referred_by, EXCLUDED.referred_by),
          ip_address = EXCLUDED.ip_address,
          confirm_token_hash = EXCLUDED.confirm_token_hash,
          confirm_sent_at = NOW()
@@ -232,7 +257,7 @@ router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) =
          AND (waitlist.confirm_sent_at IS NULL
               OR waitlist.confirm_sent_at < NOW() - make_interval(mins => $7))
        RETURNING id`,
-      [email, country || 'ND', size || 'ND', source || 'landing_waitlist', ip, sha256(token), RESEND_MINUTES]
+      [email, country || 'ND', size || 'ND', source || 'landing_waitlist', ip, sha256(token), RESEND_MINUTES, invite]
     );
 
     if (rows.length === 0) {
@@ -298,17 +323,18 @@ router.post('/waitlist/confirm', confirmLimiter, confirmValidation, async (req, 
        WHERE confirm_token_hash = $1
          AND confirmed_at IS NULL
          AND confirm_sent_at > NOW() - make_interval(hours => $2)
-       RETURNING email`,
+       RETURNING id, email`,
       [tokenHash, CONFIRM_HOURS]
     );
 
     if (rows.length === 0) {
       const { rows: found } = await db.query(
-        'SELECT confirmed_at FROM waitlist WHERE confirm_token_hash = $1',
+        'SELECT id, confirmed_at FROM waitlist WHERE confirm_token_hash = $1',
         [tokenHash]
       );
       if (found[0]?.confirmed_at) {
-        return res.json({ ok: true, status: 'already', message: 'Tu email ya estaba confirmado.' });
+        const refCode = await ensureRefCode(found[0].id);
+        return res.json({ ok: true, status: 'already', message: 'Tu email ya estaba confirmado.', ref_code: refCode });
       }
       if (found.length) {
         return res.status(410).json({
@@ -324,9 +350,11 @@ router.post('/waitlist/confirm', confirmLimiter, confirmValidation, async (req, 
       });
     }
 
+    const refCode = await ensureRefCode(rows[0].id);
+
     // La bienvenida no condiciona la confirmación: si falla, queda en los logs.
     try {
-      await mail.sendEmail({ to: rows[0].email, ...mail.welcomeEmail() });
+      await mail.sendEmail({ to: rows[0].email, ...mail.welcomeEmail(refCode) });
     } catch (err) {
       console.error('[POST /waitlist/confirm] Error enviando la bienvenida:', err.message);
     }
@@ -337,10 +365,105 @@ router.post('/waitlist/confirm', confirmLimiter, confirmValidation, async (req, 
       status: 'confirmed',
       message: 'Tu email está confirmado. Ya estás en la lista de espera.',
       waitlist_count: countRows[0].count,
+      ref_code: refCode,
     });
   } catch (err) {
     console.error('[POST /waitlist/confirm]', err.message);
     return res.status(500).json({ ok: false, status: 'error', message: 'Error interno del servidor' });
+  }
+});
+
+// ---------------------------------------------------------------------
+// INVITACIONES: posición en la cola de la beta
+// La cola se ordena por invitaciones confirmadas y, a igualdad, por fecha de
+// confirmación. Solo se devuelven cifras, nunca datos de otras personas.
+// ---------------------------------------------------------------------
+const referralValidation = [
+  query('code').trim().toUpperCase().matches(REF_CODE_RE).withMessage('Código no válido'),
+];
+
+router.get('/waitlist/referral', checkLimiter, referralValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, message: errors.array()[0].msg });
+  }
+
+  try {
+    const { rows } = await db.query(
+      `WITH confirmed AS (
+         SELECT w.ref_code, w.confirmed_at,
+                (SELECT COUNT(*) FROM waitlist r
+                  WHERE r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL) AS invited
+         FROM waitlist w
+         WHERE w.confirmed_at IS NOT NULL
+       ),
+       ranked AS (
+         SELECT ref_code, invited,
+                ROW_NUMBER() OVER (ORDER BY invited DESC, confirmed_at ASC) AS position
+         FROM confirmed
+       )
+       SELECT invited::int, position::int, (SELECT COUNT(*) FROM confirmed)::int AS total
+       FROM ranked WHERE ref_code = $1`,
+      [req.query.code]
+    );
+    if (!rows.length) return res.status(404).json({ ok: false, message: 'No encontramos ese código.' });
+    return res.json({ ok: true, ...rows[0] });
+  } catch (err) {
+    console.error('[GET /waitlist/referral]', err.message);
+    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
+
+// ---------------------------------------------------------------------
+// RECORDATORIO ÚNICO A QUIEN NO CONFIRMA (Vercel Cron, una vez al día)
+// Vercel envía "Authorization: Bearer <CRON_SECRET>" si la variable existe.
+// A cada alta sin confirmar de más de 24 h (y menos de 14 días) se le manda
+// un solo recordatorio con un enlace nuevo; reminder_sent_at evita repetirlo.
+// ---------------------------------------------------------------------
+const REMINDER_BATCH = 100; // máximo de Resend por envío por lotes
+
+router.get('/cron/reminders', async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ ok: false, message: 'No autorizado' });
+  }
+
+  try {
+    const { rows } = await db.query(
+      `SELECT id, email FROM waitlist
+       WHERE confirmed_at IS NULL
+         AND reminder_sent_at IS NULL
+         AND confirm_sent_at IS NOT NULL
+         AND confirm_sent_at < NOW() - INTERVAL '24 hours'
+         AND created_at > NOW() - INTERVAL '14 days'
+       ORDER BY created_at
+       LIMIT $1`,
+      [REMINDER_BATCH]
+    );
+    if (!rows.length) return res.json({ ok: true, sent: 0 });
+
+    // Primero se guarda el enlace nuevo y la marca de recordatorio; si el envío
+    // falla, se quita la marca para reintentarlo al día siguiente.
+    const items = rows.map(r => ({ ...r, token: crypto.randomBytes(32).toString('base64url') }));
+    for (const item of items) {
+      await db.query(
+        `UPDATE waitlist SET confirm_token_hash = $1, confirm_sent_at = NOW(), reminder_sent_at = NOW()
+         WHERE id = $2 AND confirmed_at IS NULL`,
+        [sha256(item.token), item.id]
+      );
+    }
+    try {
+      await mail.sendBatch(items.map(item => ({ to: item.email, ...mail.reminderEmail(item.token) })));
+    } catch (err) {
+      await db.query('UPDATE waitlist SET reminder_sent_at = NULL WHERE id = ANY($1::int[])', [items.map(i => i.id)]);
+      throw err;
+    }
+
+    console.log(`[GET /cron/reminders] Recordatorios enviados: ${items.length}`);
+    return res.json({ ok: true, sent: items.length });
+  } catch (err) {
+    console.error('[GET /cron/reminders]', err.message);
+    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
   }
 });
 
