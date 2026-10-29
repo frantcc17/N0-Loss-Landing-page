@@ -193,7 +193,27 @@ function initConfirmPage() {
   });
 }
 
+// Canal de origen: los enlaces que compartimos llevan ?ref=canal (o utm_source).
+// Se recuerda durante la visita y se añade al origen del alta: "hero|ref:stellar".
+function captureRef() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const ref = (params.get('ref') || params.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    if (ref) sessionStorage.setItem('n0loss_ref', ref);
+  } catch (_err) { /* sin almacenamiento: el alta se guarda sin canal */ }
+}
+
+function withRef(source) {
+  try {
+    const ref = sessionStorage.getItem('n0loss_ref');
+    return ref ? `${source}|ref:${ref}` : source;
+  } catch (_err) {
+    return source;
+  }
+}
+
 async function submitWaitlist(data) {
+  data = { ...data, source: withRef(data.source || 'landing_waitlist') };
   const response = await fetch(`${API_BASE}/waitlist`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -713,6 +733,7 @@ async function initPage() {
   // existe en esta versión del HTML), no debe impedir que el resto de
   // la página — y sobre todo el loader — se inicialice con normalidad.
   const steps = [
+    captureRef,
     redirectLegacyHash,
     initNavToggle,
     initNavActive,
