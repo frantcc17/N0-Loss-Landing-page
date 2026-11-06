@@ -42,6 +42,15 @@ const PAGES = [
     updated: '2026-10-20',
   },
   {
+    slug: 'como-funciona',
+    content: 'pages/como-funciona.html',
+    title: 'Cómo funciona N0Loss | Ahorro y ligas de constancia',
+    description: 'Descubre cómo funciona el ahorro en N0Loss, compara sus características y riesgos, y estima tu reparto con la calculadora.',
+    crumb: 'Cómo funciona',
+    updated: '2026-11-06',
+    indentBlankLines: false,
+  },
+  {
     slug: 'seguridad',
     content: 'pages/seguridad.html',
     title: 'Seguridad y riesgos | N0Loss',
@@ -53,9 +62,9 @@ const PAGES = [
     slug: 'ligas',
     content: 'pages/ligas.html',
     title: 'Ligas de constancia: premios por ahorrar, sin azar | N0Loss',
-    description: 'Cómo funcionan las ligas de constancia de N0Loss: ligas por saldo, puntuación por constancia, ahorro nuevo y racha, premios mensuales y reparto 60/30/10.',
+    description: 'Cómo funcionan las ligas de constancia de N0Loss: puntuación, insignias, ranking de referidos y calculadora de premios mensuales.',
     crumb: 'Ligas',
-    updated: '2026-10-20',
+    updated: '2026-11-06',
   },
   {
     slug: 'nosotros',
@@ -126,7 +135,8 @@ const between = (s, start, end, label) => {
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const longDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MONTHS[m - 1]} de ${y}`; };
 const readingMinutes = html => Math.max(1, Math.round(stripTags(html).split(/\s+/).filter(Boolean).length / 200));
-const indent = (s, n) => s.replace(/^/gm, ' '.repeat(n));
+const indent = (s, n, indentBlankLines = true) =>
+  s.replace(indentBlankLines ? /^/gm : /^(?=.)/gm, ' '.repeat(n));
 
 // ---------------------------------------------------------------------
 // Guías: lectura de content/guias/*.html
@@ -256,7 +266,7 @@ const sitemap = [{ loc: `${SITE}/`, lastmod: today }];
 
 for (const p of PAGES) {
   const url = `${SITE}/${p.slug}`;
-  const body = indent(read(path.join(CONTENT, p.content)).trim(), 4);
+  const body = indent(read(path.join(CONTENT, p.content)).trim(), 4, p.indentBlankLines);
   write(`${p.slug}.html`, renderPage({
     url,
     seo: {

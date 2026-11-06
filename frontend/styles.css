@@ -1076,6 +1076,37 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .tier-card strong { font-size: 24px; font-weight: 600; letter-spacing: -.5px; color: var(--gold); }
 .tier-card span { font-size: 15px; color: var(--ink-2); }
 .tier-card b { color: var(--ink); }
+.prize-calc {
+  margin-top: 16px; padding: 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+}
+.prize-calc-rate { max-width: 360px; }
+.prize-calc-rate label, .prize-calc-league label {
+  display: block; font-size: 14px; font-weight: 500; color: var(--ink-2);
+}
+.prize-calc-rate input, .prize-calc-league input { width: 100%; margin-top: 6px; }
+.prize-calc-leagues { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.prize-calc-league {
+  min-width: 0; padding: 16px; border: 1px solid var(--border-soft);
+  border-radius: var(--r-md); background: var(--surface-soft);
+}
+.prize-calc-league legend { padding: 0 6px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.prize-calc-league label:not(:first-of-type) { margin-top: 12px; }
+.prize-calc-summary { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.prize-calc-summary > div {
+  padding: 14px 16px; background: var(--green-tint); border: 1px solid var(--green-soft);
+  border-radius: var(--r-md); display: flex; flex-direction: column; gap: 5px;
+}
+.prize-calc-summary span { font-size: 13px; color: var(--ink-2); }
+.prize-calc-summary strong { font-size: 22px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.prize-calc-error { margin-top: 12px; color: var(--bad); font-size: 14px; }
+.prize-calc-table-wrap { margin-top: 18px; overflow-x: auto; }
+.prize-calc-table { width: 100%; min-width: 850px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.prize-calc-table th, .prize-calc-table td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border-soft); }
+.prize-calc-table th { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.prize-calc-table th:first-child, .prize-calc-table td:first-child { text-align: left; }
+.prize-calc-note { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
 .rules-list { list-style: none; display: grid; gap: 10px; }
 .rules-list li {
   position: relative; padding: 14px 18px 14px 44px;
@@ -1095,6 +1126,7 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .sponsor-terms ul { margin: 8px 0 0 20px; display: grid; gap: 6px; }
 @media (max-width: 900px) {
   .league-grid, .score-grid, .emblem-grid, .tier-grid, .phase-list { grid-template-columns: 1fr; }
+  .prize-calc-leagues, .prize-calc-summary { grid-template-columns: 1fr; }
   .league-card strong, .tier-card strong { font-size: 21px; }
 }
 .calc-links { margin-top: 24px; }

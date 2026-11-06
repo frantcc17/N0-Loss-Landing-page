@@ -44,7 +44,6 @@
     </article>
   </div>
   <p class="block-note">Las insignias y su canje todavía no están disponibles ni forman parte de las reglas actuales de premios de las ligas. Los criterios, el catálogo y las condiciones se definirán antes de su lanzamiento; las insignias no son dinero ni garantizan descuentos o premios.</p>
-
   <h2 class="block-title">Ranking de referidos</h2>
   <p class="block-note">Invita a otras personas a la lista de espera: cuentan quienes se registran con tu enlace y confirman su email. El ranking muestra solo alias anónimos y el número de invitaciones confirmadas; no publicamos nombres, emails ni códigos. Si hay empate, va primero quien confirmó antes su email.</p>
   <div class="referral-ranking-wrap">
@@ -56,7 +55,6 @@
     <button class="btn-link referral-ranking-retry" id="referral-ranking-retry" type="button" hidden>Volver a cargar</button>
   </div>
   <p class="block-note">El ranking es orientativo y se basa en invitaciones confirmadas de la lista de espera. La asignación de emblemas por puesto y sus condiciones se definirán más adelante; no se entregan ni se pueden canjear todavía.</p>
-
   <h2 class="block-title">Dos escalones de premios, cada mes</h2>
   <div class="tier-grid">
     <div class="tier-card"><strong>Top 0,5%</strong><span>de tu liga se reparte el <b>65%</b> de su bolsa</span></div>
@@ -65,6 +63,59 @@
   <p class="block-note">Cada premio es la parte de su escalón dividida entre sus ganadores, con al menos 1 ganador por escalón. El premio se abona a tu saldo.</p>
   <p class="block-note"><strong>Desempate:</strong> gana quien menos premios ha ganado en los últimos 12 meses; si sigue el empate, quien tiene la racha más larga; y si aún sigue, quien lleva más tiempo ahorrando.</p>
 
+  <h2 class="block-title" id="calculadora-premios">Calculadora de premios por liga</h2>
+  <p class="block-note">Ajusta cuántos usuarios hay en cada liga, su saldo medio y la rentabilidad anual estimada. Verás una estimación mensual de la bolsa y del premio individual de cada tramo.</p>
+  <div class="prize-calc" id="prize-calculator">
+    <div class="prize-calc-rate">
+      <label for="prize-apr">Rentabilidad anual estimada de las bóvedas (%)</label>
+      <input class="inp-light" type="number" id="prize-apr" min="0" max="100" step="0.1" value="4.5" inputmode="decimal">
+    </div>
+    <div class="prize-calc-leagues">
+      <fieldset class="prize-calc-league">
+        <legend>Liga 1 · hasta 250 €</legend>
+        <label for="prize-users-0">Usuarios en la liga</label>
+        <input class="inp-light" type="number" id="prize-users-0" min="0" max="1000000" step="1" value="600" inputmode="numeric">
+        <label for="prize-average-0">Saldo medio por usuario (€)</label>
+        <input class="inp-light" type="number" id="prize-average-0" min="0" max="250" step="0.01" value="150" inputmode="decimal">
+      </fieldset>
+      <fieldset class="prize-calc-league">
+        <legend>Liga 2 · 250–500 €</legend>
+        <label for="prize-users-1">Usuarios en la liga</label>
+        <input class="inp-light" type="number" id="prize-users-1" min="0" max="1000000" step="1" value="525" inputmode="numeric">
+        <label for="prize-average-1">Saldo medio por usuario (€)</label>
+        <input class="inp-light" type="number" id="prize-average-1" min="250" max="500" step="0.01" value="375" inputmode="decimal">
+      </fieldset>
+      <fieldset class="prize-calc-league">
+        <legend>Liga 3 · 500–1.000 €</legend>
+        <label for="prize-users-2">Usuarios en la liga</label>
+        <input class="inp-light" type="number" id="prize-users-2" min="0" max="1000000" step="1" value="375" inputmode="numeric">
+        <label for="prize-average-2">Saldo medio por usuario (€)</label>
+        <input class="inp-light" type="number" id="prize-average-2" min="500" max="1000" step="0.01" value="750" inputmode="decimal">
+      </fieldset>
+    </div>
+    <p class="prize-calc-error" id="prize-calculator-status" role="status" aria-live="polite" hidden></p>
+    <div class="prize-calc-summary">
+      <div><span>Saldo total simulado</span><strong id="prize-total-balance">—</strong></div>
+      <div><span>Bolsa total mensual de premios</span><strong id="prize-total-pool">—</strong></div>
+    </div>
+    <div class="prize-calc-table-wrap">
+      <table class="prize-calc-table">
+        <thead>
+          <tr>
+            <th scope="col">Liga</th>
+            <th scope="col">Usuarios</th>
+            <th scope="col">Bolsa mensual</th>
+            <th scope="col">Ganadores top 0,5%</th>
+            <th scope="col">Premio top por persona</th>
+            <th scope="col">Ganadores 0,5–1%</th>
+            <th scope="col">Premio segundo tramo</th>
+          </tr>
+        </thead>
+        <tbody id="prize-calculator-results"></tbody>
+      </table>
+    </div>
+    <p class="prize-calc-note">Estimación ilustrativa: se destina a premios el 30% de lo generado sobre el 95% invertido. La bolsa de cada liga se reparte según una ponderación del 50% por número de usuarios y 50% por saldo total. Se estiman al menos 1 ganador por tramo cuando hay usuarios; cada premio individual se limita al saldo medio de su liga. No se incluyen aportaciones de patrocinadores ni se garantizan rentabilidades o premios.</p>
+  </div>
   <h2 class="block-title">Reglas clave</h2>
   <ul class="rules-list">
     <li><strong>Premiamos la antigüedad y el hábito:</strong> cuanto más tiempo llevas ahorrando con constancia, mejor posición tienes.</li>
@@ -98,7 +149,7 @@
 
   <div class="premios-links">
     <a class="see-math" href="/bases">Consultar las reglas de las ligas →</a>
-    <a class="see-math" href="/#calculator">Calcular mi reparto y mis premios →</a>
+    <a class="see-math" href="/como-funciona#calculator">Calcular mi reparto →</a>
   </div>
 </section>
 

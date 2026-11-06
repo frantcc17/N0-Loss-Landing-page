@@ -519,6 +519,25 @@ function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
   return { avgAll, tvl, userYear, userMonth, effRate, yieldPool, poolMonth, league, leagueShare, leagueSponsor, leaguePool, nL, tiers };
 }
 
+function computeLeaguePrizes({ APR, leagues }) {
+  const totalUsers = leagues.reduce((sum, league) => sum + league.users, 0);
+  const totalBalance = leagues.reduce((sum, league) => sum + league.users * league.average, 0);
+  const totalYieldPool = totalBalance * APR * CFG.investedRatio / 12 * CFG.poolShare;
+  const results = leagues.map(league => {
+    const balance = league.users * league.average;
+    const peopleShare = totalUsers ? league.users / totalUsers : 0;
+    const balanceShare = totalBalance ? balance / totalBalance : 0;
+    const pool = totalYieldPool * (CFG.moneyWeight * balanceShare + (1 - CFG.moneyWeight) * peopleShare);
+    const winners = league.users ? Math.max(1, Math.round(league.users * CFG.tiers[0].cut)) : 0;
+    const tiers = CFG.tiers.map(tier => ({
+      winners,
+      prize: winners ? Math.min(pool * tier.share / winners, league.average) : 0,
+    }));
+    return { ...league, balance, pool, tiers };
+  });
+  return { totalUsers, totalBalance, totalYieldPool, leagues: results };
+}
+
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
   document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
@@ -609,6 +628,84 @@ function initCalculator() {
       toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula ';
     });
   }
+}
+
+function initLeaguePrizeCalculator() {
+  const root = document.getElementById('prize-calculator');
+  if (!root) return;
+  const rate = document.getElementById('prize-apr');
+  const status = document.getElementById('prize-calculator-status');
+  const results = document.getElementById('prize-calculator-results');
+  const totalBalance = document.getElementById('prize-total-balance');
+  const totalPool = document.getElementById('prize-total-pool');
+  const labels = ['Liga 1', 'Liga 2', 'Liga 3'];
+  const eur = value => fmtEur(value, 2);
+  const integer = value => Math.round(value).toLocaleString('es-ES');
+
+  function renderError(message) {
+    status.textContent = message;
+    status.hidden = false;
+    totalBalance.textContent = '—';
+    totalPool.textContent = '—';
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 7;
+    cell.textContent = 'Revisa los parámetros para calcular los premios.';
+    row.append(cell);
+    results.replaceChildren(row);
+  }
+
+  function render() {
+    const apr = Number(rate.value);
+    if (!rate.value.trim() || !Number.isFinite(apr) || apr < 0 || apr > 100) {
+      renderError('Introduce una rentabilidad anual entre 0 % y 100 %.');
+      return;
+    }
+
+    const leagues = [];
+    for (let i = 0; i < labels.length; i++) {
+      const usersInput = document.getElementById(`prize-users-${i}`);
+      const averageInput = document.getElementById(`prize-average-${i}`);
+      const users = Number(usersInput.value);
+      const average = Number(averageInput.value);
+      if (!usersInput.value.trim() || !Number.isInteger(users) || users < 0 || users > 1000000) {
+        renderError(`Introduce un número entero de usuarios entre 0 y 1.000.000 para ${labels[i]}.`);
+        return;
+      }
+      if (!averageInput.value.trim() || !Number.isFinite(average)
+        || average < Number(averageInput.min) || average > Number(averageInput.max)) {
+        renderError(`El saldo medio de ${labels[i]} debe estar dentro del tramo de esa liga.`);
+        return;
+      }
+      leagues.push({ name: labels[i], users, average });
+    }
+
+    status.hidden = true;
+    const estimate = computeLeaguePrizes({ APR: apr / 100, leagues });
+    totalBalance.textContent = eur(estimate.totalBalance);
+    totalPool.textContent = eur(estimate.totalYieldPool);
+    results.replaceChildren(...estimate.leagues.map(league => {
+      const row = document.createElement('tr');
+      const cells = [
+        league.name,
+        integer(league.users),
+        eur(league.pool),
+        integer(league.tiers[0].winners),
+        league.users ? eur(league.tiers[0].prize) : '—',
+        integer(league.tiers[1].winners),
+        league.users ? eur(league.tiers[1].prize) : '—',
+      ];
+      cells.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      });
+      return row;
+    }));
+  }
+
+  root.querySelectorAll('input').forEach(input => input.addEventListener('input', render));
+  render();
 }
 
 /* =======================================================
@@ -1160,6 +1257,7 @@ async function initPage() {
     initCollabForm,
     renderCap,
     initCalculator,
+    initLeaguePrizeCalculator,
     initProgress,
     initTour,
     initRangeFill,
