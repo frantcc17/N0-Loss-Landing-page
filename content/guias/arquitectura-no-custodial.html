@@ -1,0 +1,70 @@
+<script type="application/json" id="meta">
+{
+  "order": 41,
+  "block": "tecnologia-financiera",
+  "title": "Arquitectura no custodial: claves, contratos y riesgos | N0Loss",
+  "h1": "Arquitectura no custodial: quién controla las claves y los fondos",
+  "description": "Qué significa que una aplicación sea no custodial, cómo se relacionan claves, contratos y permisos, y qué riesgos permanecen para el usuario.",
+  "lead": "No custodial describe el control de los activos y de las claves, no una garantía de seguridad. Esta guía separa custodia, interfaz, contratos y recuperación.",
+  "crumb": "Arquitectura no custodial",
+  "published": "2026-11-06",
+  "updated": "2026-11-06",
+  "indentBlankLines": false,
+  "faq": [
+    {
+      "q": "¿Qué significa que una wallet sea no custodial?",
+      "a": "En términos generales, significa que el usuario —o un mecanismo que actúa bajo sus reglas— conserva el control criptográfico necesario para autorizar operaciones, en lugar de delegarlo por completo a un custodio. El alcance exacto depende de la arquitectura y de los contratos."
+    },
+    {
+      "q": "¿No custodial quiere decir que nadie puede perder mis fondos?",
+      "a": "No. Puedes perder el acceso a claves, firmar una operación maliciosa o sufrir un fallo de contrato, de una integración o de la infraestructura de recuperación. El control personal también implica responsabilidades."
+    },
+    {
+      "q": "¿Una passkey convierte automáticamente una cuenta en no custodial?",
+      "a": "No por sí sola. Una passkey es un método de autenticación; la custodia depende de quién controla las claves, cómo se firman las transacciones y qué permisos tienen los servicios y contratos."
+    }
+  ],
+  "sources": [
+    {
+      "name": "Reglamento (UE) 2023/1114 (MiCA), definiciones y servicios de custodia",
+      "url": "https://eur-lex.europa.eu/eli/reg/2023/1114/oj"
+    },
+    {
+      "name": "Stellar Developers — Signatures and Multisig (sin fecha indicada)",
+      "url": "https://developers.stellar.org/docs/learn/fundamentals/transactions/signatures-multisig.md"
+    },
+    {
+      "name": "Stellar Developers — Authorization for Soroban contracts (sin fecha indicada)",
+      "url": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+    }
+  ]
+}
+</script>
+<div class="callout">
+  <strong>Idea clave:</strong> en una arquitectura no custodial, el usuario mantiene el control criptográfico de las operaciones, directamente o mediante reglas programables. Eso no elimina riesgos ni significa necesariamente que una aplicación no procese datos o que no haya proveedores con permisos limitados.
+</div>
+
+<h2>Separa cuatro piezas distintas</h2>
+<ul>
+  <li><strong>La wallet o cuenta:</strong> administra claves o credenciales y prepara transacciones.</li>
+  <li><strong>La interfaz:</strong> presenta información y solicita autorizaciones. Puede estar alojada por un tercero; usarla no equivale a que ese tercero custodie los activos.</li>
+  <li><strong>El contrato inteligente:</strong> ejecuta las reglas en la red, incluidos permisos, transferencias y posibles condiciones de recuperación.</li>
+  <li><strong>El proveedor de infraestructura:</strong> puede ofrecer conexión, patrocinio de comisiones, indexación o recuperación. Su papel y sus permisos deben describirse por separado.</li>
+</ul>
+<p>La etiqueta «no custodial» no tiene por sí sola todos los detalles de una implementación. En Europa, MiCA define servicios regulados de custodia y administración de criptoactivos; la clasificación legal depende de la actividad concreta y no se resuelve únicamente con una descripción comercial.</p>
+
+<h2>Qué revisar en el diseño</h2>
+<ol>
+  <li><strong>Quién crea y controla las claves.</strong> Averigua si una clave se genera en tu dispositivo, si otra entidad puede reconstruirla y qué información se comparte.</li>
+  <li><strong>Qué autoriza cada firma.</strong> Revisa red, contrato, activo, cantidad, duración y permisos, en lugar de aceptar solicitudes genéricas.</li>
+  <li><strong>Qué privilegios tiene el operador.</strong> Un servicio puede no custodiar activos y aun así controlar una interfaz, proponer actualizaciones o pagar comisiones. Comprueba límites, pausas, administradores y procesos de cambio.</li>
+  <li><strong>Cómo funciona la recuperación.</strong> Passkeys, guardianes o recuperación social pueden facilitar el acceso, pero crean dependencias y reglas que conviene comprender antes.</li>
+  <li><strong>Qué ocurre si pierdes el dispositivo.</strong> Busca un procedimiento probado y evita guardar frases semilla o códigos de respaldo en sitios inseguros.</li>
+</ol>
+
+<h2>Passkeys y cuentas programables</h2>
+<p>Una passkey permite autenticarse con criptografía de clave pública y puede sincronizarse o recuperarse según la plataforma y la configuración. No es sinónimo de custodia ni de una wallet concreta. Las cuentas inteligentes pueden añadir políticas —por ejemplo, límites, firmas múltiples o recuperación— que se ejecutan mediante contratos. Esas reglas pueden mejorar la experiencia, pero el código y los actores autorizados forman parte del modelo de confianza.</p>
+
+<h2>Riesgos que permanecen</h2>
+<p>Una clave comprometida, una firma engañosa, un error en un contrato o una actualización maliciosa pueden causar pérdidas. La pérdida de acceso puede ser irreversible; un proveedor de recuperación puede dejar de operar; una transacción en una red pública normalmente no se revierte. No custodial no significa anónimo, libre de regulación ni cubierto por un fondo de garantía de depósitos.</p>
+<p>Para evaluar el código y sus cambios, lee <a href="/guias/transparencia-contratos-inteligentes">cómo comprobar la transparencia de contratos inteligentes</a>. Si la aplicación usa pools de préstamos, revisa también <a href="/guias/defi-lending-stellar">los riesgos de DeFi lending en Stellar</a>.</p>

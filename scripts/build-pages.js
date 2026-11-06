@@ -69,10 +69,10 @@ const PAGES = [
   {
     slug: 'nosotros',
     content: 'pages/nosotros.html',
-    title: 'Quiénes somos y fases del lanzamiento | N0Loss',
-    description: 'El equipo de N0Loss y las fases de lanzamiento: testnet, beta en mainnet con tope de 1.000 € y apertura por fases.',
+    title: 'Equipo y estrategia de producto | N0Loss',
+    description: 'Conoce al equipo y la estrategia de producto de N0Loss: N0Loss Save, N0Loss Corporate y N0Loss Protocol.',
     crumb: 'Nosotros',
-    updated: '2026-10-20',
+    updated: '2026-11-06',
   },
   {
     slug: 'confirmar',
@@ -107,12 +107,43 @@ const BLOCKS = [
   { id: 'euro-digital', name: 'Euro digital', intro: 'Qué es, cuándo llega y cómo funcionará la moneda digital del Banco Central Europeo.' },
   { id: 'stablecoins', name: 'Stablecoins en euros', intro: 'Las monedas digitales privadas en euros, cómo las regula MiCA y qué riesgos tienen.' },
   { id: 'ahorro', name: 'Euros tokenizados y ahorro', intro: 'Dónde puede rendir el ahorro digital y cómo construir un colchón para imprevistos.' },
+  { id: 'habitos', name: 'Hábitos y planificación del ahorro', intro: 'Métodos sencillos, retos y decisiones de comportamiento para ahorrar con continuidad.' },
+  { id: 'tecnologia-financiera', name: 'Tecnología e infraestructura financiera', intro: 'Cómo funcionan las finanzas descentralizadas, los activos tokenizados y los sistemas financieros digitales.' },
 ];
 
 const GUIDES_INDEX = {
-  title: 'Guías de ahorro y dinero digital en Europa | N0Loss',
-  description: 'Guías claras sobre el euro digital, las stablecoins en euros, MiCA, los euros tokenizados y cómo construir un colchón de ahorro familiar.',
+  title: 'Guías de ahorro, hábitos y tecnología financiera | N0Loss',
+  description: 'Guías prácticas para crear hábitos de ahorro y explicaciones sobre DeFi, Stellar, contratos inteligentes e infraestructura financiera.',
 };
+
+const GUIDE_ROADMAP = [
+  {
+    id: 'adquisicion',
+    title: 'Línea A · Adquisición de usuarios',
+    intro: 'Guías prácticas para empezar a ahorrar, adaptarlo a cada economía doméstica y mantener el hábito.',
+    topics: [
+      { title: 'Cómo ahorrar 100 € al mes', slug: 'ahorrar-100-euros-al-mes' },
+      { title: 'Cómo crear un fondo de emergencia', slug: 'crear-fondo-emergencia' },
+      { title: 'Cómo mantener el hábito de ahorrar', slug: 'mantener-habito-ahorro' },
+      { title: 'Retos de ahorro de 30 días', slug: 'reto-ahorro-30-dias' },
+      { title: 'Cómo ahorrar con ingresos variables', slug: 'ahorrar-ingresos-variables' },
+      { title: 'Cómo organizar el ahorro familiar', slug: 'organizar-ahorro-familiar' },
+    ],
+  },
+  {
+    id: 'autoridad',
+    title: 'Línea B · Autoridad tecnológica e institucional',
+    intro: 'Guías para comprender las tecnologías, los modelos de seguridad y las instituciones de las finanzas digitales.',
+    topics: [
+      { title: 'DeFi lending en Stellar', slug: 'defi-lending-stellar' },
+      { title: 'Arquitectura no custodial', slug: 'arquitectura-no-custodial' },
+      { title: 'Economía conductual aplicada al ahorro', slug: 'economia-conductual-ahorro' },
+      { title: 'Tokenización de activos monetarios', slug: 'tokenizacion-activos-monetarios' },
+      { title: 'Transparencia de contratos inteligentes', slug: 'transparencia-contratos-inteligentes' },
+      { title: 'Infraestructura financiera europea', slug: 'infraestructura-financiera-europea' },
+    ],
+  },
+];
 
 // ---------------------------------------------------------------------
 // Utilidades
@@ -162,6 +193,11 @@ const PILLAR = GUIDES.find(g => g.pillar);
 const bySlug = Object.fromEntries(GUIDES.map(g => [g.slug, g]));
 for (const g of GUIDES) {
   if (g.parent && !bySlug[g.parent]) throw new Error(`Guía ${g.slug}: parent "${g.parent}" no existe`);
+}
+for (const line of GUIDE_ROADMAP) {
+  for (const topic of line.topics) {
+    if (!bySlug[topic.slug]) throw new Error(`Tema editorial "${topic.title}": guía "${topic.slug}" no existe`);
+  }
 }
 
 // Sustituye <!-- ARTICLES:bloque --> o <!-- ARTICLES --> del pilar por la lista de artículos.
@@ -302,15 +338,30 @@ ${indent(items.map(g => guideCard(g, 'h3')).join('\n'), 10)}
         </div>
       </section>`;
   }).filter(Boolean).join('\n');
+  const roadmapHtml = GUIDE_ROADMAP.map(line => `      <section class="guides-block guide-roadmap" aria-labelledby="linea-${line.id}">
+        <h2 id="linea-${line.id}">${esc(line.title)}</h2>
+        <p class="guides-block-intro">${esc(line.intro)}</p>
+        <ul class="guide-roadmap-list">
+${indent(line.topics.map(topic => `  <li><a href="/guias/${topic.slug}">${esc(topic.title)}</a><span class="guide-roadmap-status">Leer guía →</span></li>`).join('\n'), 10)}
+        </ul>
+      </section>`).join('\n');
   const main = `    <section class="sec page-sec guides-index">
       ${crumbsHtml([['Inicio', '/'], ['Guías', '/guias']])}
       <div class="sec-head">
         <div class="eyebrow">Guías</div>
-        <h1>Guías de ahorro y dinero digital</h1>
-        <p class="lead">Explicaciones claras y actualizadas sobre el euro digital, las stablecoins en euros y el ahorro digital, con sus ventajas, sus riesgos y lo que aún está en debate.</p>
+        <h1>Guías para ahorrar mejor y entender la tecnología financiera</h1>
+        <p class="lead">Ideas prácticas para construir hábitos de ahorro y explicaciones claras sobre dinero digital, DeFi e infraestructura financiera europea.</p>
       </div>
 ${PILLAR ? indent(guideCard(PILLAR, 'h2'), 6) : ''}
 ${blocksHtml}
+      <div class="guide-roadmap">
+        <div class="guides-block">
+          <div class="eyebrow">Guías temáticas</div>
+          <h2>Explora las líneas de contenido</h2>
+          <p class="guides-block-intro">Las doce guías están disponibles aquí, organizadas en dos líneas editoriales complementarias.</p>
+        </div>
+${roadmapHtml}
+      </div>
     </section>`;
   write('guias/index.html', renderPage({
     url,
@@ -397,7 +448,7 @@ ${g.sources.map(s => `    <li><a href="${esc(s.url)}" target="_blank" rel="noope
         <p class="guide-meta">Por <a href="${AUTHOR.url}" rel="author noopener" target="_blank">${AUTHOR.name}</a> · ${dates} · ${minutes} min de lectura</p>
       </header>
       <div class="prose">
-${indent(withTopCta(body), 8)}
+${indent(withTopCta(body), 8, g.indentBlankLines !== false)}
 ${indent(faqHtml.trim(), 8)}
 ${indent(ctaHtml(2), 8)}
       </div>
@@ -428,11 +479,14 @@ ${related}
     });
   }
 
-  write(`guias/${g.slug}.html`, renderPage({
+  const renderedPage = renderPage({
     url,
     seo: { title: g.title, description: g.description, type: 'article', jsonld: { '@context': 'https://schema.org', '@graph': graph } },
     mainHtml: main,
-  }));
+  });
+  write(`guias/${g.slug}.html`, g.indentBlankLines === false
+    ? renderedPage.replace(/[ \t]+$/gm, '')
+    : renderedPage);
   sitemap.push({ loc: url, lastmod: g.updated });
 }
 

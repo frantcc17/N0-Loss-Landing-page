@@ -1,0 +1,65 @@
+<script type="application/json" id="meta">
+{
+  "order": 44,
+  "block": "tecnologia-financiera",
+  "title": "Transparencia de contratos inteligentes: qué comprobar | N0Loss",
+  "h1": "Transparencia de contratos inteligentes: código, permisos y cambios",
+  "description": "Cómo revisar el código publicado, la dirección desplegada, los permisos administrativos y las auditorías de un contrato inteligente sin confundir transparencia con seguridad.",
+  "lead": "Un contrato puede ser visible en una blockchain y aun así ser difícil de evaluar. Esta lista ayuda a distinguir el código, la versión desplegada y los controles de cambio.",
+  "crumb": "Transparencia de contratos inteligentes",
+  "published": "2026-11-06",
+  "updated": "2026-11-06",
+  "indentBlankLines": false,
+  "faq": [
+    {
+      "q": "¿Un contrato de código abierto es seguro?",
+      "a": "No por el mero hecho de ser público. Puede tener errores, dependencias vulnerables, permisos peligrosos o una versión desplegada distinta de la revisada."
+    },
+    {
+      "q": "¿Una auditoría garantiza que no habrá pérdidas?",
+      "a": "No. Una auditoría revisa un alcance y una versión concretos; puede no detectar todos los fallos y no cubre automáticamente cambios posteriores, infraestructura externa o errores de operación."
+    },
+    {
+      "q": "¿Qué diferencia hay entre el código fuente y el contrato desplegado?",
+      "a": "El código fuente es la representación legible para personas. El contrato desplegado es el programa que ejecuta la red. Es importante poder relacionar la versión revisada con la dirección activa y verificar las herramientas de compilación y publicación."
+    }
+  ],
+  "sources": [
+    {
+      "name": "Stellar Developers — Smart Contracts on Soroban",
+      "url": "https://developers.stellar.org/docs/build/smart-contracts/overview"
+    },
+    {
+      "name": "Stellar Developers — Authorization for Soroban contracts (sin fecha indicada)",
+      "url": "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+    },
+    {
+      "name": "Reglamento (UE) 2022/858 — requisitos de información para infraestructuras DLT comprendidas en el régimen piloto",
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/858/oj"
+    }
+  ]
+}
+</script>
+<div class="callout">
+  <strong>Transparencia no es garantía:</strong> poder consultar el código y las operaciones permite comprobar más cosas, pero no demuestra que el contrato esté libre de errores. Hay que relacionar el código revisado con la versión desplegada y entender quién puede cambiarla o detenerla.
+</div>
+
+<h2>Qué comprobar antes de confiar en un contrato</h2>
+<ol>
+  <li><strong>Dirección y red:</strong> confirma que estás consultando la red correcta y que la dirección coincide con la publicada por una fuente oficial del proyecto.</li>
+  <li><strong>Código fuente y versión:</strong> busca un repositorio con historial, versiones y proceso de publicación. Comprueba si el código fuente corresponde al contrato desplegado y qué versión fue auditada.</li>
+  <li><strong>Permisos privilegiados:</strong> identifica administradores, claves de actualización, pausas de emergencia, límites y funciones de recuperación.</li>
+  <li><strong>Dependencias e integraciones:</strong> los oráculos, puentes, tokens y otros contratos también pueden afectar al resultado.</li>
+  <li><strong>Actividad observable:</strong> consulta transacciones y eventos en un explorador fiable, entendiendo que no todos los datos de una interfaz tienen el mismo significado.</li>
+</ol>
+
+<h2>Cómo leer una auditoría</h2>
+<p>Una auditoría es un informe sobre un alcance determinado, no una certificación universal. Revisa quién la realizó, cuándo, qué versión del código examinó, qué componentes quedaron fuera y si los hallazgos críticos se corrigieron. Después comprueba que las correcciones están en la versión actualmente desplegada. Un informe antiguo puede ser útil como antecedente, pero no cubre automáticamente cambios posteriores.</p>
+
+<h2>La gobernanza también forma parte de la transparencia</h2>
+<p>El código puede ser abierto mientras una sola clave conserva la capacidad de actualizarlo. Busca si las operaciones administrativas requieren varias firmas, si hay demoras antes de aplicar cambios, quién participa en la gobernanza y cómo se anuncian las actualizaciones. Una pausa de emergencia puede proteger frente a un ataque, pero también puede impedir temporalmente operaciones; conoce sus límites y quién puede activarla.</p>
+
+<h2>Qué puede y qué no puede demostrar una blockchain</h2>
+<p>Un registro público puede ayudar a verificar que una transacción ocurrió, qué dirección la envió y qué datos quedaron registrados. No demuestra por sí mismo que la información fuera verdadera antes de registrarse, que el emisor tenga reservas suficientes, que una aplicación no oculte información ni que las claves administrativas estén protegidas.</p>
+<p>Las obligaciones citadas del régimen piloto DLT y de MiCA se aplican solo a infraestructuras, criptoactivos y entidades comprendidos en su ámbito. No crean una obligación universal de publicar el código fuente ni convierten la divulgación en garantía de seguridad.</p>
+<p>Usa una lista de comprobación en vez de una sola etiqueta. Si no puedes encontrar la dirección, los permisos, la versión y los informes relevantes, trata esa falta de información como una incógnita, no como prueba de seguridad. Para conocer las responsabilidades entre wallet y contrato, consulta <a href="/guias/arquitectura-no-custodial">arquitectura no custodial</a>.</p>

@@ -1,0 +1,75 @@
+<script type="application/json" id="meta">
+{
+  "order": 40,
+  "block": "tecnologia-financiera",
+  "title": "DeFi lending en Stellar: préstamos, pools y riesgos | N0Loss",
+  "h1": "DeFi lending en Stellar: cómo funcionan los préstamos descentralizados",
+  "description": "Qué significa prestar y pedir prestado en DeFi sobre Stellar Soroban, cómo funcionan los pools y liquidaciones y qué riesgos debe conocer el usuario.",
+  "lead": "Una introducción a los mercados de préstamos en Stellar: contratos Soroban, depósitos, colateral, intereses variables y riesgos que no desaparecen por usar blockchain.",
+  "crumb": "DeFi lending en Stellar",
+  "published": "2026-11-06",
+  "updated": "2026-11-06",
+  "indentBlankLines": false,
+  "faq": [
+    {
+      "q": "¿Qué es lending en DeFi?",
+      "a": "Es el suministro de activos a un mercado gestionado por contratos inteligentes para que otros usuarios puedan pedirlos prestados bajo reglas programadas. Las condiciones, activos admitidos y riesgos dependen de cada protocolo."
+    },
+    {
+      "q": "¿Un préstamo DeFi está garantizado por la blockchain?",
+      "a": "No. La blockchain ejecuta reglas y registra operaciones, pero no garantiza el valor del colateral, la solvencia de un protocolo, la recuperación de fondos ni la ausencia de errores."
+    },
+    {
+      "q": "¿Qué significa liquidación?",
+      "a": "Si el valor del colateral cae por debajo de un umbral definido por el protocolo, las reglas pueden permitir vender parte del colateral para cubrir la deuda. Puede haber pérdidas y costes; los parámetros varían entre mercados."
+    }
+  ],
+  "sources": [
+    {
+      "name": "Stellar Developers — Smart Contracts on Soroban",
+      "url": "https://developers.stellar.org/docs/build/smart-contracts/overview"
+    },
+    {
+      "name": "Blend v2 — Lending: depósitos, intereses y liquidez de retirada (sin fecha indicada)",
+      "url": "https://docs.blend.capital/users/lending-borrowing/lending.md"
+    },
+    {
+      "name": "Blend v2 — Borrowing: colateral y liquidaciones (sin fecha indicada)",
+      "url": "https://docs.blend.capital/users/lending-borrowing/borrowing.md"
+    },
+    {
+      "name": "Blend v2 — Choosing Pools: parámetros, oráculos y administradores (sin fecha indicada)",
+      "url": "https://docs.blend.capital/users/choosing-pools.md"
+    }
+  ]
+}
+</script>
+<div class="callout">
+  <strong>En pocas palabras:</strong> DeFi lending permite suministrar activos a un pool y que otros los tomen prestados bajo reglas automatizadas. En Stellar, Soroban proporciona contratos inteligentes para construir estas aplicaciones. Los rendimientos, si existen, no están garantizados: dependen de la demanda, el diseño del mercado y los riesgos del protocolo y de los activos.
+</div>
+
+<h2>Qué ocurre en un mercado de préstamos</h2>
+<p>En un mercado de lending, los proveedores depositan un activo y reciben una posición que representa su participación según las reglas del protocolo. Los prestatarios suelen aportar colateral y pagar intereses para obtener otro activo. Un contrato inteligente aplica parámetros como límites, tasas, garantías y liquidaciones. Cada aplicación puede implementar reglas distintas; «DeFi» no describe un producto uniforme.</p>
+<p>En Stellar, los contratos inteligentes se ejecutan en Soroban. El consenso y el historial de la red registran las operaciones, mientras que la lógica financiera concreta vive en los contratos del protocolo. Una transacción puede ser transparente y aun así requerir conocimientos técnicos para entender sus efectos.</p>
+
+<h2>Colateral, tasas y liquidaciones</h2>
+<ul>
+  <li><strong>Colateral:</strong> activos que el prestatario compromete para respaldar la deuda. Si su precio baja, puede dejar de cubrir el umbral requerido.</li>
+  <li><strong>Utilización:</strong> proporción de los activos disponibles que está prestada. En muchos diseños influye en la tasa, pero la fórmula varía por protocolo.</li>
+  <li><strong>Liquidación:</strong> mecanismo que puede vender colateral cuando la posición deja de cumplir las reglas de solvencia. El usuario puede perder parte del colateral y pagar incentivos o costes asociados.</li>
+  <li><strong>Oráculos:</strong> datos externos de precios que algunos contratos usan para valorar posiciones. Errores, retrasos o manipulación pueden afectar las decisiones automáticas.</li>
+</ul>
+<p>Una tasa mostrada en una interfaz suele ser variable y puede cambiar con la utilización, los incentivos o la gobernanza. No la interpretes como una promesa ni como una predicción de lo que recibirás.</p>
+
+<h2>Qué revisar antes de interactuar</h2>
+<ol>
+  <li>Comprueba el dominio, la red y el contrato que solicita tu firma; las interfaces falsas pueden imitar aplicaciones conocidas.</li>
+  <li>Lee qué activo depositas, qué recibo a cambio, cómo se calcula la tasa y bajo qué condiciones puedes retirar.</li>
+  <li>Busca los parámetros de colateral, liquidación, oráculos, límites y mecanismos de emergencia.</li>
+  <li>Investiga auditorías y cambios del contrato. Una auditoría reduce ciertos riesgos, pero no demuestra que el sistema sea infalible.</li>
+  <li>Prueba solo con cantidades cuya pérdida puedas asumir y no firmes una transacción que no entiendas.</li>
+</ol>
+
+<h2>Riesgos específicos y límites</h2>
+<p>Además de la volatilidad de los activos, pueden existir errores de contrato, fallos de oráculo, ataques a la interfaz, congestión, cambios de gobernanza y falta de liquidez. Una stablecoin también puede perder la paridad o tener restricciones de emisión y reembolso. La red no garantiza que una operación pueda revertirse ni que exista una entidad que reponga los fondos.</p>
+<p>Por eso, «descentralizado» no equivale a «sin riesgo» y un APY no es una rentabilidad segura. Para comprender quién controla las claves de una aplicación, consulta <a href="/guias/arquitectura-no-custodial">arquitectura no custodial</a>; para la tecnología subyacente, revisa la guía de <a href="/guias/transparencia-contratos-inteligentes">transparencia de contratos inteligentes</a>.</p>

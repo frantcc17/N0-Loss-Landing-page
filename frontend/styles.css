@@ -1028,10 +1028,33 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .guides-block { margin-top: 56px; }
 .guides-block h2 { font-size: 34px; font-weight: 600; letter-spacing: -1px; }
 .guides-block-intro { margin: 8px 0 22px; font-size: 17px; color: var(--ink-2); }
+.guide-roadmap { margin-top: 64px; }
+.guide-roadmap > .guides-block:first-child { margin-top: 0; }
+.guide-roadmap-list { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.guide-roadmap-list li {
+  min-width: 0; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--r-md);
+}
+.guide-roadmap-list li > a { font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; }
+.guide-roadmap-list li > a:hover { color: var(--gold); }
+.guide-roadmap-status { flex: 0 0 auto; font-size: 12px; color: var(--ink-2); }
 @media (max-width: 900px) {
   .guide-card-pillar h2, .guide-card-pillar h3 { font-size: 22px; }
   .guides-block h2 { font-size: 26px; }
+  .guide-roadmap-list { grid-template-columns: 1fr; }
 }
+
+.product-line-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.product-line-card {
+  padding: 24px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+}
+.product-line-type { font-size: 13px; font-weight: 600; color: var(--gold); }
+.product-line-card h3 { margin-top: 8px; font-size: 22px; font-weight: 600; letter-spacing: -.4px; }
+.product-line-card > p:not(.product-line-type) { margin-top: 10px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.product-line-card .product-line-goal strong { color: var(--ink); }
+.product-line-note { margin: 16px auto 0; max-width: 920px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+@media (max-width: 900px) { .product-line-grid { grid-template-columns: 1fr; } }
 
 /* =======================================================
    LIGAS DE CONSTANCIA Y FASES (portada)
