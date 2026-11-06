@@ -253,6 +253,62 @@ async function initMyPlace() {
   }
 }
 
+async function initReferralRanking() {
+  const list = document.getElementById('referral-ranking-list');
+  if (!list) return;
+  const status = document.getElementById('referral-ranking-status');
+  const retry = document.getElementById('referral-ranking-retry');
+
+  const load = async () => {
+    retry.hidden = true;
+    status.textContent = '';
+    const loadingRow = document.createElement('tr');
+    loadingRow.innerHTML = '<td colspan="4">Cargando ranking…</td>';
+    list.replaceChildren(loadingRow);
+
+    try {
+      const response = await fetch(`${API_BASE}/waitlist/referral-ranking`);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'No se pudo cargar el ranking.');
+      if (!Array.isArray(result.entries)) throw new Error('La respuesta del ranking no es válida.');
+
+      if (!result.entries.length) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = '<td colspan="4">Aún no hay invitaciones confirmadas.</td>';
+        list.replaceChildren(emptyRow);
+        return;
+      }
+
+      list.replaceChildren(...result.entries.map(entry => {
+        const row = document.createElement('tr');
+        const values = [
+          `${entry.position}.º`,
+          `Invitador/a ${String(entry.position).padStart(2, '0')}`,
+          Number(entry.invited).toLocaleString('es-ES'),
+          'Por definir',
+        ];
+        values.forEach(value => {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.append(cell);
+        });
+        return row;
+      }));
+      status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones confirmadas. Se actualiza cada pocos minutos.`;
+    } catch (err) {
+      console.error('[N0Loss] No se pudo cargar el ranking de referidos:', err);
+      const errorRow = document.createElement('tr');
+      errorRow.innerHTML = '<td colspan="4">El ranking no está disponible ahora mismo.</td>';
+      list.replaceChildren(errorRow);
+      status.textContent = err.message;
+      retry.hidden = false;
+    }
+  };
+
+  retry.addEventListener('click', load);
+  await load();
+}
+
 // Canal de origen: los enlaces que compartimos llevan ?ref=canal (o utm_source).
 // Se recuerda durante la visita y se añade al origen del alta: "hero|ref:stellar".
 // Los enlaces de invitación llevan ?invita=CÓDIGO: se guarda y se envía con el alta.
@@ -634,7 +690,7 @@ function initMotion() {
         cards.observe(card);
       });
     }));
-  ['.table-container', '.split-chart', '.calc-wrap', '.n0-video-section', '.faq', '.pending-block', '.collab-wrap', '.cta-card'].forEach(sel =>
+  ['.table-container', '.split-chart', '.calc-wrap', '.demo-section', '.faq', '.pending-block', '.collab-wrap', '.cta-card'].forEach(sel =>
     document.querySelectorAll(sel).forEach(el => { el.classList.add('reveal'); cards.observe(el); }));
 
   // Barra del reparto: los segmentos crecen de izquierda a derecha.
@@ -780,21 +836,303 @@ function initNavActive() {
 }
 
 /* =======================================================
-   VÍDEO: miniatura que carga YouTube solo al pulsarla, para no
-   descargar el reproductor al entrar en la página.
+   DEMO INTERACTIVA (portada, #tour)
+   Simula un año en N0Loss con las reglas públicas: aportaciones, la parte
+   del ahorrador (60% de lo que genera al 4,5% con el 95% invertido), liga
+   por saldo medio de 3 meses, puntuación, premio de ejemplo y retiradas.
    ======================================================= */
-function initVideoFacade() {
-  document.querySelectorAll('.n0-video-facade').forEach(button => {
-    button.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${button.dataset.videoId}?rel=0&modestbranding=1&autoplay=1`;
-      iframe.title = 'Cómo funciona N0Loss';
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      iframe.allowFullscreen = true;
-      button.replaceWith(iframe);
-    }, { once: true });
-  });
+function initTour() {
+  const root = document.getElementById('tour');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const eur = n => fmtEur(n, 2);
+  const CAP = CFG.capBeta;
+  const MONTH_RATE = 0.045 * CFG.investedRatio * CFG.userShare / 12;
+  // Premios de ejemplo de la beta (top 0,5%), los mismos que el whitepaper.
+  const EXAMPLE_PRIZE = { 'Liga 1': 36.73, 'Liga 2': 45.82, 'Liga 3': 73.51 };
+
+  const fresh = () => ({ month: 0, balance: 0, share: 0, streak: 0, amount: 50, history: [], contributions: [],
+    monthsWithoutNetWithdrawal: 0, emergencyUsed: false, rest: 0, lastGain: 0, note: '' });
+  let st = fresh();
+  let step = 0;
+
+  const avg3 = () => {
+    const last = st.history.slice(-3);
+    return last.length ? last.reduce((a, b) => a + b, 0) / last.length : 0;
+  };
+  const league = () => (st.month ? CFG.leagues.find(l => avg3() <= l.max) || CFG.leagues[CFG.leagues.length - 1] : null);
+  const median = arr => {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+  };
+  const score = () => {
+    if (!st.month) return null;
+    const C = Math.min(st.monthsWithoutNetWithdrawal / Math.min(st.month, 12), 1);
+    const prev = st.contributions.slice(-7, -1);
+    const target = Math.max(median(prev), 30);
+    const A = Math.min((st.contributions[st.contributions.length - 1] || 0) / target, 1);
+    const R = Math.min(st.streak, 24) / 24;
+    return { C, A, R, total: 0.5 * C + 0.35 * A + 0.15 * R };
+  };
+
+  function passMonth(amount) {
+    const room = Math.max(CAP - st.balance, 0);
+    const paid = Math.min(amount, room);
+    const gain = st.balance * MONTH_RATE;
+    st.balance += gain + paid;
+    st.share += gain;
+    st.lastGain = gain;
+    st.month += 1;
+    st.contributions.push(paid);
+    st.streak = paid >= 30 ? st.streak + 1 : 0;
+    st.monthsWithoutNetWithdrawal += 1;
+    st.history.push(st.balance);
+    if (st.rest > 0) st.rest -= 1;
+    st.note = paid < amount ? `Has llegado al tope de la beta (${fmtEur(CAP)}): solo se han aportado ${eur(paid)}.` : '';
+  }
+
+  const btn = (label, onClick, primary) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = primary ? 'btn' : 'btn-chip';
+    b.textContent = label;
+    b.addEventListener('click', () => { onClick(); render(); });
+    return b;
+  };
+  const passBtn = () => btn(`Aportar ${fmtEur(st.amount)} y pasar al mes siguiente`, () => passMonth(st.amount), true);
+
+  const STEPS = [
+    {
+      title: 'Aportas',
+      desc: 'Ingresas euros con MoneyGram y se convierten en EURC, en una cuenta que solo controlas tú. Elige cuánto apartas cada mes y avanza unos meses.',
+      actions: () => [
+        ...[30, 50, 100].map(a => { const b = btn(`${a} €/mes`, () => { st.amount = a; }); b.setAttribute('aria-pressed', String(st.amount === a)); return b; }),
+        passBtn(),
+      ],
+      panel: () => `Aportación elegida: <strong>${fmtEur(st.amount)} al mes</strong>.${st.month ? ` Llevas ${st.month} ${st.month === 1 ? 'mes' : 'meses'} ahorrando.` : ''}`,
+    },
+    {
+      title: 'Se invierte',
+      desc: 'Tu saldo se deposita en una bóveda de DeFindex, que lo presta a quien deja una garantía mayor que el préstamo. Una parte se queda como colchón para atender retiros.',
+      actions: () => [passBtn()],
+      panel: () => st.balance
+        ? `<strong>${eur(st.balance * CFG.investedRatio)}</strong> en la bóveda de DeFindex (95%) y <strong>${eur(st.balance * (1 - CFG.investedRatio))}</strong> de colchón para retiros (5%).`
+        : 'Aún no hay saldo: vuelve al paso 1 y aporta.',
+    },
+    {
+      title: 'Tu parte',
+      desc: 'De lo que genera tu ahorro, el 60% es para ti y se acumula cada día en tu saldo; el 30% va a la bolsa de premios y el 10% a N0Loss. Es variable y no está garantizado.',
+      actions: () => [passBtn()],
+      panel: () => st.month
+        ? `El último mes tu parte fue de <strong>${eur(st.lastGain)}</strong>. En total llevas <strong>${eur(st.share)}</strong>.`
+        : 'Tu parte empieza a acumularse en cuanto tienes saldo.',
+    },
+    {
+      title: 'Tu liga',
+      desc: 'Compites solo con gente de saldo parecido. La liga se asigna por tu saldo medio diario de los últimos 3 meses.',
+      actions: () => [passBtn()],
+      panel: () => {
+        const l = league();
+        return l ? `Tu saldo medio de los últimos meses es de <strong>${eur(avg3())}</strong>: estás en la <strong>${l.name}</strong> (hasta ${fmtEur(l.max)}).` : 'Necesitas al menos un mes de ahorro para tener liga.';
+      },
+    },
+    {
+      title: 'Puntos',
+      desc: 'Tu puntuación mensual combina constancia (50%), ahorro nuevo frente a tu propio ritmo (35%) y racha de meses ahorrando al menos 30 € (15%).',
+      actions: () => [passBtn()],
+      panel: () => {
+        const sc = score();
+        if (!sc) return 'Aún no tienes puntuación: aporta al menos un mes.';
+        const pct = n => `${Math.round(n * 100)}%`;
+        return `Constancia <strong>${pct(sc.C)}</strong> · Ahorro nuevo <strong>${pct(sc.A)}</strong> · Racha <strong>${pct(sc.R)}</strong><br>Puntuación: <strong>${sc.total.toFixed(2).replace('.', ',')}</strong> sobre 1.${st.amount < 30 ? ' Con menos de 30 € al mes no sumas racha.' : ''}`;
+      },
+    },
+    {
+      title: 'Cierre',
+      desc: 'Al cierre de cada mes se calcula el ranking con la fórmula pública y se publica en la red una raíz de Merkle. Hay 7 días para impugnarlo y después se cobran los premios.',
+      actions: () => [passBtn()],
+      panel: () => (st.month >= 3
+        ? 'Ya puedes optar a premio: llevas 3 meses o más.'
+        : `Podrás optar a premio desde tu tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
+    },
+    {
+      title: 'Premio',
+      desc: 'Cada mes, el 1% con mejor puntuación de cada liga recibe premios, que se abonan a su saldo. Después hay 3 meses de descanso. Sin azar: los premios van a la constancia.',
+      actions: () => [btn('Simular que quedas en el top 0,5% de tu liga', () => {
+        const l = league();
+        if (st.month < 3 || st.balance < 50 || st.rest > 0 || !l) {
+          st.note = st.rest > 0 ? `Estás en descanso: te ${st.rest === 1 ? 'queda 1 mes' : `quedan ${st.rest} meses`}.` : 'Necesitas al menos 3 meses y 50 € de saldo para optar a premio.';
+          return;
+        }
+        const prize = Math.min(EXAMPLE_PRIZE[l.name], avg3());
+        st.balance += prize;
+        st.rest = 3;
+        st.note = `Premio de ejemplo en la ${l.name}: <strong>+${eur(prize)}</strong>, abonado a tu saldo. Empiezas 3 meses de descanso.`;
+      }, true)],
+      panel: () => st.note || 'Pulsa el botón para ver un premio de ejemplo con los supuestos de la beta.',
+    },
+    {
+      title: 'Retirar',
+      desc: 'Puedes retirar cuando quieras, sin comisión. Una retirada neta rompe tu constancia, salvo una retirada de emergencia al año de hasta el 25% de tu saldo.',
+      actions: () => [
+        btn('Retirar 100 €', () => {
+          const amt = Math.min(100, st.balance);
+          st.balance -= amt;
+          st.monthsWithoutNetWithdrawal = 0;
+          st.note = `Has retirado ${eur(amt)}. Como es una retirada neta, tu constancia vuelve a empezar.`;
+        }),
+        btn('Retirada de emergencia (25%)', () => {
+          if (st.emergencyUsed) { st.note = 'Ya has usado tu retirada de emergencia de este año.'; return; }
+          const amt = st.balance * 0.25;
+          st.balance -= amt;
+          st.emergencyUsed = true;
+          st.note = `Retirada de emergencia de ${eur(amt)}: tu constancia se mantiene.`;
+        }),
+      ],
+      panel: () => st.note || 'Prueba los dos tipos de retirada y mira cómo cambian tu saldo y tu constancia.',
+    },
+  ];
+
+  const tabs = [...root.querySelectorAll('[data-step]')];
+  function render() {
+    const def = STEPS[step];
+    $('tour-n').textContent = String(step + 1);
+    $('tour-title').textContent = def.title;
+    $('tour-desc').textContent = def.desc;
+    const actions = $('tour-actions');
+    actions.replaceChildren(...def.actions());
+    $('tour-prev').disabled = step === 0;
+    $('tour-next').textContent = step === STEPS.length - 1 ? 'Volver al inicio ↺' : 'Siguiente →';
+    tabs.forEach((t, i) => { t.classList.toggle('is-active', i === step); t.setAttribute('aria-current', i === step ? 'step' : 'false'); });
+
+    $('ts-balance').textContent = eur(st.balance);
+    $('ts-month').textContent = String(st.month);
+    $('ts-share').textContent = eur(st.share);
+    $('ts-streak').textContent = `${st.streak} ${st.streak === 1 ? 'mes' : 'meses'}`;
+    $('ts-league').textContent = league()?.name || '—';
+    const panel = def.panel();
+    $('ts-panel').innerHTML = st.note && step < 6 ? `${panel}<br><span class="ts-note">${st.note}</span>` : panel;
+    if (step < 6) st.note = '';
+  }
+
+  tabs.forEach((t, i) => t.addEventListener('click', () => { step = i; st.note = ''; render(); }));
+  $('tour-prev').addEventListener('click', () => { if (step > 0) { step -= 1; st.note = ''; render(); } });
+  $('tour-next').addEventListener('click', () => { step = step === STEPS.length - 1 ? 0 : step + 1; st.note = ''; render(); });
+  $('tour-reset').addEventListener('click', () => { st = fresh(); step = 0; render(); });
+  render();
+}
+
+/* =======================================================
+   PROGRESO DE AHORRO (calculadora, #progress)
+   Saldo mes a mes con una aportación fija, la parte del ahorrador según
+   el rendimiento elegido en la calculadora y el tope de la beta.
+   ======================================================= */
+function initProgress() {
+  const block = document.getElementById('progress');
+  if (!block) return;
+  const $ = id => document.getElementById(id);
+  const amountEl = $('pg-amount');
+  const goalEl = $('pg-goal');
+  const aprEl = document.getElementById('calc-apr');
+  const saversEl = document.getElementById('calc-savers');
+  const sponsorsEl = document.getElementById('calc-sponsors');
+  const bars = $('pg-bars');
+  const tooltip = $('pg-tooltip');
+  const eur = n => fmtEur(n, n < 1000 ? 2 : 0);
+
+  function simulate(amount, apr, months) {
+    const rate = apr * CFG.investedRatio * CFG.userShare / 12;
+    let balance = 0;
+    let interest = 0;
+    const rows = [];
+    for (let m = 1; m <= months; m++) {
+      const gain = balance * rate;
+      balance = Math.min(balance + gain + amount, Math.max(CFG.capBeta, balance + gain));
+      interest += gain;
+      rows.push({ m, balance, interest });
+    }
+    return rows;
+  }
+
+  function render() {
+    const amount = parseFloat(amountEl.value) || 0;
+    const goal = parseFloat(goalEl.value) || 0;
+    const apr = (parseFloat(aprEl?.value) || 4.5) / 100;
+    const savers = parseFloat(saversEl?.value) || 0;
+    const sponsorMonth = parseFloat(sponsorsEl?.value) || 0;
+    $('pg-amount-val').textContent = fmtEur(amount);
+    $('pg-goal-val').textContent = fmtEur(goal);
+    block.querySelectorAll('.progress-scenarios button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.amount) === amount)));
+
+    const year = simulate(amount, apr, 12);
+    const long = simulate(amount, apr, 120);
+    const reach = long.find(r => r.balance >= goal);
+    $('pg-months').textContent = reach ? `${reach.m} ${reach.m === 1 ? 'mes' : 'meses'}` : 'Más de 10 años';
+    $('pg-balance12').textContent = eur(year[11].balance);
+    $('pg-interest12').textContent = eur(year[11].interest);
+    $('pg-streak').textContent = amount >= 30 ? '12 meses' : 'Sin racha (mínimo 30 €)';
+    const prizes = computeSavings({ S: year[11].balance, APR: apr, N: savers, sponsorMonth });
+    const competes = year[11].balance >= CFG.minBalance;
+    $('pg-prize-top').textContent = competes ? eur(prizes.tiers[0].prize) : 'No compite';
+    $('pg-prize-next').textContent = competes ? eur(prizes.tiers[1].prize) : 'No compite';
+
+    // Barras: una serie, un color; la escala incluye siempre el objetivo.
+    const top = Math.max(goal, ...year.map(r => r.balance)) * 1.08;
+    bars.replaceChildren(...year.map(r => {
+      const bar = document.createElement('div');
+      bar.className = 'pg-bar';
+      bar.tabIndex = 0;
+      bar.style.setProperty('--h', `${(r.balance / top) * 100}%`);
+      const label = `Mes ${r.m}: saldo ${eur(r.balance)}, interés generado y reinvertido ${eur(r.interest)}`;
+      bar.setAttribute('aria-label', label);
+      bar.dataset.tip = label;
+      const fill = document.createElement('span');
+      fill.className = 'pg-bar-fill';
+      const month = document.createElement('span');
+      month.className = 'pg-bar-month';
+      month.textContent = String(r.m);
+      bar.append(fill, month);
+      if (r.m === 12) {
+        const value = document.createElement('span');
+        value.className = 'pg-bar-value';
+        value.textContent = fmtEur(r.balance);
+        bar.append(value);
+      }
+      return bar;
+    }));
+    const line = $('pg-goal-line');
+    line.style.setProperty('--y', `${(goal / top) * 100}%`);
+    $('pg-goal-label').textContent = `Objetivo ${fmtEur(goal)}`;
+
+    $('pg-tbody').replaceChildren(...year.map(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.m}</td><td>${eur(r.balance)}</td><td>${eur(r.interest)}</td>`;
+      return tr;
+    }));
+  }
+
+  // Tooltip por barra (ratón y teclado).
+  const show = bar => {
+    tooltip.textContent = bar.dataset.tip;
+    tooltip.hidden = false;
+    const plot = $('pg-plot').getBoundingClientRect();
+    const box = bar.getBoundingClientRect();
+    const x = Math.min(Math.max(box.left - plot.left + box.width / 2, 90), plot.width - 90);
+    tooltip.style.left = `${x}px`;
+  };
+  const hide = () => { tooltip.hidden = true; };
+  bars.addEventListener('mouseover', e => { const b = e.target.closest('.pg-bar'); if (b) show(b); });
+  bars.addEventListener('focusin', e => { const b = e.target.closest('.pg-bar'); if (b) show(b); });
+  bars.addEventListener('mouseleave', hide);
+  bars.addEventListener('focusout', hide);
+
+  block.querySelectorAll('.progress-scenarios button').forEach(b => b.addEventListener('click', () => {
+    amountEl.value = b.dataset.amount;
+    amountEl.dispatchEvent(new Event('input', { bubbles: true }));
+  }));
+  [amountEl, goalEl, aprEl, saversEl, sponsorsEl].forEach(el => el?.addEventListener('input', render));
+  render();
 }
 
 /* =======================================================
@@ -817,13 +1155,15 @@ async function initPage() {
     initWaitlistForm,
     initConfirmPage,
     initMyPlace,
+    initReferralRanking,
     initInlineWaitlist,
     initCollabForm,
     renderCap,
     initCalculator,
+    initProgress,
+    initTour,
     initRangeFill,
     initParamInfoToggles,
-    initVideoFacade,
     initMotion,
     initMobileCta,
     renderWaitlistCount,

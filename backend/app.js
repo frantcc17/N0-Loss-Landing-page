@@ -414,6 +414,42 @@ router.get('/waitlist/referral', checkLimiter, referralValidation, async (req, r
   }
 });
 
+router.get('/waitlist/referral-ranking', async (_req, res) => {
+  try {
+    const { rows } = await db.query(
+      `WITH eligible AS (
+         SELECT w.confirmed_at, COUNT(r.id)::int AS invited
+         FROM waitlist w
+         LEFT JOIN waitlist r
+           ON r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL
+         WHERE w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
+         GROUP BY w.id, w.confirmed_at
+         HAVING COUNT(r.id) > 0
+       ),
+       ranked AS (
+         SELECT ROW_NUMBER() OVER (ORDER BY invited DESC, confirmed_at ASC) AS position,
+                invited,
+                COUNT(*) OVER () AS total
+         FROM eligible
+       )
+       SELECT position::int, invited, total::int
+       FROM ranked
+       WHERE position <= 10
+       ORDER BY position`
+    );
+    res.set('Cache-Control', 'public, max-age=300');
+    return res.json({
+      ok: true,
+      entries: rows,
+      total: rows.length ? rows[0].total : 0,
+      generated_at: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error('[GET /waitlist/referral-ranking]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo cargar el ranking de referidos.' });
+  }
+});
+
 // ---------------------------------------------------------------------
 // RECORDATORIO ÚNICO A QUIEN NO CONFIRMA (Vercel Cron, una vez al día)
 // Vercel envía "Authorization: Bearer <CRON_SECRET>" si la variable existe.

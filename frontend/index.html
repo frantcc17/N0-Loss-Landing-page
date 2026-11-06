@@ -117,51 +117,54 @@
         <p class="hero-note">Lo que genera tu ahorro es variable y no está garantizado.</p>
       </div>
 
-      <figure class="hero-app" aria-label="Vista ilustrativa de la app de N0Loss">
-        <div class="app-card" aria-hidden="true">
-          <div class="app-panel">
-            <div class="app-row">
-              <span class="app-label">Tu ahorro</span>
-              <span class="chip chip-green">EURC · Stellar</span>
-            </div>
-            <div class="app-amount">800,00 €</div>
-            <ul class="app-moves">
-              <li><span>Aportación de octubre</span><span class="app-plus">+50,00 €</span></li>
-              <li><span>Aportación de octubre</span><span class="app-plus">+25,00 €</span></li>
-            </ul>
-            <p class="app-foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Solo tú puedes sacarlo · retiro libre</p>
-          </div>
-          <div class="app-panel">
-            <div class="app-row">
-              <span class="app-label">Tu reparto · últimos 6 meses</span>
-              <span class="chip chip-gold">Ilustrativo</span>
-            </div>
-            <div class="app-amount app-amount-sm">8,34 €</div>
-            <div class="app-bars">
-              <div class="app-bar" style="--h:37%;--i:0"><span class="app-bar-fill"></span><span class="app-bar-label">May</span></div>
-              <div class="app-bar" style="--h:50%;--i:1"><span class="app-bar-fill"></span><span class="app-bar-label">Jun</span></div>
-              <div class="app-bar" style="--h:63%;--i:2"><span class="app-bar-fill"></span><span class="app-bar-label">Jul</span></div>
-              <div class="app-bar" style="--h:74%;--i:3"><span class="app-bar-fill"></span><span class="app-bar-label">Ago</span></div>
-              <div class="app-bar" style="--h:87%;--i:4"><span class="app-bar-fill"></span><span class="app-bar-label">Sep</span></div>
-              <div class="app-bar is-last" style="--h:100%;--i:5"><span class="app-bar-fill"></span><span class="app-bar-label">Oct</span></div>
-            </div>
-            <p class="app-league"><span class="chip chip-gold">Liga 3</span> Racha de 6 meses</p>
-          </div>
-        </div>
-        <div class="app-toast" aria-hidden="true"><span class="live-dot"></span>+1,71 € de reparto este mes</div>
-      </figure>
     </section>
 
-    <!-- ══════════════════ DEMO EN VÍDEO (YouTube) ══════════════════
-         Miniatura que solo carga YouTube al pulsarla (initVideoFacade). -->
-    <section class="n0-video-section" id="demo" aria-label="Demo de la app en vídeo">
-      <div class="n0-video-wrap">
-        <button class="n0-video-facade" type="button" data-video-id="e_ir2yXRnRQ" aria-label="Reproducir la demo de N0Loss">
-          <img src="https://i.ytimg.com/vi/e_ir2yXRnRQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
-          <span class="n0-video-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.5 8.5 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#0CA968"/><path d="M45 24 27 14v20z" fill="#fff"/></svg></span>
-        </button>
+    <!-- ══════════════════ DEMO INTERACTIVA ══════════════════
+         Simulación en el navegador (initTour), sin dinero real. -->
+    <section class="demo-section" id="demo" aria-labelledby="demo-title">
+      <div class="demo-head">
+        <div class="eyebrow">Demo interactiva</div>
+        <h2 id="demo-title">Pruébalo: un año de ahorro en N0Loss, paso a paso</h2>
+        <p class="demo-sub">Simulación con datos de ejemplo y lo que generan las bóvedas al 4,5% al año: no se mueve dinero real.</p>
       </div>
-      <p class="n0-video-note"><strong>Demo de la app:</strong> así funciona N0Loss en 8 pasos, de la primera aportación a tu liga, el cierre del mes y la retirada. La app está en desarrollo: la demo es ilustrativa.</p>
+      <div class="tour" id="tour">
+        <ol class="tour-steps" aria-label="Pasos de la demo">
+          <li><button type="button" data-step="0"><span class="tour-num">1</span>Aportas</button></li>
+          <li><button type="button" data-step="1"><span class="tour-num">2</span>Se invierte</button></li>
+          <li><button type="button" data-step="2"><span class="tour-num">3</span>Tu parte</button></li>
+          <li><button type="button" data-step="3"><span class="tour-num">4</span>Tu liga</button></li>
+          <li><button type="button" data-step="4"><span class="tour-num">5</span>Puntos</button></li>
+          <li><button type="button" data-step="5"><span class="tour-num">6</span>Cierre</button></li>
+          <li><button type="button" data-step="6"><span class="tour-num">7</span>Premio</button></li>
+          <li><button type="button" data-step="7"><span class="tour-num">8</span>Retirar</button></li>
+        </ol>
+        <div class="tour-body">
+          <div class="tour-text">
+            <p class="tour-kicker">Paso <span id="tour-n">1</span> de 8</p>
+            <h3 id="tour-title">Aportas</h3>
+            <p id="tour-desc" class="tour-desc"></p>
+            <div class="tour-actions" id="tour-actions"></div>
+            <div class="tour-nav">
+              <button class="btn-link" type="button" id="tour-prev">← Anterior</button>
+              <button class="btn" type="button" id="tour-next">Siguiente →</button>
+            </div>
+          </div>
+          <div class="tour-phone">
+            <div class="tour-screen" aria-live="polite">
+              <div class="ts-top"><span>Tu ahorro</span><span class="chip chip-green">Simulación</span></div>
+              <div class="ts-balance" id="ts-balance">0,00 €</div>
+              <dl class="ts-stats">
+                <div><dt>Mes</dt><dd id="ts-month">0</dd></div>
+                <div><dt>Tu parte acumulada</dt><dd id="ts-share">0,00 €</dd></div>
+                <div><dt>Racha</dt><dd id="ts-streak">0 meses</dd></div>
+                <div><dt>Liga</dt><dd id="ts-league">—</dd></div>
+              </dl>
+              <div class="ts-panel" id="ts-panel"></div>
+            </div>
+            <button class="btn-link tour-reset" type="button" id="tour-reset">Reiniciar la simulación</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="kpis" aria-label="Resumen de métricas">
@@ -402,6 +405,52 @@
 
           </div>
         </div>
+        <div class="progress-block" id="progress">
+          <div class="progress-head">
+            <h4>Tu colchón, mes a mes</h4>
+            <p>Elige cuánto apartas cada mes y tu objetivo. El 60% de lo generado se reinvierte y también produce intereses; los premios se estiman aparte.</p>
+          </div>
+          <div class="progress-scenarios" role="group" aria-label="Escenarios de ahorro">
+            <button type="button" data-amount="30">Prudente · 30 €/mes</button>
+            <button type="button" data-amount="50">Constante · 50 €/mes</button>
+            <button type="button" data-amount="100">Ambicioso · 100 €/mes</button>
+          </div>
+          <div class="progress-controls">
+            <div class="calc-field">
+              <div class="calc-field-top"><label for="pg-amount">Aportación al mes</label><span class="calc-val" id="pg-amount-val">50 €</span></div>
+              <input type="range" id="pg-amount" min="10" max="300" step="10" value="50">
+            </div>
+            <div class="calc-field">
+              <div class="calc-field-top"><label for="pg-goal">Objetivo de colchón</label><span class="calc-val" id="pg-goal-val">1.000 €</span></div>
+              <input type="range" id="pg-goal" min="100" max="1000" step="50" value="1000">
+              <p class="calc-hint">En la beta, el tope es de 1.000 € por persona.</p>
+            </div>
+          </div>
+          <div class="progress-tiles">
+            <div class="pg-tile"><span class="pg-tile-label">Llegas a tu objetivo en</span><span class="pg-tile-value" id="pg-months">—</span></div>
+            <div class="pg-tile"><span class="pg-tile-label">Saldo a los 12 meses</span><span class="pg-tile-value" id="pg-balance12">—</span></div>
+            <div class="pg-tile"><span class="pg-tile-label">Interés generado y reinvertido en 12 meses</span><span class="pg-tile-value" id="pg-interest12">—</span></div>
+            <div class="pg-tile"><span class="pg-tile-label">Premio mensual si quedas en el top 0,5% (al mes 12)</span><span class="pg-tile-value" id="pg-prize-top">—</span></div>
+            <div class="pg-tile"><span class="pg-tile-label">Premio mensual si quedas entre el 0,5% y el 1% (al mes 12)</span><span class="pg-tile-value" id="pg-prize-next">—</span></div>
+            <div class="pg-tile"><span class="pg-tile-label">Racha para las ligas</span><span class="pg-tile-value" id="pg-streak">—</span></div>
+          </div>
+          <p class="pg-note">Los premios son estimaciones mensuales para el saldo proyectado al mes 12. Solo se cobrarían si alcanzas ese tramo; no se incluyen en el saldo ni están garantizados.</p>
+          <figure class="pg-chart">
+            <figcaption>Saldo e intereses acumulados al final de cada mes, durante un año</figcaption>
+            <div class="pg-plot" id="pg-plot">
+              <div class="pg-goal-line" id="pg-goal-line"><span id="pg-goal-label">Objetivo</span></div>
+              <div class="pg-bars" id="pg-bars"></div>
+              <div class="pg-tooltip" id="pg-tooltip" role="status" hidden></div>
+            </div>
+          </figure>
+          <details class="pg-table">
+            <summary>Ver la tabla mes a mes</summary>
+            <table>
+              <thead><tr><th>Mes</th><th>Saldo</th><th>Interés generado y reinvertido</th></tr></thead>
+              <tbody id="pg-tbody"></tbody>
+            </table>
+          </details>
+        </div>
         <div class="premios-links calc-links">
           <a class="see-math" href="/ligas">Ligas y premios →</a>
           <a class="see-math" href="/ligas#reparto">Reparto 60/30/10 →</a>
@@ -485,6 +534,7 @@
     </a>
     <div class="flinks">
       <a class="link-button" href="/bases">Reglas de las ligas</a>
+      <a class="link-button" href="https://www.linkedin.com/company/n0-loss/home/?viewAsMember=true" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <button class="link-button" data-modal-target="modal-legal">Aviso legal</button>
       <button class="link-button" data-modal-target="modal-privacy">Política de privacidad</button>
       <button class="link-button" data-modal-target="modal-terms">Términos de servicio</button>
