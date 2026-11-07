@@ -25,7 +25,7 @@
     </div>
     <div class="scard-inline">
       <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
-      <div class="scard-content"><h2>Custodia y retiros por definir</h2><p>No hay cuentas financieras, contratos de N0Loss ni saldos de usuarios; por tanto, no hay retiros disponibles. La arquitectura de control de activos, liquidez, límites y pausas de emergencia debe definirse, implementarse y probarse antes de considerar fondos reales. No podemos prometer retiros inmediatos ni imposibles de bloquear.</p></div>
+      <div class="scard-content"><h2>Custodia y retiros por definir</h2><p>No hay cuentas financieras, contratos de N0Loss ni saldos de usuarios; por tanto, no hay retiros disponibles. Antes de considerar fondos reales habrá que definir y probar quién podría pausar o bloquear una solicitud en N0Loss; no podemos afirmar que un producto futuro carecerá de esa posibilidad. Además, aunque no existiera una función de pausa, la estrategia o el proveedor podrían no permitir rescatar los activos de inmediato por falta de liquidez o por sus propios plazos. El diseño y las condiciones de salida siguen pendientes.</p></div>
     </div>
     <div class="scard-inline">
       <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg></div>
@@ -56,7 +56,7 @@
       <li><strong>Riesgo de divisa:</strong> la selección de activos y monedas no está definida. Si se ofrecieran activos en una moneda distinta de la de tus gastos, el tipo de cambio podría causar pérdidas o ganancias.</li>
       <li><strong>Desanclaje de stablecoins:</strong> EURC y USDC están diseñados para valer 1 € y 1 $, pero podrían perder temporal o permanentemente esa paridad.</li>
       <li><strong>Rendimiento variable:</strong> si se implementara una estrategia, su rendimiento dependería del mercado y podría ser bajo o negativo. Las cifras de esta web son simulaciones con supuestos, no rendimientos actuales.</li>
-      <li><strong>Liquidez:</strong> la estrategia, la reserva y el proceso de retiro aún no están implementados. Si se adoptaran préstamos con garantía, una falta de liquidez podría retrasar una salida.</li>
+      <li><strong>Liquidez:</strong> la estrategia, la reserva y el proceso de retiro aún no están implementados. Si se adoptaran préstamos con garantía, una falta de liquidez o los plazos del proveedor podrían retrasar el rescate y el pago, incluso aunque N0Loss no tuviera una función para pausar la solicitud. Esto es distinto de que el protocolo pueda bloquearla; ambos aspectos y sus excepciones deben definirse antes de cualquier lanzamiento.</li>
       <li><strong>Sin Fondo de Garantía de Depósitos:</strong> N0Loss no es un banco y tus ahorros no están cubiertos por el FGD.</li>
     </ul>
   </div>
