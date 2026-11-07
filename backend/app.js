@@ -554,11 +554,20 @@ const investorsValidation = [
   body('company').trim().notEmpty().isLength({ max: 200 }).withMessage('Empresa requerida'),
   body('contact').trim().notEmpty().isLength({ max: 200 }).withMessage('Persona de contacto requerida'),
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
-  // 'Capital protegido' se mantiene por compatibilidad con páginas en caché.
-  body('reason').trim().isIn(['Aportación a la bolsa de premios', 'Retos patrocinados', 'Bóveda propia', 'Capital protegido'])
+  // Keep legacy values accepted for cached pages and previously shared forms.
+  body('reason').trim().isIn([
+    'Aportación a la bolsa de premios',
+    'Retos patrocinados',
+    'Bóveda propia',
+    'Capital protegido',
+    'Apoyo a retos de ahorro',
+    'Contribución a las ligas',
+    'Oferta para un futuro catálogo',
+    'Otra propuesta',
+  ])
     .withMessage('Tipo de patrocinio inválido'),
   body('country').trim().notEmpty().isLength({ max: 10 }).withMessage('País requerido'),
-  body('amount').trim().notEmpty().isLength({ max: 100 }).withMessage('Importe requerido'),
+  body('amount').trim().isLength({ max: 100 }),
   body('message').optional().trim().isLength({ max: 2000 }),
 ];
 
@@ -580,7 +589,7 @@ router.post('/investors', investorsLimiter, investorsValidation, async (req, res
       `INSERT INTO investors (company, contact_name, email, reason, country, amount, message, ip_address)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, created_at`,
-      [company, contact, email, reason, country, amount, message || '', ip]
+      [company, contact, email, reason, country, amount || 'Por definir', message || '', ip]
     );
 
     return res.status(201).json({

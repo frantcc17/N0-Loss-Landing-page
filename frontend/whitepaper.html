@@ -183,32 +183,26 @@
   <p>Participar es <strong>gratuito y voluntario</strong>: quien no participa cobra exactamente lo mismo. No hay ningún elemento de azar: los ganadores salen de un ranking determinista con fórmula pública.</p>
 
   <h3 class="subsection-title">5.1 Ligas y fases</h3>
-  <p>Cada ahorrador compite en una liga con gente de saldo parecido. La liga se asigna por el <strong>saldo medio diario de los últimos 3 meses</strong>.</p>
+  <p>En testnet y beta habrá una sola liga, para participantes con saldo medio diario de hasta <strong>1.000 €</strong>; el tope individual de ahorro también será de 1.000 €. El saldo medio se calcula sobre los últimos 3 meses. Las fases y los porcentajes siguientes describen el plan de producto y no están activos.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Fase</th><th>Usuarios</th><th>Tope por persona</th><th>Ligas</th></tr></thead>
       <tbody>
-        <tr><td>Testnet</td><td>Piloto con fondos de prueba</td><td>—</td><td>Pruebas</td></tr>
-        <tr><td>Beta en mainnet</td><td>1.000–2.000, por invitación</td><td>1.000 €</td><td>Hasta 250 € · de 250 a 500 € · de 500 a 1.000 €</td></tr>
-        <tr><td>Después de la beta</td><td>Apertura por fases</td><td>Ampliable</td><td>Nuevas ligas que se desbloquean por fases: primero hasta 10.000 €, luego más</td></tr>
+        <tr><td>Testnet</td><td>Piloto con fondos de prueba</td><td>1.000 € de referencia</td><td>Una liga única</td></tr>
+        <tr><td>Beta en mainnet</td><td>1.000–2.000, por invitación</td><td>1.000 €</td><td>Una liga única</td></tr>
+        <tr><td>Expansión futura en mainnet</td><td>Apertura por fases</td><td>Hasta 10.000 € por persona, previsto</td><td>1.000–3.000 € (clasifica el 15%) · 3.000–6.000 € (clasifica el 10%); reglas para más de 6.000 € pendientes</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h3 class="subsection-title">5.2 Bolsa de cada liga</h3>
-  <p>La bolsa del mes se reparte entre las ligas un 50% según su dinero y un 50% según su número de participantes. La liga con más usuarios y más dinero genera más premios.</p>
+  <h3 class="subsection-title">5.2 Bolsa de la liga</h3>
+  <p>Durante testnet y beta hay una sola liga, por lo que toda la bolsa destinada a las ligas corresponde a ella. La fórmula de distribución entre las ligas previstas para mainnet y el tratamiento del patrocinio se definirán y publicarán antes de abrirlas.</p>
   <div class="equation"><code>Bolsa_mes = 0,30 · Y_mes + Patrocinio_mes − Retención_reserva + Uso_reserva</code></div>
-  <div class="equation"><code>Bolsa_L = Bolsa_exc × ( 0,5 × S_L / S_total + 0,5 × N_L / N_total ) + Patrocinio_L</code></div>
-  <p class="caption">S_L: saldo de los participantes de la liga L. N_L: número de participantes de la liga L. Bolsa_exc: la parte de la bolsa que procede del excedente.</p>
-  <p><strong>Patrocinio dirigido a las ligas de mayor saldo.</strong> Con el reparto 50/50, las ligas de saldo alto aportan a la bolsa más de lo que reciben. Las aportaciones de patrocinadores corrigen ese efecto: se asignan primero, de la liga más alta a la más baja, a cubrir ese déficit, y el resto va a la liga más alta.</p>
-  <div class="equation"><code>Déficit_L = máx(0, Bolsa_exc × (S_L / S_total − cuota_L))      cuota_L = 0,5 × S_L / S_total + 0,5 × N_L / N_total</code></div>
-  <p class="caption">En el ejemplo de la beta (sección 8), la liga de 500 a 1.000 € aporta ≈ 300,59 €/mes y recibe ≈ 226,19 €: unos 74 €/mes de patrocinio la equilibran.</p>
+  <p class="caption">Y_mes: excedente generado durante el mes. La bolsa real depende de lo generado, de las aportaciones y de las reglas de reserva.</p>
 
-  <h3 class="subsection-title">5.3 Escalones</h3>
-  <p>Dentro de cada liga hay dos escalones cada mes:</p>
-  <div class="equation"><code>Top 0,5%:        n₁ = máx(1, round(0,005 × N_L))      Premio₁ = 0,65 × Bolsa_L / n₁</code></div>
-  <div class="equation"><code>Del 0,5% al 1%:  n₂ = máx(1, round(0,005 × N_L))      Premio₂ = 0,35 × Bolsa_L / n₂</code></div>
-  <div class="equation"><code>Premio_i = mín(Premio_escalón, saldo_medio_i)</code></div>
+  <h3 class="subsection-title">5.3 Clasificación</h3>
+  <p>En testnet y beta clasifica cada mes el <strong>20% con mejor puntuación</strong> de la liga única. La bolsa se distribuye entre quienes clasifican según su posición en el ranking, no por sorteo ni a partes iguales. El importe depende de la bolsa efectiva y de las reglas vigentes; no está garantizado.</p>
+  <p>En la expansión futura de mainnet se prevé que clasifique el 15% de la liga de 1.000–3.000 € y el 10% de la liga de 3.000–6.000 €. Las condiciones completas se publicarán antes de activar esas fases.</p>
   <p>El premio se abona al saldo del ganador. El importe que exceda el premio máximo va a la reserva de premios (sección 5.6).</p>
 
   <h3 class="subsection-title">5.4 Puntuación</h3>
@@ -319,29 +313,28 @@
 <section id="s8">
   <h2 class="section-title">8. Ejemplo numérico y parámetros</h2>
   <h3 class="subsection-title">8.1 Ejemplo ilustrativo: la beta</h3>
-  <p>Supuestos: 1.500 usuarios repartidos un 40% en la liga hasta 250 € (saldo medio 150 €), un 35% en la de 250 a 500 € (375 €) y un 25% en la de 500 a 1.000 € (750 €), lo que da unos 380 € de media (378,75 €); cartera al 4,5%; 95% invertido; sin patrocinadores y con la reserva llena.</p>
+  <p>Supuestos ilustrativos: 1.500 participantes en una sola liga, saldo medio de 500 € por persona, cartera al 4,5%; 95% invertido; sin patrocinadores y con la reserva llena. No son datos observados ni una promesa de rendimiento.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Supuesto / resultado</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Ahorro total</td><td>≈ 568.125 €</td></tr>
-        <tr><td>Excedente generado (95% invertido, 4,5%)</td><td>≈ 2.024 €/mes</td></tr>
-        <tr><td>Para los ahorradores (60%)</td><td>≈ 1.214 €/mes</td></tr>
-        <tr><td>Bolsa de premios de las ligas (30%)</td><td>≈ 607 €/mes</td></tr>
-        <tr><td>N0Loss (10%)</td><td>≈ 202 €/mes</td></tr>
+        <tr><td>Ahorro total simulado</td><td>750.000 €</td></tr>
+        <tr><td>Excedente generado (95% invertido, 4,5%)</td><td>≈ 2.672 €/mes</td></tr>
+        <tr><td>Para los ahorradores (60%)</td><td>≈ 1.603 €/mes</td></tr>
+        <tr><td>Bolsa de la liga (30%)</td><td>≈ 802 €/mes</td></tr>
+        <tr><td>N0Loss (10%)</td><td>≈ 267 €/mes</td></tr>
       </tbody>
     </table>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Liga</th><th>Participantes</th><th>Bolsa de la liga</th><th>Top 0,5%</th><th>Del 0,5% al 1%</th></tr></thead>
+      <thead><tr><th>Liga beta</th><th>Participantes</th><th>Bolsa de la liga</th><th>Participantes que clasifican (20%)</th></tr></thead>
       <tbody>
-        <tr><td>Hasta 250 €</td><td>600</td><td>≈ 169,53 €</td><td>3 × ≈ 36,73 €</td><td>3 × ≈ 19,78 €</td></tr>
-        <tr><td>De 250 a 500 €</td><td>525</td><td>≈ 211,46 €</td><td>3 × ≈ 45,82 €</td><td>3 × ≈ 24,67 €</td></tr>
-        <tr><td>De 500 a 1.000 €</td><td>375</td><td>≈ 226,19 €</td><td>2 × ≈ 73,51 €</td><td>2 × ≈ 39,58 €</td></tr>
+        <tr><td>Liga única · hasta 1.000 €</td><td>1.500</td><td>≈ 802 €</td><td>300</td></tr>
       </tbody>
     </table>
   </div>
+  <p>Los importes individuales no se muestran: dependen de la posición en el ranking y de las reglas de distribución aplicables.</p>
   <p>Un ahorrador con <strong>500 €</strong> recibe ≈ 500 × 4,5% × 0,95 × 0,60 ≈ <strong>12,83 €/año</strong> (≈ 2,57% anual), participe o no en las ligas. Con <strong>1.000 €</strong>, ≈ 25,65 €/año.</p>
 
   <h3 class="subsection-title">8.2 Escenario a escala: 10 M€</h3>
@@ -357,7 +350,7 @@
       </tbody>
     </table>
   </div>
-  <p>Propuesta inicial de ligas a escala, que se recalibrará con los datos de la beta: hasta 250 € · de 250 a 500 € · de 500 a 1.000 € · de 1.000 a 2.500 € · de 2.500 a 5.000 € · de 5.000 a 10.000 €. Se mantienen el reparto 50/50 entre ligas y el patrocinio dirigido a las de mayor saldo.</p>
+  <p>La expansión prevista de mainnet ampliaría el tope individual hasta 10.000 € y abriría por fases ligas para saldos medios de 1.000–3.000 € (clasifica el 15%) y 3.000–6.000 € (clasifica el 10%). Las reglas para saldos superiores a 6.000 €, la distribución de la bolsa entre ligas y el tratamiento del patrocinio deberán publicarse antes de activar esas fases.</p>
   <div class="note">Cifras ilustrativas. Lo generado es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes.</div>
 
   <h3 class="subsection-title">8.3 Parámetros</h3>
@@ -365,17 +358,18 @@
     <table>
       <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Tope de ahorro por persona</td><td>1.000 € en la beta, ampliable por fases</td></tr>
+        <tr><td>Tope de ahorro por persona</td><td>1.000 € en testnet y beta; hasta 10.000 € previsto en mainnet</td></tr>
         <tr><td>Comisión de entrada / salida</td><td>0 / 0</td></tr>
         <tr><td>Reparto del excedente</td><td>60% ahorrador / 30% bolsa de las ligas / 10% N0Loss (límites inmutables: ≥ 60% y ≤ 10%)</td></tr>
         <tr><td>Parte del ahorrador</td><td>Acumulación continua</td></tr>
         <tr><td>Ciclo de las ligas</td><td>Mensual</td></tr>
         <tr><td>Asignación de liga</td><td>Saldo medio diario de los últimos 3 meses</td></tr>
-        <tr><td>Reparto entre ligas</td><td>50% dinero / 50% participantes</td></tr>
-        <tr><td>Escalones</td><td>Top 0,5%: 65% · del 0,5% al 1%: 35% · mínimo 1 ganador por escalón</td></tr>
+        <tr><td>Ligas de testnet y beta</td><td>Una liga hasta 1.000 €; clasifica el 20% de mayor puntuación</td></tr>
+        <tr><td>Expansión prevista en mainnet</td><td>Tope hasta 10.000 €; 1.000–3.000 €: clasifica el 15% · 3.000–6.000 €: clasifica el 10% · reglas sobre 6.000 € pendientes</td></tr>
+        <tr><td>Distribución entre quienes clasifican</td><td>Según posición en el ranking; fórmula detallada antes de activar la fase</td></tr>
         <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% (objetivo mínimo 30 €) · racha 15% (al menos 30 € al mes; cuenta hasta 24 meses)</td></tr>
         <tr><td>Desempate</td><td>Menos premios en 12 meses → racha más larga → antigüedad</td></tr>
-        <tr><td>Patrocinio</td><td>Dirigido a las ligas de mayor saldo</td></tr>
+        <tr><td>Patrocinio en futuras ligas</td><td>Reglas de distribución por definir y publicar antes de su activación</td></tr>
         <tr><td>Descanso tras ganar</td><td>3 meses</td></tr>
         <tr><td>Premio máximo por persona y mes</td><td>Su saldo medio</td></tr>
         <tr><td>Saldo mínimo para competir</td><td>50 €</td></tr>
@@ -476,7 +470,7 @@
         <tr><td>Arranque</td><td>Mes 0–1</td><td>Sociedad constituida, encargo de la opinión legal, repositorio público, modelo de amenazas completo y especificación de los contratos.</td></tr>
         <tr><td>Tramo 2: testnet</td><td>Meses 1–3</td><td>Contratos e integración con DeFindex en testnet, servicio del ranking, demo de la app y solicitud de auditoría al Audit Bank del SCF.</td></tr>
         <tr><td>Entre tramos</td><td>Meses 3–5</td><td>Auditoría y correcciones, opinión legal recibida, acuerdo con MoneyGram, reglas y condiciones definitivas, y solicitud al sandbox regulatorio.</td></tr>
-        <tr><td>Tramo 3: beta en mainnet</td><td>Meses 5–9</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, tres ligas y métricas semanales.</td></tr>
+        <tr><td>Tramo 3: beta en mainnet</td><td>Meses 5–9</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, una liga con un 20% de participantes que clasifican y métricas semanales.</td></tr>
         <tr><td>Recalibración</td><td>Meses 9–10</td><td>Ajuste de parámetros, ampliación de topes y ligas, primeros patrocinadores y pilotos B2B2C.</td></tr>
         <tr><td>Después</td><td>—</td><td>Spiko como segunda estrategia, bóveda en dólares y Latinoamérica.</td></tr>
       </tbody>

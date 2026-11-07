@@ -1081,6 +1081,8 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .block-note { margin-top: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.6; max-width: 760px; }
 .league-grid, .score-grid, .phase-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .tier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+#ligas .league-grid { grid-template-columns: minmax(0, 360px); }
+#ligas .tier-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .league-card, .score-card, .tier-card, .phase-card {
   padding: 24px;
   background: var(--surface); border: 1px solid var(--border);
@@ -1166,6 +1168,7 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .sponsor-terms ul { margin: 8px 0 0 20px; display: grid; gap: 6px; }
 @media (max-width: 900px) {
   .league-grid, .score-grid, .emblem-grid, .tier-grid, .phase-list { grid-template-columns: 1fr; }
+  #ligas .league-grid, #ligas .tier-grid { grid-template-columns: 1fr; }
   .prize-calc-leagues, .prize-calc-summary { grid-template-columns: 1fr; }
   .league-card strong, .tier-card strong { font-size: 21px; }
 }

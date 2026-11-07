@@ -183,33 +183,27 @@
   <p>Taking part is <strong>free and voluntary</strong>: those who do not take part receive exactly the same. There is no element of chance: winners come from a deterministic ranking with a public formula.</p>
 
   <h3 class="subsection-title">5.1 Leagues and phases</h3>
-  <p>Each saver competes in a league with people of similar balances. The league is assigned by the <strong>average daily balance over the last 3 months</strong>.</p>
+  <p>Testnet and beta will have a single league for participants with an average daily balance of up to <strong>€1,000</strong>; the individual savings cap will also be €1,000. Average balance is measured over the last 3 months. The phases and percentages below describe the product roadmap and are not active.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Phase</th><th>Users</th><th>Per-person cap</th><th>Leagues</th></tr></thead>
       <tbody>
-        <tr><td>Testnet</td><td>Pilot with test funds</td><td>—</td><td>Testing</td></tr>
-        <tr><td>Mainnet beta</td><td>1,000–2,000, by invitation</td><td>€1,000</td><td>Up to €250 · €250 to €500 · €500 to €1,000</td></tr>
-        <tr><td>After the beta</td><td>Phased opening</td><td>Expandable</td><td>New leagues unlocked in phases: first up to €10,000, then higher</td></tr>
+        <tr><td>Testnet</td><td>Pilot with test funds</td><td>€1,000 reference cap</td><td>One league</td></tr>
+        <tr><td>Mainnet beta</td><td>1,000–2,000, by invitation</td><td>€1,000</td><td>One league</td></tr>
+        <tr><td>Future mainnet expansion</td><td>Phased opening</td><td>Up to €10,000 per person, planned</td><td>€1,000–€3,000 (15% qualify) · €3,000–€6,000 (10% qualify); rules above €6,000 pending</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h3 class="subsection-title">5.2 Pool per league</h3>
-  <p>The monthly pool is split across leagues 50% by their money and 50% by their number of participants. The league with more users and more money generates more prizes.</p>
+  <h3 class="subsection-title">5.2 League pool</h3>
+  <p>There is only one league during testnet and beta, so the entire amount allocated to leagues belongs to that league. The formula for distributing the pool among the planned mainnet leagues and the treatment of sponsorship will be defined and published before they open.</p>
   <div class="equation"><code>Pool_month = 0.30 · Y_month + Sponsorship_month − Reserve_retention + Reserve_use</code></div>
-  <div class="equation"><code>Pool_L = Pool_surplus × ( 0.5 × S_L / S_total + 0.5 × N_L / N_total ) + Sponsorship_L</code></div>
-  <p class="caption">S_L: balance of league L's participants. N_L: number of participants in league L. Pool_surplus: the part of the pool that comes from the surplus.</p>
-  <p><strong>Sponsorship directed to higher-balance leagues.</strong> With the 50/50 split, high-balance leagues contribute more to the pool than they receive. Sponsor contributions correct this: they are allocated first, from the highest league down, to cover that deficit, and the rest goes to the highest league.</p>
-  <div class="equation"><code>Deficit_L = max(0, Pool_surplus × (S_L / S_total − share_L))      share_L = 0.5 × S_L / S_total + 0.5 × N_L / N_total</code></div>
-  <p class="caption">In the beta example (section 8), the €500 to €1,000 league contributes ≈ €300.59/month and receives ≈ €226.19: about €74/month of sponsorship balances it.</p>
+  <p class="caption">Y_month: surplus generated during the month. The actual pool depends on what is generated, contributions and reserve rules.</p>
 
-  <h3 class="subsection-title">5.3 Tiers</h3>
-  <p>Within each league there are two tiers every month:</p>
-  <div class="equation"><code>Top 0.5%:        n₁ = max(1, round(0.005 × N_L))      Prize₁ = 0.65 × Pool_L / n₁</code></div>
-  <div class="equation"><code>0.5% to 1%:      n₂ = max(1, round(0.005 × N_L))      Prize₂ = 0.35 × Pool_L / n₂</code></div>
-  <div class="equation"><code>Prize_i = min(Prize_tier, average_balance_i)</code></div>
-  <p>The prize is credited to the winner's balance. Any amount above the maximum prize goes to the prize reserve (section 5.6).</p>
+  <h3 class="subsection-title">5.3 Qualification</h3>
+  <p>During testnet and beta, the <strong>top 20% by score</strong> in the single league qualify each month. The pool is distributed among qualifiers according to their ranking position, not by random draw or in equal shares. The amount depends on the effective pool and applicable rules; it is not guaranteed.</p>
+  <p>Future mainnet expansion plans call for 15% qualification in the €1,000–€3,000 league and 10% in the €3,000–€6,000 league. Full terms will be published before these phases are activated.</p>
+  <p>The amount is credited to the winner's balance. Any amount above the maximum goes to the reserve (section 5.6).</p>
 
   <h3 class="subsection-title">5.4 Scoring</h3>
   <p>Each participant's monthly score combines three criteria, each normalised between 0 and 1:</p>
@@ -319,29 +313,28 @@
 <section id="s8">
   <h2 class="section-title">8. Numerical example and parameters</h2>
   <h3 class="subsection-title">8.1 Illustrative example: the beta</h3>
-  <p>Assumptions: 1,500 users, 40% in the league up to €250 (average balance €150), 35% in the €250 to €500 league (€375) and 25% in the €500 to €1,000 league (€750), for an average of about €380 (€378.75); vaults generating 4.5% a year; 95% invested; no sponsors and a full reserve.</p>
+  <p>Illustrative assumptions: 1,500 participants in one league, average balance of €500 per person, vaults generating 4.5% a year; 95% invested; no sponsors and a full reserve. These are not observed data or a return promise.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Assumption / result</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td>Total savings</td><td>≈ €568,125</td></tr>
-        <tr><td>Surplus generated (95% invested, 4.5%)</td><td>≈ €2,024/month</td></tr>
-        <tr><td>For savers (60%)</td><td>≈ €1,214/month</td></tr>
-        <tr><td>League prize pool (30%)</td><td>≈ €607/month</td></tr>
-        <tr><td>N0Loss (10%)</td><td>≈ €202/month</td></tr>
+        <tr><td>Total simulated savings</td><td>€750,000</td></tr>
+        <tr><td>Surplus generated (95% invested, 4.5%)</td><td>≈ €2,672/month</td></tr>
+        <tr><td>For savers (60%)</td><td>≈ €1,603/month</td></tr>
+        <tr><td>League pool (30%)</td><td>≈ €802/month</td></tr>
+        <tr><td>N0Loss (10%)</td><td>≈ €267/month</td></tr>
       </tbody>
     </table>
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>League</th><th>Participants</th><th>League pool</th><th>Top 0.5%</th><th>0.5% to 1%</th></tr></thead>
+      <thead><tr><th>Beta league</th><th>Participants</th><th>League pool</th><th>Participants who qualify (20%)</th></tr></thead>
       <tbody>
-        <tr><td>Up to €250</td><td>600</td><td>≈ €169.53</td><td>3 × ≈ €36.73</td><td>3 × ≈ €19.78</td></tr>
-        <tr><td>€250 to €500</td><td>525</td><td>≈ €211.46</td><td>3 × ≈ €45.82</td><td>3 × ≈ €24.67</td></tr>
-        <tr><td>€500 to €1,000</td><td>375</td><td>≈ €226.19</td><td>2 × ≈ €73.51</td><td>2 × ≈ €39.58</td></tr>
+        <tr><td>One league · up to €1,000</td><td>1,500</td><td>≈ €802</td><td>300</td></tr>
       </tbody>
     </table>
   </div>
+  <p>Individual amounts are not shown: they depend on ranking position and the applicable distribution rules.</p>
   <p>A saver with <strong>€500</strong> receives ≈ 500 × 4.5% × 0.95 × 0.60 ≈ <strong>€12.83/year</strong> (≈ 2.57% a year), whether or not they take part in the leagues. With <strong>€1,000</strong>, ≈ €25.65/year.</p>
 
   <h3 class="subsection-title">8.2 Scale scenario: €10M</h3>
@@ -357,7 +350,7 @@
       </tbody>
     </table>
   </div>
-  <p>Initial proposal for leagues at scale, to be recalibrated with beta data: up to €250 · €250 to €500 · €500 to €1,000 · €1,000 to €2,500 · €2,500 to €5,000 · €5,000 to €10,000. The 50/50 split across leagues and sponsorship directed to higher-balance leagues remain.</p>
+  <p>Planned mainnet expansion would raise the individual cap to €10,000 and open leagues in phases for average balances of €1,000–€3,000 (15% qualify) and €3,000–€6,000 (10% qualify). Rules for balances above €6,000, pool distribution across leagues and sponsorship rules must be published before these phases are activated.</p>
   <div class="note">Illustrative figures. What savings generate is variable and not guaranteed. Actual prizes are known at each month-end.</div>
 
   <h3 class="subsection-title">8.3 Parameters</h3>
@@ -365,17 +358,18 @@
     <table>
       <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td>Per-person savings cap</td><td>€1,000 in the beta, expandable in phases</td></tr>
+        <tr><td>Per-person savings cap</td><td>€1,000 in testnet and beta; up to €10,000 planned for mainnet</td></tr>
         <tr><td>Deposit / withdrawal fee</td><td>0 / 0</td></tr>
         <tr><td>Surplus split</td><td>60% saver / 30% league pool / 10% N0Loss (immutable limits: ≥ 60% and ≤ 10%)</td></tr>
         <tr><td>Saver's share</td><td>Continuous accrual</td></tr>
         <tr><td>League cycle</td><td>Monthly</td></tr>
         <tr><td>League assignment</td><td>Average daily balance over the last 3 months</td></tr>
-        <tr><td>Split across leagues</td><td>50% money / 50% participants</td></tr>
-        <tr><td>Tiers</td><td>Top 0.5%: 65% · 0.5% to 1%: 35% · at least 1 winner per tier</td></tr>
+        <tr><td>Testnet and beta leagues</td><td>One league up to €1,000; top 20% by score qualify</td></tr>
+        <tr><td>Planned mainnet expansion</td><td>Cap up to €10,000; €1,000–€3,000: 15% qualify · €3,000–€6,000: 10% qualify · rules above €6,000 pending</td></tr>
+        <tr><td>Distribution among qualifiers</td><td>Based on ranking position; detailed formula published before activation</td></tr>
         <tr><td>Scoring</td><td>Consistency 50% · new savings 35% (minimum target €30) · streak 15% (at least €30 a month; counts up to 24 months)</td></tr>
         <tr><td>Tie-break</td><td>Fewest prizes in 12 months → longest streak → tenure</td></tr>
-        <tr><td>Sponsorship</td><td>Directed to higher-balance leagues</td></tr>
+        <tr><td>Sponsorship in future leagues</td><td>Distribution rules to be defined and published before activation</td></tr>
         <tr><td>Rest after winning</td><td>3 months</td></tr>
         <tr><td>Maximum prize per person per month</td><td>Their average balance</td></tr>
         <tr><td>Minimum balance to compete</td><td>€50</td></tr>
@@ -476,7 +470,7 @@
         <tr><td>Kick-off</td><td>Month 0–1</td><td>Company incorporated, legal opinion commissioned, public repository, full threat model and contract specification.</td></tr>
         <tr><td>Tranche 2: testnet</td><td>Months 1–3</td><td>Contracts and DeFindex integration on testnet, ranking service, app demo and audit request to the SCF Audit Bank.</td></tr>
         <tr><td>Between tranches</td><td>Months 3–5</td><td>Audit and fixes, legal opinion received, agreement with MoneyGram, final rules and terms, and regulatory sandbox application.</td></tr>
-        <tr><td>Tranche 3: mainnet beta</td><td>Months 5–9</td><td>1,000–2,000 users by invitation, €1,000 cap, three leagues and weekly metrics.</td></tr>
+        <tr><td>Tranche 3: mainnet beta</td><td>Months 5–9</td><td>1,000–2,000 users by invitation, €1,000 cap, one league with 20% of participants qualifying and weekly metrics.</td></tr>
         <tr><td>Recalibration</td><td>Months 9–10</td><td>Parameter adjustments, higher caps and more leagues, first sponsors and B2B2C pilots.</td></tr>
         <tr><td>Later</td><td>—</td><td>Spiko as a second strategy, dollar vault and Latin America.</td></tr>
       </tbody>

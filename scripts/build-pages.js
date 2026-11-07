@@ -36,10 +36,10 @@ const PAGES = [
   {
     slug: 'faq',
     content: 'pages/faq.html',
-    title: 'Preguntas frecuentes | N0Loss, app de ahorro que premia la constancia',
+    title: 'Preguntas frecuentes | N0Loss',
     description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde sale lo que genera tu ahorro, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
-    updated: '2026-10-20',
+    updated: '2026-11-07',
   },
   {
     slug: 'como-funciona',
@@ -47,7 +47,7 @@ const PAGES = [
     title: 'Cómo funciona N0Loss | Ahorro y ligas de constancia',
     description: 'Descubre cómo funciona el ahorro en N0Loss, compara sus características y riesgos, y estima tu reparto con la calculadora.',
     crumb: 'Cómo funciona',
-    updated: '2026-11-06',
+    updated: '2026-11-07',
     indentBlankLines: false,
   },
   {
@@ -61,10 +61,10 @@ const PAGES = [
   {
     slug: 'ligas',
     content: 'pages/ligas.html',
-    title: 'Ligas de constancia: premios por ahorrar, sin azar | N0Loss',
-    description: 'Cómo funcionan las ligas de constancia de N0Loss: puntuación, insignias, ranking de referidos y calculadora de premios mensuales.',
+    title: 'Ligas de constancia | N0Loss',
+    description: 'Una liga hasta 1.000 € en testnet y beta: clasifica el 20% con mejor puntuación. En mainnet se prevé ampliar el tope hasta 10.000 €, con expansión por fases.',
     crumb: 'Ligas',
-    updated: '2026-11-06',
+    updated: '2026-11-07',
   },
   {
     slug: 'nosotros',
@@ -72,7 +72,7 @@ const PAGES = [
     title: 'Equipo y estrategia de producto | N0Loss',
     description: 'Conoce al equipo y la estrategia de producto de N0Loss: N0Loss Save, N0Loss Corporate y N0Loss Protocol.',
     crumb: 'Nosotros',
-    updated: '2026-11-06',
+    updated: '2026-11-07',
   },
   {
     slug: 'confirmar',
@@ -95,10 +95,10 @@ const PAGES = [
   {
     slug: 'patrocinadores',
     content: 'pages/patrocinadores.html',
-    title: 'Patrocina premios para familias que ahorran | N0Loss',
-    description: 'Patrocina las ligas de constancia de N0Loss: aporta a la bolsa de premios, financia retos o deposita capital en una bóveda propia y dona lo que genera. Visibilidad con métricas de impacto.',
+    title: 'Colabora con N0Loss | Marcas y hábitos de ahorro',
+    description: 'Conoce las colaboraciones B2B que N0Loss diseña para apoyar hábitos de ahorro con retos, ligas de constancia y un futuro catálogo de ofertas. Proyecto en pre-lanzamiento; sin depósitos ni canjes.',
     crumb: 'Patrocinadores',
-    updated: '2026-10-20',
+    updated: '2026-11-07',
   },
 ];
 

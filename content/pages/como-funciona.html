@@ -38,7 +38,7 @@
               <td><strong>Incentivo extra</strong></td>
               <td>Ninguno.</td>
               <td>Ninguno.</td>
-              <td class="td-highlight">Premios mensuales por constancia, sin azar.</td>
+              <td class="td-highlight">Clasificación mensual por constancia, con reglas públicas.</td>
             </tr>
             <tr>
               <td><strong>Protección</strong></td>
@@ -70,7 +70,7 @@
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><span class="snum">03</span><span class="acc-title">Cada día se acumula tu parte</span><span class="acc-arrow">+</span></button>
           <div class="acc-body">
-            De lo que genera tu ahorro, <strong class="highlight">el 60% es tuyo, siempre</strong>, y se acumula cada día en tu saldo, participes o no en las ligas. El 30% va a la bolsa de premios de las ligas, que se reparte entre los ahorradores, y el 10% es para N0Loss.
+            De lo que genera tu ahorro, <strong class="highlight">el 60% es tuyo, siempre</strong>, y se acumula cada día en tu saldo, participes o no en las ligas. El 30% va a la bolsa de las ligas, que se distribuye según el ranking, y el 10% es para N0Loss.
             <div class="modal-note">
               <button class="see-math" type="button" data-modal-target="modal-example">
                 Ver cómo se reparte
@@ -81,11 +81,11 @@
         </div>
         <div class="acc-item">
           <button class="acc-h" type="button" aria-expanded="false"><span class="snum">04</span><span class="acc-title">Compites en tu liga</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">Compites solo con gente de saldo parecido. Tu puntuación depende de tu <strong>constancia</strong>, de lo que ahorras <strong>frente a tu propio ritmo</strong> y de tu <strong>racha</strong> de aportaciones; no de la suerte ni de cuánto tienes.</div>
+          <div class="acc-body">En testnet y beta hay una sola liga, hasta <span data-cap>1.000 €</span> por persona. En mainnet se prevé ampliar el tope hasta 10.000 €; las ligas de 1.000–3.000 € y 3.000–6.000 € y sus porcentajes de clasificación se abrirían por fases. Las reglas para saldos superiores a 6.000 € están pendientes. Tu puntuación depende de tu <strong>constancia</strong>, de lo que ahorras <strong>frente a tu propio ritmo</strong> y de tu <strong>racha</strong> de aportaciones.</div>
         </div>
         <div class="acc-item">
-          <button class="acc-h" type="button" aria-expanded="false"><span class="snum">05</span><span class="acc-title">Cada mes, premios por constancia</span><span class="acc-arrow">+</span></button>
-          <div class="acc-body">Al cierre de cada mes, el <strong>1% más constante de cada liga</strong> recibe premios, que se abonan a su saldo. Participar es gratis y voluntario: si no participas, cobras exactamente lo mismo. <a href="/ligas">Cómo funcionan las ligas →</a></div>
+          <button class="acc-h" type="button" aria-expanded="false"><span class="snum">05</span><span class="acc-title">Cada mes clasifica la constancia</span><span class="acc-arrow">+</span></button>
+          <div class="acc-body">En testnet y beta, el <strong>20% con mejor puntuación de la liga única</strong> clasifica para recibir una parte de la bolsa según su posición en el ranking. Participar es gratis y voluntario: si no participas, cobras exactamente lo mismo. <a href="/ligas">Cómo funcionan las ligas →</a></div>
         </div>
       </div>
 
@@ -97,7 +97,7 @@
             <h3>Calculadora de ahorro</h3>
             <span class="model-pill">Cifras ilustrativas</span>
           </div>
-          <p class="lead calc-lead">Ajusta tu ahorro y lo que generan las bóvedas para estimar <strong>tu reparto</strong>. Debajo verás, en segundo plano, cómo serían los premios de tu liga en un mes. Toca el icono <strong>ⓘ</strong> de cada parámetro para ver qué significa.</p>
+          <p class="lead calc-lead">Ajusta tu ahorro y lo que generan las bóvedas para estimar <strong>tu reparto</strong>. Debajo verás, en segundo plano, cómo se distribuiría la bolsa de tu liga en un mes. Toca el icono <strong>ⓘ</strong> de cada parámetro para ver qué significa.</p>
         </div>
 
         <div class="calc-body calc-body-v2">
@@ -140,7 +140,7 @@
                 </div>
               </div>
               <input type="range" id="calc-savers" min="100" max="10000" step="100" value="1500">
-              <p class="info-text" id="info-savers">Un supuesto sobre cuántas personas ahorran en N0Loss. No cambia tu reparto; cambia el tamaño de la bolsa de premios y el número de ganadores de tu liga.</p>
+              <p class="info-text" id="info-savers">Un supuesto sobre cuántas personas ahorran en N0Loss. El cálculo usa un saldo medio de 500 € por persona y una sola liga beta; no cambia tu parte personal y sirve para estimar la bolsa y cuántas personas clasificarían.</p>
             </div>
 
             <details class="calc-advanced">
@@ -157,7 +157,7 @@
                   </div>
                 </div>
                 <input type="range" id="calc-sponsors" min="0" max="5000" step="50" value="0">
-                <p class="info-text" id="info-sponsors">Lo que aportan los patrocinadores a la bolsa de premios cada mes. Se dirige primero a las ligas de mayor saldo; no cambia tu reparto.</p>
+                <p class="info-text" id="info-sponsors">Aportación hipotética de patrocinadores a la bolsa mensual de la liga única; no cambia tu parte personal.</p>
               </div>
             </details>
           </div>
@@ -203,32 +203,23 @@
                   <span class="cr-cell-value" id="calc-league-pool">—</span>
                 </div>
                 <div class="cr-cell">
-                  <span class="cr-cell-label">Si quedas en el top 0,5%</span>
-                  <span class="cr-cell-value" id="calc-tier1">—</span>
-                </div>
-                <div class="cr-cell">
-                  <span class="cr-cell-label">Si quedas entre el 0,5% y el 1%</span>
-                  <span class="cr-cell-value" id="calc-tier2">—</span>
-                </div>
-                <div class="cr-cell cr-cell-wide">
-                  <span class="cr-cell-label">Ganadores de tu liga este mes</span>
+                  <span class="cr-cell-label">Participantes que clasifican (20%)</span>
                   <span class="cr-cell-value" id="calc-winners">—</span>
                 </div>
               </div>
-              <p class="result-note">Sin azar: ganan quienes muestran más constancia y superan su propio ritmo. Participar es gratis y voluntario.</p>
+              <p class="result-note">La bolsa se distribuye según la posición en el ranking. Esta simulación no calcula importes individuales. Participar es gratis y voluntario.</p>
 
               <button class="calc-toggle" type="button" id="calc-breakdown-toggle" aria-expanded="false">
                 Ver cómo se calcula
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               <div class="calc-breakdown" id="calc-breakdown">
-                <div class="cb-row"><span>Bolsa de premios del mes (30% de lo que genera el ahorro de todos + patrocinadores)</span><span id="cb-pool">—</span></div>
-                <div class="cb-row"><span>Parte de tu liga: 50% según su dinero y 50% según su número de ahorradores</span><span id="cb-league-share">—</span></div>
-                <div class="cb-row"><span>Patrocinio para tu liga (va primero a las ligas de mayor saldo)</span><span id="cb-sponsor">—</span></div>
-                <div class="cb-row"><span>Ahorradores en tu liga (supuesto de la beta)</span><span id="cb-league-n">—</span></div>
-                <div class="cb-row"><span>Top 0,5%: 65% de la bolsa de la liga ÷ ganadores</span><span id="cb-tier1">—</span></div>
-                <div class="cb-row"><span>Del 0,5% al 1%: 35% de la bolsa de la liga ÷ ganadores</span><span id="cb-tier2">—</span></div>
-                <div class="cb-row cb-final"><span>Premio máximo por persona y mes: tu saldo medio</span><span id="cb-cap">—</span></div>
+                <div class="cb-row"><span>Bolsa de la liga (30% de lo que genera el ahorro de todos + patrocinadores)</span><span id="cb-pool">—</span></div>
+                <div class="cb-row"><span>Parte de la bolsa asignada a la liga única en beta</span><span id="cb-league-share">—</span></div>
+                <div class="cb-row"><span>Aportación de patrocinadores simulada</span><span id="cb-sponsor">—</span></div>
+                <div class="cb-row"><span>Participantes estimados en la liga</span><span id="cb-league-n">—</span></div>
+                <div class="cb-row"><span>Clasifican aproximadamente el 20% de la liga</span><span id="cb-winners">—</span></div>
+                <div class="cb-row cb-final"><span>Límite máximo de asignación por persona y mes: tu saldo medio</span><span id="cb-cap">—</span></div>
               </div>
             </div>
 
@@ -237,7 +228,7 @@
         <div class="progress-block" id="progress">
           <div class="progress-head">
             <h4>Tu colchón, mes a mes</h4>
-            <p>Elige cuánto apartas cada mes y tu objetivo. El 60% de lo generado se reinvierte y también produce intereses; los premios se estiman aparte.</p>
+            <p>Elige cuánto apartas cada mes y tu objetivo. El 60% de lo generado se reinvierte y también produce intereses. En la liga beta clasifica el 20% con mejor puntuación; esta simulación no estima importes individuales.</p>
           </div>
           <div class="progress-scenarios" role="group" aria-label="Escenarios de ahorro">
             <button type="button" data-amount="30">Prudente · 30 €/mes</button>
@@ -259,11 +250,10 @@
             <div class="pg-tile"><span class="pg-tile-label">Llegas a tu objetivo en</span><span class="pg-tile-value" id="pg-months">—</span></div>
             <div class="pg-tile"><span class="pg-tile-label">Saldo a los 12 meses</span><span class="pg-tile-value" id="pg-balance12">—</span></div>
             <div class="pg-tile"><span class="pg-tile-label">Interés generado y reinvertido en 12 meses</span><span class="pg-tile-value" id="pg-interest12">—</span></div>
-            <div class="pg-tile"><span class="pg-tile-label">Premio mensual si quedas en el top 0,5% (al mes 12)</span><span class="pg-tile-value" id="pg-prize-top">—</span></div>
-            <div class="pg-tile"><span class="pg-tile-label">Premio mensual si quedas entre el 0,5% y el 1% (al mes 12)</span><span class="pg-tile-value" id="pg-prize-next">—</span></div>
+            <div class="pg-tile"><span class="pg-tile-label">Clasificación mensual de la liga beta</span><span class="pg-tile-value" id="pg-qualifiers">—</span></div>
             <div class="pg-tile"><span class="pg-tile-label">Racha para las ligas</span><span class="pg-tile-value" id="pg-streak">—</span></div>
           </div>
-          <p class="pg-note">Los premios son estimaciones mensuales para el saldo proyectado al mes 12. Solo se cobrarían si alcanzas ese tramo; no se incluyen en el saldo ni están garantizados.</p>
+          <p class="pg-note">La clasificación depende de la puntuación y de las reglas vigentes. La distribución depende de la bolsa real y de la posición en el ranking; no se estima ni se añade al saldo proyectado.</p>
           <figure class="pg-chart">
             <figcaption>Saldo e intereses acumulados al final de cada mes, durante un año</figcaption>
             <div class="pg-plot" id="pg-plot">
@@ -281,9 +271,9 @@
           </details>
         </div>
         <div class="premios-links calc-links">
-          <a class="see-math" href="/ligas">Ligas y premios →</a>
+          <a class="see-math" href="/ligas">Ligas y clasificación →</a>
           <a class="see-math" href="/ligas#reparto">Reparto 60/30/10 →</a>
         </div>
-        <p class="calc-disclaimer">Cifras ilustrativas, con la reserva de premios llena y los supuestos indicados. Lo que generan las bóvedas es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes. Se supone que el 95% del saldo está invertido y el resto queda como colchón de liquidez para retiros.</p>
+        <p class="calc-disclaimer">Cifras ilustrativas, con la reserva completa y los supuestos indicados. Lo que generan las bóvedas es variable y no está garantizado. La distribución real se conoce al cierre de cada mes y depende del ranking. Se supone que el 95% del saldo está invertido y el resto queda como colchón de liquidez para retiros.</p>
       </div>
     </section>

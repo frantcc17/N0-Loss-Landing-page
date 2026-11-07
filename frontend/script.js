@@ -471,21 +471,16 @@ function initCollabForm() {
    Bloque principal: tu reparto (60% de lo que genera tu saldo).
    Bloque secundario: los premios de tu liga en un mes, pagados con
    el 30% de lo que genera el ahorro de todos y los patrocinadores.
-   Sin azar: ganan el 0,5% y el 1% con mejor puntuación de cada liga.
+   Testnet y beta: clasifica el 20% con mejor puntuación de la liga única.
    ======================================================= */
 
 // Parámetros del modelo, en un único sitio.
 const CFG = {
   userShare: 0.60, poolShare: 0.30, opsShare: 0.10, investedRatio: 0.95,
-  moneyWeight: 0.5,                    // reparto entre ligas: 50% dinero, 50% personas
-  tiers: [ { cut: 0.005, share: 0.65 }, { cut: 0.01, share: 0.35 } ],
+  betaWinnerShare: 0.20,
   capBeta: 1000,
   minBalance: 50,                      // saldo mínimo para competir en las ligas
-  leagues: [                           // supuestos de la beta: % de ahorradores y saldo medio
-    { name: 'Liga 1', max: 250,  share: 0.40, avg: 150 },
-    { name: 'Liga 2', max: 500,  share: 0.35, avg: 375 },
-    { name: 'Liga 3', max: 1000, share: 0.25, avg: 750 },
-  ],
+  leagues: [{ name: 'Liga única', max: 1000, share: 1, avg: 500 }],
 };
 
 const fmtEur = (n, d = 0) =>
@@ -503,30 +498,12 @@ function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
   const yieldPool  = tvl * APR * CFG.investedRatio / 12 * CFG.poolShare;
   const poolMonth  = yieldPool + sponsorMonth;
   const league     = CFG.leagues.find(l => S <= l.max) || CFG.leagues[CFG.leagues.length - 1];
-  const shareOf = l => CFG.moneyWeight * (l.share * l.avg) / avgAll + (1 - CFG.moneyWeight) * l.share;
-  // Patrocinio a las ligas de mayor saldo: primero cubre lo que cada liga aporta
-  // de más a la bolsa (de la más alta a la más baja) y el resto va a la más alta.
-  const sponsorTo = new Map();
-  let left = sponsorMonth;
-  [...CFG.leagues].sort((a, b) => b.max - a.max).forEach(l => {
-    const deficit = Math.max(0, yieldPool * ((l.share * l.avg) / avgAll - shareOf(l)));
-    const give = Math.min(left, deficit);
-    sponsorTo.set(l, give);
-    left -= give;
-  });
-  const top = CFG.leagues.reduce((a, b) => (b.max > a.max ? b : a));
-  sponsorTo.set(top, sponsorTo.get(top) + left);
-  const leagueShare = shareOf(league);
-  const leagueSponsor = sponsorTo.get(league);
+  const leagueShare = 1;
+  const leagueSponsor = sponsorMonth;
   const leaguePool = yieldPool * leagueShare + leagueSponsor;
-  const nL         = N * league.share;
-  let prevCut = 0;
-  const tiers = CFG.tiers.map(t => {
-    const winners = Math.max(1, Math.round(nL * (t.cut - prevCut)));
-    prevCut = t.cut;
-    return { winners, prize: Math.min(leaguePool * t.share / winners, S) };
-  });
-  return { avgAll, tvl, userYear, userMonth, effRate, yieldPool, poolMonth, league, leagueShare, leagueSponsor, leaguePool, nL, tiers };
+  const nL = N;
+  const winners = nL ? Math.ceil(nL * CFG.betaWinnerShare) : 0;
+  return { avgAll, tvl, userYear, userMonth, effRate, yieldPool, poolMonth, league, leagueShare, leagueSponsor, leaguePool, nL, winners };
 }
 
 function computeLeaguePrizes({ APR, leagues }) {
@@ -535,15 +512,9 @@ function computeLeaguePrizes({ APR, leagues }) {
   const totalYieldPool = totalBalance * APR * CFG.investedRatio / 12 * CFG.poolShare;
   const results = leagues.map(league => {
     const balance = league.users * league.average;
-    const peopleShare = totalUsers ? league.users / totalUsers : 0;
-    const balanceShare = totalBalance ? balance / totalBalance : 0;
-    const pool = totalYieldPool * (CFG.moneyWeight * balanceShare + (1 - CFG.moneyWeight) * peopleShare);
-    const winners = league.users ? Math.max(1, Math.round(league.users * CFG.tiers[0].cut)) : 0;
-    const tiers = CFG.tiers.map(tier => ({
-      winners,
-      prize: winners ? Math.min(pool * tier.share / winners, league.average) : 0,
-    }));
-    return { ...league, balance, pool, tiers };
+    const pool = totalUsers ? totalYieldPool * league.users / totalUsers : 0;
+    const winners = league.users ? Math.ceil(league.users * CFG.betaWinnerShare) : 0;
+    return { ...league, balance, pool, winners };
   });
   return { totalUsers, totalBalance, totalYieldPool, leagues: results };
 }
@@ -579,7 +550,6 @@ function initCalculator() {
     const sponsorMonth = parseFloat(els.sponsors?.value) || 0;
 
     const r = computeSavings({ S, APR, N, sponsorMonth });
-    const [t1, t2] = r.tiers;
     const competes = S >= CFG.minBalance;
     if (minMsg) minMsg.hidden = competes;
 
@@ -597,16 +567,13 @@ function initCalculator() {
     // Bloque secundario: tu liga
     $('calc-league').textContent = `${r.league.name} (hasta ${fmtEur(r.league.max)})`;
     $('calc-league-pool').textContent = fmtEur(r.leaguePool, 2);
-    $('calc-tier1').textContent = competes ? fmtEur(t1.prize, 2) : '—';
-    $('calc-tier2').textContent = competes ? fmtEur(t2.prize, 2) : '—';
-    $('calc-winners').textContent = `${fmtInt(t1.winners)} + ${fmtInt(t2.winners)}`;
+    $('calc-winners').textContent = competes ? `${fmtInt(r.winners)} de ${fmtInt(r.nL)} (20%)` : 'No clasifica: mínimo 50 €';
 
     $('cb-pool').textContent = fmtEur(r.poolMonth, 2);
     $('cb-league-share').textContent = `${fmtPct(r.leagueShare * 100, 1)} · ${fmtEur(r.yieldPool * r.leagueShare, 2)}`;
     if ($('cb-sponsor')) $('cb-sponsor').textContent = fmtEur(r.leagueSponsor, 2);
     $('cb-league-n').textContent = fmtInt(r.nL);
-    $('cb-tier1').textContent = `${fmtEur(r.leaguePool * CFG.tiers[0].share, 2)} ÷ ${fmtInt(t1.winners)}`;
-    $('cb-tier2').textContent = `${fmtEur(r.leaguePool * CFG.tiers[1].share, 2)} ÷ ${fmtInt(t2.winners)}`;
+    $('cb-winners').textContent = `${fmtInt(r.winners)} de ${fmtInt(r.nL)} (20%)`;
     $('cb-cap').textContent = fmtEur(S);
   }
 
@@ -648,7 +615,7 @@ function initLeaguePrizeCalculator() {
   const results = document.getElementById('prize-calculator-results');
   const totalBalance = document.getElementById('prize-total-balance');
   const totalPool = document.getElementById('prize-total-pool');
-  const labels = ['Liga 1', 'Liga 2', 'Liga 3'];
+  const labels = ['Liga única'];
   const eur = value => fmtEur(value, 2);
   const integer = value => Math.round(value).toLocaleString('es-ES');
 
@@ -659,7 +626,7 @@ function initLeaguePrizeCalculator() {
     totalPool.textContent = '—';
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 7;
+    cell.colSpan = 4;
     cell.textContent = 'Revisa los parámetros para calcular los premios.';
     row.append(cell);
     results.replaceChildren(row);
@@ -697,13 +664,10 @@ function initLeaguePrizeCalculator() {
     results.replaceChildren(...estimate.leagues.map(league => {
       const row = document.createElement('tr');
       const cells = [
-        league.name,
-        integer(league.users),
-        eur(league.pool),
-        integer(league.tiers[0].winners),
-        league.users ? eur(league.tiers[0].prize) : '—',
-        integer(league.tiers[1].winners),
-        league.users ? eur(league.tiers[1].prize) : '—',
+      league.name,
+      integer(league.users),
+      eur(league.pool),
+      integer(league.winners),
       ];
       cells.forEach(value => {
         const cell = document.createElement('td');
@@ -955,9 +919,6 @@ function initTour() {
   const eur = n => fmtEur(n, 2);
   const CAP = CFG.capBeta;
   const MONTH_RATE = 0.045 * CFG.investedRatio * CFG.userShare / 12;
-  // Premios de ejemplo de la beta (top 0,5%), los mismos que el whitepaper.
-  const EXAMPLE_PRIZE = { 'Liga 1': 36.73, 'Liga 2': 45.82, 'Liga 3': 73.51 };
-
   const fresh = () => ({ month: 0, balance: 0, share: 0, streak: 0, amount: 50, history: [], contributions: [],
     monthsWithoutNetWithdrawal: 0, emergencyUsed: false, rest: 0, lastGain: 0, note: '' });
   let st = fresh();
@@ -1064,20 +1025,18 @@ function initTour() {
         : `Podrás optar a premio desde tu tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
     },
     {
-      title: 'Premio',
-      desc: 'Cada mes, el 1% con mejor puntuación de cada liga recibe premios, que se abonan a su saldo. Después hay 3 meses de descanso. Sin azar: los premios van a la constancia.',
-      actions: () => [btn('Simular que quedas en el top 0,5% de tu liga', () => {
+      title: 'Clasificación',
+      desc: 'En testnet y beta, el 20% con mejor puntuación de la liga única clasifica para recibir una parte de la bolsa. La distribución sigue el ranking; no se reparte por sorteo ni a partes iguales.',
+      actions: () => [btn('Simular que clasificas dentro del 20%', () => {
         const l = league();
         if (st.month < 3 || st.balance < 50 || st.rest > 0 || !l) {
           st.note = st.rest > 0 ? `Estás en descanso: te ${st.rest === 1 ? 'queda 1 mes' : `quedan ${st.rest} meses`}.` : 'Necesitas al menos 3 meses y 50 € de saldo para optar a premio.';
           return;
         }
-        const prize = Math.min(EXAMPLE_PRIZE[l.name], avg3());
-        st.balance += prize;
         st.rest = 3;
-        st.note = `Premio de ejemplo en la ${l.name}: <strong>+${eur(prize)}</strong>, abonado a tu saldo. Empiezas 3 meses de descanso.`;
+        st.note = 'Has clasificado en esta simulación. El importe dependería de la bolsa real y de tu posición; la demo no añade una cantidad ficticia a tu saldo.';
       }, true)],
-      panel: () => st.note || 'Pulsa el botón para ver un premio de ejemplo con los supuestos de la beta.',
+      panel: () => st.note || 'Pulsa el botón para simular una clasificación. La demo no estima importes individuales.',
     },
     {
       title: 'Retirar',
@@ -1142,8 +1101,6 @@ function initProgress() {
   const amountEl = $('pg-amount');
   const goalEl = $('pg-goal');
   const aprEl = document.getElementById('calc-apr');
-  const saversEl = document.getElementById('calc-savers');
-  const sponsorsEl = document.getElementById('calc-sponsors');
   const bars = $('pg-bars');
   const tooltip = $('pg-tooltip');
   const eur = n => fmtEur(n, n < 1000 ? 2 : 0);
@@ -1166,8 +1123,6 @@ function initProgress() {
     const amount = parseFloat(amountEl.value) || 0;
     const goal = parseFloat(goalEl.value) || 0;
     const apr = (parseFloat(aprEl?.value) || 4.5) / 100;
-    const savers = parseFloat(saversEl?.value) || 0;
-    const sponsorMonth = parseFloat(sponsorsEl?.value) || 0;
     $('pg-amount-val').textContent = fmtEur(amount);
     $('pg-goal-val').textContent = fmtEur(goal);
     block.querySelectorAll('.progress-scenarios button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.amount) === amount)));
@@ -1179,10 +1134,8 @@ function initProgress() {
     $('pg-balance12').textContent = eur(year[11].balance);
     $('pg-interest12').textContent = eur(year[11].interest);
     $('pg-streak').textContent = amount >= 30 ? '12 meses' : 'Sin racha (mínimo 30 €)';
-    const prizes = computeSavings({ S: year[11].balance, APR: apr, N: savers, sponsorMonth });
     const competes = year[11].balance >= CFG.minBalance;
-    $('pg-prize-top').textContent = competes ? eur(prizes.tiers[0].prize) : 'No compite';
-    $('pg-prize-next').textContent = competes ? eur(prizes.tiers[1].prize) : 'No compite';
+    $('pg-qualifiers').textContent = competes ? 'Clasifica aprox. el 20% de la liga' : 'No compite: mínimo 50 €';
 
     // Barras: una serie, un color; la escala incluye siempre el objetivo.
     const top = Math.max(goal, ...year.map(r => r.balance)) * 1.08;
@@ -1238,7 +1191,7 @@ function initProgress() {
     amountEl.value = b.dataset.amount;
     amountEl.dispatchEvent(new Event('input', { bubbles: true }));
   }));
-  [amountEl, goalEl, aprEl, saversEl, sponsorsEl].forEach(el => el?.addEventListener('input', render));
+  [amountEl, goalEl, aprEl].forEach(el => el?.addEventListener('input', render));
   render();
 }
 
