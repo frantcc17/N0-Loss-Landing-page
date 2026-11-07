@@ -109,7 +109,7 @@
     <table>
       <thead><tr><th>Contrato / módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
       <tbody>
-        <tr><td><strong>Vault</strong></td><td>Arquitectura objetivo, pendiente de desarrollo: depósito y retiro no custodial, contabilidad en shares y tope por persona. La imposibilidad de pausar retiros es un objetivo de diseño, no una garantía actual.</td><td>SAC / SEP-41, por validar</td></tr>
+        <tr><td><strong>Vault</strong></td><td>Arquitectura objetivo, pendiente de desarrollo: depósito y retiro no custodial, contabilidad en shares y tope por persona. No está decidido si habría una función para pausar retiros ni cuáles serían sus excepciones; tampoco están definidos los plazos de salida.</td><td>SAC / SEP-41, por validar</td></tr>
         <tr><td><strong>Strategy Router</strong></td><td>Asigna el capital a las estrategias autorizadas dentro de sus límites; mantiene un colchón de liquidez y gestiona la cola de retiros (sección 7).</td><td>Contrato Soroban</td></tr>
         <tr><td><strong>Adaptador DeFindex</strong></td><td>Deposita y retira de las bóvedas de DeFindex y lee su valor. En el futuro, un adaptador de Spiko con la misma interfaz.</td><td>Bóvedas DeFindex</td></tr>
         <tr><td><strong>FeeSplitter</strong></td><td>Módulo propuesto para repartir un rendimiento futuro en 60/30/10; no está implementado ni tiene límites inmutables.</td><td>Soroban, por desarrollar</td></tr>
@@ -183,14 +183,14 @@
   <p>La participación propuesta sería <strong>gratuita y voluntaria</strong>: quien no participa recibiría la misma parte individual de lo generado. El diseño no contempla azar; las cantidades se determinarían mediante un ranking basado en una fórmula pública.</p>
 
   <h3 class="subsection-title">5.1 Ligas y fases</h3>
-  <p>En testnet y beta habrá una sola liga, para participantes con saldo medio diario de hasta <strong>1.000 €</strong>; el tope individual de ahorro también será de 1.000 €. El saldo medio se calcula sobre los últimos 3 meses. Las fases y los porcentajes siguientes describen el plan de producto y no están activos.</p>
+  <p>En testnet y beta se prevé una sola liga, para participantes con saldo medio diario de hasta <strong>10.000 €</strong>; en testnet solo se usarían activos de prueba. El saldo medio se calcula sobre los últimos 3 meses. Las fases y los porcentajes siguientes describen el plan de producto y no están activos.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Fase</th><th>Usuarios</th><th>Tope por persona</th><th>Ligas</th></tr></thead>
       <tbody>
-        <tr><td>Testnet</td><td>Piloto con fondos de prueba</td><td>1.000 € de referencia</td><td>Una liga única</td></tr>
-        <tr><td>Beta en mainnet</td><td>1.000–2.000, por invitación</td><td>1.000 €</td><td>Una liga única</td></tr>
-        <tr><td>Expansión futura en mainnet</td><td>Apertura por fases</td><td>Hasta 10.000 € por persona, previsto</td><td>1.000–3.000 € (clasifica el 15%) · 3.000–6.000 € (clasifica el 10%); reglas para más de 6.000 € pendientes</td></tr>
+        <tr><td>Testnet</td><td>Piloto con fondos de prueba</td><td>Hasta 10.000 € de referencia</td><td>Una liga única</td></tr>
+        <tr><td>Beta en mainnet</td><td>1.000–2.000, por invitación</td><td>Hasta 10.000 € previsto</td><td>Una liga única</td></tr>
+        <tr><td>Expansión futura en mainnet</td><td>Apertura por fases</td><td>Hasta 10.000 € por persona, previsto</td><td>1.000 € ≤ saldo medio &lt; 3.000 € (15%) · 3.000 € ≤ saldo medio ≤ 6.000 € (10%); reglas superiores a 6.000 € pendientes</td></tr>
       </tbody>
     </table>
   </div>
@@ -205,8 +205,8 @@
   <div class="equation"><code>peso_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Bolsa_L × peso_i / Σ peso_j</code></div>
   <p>Si solo hay una posición clasificatoria, su base es la bolsa completa. La asignación se limita al saldo medio individual: <code>asignación_i = mín(saldo_medio_i, base_i)</code>. El cooldown no reduce el importe. Durante los dos meses posteriores a una asignación, reduce la puntuación competitiva un 70% el primer mes y un 40% el segundo; desde el tercer mes no hay reducción:</p>
   <div class="equation"><code>puntuación_ajustada_i = puntuación_i × (0,30 en mes 1; 0,60 en mes 2; 1,00 desde mes 3)</code></div>
-  <p>El cooldown puede cambiar la posición en el ranking, pero no el importe asignado a esa posición. Si se recibe otra asignación en ese periodo, el cooldown vuelve a empezar al mes siguiente. Solo lo que exceda el límite individual va a la reserva, no se redistribuye. Los importes dependen de la bolsa efectiva y no están garantizados.</p>
-  <p>En la expansión futura de mainnet se prevé que clasifique el 15% de la liga de 1.000–3.000 € y el 10% de la liga de 3.000–6.000 €. Las condiciones completas se publicarán antes de activar esas fases.</p>
+  <p>El cooldown puede cambiar la posición en el ranking, pero no el importe asignado a esa posición. Si se recibe otra asignación en ese periodo, el cooldown vuelve a empezar al mes siguiente. Solo lo que exceda el límite individual va a la reserva, no se redistribuye. Los importes dependen de la bolsa efectiva y no están garantizados. El redondeo al céntimo y el destino de cualquier residuo aún no están definidos; la fórmula no constituye una liquidación operativa.</p>
+  <p>En la expansión futura de mainnet se prevé que clasifique el 15% de la liga para saldos medios desde 1.000 € y por debajo de 3.000 €, y el 10% de la liga desde 3.000 € hasta 6.000 €, ambos incluidos. Exactamente 3.000 € pertenecería al segundo tramo. La clasificación para saldos superiores a 6.000 € y hasta el tope previsto de 10.000 € está pendiente; el tope no implica que exista una liga para ese rango.</p>
   <p>La asignación se abona al saldo de la persona. Las reglas completas de las fases futuras de mainnet se publicarán antes de activarlas.</p>
 
   <h3 class="subsection-title">5.4 Puntuación</h3>
@@ -335,7 +335,7 @@
     <table>
       <thead><tr><th>Liga beta</th><th>Participantes</th><th>Bolsa de la liga</th><th>Participantes que clasifican (20%)</th></tr></thead>
       <tbody>
-        <tr><td>Liga única · hasta 1.000 €</td><td>1.500</td><td>≈ 802 €</td><td>300</td></tr>
+        <tr><td>Liga única · hasta 10.000 €</td><td>1.500</td><td>≈ 802 €</td><td>300</td></tr>
       </tbody>
     </table>
   </div>
@@ -355,7 +355,7 @@
       </tbody>
     </table>
   </div>
-  <p>La expansión prevista de mainnet ampliaría el tope individual hasta 10.000 € y abriría por fases ligas para saldos medios de 1.000–3.000 € (clasifica el 15%) y 3.000–6.000 € (clasifica el 10%). Las reglas para saldos superiores a 6.000 €, la distribución de la bolsa entre ligas y el tratamiento del patrocinio deberán publicarse antes de activar esas fases.</p>
+  <p>La expansión prevista de mainnet abriría por fases una liga para saldos medios desde 1.000 € y por debajo de 3.000 € (clasifica el 15%) y otra desde 3.000 € hasta 6.000 €, ambos incluidos (clasifica el 10%). Exactamente 3.000 € pertenecería al segundo tramo. La clasificación para saldos superiores a 6.000 € y hasta el tope individual previsto de 10.000 €, la distribución de la bolsa entre ligas y el tratamiento del patrocinio deberán publicarse antes de activar esas fases.</p>
   <div class="note">Cifras ilustrativas. Lo generado es variable y no está garantizado. La cantidad disponible para distribuir solo se conocería al cierre de cada mes.</div>
 
   <h3 class="subsection-title">8.3 Parámetros</h3>
@@ -363,14 +363,14 @@
     <table>
       <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
       <tbody>
-        <tr><td>Tope de ahorro por persona</td><td>1.000 € en testnet y beta; hasta 10.000 € previsto en mainnet</td></tr>
-        <tr><td>Comisión de entrada / salida</td><td>0 / 0</td></tr>
+        <tr><td>Tope de ahorro por persona</td><td>Hasta 10.000 € propuesto en testnet y beta; también previsto como tope individual de mainnet</td></tr>
+        <tr><td>Comisión de entrada / salida de N0Loss (propuesta)</td><td>0 / 0; no incluye posibles costes de proveedores, emisores ni red, aún por confirmar</td></tr>
         <tr><td>Reparto del excedente</td><td>60% ahorrador / 30% bolsa de las ligas / 10% N0Loss (límites inmutables: ≥ 60% y ≤ 10%)</td></tr>
         <tr><td>Parte del ahorrador</td><td>Acumulación continua</td></tr>
         <tr><td>Ciclo de las ligas</td><td>Mensual</td></tr>
         <tr><td>Asignación de liga</td><td>Saldo medio diario de los últimos 3 meses</td></tr>
-        <tr><td>Ligas de testnet y beta</td><td>Una liga hasta 1.000 €; clasifica el 20% de mayor puntuación</td></tr>
-        <tr><td>Expansión prevista en mainnet</td><td>Tope hasta 10.000 €; 1.000–3.000 €: clasifica el 15% · 3.000–6.000 €: clasifica el 10% · reglas sobre 6.000 € pendientes</td></tr>
+        <tr><td>Ligas de testnet y beta</td><td>Una liga hasta 10.000 €; clasifica el 20% de mayor puntuación</td></tr>
+        <tr><td>Expansión prevista en mainnet</td><td>1.000 € ≤ saldo medio &lt; 3.000 €: 15% · 3.000 € ≤ saldo medio ≤ 6.000 €: 10% · clasificación sobre 6.000 € y hasta el tope previsto de 10.000 € pendiente</td></tr>
         <tr><td>Distribución entre quienes clasifican</td><td>Peso lineal 5:1 según posición; el cooldown afecta a la puntuación competitiva, no al importe</td></tr>
         <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% (objetivo mínimo 30 €) · racha 15% (al menos 30 € al mes; cuenta hasta 24 meses)</td></tr>
         <tr><td>Desempate</td><td>Menos asignaciones en 12 meses → racha más larga → antigüedad</td></tr>
@@ -404,7 +404,7 @@
         <tr><td>Desanclaje de stablecoins (EURC, USDC)</td><td>Stablecoins de emisores regulados. No puede eliminarse.</td></tr>
         <tr><td>Caída de lo generado</td><td>El ahorrador asumiría la variación de su 60%; las asignaciones dependerían de lo generado realmente y la reserva propuesta de un mes podría suavizarlas.</td></tr>
         <tr><td>Liquidez (utilización alta; en el futuro, reembolsos de Spiko solo en días hábiles)</td><td>Orden de liquidez, colchón dimensionado para el peor caso y cola de retiros justa (sección 7).</td></tr>
-        <tr><td>Upgrades o cambios de parámetros maliciosos</td><td>Multifirma y timelock de al menos 30 días con aviso en la app; límites inmutables; los retiros no se pueden pausar, así que cualquiera puede salir antes de que un cambio entre en vigor.</td></tr>
+        <tr><td>Upgrades o cambios de parámetros maliciosos</td><td>Se proponen multifirma y timelock de al menos 30 días con aviso en la app. Los controles de pausa y los plazos de salida aún están por definir; no puede asumirse que sea posible retirar antes de que un cambio entre en vigor.</td></tr>
         <tr><td>Manipulación del ranking</td><td>Fórmula pública; raíz de Merkle en la cadena; plazo de impugnación; KYC (una persona, una cuenta); el equipo no participa.</td></tr>
       </tbody>
     </table>
@@ -457,7 +457,7 @@
   <h2 class="section-title">11. Gobernanza</h2>
   <ul>
     <li><strong>Parámetros editables, dentro de límites:</strong> tope por persona, ligas y sus tramos, pesos de la puntuación, distribución por posición, reserva de las ligas, colchón de liquidez y estrategias autorizadas.</li>
-    <li><strong>Inmutables:</strong> el 60% mínimo para el ahorrador, el 10% máximo para N0Loss y la imposibilidad de pausar los retiros.</li>
+    <li><strong>Límites propuestos:</strong> el 60% mínimo para el ahorrador y el 10% máximo para N0Loss. La posibilidad de pausar una solicitud, las excepciones y los plazos de retiro siguen pendientes de diseño y validación; no son una garantía actual.</li>
     <li><strong>Timelock:</strong> cualquier cambio en los contratos o en los parámetros pasa por un timelock de al menos 30 días, con aviso en la app. Control inicial por multifirma.</li>
     <li><strong>Cambios no retroactivos:</strong> no afectan a meses ya cerrados, y las reglas del ranking cambian como máximo una vez por trimestre.</li>
     <li><strong>A escala:</strong> mayor descentralización de los parámetros, sin token de gobernanza.</li>
@@ -475,7 +475,7 @@
         <tr><td>Arranque</td><td>Mes 0–1</td><td>Sociedad constituida, encargo de la opinión legal, repositorio público, modelo de amenazas completo y especificación de los contratos.</td></tr>
         <tr><td>Tramo 2: testnet</td><td>Meses 1–3</td><td>Contratos e integración con DeFindex en testnet, servicio del ranking, demo de la app y solicitud de auditoría al Audit Bank del SCF.</td></tr>
         <tr><td>Entre tramos</td><td>Meses 3–5</td><td>Auditoría y correcciones, opinión legal recibida, acuerdo con MoneyGram, reglas y condiciones definitivas, y solicitud al sandbox regulatorio.</td></tr>
-        <tr><td>Tramo 3: beta en mainnet</td><td>Meses 5–9</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, una liga con un 20% de participantes que clasifican y métricas semanales.</td></tr>
+        <tr><td>Tramo 3: beta en mainnet</td><td>Meses 5–9</td><td>1.000–2.000 usuarios por invitación, tope propuesto de 10.000 €, una liga con un 20% de participantes que clasifican y métricas semanales.</td></tr>
         <tr><td>Recalibración</td><td>Meses 9–10</td><td>Ajuste de parámetros, ampliación de topes y ligas, primeros patrocinadores y pilotos B2B2C.</td></tr>
         <tr><td>Después</td><td>—</td><td>Spiko como segunda estrategia, bóveda en dólares y Latinoamérica.</td></tr>
       </tbody>

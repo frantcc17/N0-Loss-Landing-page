@@ -13,9 +13,9 @@
   </div>
   <h2 class="block-title">Diseño previsto para una futura liga de prueba</h2>
   <div class="league-grid">
-    <div class="league-card"><span class="chip chip-gold">Liga única</span><strong>Hasta 1.000 €</strong></div>
+    <div class="league-card"><span class="chip chip-gold">Liga única</span><strong>Hasta 10.000 €</strong></div>
   </div>
-  <p class="block-note">El plan contempla probar una sola liga y definir sus topes antes de cualquier beta. No hay depósitos ni límites operativos. Las ligas futuras de mainnet son una planificación sujeta a validación; las reglas completas se publicarían antes de activar cualquier fase.</p>
+  <p class="block-note">El diseño prevé una sola liga con un tope individual de 10.000 € en testnet y beta; en testnet solo se usarían activos de prueba. No hay depósitos ni límites operativos. Las ligas futuras de mainnet son una planificación sujeta a validación; las reglas completas se publicarían antes de activar cualquier fase.</p>
 
   <h2 class="block-title">Cómo se puntúa</h2>
   <div class="score-grid">
@@ -50,8 +50,8 @@
   <h2 class="block-title">Porcentaje propuesto de participantes que clasificaría</h2>
   <div class="tier-grid">
     <div class="tier-card"><strong>Testnet y beta</strong><span>Clasifica el <b>20%</b> con mejor puntuación de la liga única.</span></div>
-    <div class="tier-card"><strong>Mainnet · 1.000–3.000 €</strong><span>Clasifica el <b>15%</b> con mejor puntuación.</span></div>
-    <div class="tier-card"><strong>Mainnet · 3.000–6.000 €</strong><span>Clasifica el <b>10%</b> con mejor puntuación.</span></div>
+    <div class="tier-card"><strong>Mainnet · 1.000 € ≤ saldo medio &lt; 3.000 €</strong><span>Clasifica el <b>15%</b> con mejor puntuación.</span></div>
+    <div class="tier-card"><strong>Mainnet · 3.000 € ≤ saldo medio ≤ 6.000 €</strong><span>Clasifica el <b>10%</b> con mejor puntuación.</span></div>
   </div>
   <p class="block-note">La propuesta asignaría una parte de la bolsa según la posición en el ranking, sin sorteo ni reparto igualitario. No hay bolsa activa ni asignaciones disponibles. Los porcentajes y el mecanismo de mainnet son una planificación futura y no garantizan importes.</p>
   <p class="block-note"><strong>Desempate:</strong> prioriza a quien haya clasificado menos veces en los últimos 12 meses; si sigue el empate, quien tiene la racha más larga; y si aún sigue, quien lleva más tiempo ahorrando.</p>
@@ -65,11 +65,11 @@
     </div>
     <div class="prize-calc-leagues">
       <fieldset class="prize-calc-league">
-        <legend>Liga única · hasta 1.000 €</legend>
+        <legend>Liga única · hasta 10.000 €</legend>
         <label for="prize-users-0">Usuarios en la liga</label>
         <input class="inp-light" type="number" id="prize-users-0" min="0" max="1000000" step="1" value="600" inputmode="numeric">
         <label for="prize-average-0">Saldo medio por usuario (€)</label>
-        <input class="inp-light" type="number" id="prize-average-0" min="50" max="1000" step="0.01" value="500" inputmode="decimal">
+        <input class="inp-light" type="number" id="prize-average-0" min="50" max="10000" step="0.01" value="500" inputmode="decimal">
       </fieldset>
     </div>
     <p class="prize-calc-error" id="prize-calculator-status" role="status" aria-live="polite" hidden></p>
@@ -109,7 +109,7 @@
           </table>
         </div>
     </div>
-    <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el límite por persona, la reserva y el cooldown también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. El estimador no modela patrocinios ni la retención o el uso de la reserva.</p>
+    <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el límite por persona, la reserva y el cooldown también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. El estimador no modela patrocinios ni la retención o el uso de la reserva. El redondeo a céntimos y el destino de posibles residuos tampoco están definidos; no existe una liquidación real.</p>
   </div>
   <h2 class="block-title">Reglas clave</h2>
   <ul class="rules-list">
@@ -122,7 +122,7 @@
   </ul>
 
   <h2 class="block-title">Ampliación prevista en mainnet</h2>
-  <p class="block-note">En mainnet se prevé ampliar el tope individual hasta 10.000 €. Por etapas, se prevén una liga para saldos medios de 1.000–3.000 €, donde clasificaría el 15% con mejor puntuación, y otra de 3.000–6.000 €, donde clasificaría el 10%. La organización y clasificación de saldos superiores a 6.000 € está pendiente de definición. Son parámetros futuros, no disponibles en testnet ni en beta; se publicarán las reglas completas antes de activarlos.</p>
+  <p class="block-note">En mainnet se prevén, por etapas, una liga para saldos medios desde 1.000 € y por debajo de 3.000 €, donde clasificaría el 15%, y otra desde 3.000 € hasta 6.000 €, ambos incluidos, donde clasificaría el 10%. Así, exactamente 3.000 € pertenecería al segundo tramo. Aunque el tope individual previsto sería de 10.000 €, la clasificación para saldos superiores a 6.000 € y hasta ese tope está pendiente de definición: el tope no implica que exista una liga para ese rango. Son parámetros futuros, no disponibles en testnet ni en beta.</p>
 
   <h2 class="block-title">Dudas frecuentes sobre las reglas</h2>
   <ul class="rules-list">

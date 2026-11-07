@@ -179,7 +179,7 @@
             <button class="btn" type="submit">Quiero mi plaza</button>
           </form>
           <p class="inline-status" role="status" hidden></p>
-          <p class="guide-cta-micro">Beta por invitación: 1.000–2.000 plazas y tope de 1.000 € por persona. Primero España; Latinoamérica, después: apúntate y te avisamos. Te enviaremos un email para confirmar.</p>
+          <p class="guide-cta-micro">Beta por invitación: 1.000–2.000 plazas y tope propuesto de 10.000 € por persona para la liga única. Primero España; Latinoamérica, después: apúntate y te avisamos. Te enviaremos un email para confirmar.</p>
         </aside>
         
         <h2>¿Quién vería tus pagos?</h2>
@@ -230,7 +230,7 @@
             <button class="btn" type="submit">Quiero mi plaza</button>
           </form>
           <p class="inline-status" role="status" hidden></p>
-          <p class="guide-cta-micro">Beta por invitación: 1.000–2.000 plazas y tope de 1.000 € por persona. Primero España; Latinoamérica, después: apúntate y te avisamos. Te enviaremos un email para confirmar.</p>
+          <p class="guide-cta-micro">Beta por invitación: 1.000–2.000 plazas y tope propuesto de 10.000 € por persona para la liga única. Primero España; Latinoamérica, después: apúntate y te avisamos. Te enviaremos un email para confirmar.</p>
         </aside>
       </div>
       <aside class="guide-bridge">
@@ -263,7 +263,7 @@
     <div class="cta-card">
       <div class="eyebrow">Beta por invitación</div>
       <h2 data-split>Consigue tu <span class="hl-accent">plaza prioritaria</span> en la beta</h2>
-      <p class="cta-sub">1.000–2.000 plazas y un tope de 1.000 € por persona. Confirma tu email para entrar en la lista y recibir novedades de la beta.</p>
+      <p class="cta-sub">1.000–2.000 plazas y un tope propuesto de 10.000 € por persona para la liga única de testnet y beta. Confirma tu email para entrar en la lista y recibir novedades.</p>
       <form class="form-row" id="waitlist-form">
         <label class="sr-only" for="wl-email">Email</label>
         <input class="inp" id="wl-email" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
@@ -368,18 +368,19 @@
         <h4>¿Qué datos recogemos?</h4>
         <p>Solo los necesarios para operar la web y la lista de espera:</p>
         <ul>
-          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones confirmadas por mes y los emblemas acumulados por cuenta. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación. El formulario actual no pregunta por un tramo de ahorro, aunque la API admite ese dato si se envía.</li>
+          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones confirmadas por mes y los emblemas acumulados por cuenta. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
           <li><strong>Datos de uso:</strong> Vercel Web Analytics recibe vistas de página y puede registrar URL, referente, fecha/hora, ubicación aproximada, navegador, sistema operativo y tipo de dispositivo. Según la documentación de Vercel, las estadísticas son agregadas, no usan cookies y la identificación temporal de visitantes se descarta a las 24 horas. El navegador también guarda el código de invitación/origen en sessionStorage durante la sesión.</li>
           <li><strong>Formulario de patrocinadores:</strong> empresa, persona de contacto, email, país, tipo de colaboración y, si se facilitan, importe orientativo y mensaje. El formulario envía estos campos a nuestra API, que intenta guardar una copia en la base de datos y registra la dirección IP; además abre tu cliente de correo con un mensaje dirigido a contact@n0loss.com, que solo se envía si lo confirmas.</li>
           <li><strong>Vinculación de cuenta en la beta:</strong> existe una ruta de API que, si se utiliza con un email confirmado, guarda ese email, la dirección de smart account y, opcionalmente, la dirección owner. Actualmente no hay un formulario visible en la web para vincular estas direcciones.</li>
         </ul>
-        <p>No recogemos categorías especiales de datos (art. 9 RGPD) y te pedimos que no nos las envíes. La web no solicita documentos de identidad ni información financiera para la lista de espera.</p>
+        <p>No recogemos categorías especiales de datos (art. 9 RGPD) y te pedimos que no nos las envíes. La web no solicita documentos de identidad ni números de cuenta. El tramo de ahorro es información financiera: el formulario visible no lo solicita, pero si se envía en el alta, se almacena.</p>
 
         <h4>Finalidades y bases legales</h4>
         <ul>
           <li><strong>Operar la web:</strong> tratamos datos de uso para poner la web a tu disposición y que funcione correctamente. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
           <li><strong>Gestionar la lista de espera:</strong> tratamos tu email para confirmar el alta y, una vez confirmada, enviarte comunicaciones sobre el proyecto y sus fases. Base: tu consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento.</li>
           <li><strong>Gestionar invitaciones y emblemas:</strong> asociamos los códigos de invitación y contamos las confirmaciones por mes para calcular el ranking, asignar emblemas no canjeables y mantener el saldo acumulado de cada cuenta. El ranking publica solo el alias aleatorio y cifras de participación. Base: nuestro interés legítimo en gestionar la lista y el sistema de invitaciones (art. 6.1.f RGPD).</li>
+          <li><strong>Enviar el código de afiliado solicitado:</strong> usamos el email confirmado para localizar la cuenta y enviarle su código y enlace de invitación. Registramos la fecha del último envío para limitar solicitudes repetidas. Base: nuestro interés legítimo en facilitar y proteger el sistema de invitaciones (art. 6.1.f RGPD).</li>
           <li><strong>Seguridad:</strong> tratamos datos de uso para detectar y prevenir actividad sospechosa, fraude y ataques. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
           <li><strong>Responder consultas:</strong> tratamos los datos que nos envíes por email, incluidos los del formulario de patrocinadores, para poder contestarte y valorar tu propuesta. Base: nuestro interés legítimo (art. 6.1.f RGPD) y, en su caso, la ejecución de medidas precontractuales a tu solicitud (art. 6.1.b RGPD).</li>
           <li><strong>Cumplimiento legal:</strong> cuando sea necesario para cumplir obligaciones legales o defender nuestros derechos. Base: art. 6.1.c y 6.1.f RGPD.</li>
@@ -387,7 +388,7 @@
         <p>No vendemos tus datos, no los usamos para publicidad de terceros y no tomamos decisiones automatizadas, incluida la elaboración de perfiles, que produzcan efectos legales sobre ti.</p>
 
         <h4>¿Con quién compartimos tus datos?</h4>
-        <p>Compartimos los datos necesarios con Vercel, que aloja la web y presta Vercel Web Analytics; con Resend, que envía los correos de confirmación, recordatorio y bienvenida; y con el proveedor de la base de datos configurado para el servicio. También podemos compartir datos con autoridades públicas cuando la ley lo exija y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
+        <p>Compartimos los datos necesarios con Vercel, que aloja la web y presta Vercel Web Analytics; con Resend, que envía los correos de confirmación, recordatorio, bienvenida y los códigos de afiliado solicitados; y con el proveedor de la base de datos configurado para el servicio. También podemos compartir datos con autoridades públicas cuando la ley lo exija y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
 
         <h4>Transferencias internacionales</h4>
         <p>Algunos proveedores pueden tratar datos desde países fuera del Espacio Económico Europeo. La ubicación y las garantías aplicables dependen del proveedor y de la configuración del servicio. Puedes escribirnos a contact@n0loss.com para solicitar información sobre las transferencias aplicables a tus datos.</p>

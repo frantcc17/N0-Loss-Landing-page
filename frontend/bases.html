@@ -38,7 +38,7 @@
 <header class="cover">
   <div class="cover-inner">
     <h1>REGLAS DE LAS LIGAS DE CONSTANCIA</h1>
-    <p class="tagline">Premios mensuales por constancia entre ahorradores de N0Loss, sin azar</p>
+    <p class="tagline">Distribuciones mensuales según la constancia y el progreso, sin azar</p>
     <p class="meta">Estado: borrador en preparación. No hay ninguna liga activa.</p>
   </div>
 </header>
@@ -107,18 +107,18 @@
 
 <section id="r5">
   <h2 class="section-title">5. Ligas y asignación</h2>
-  <p>Durante testnet y beta hay una sola liga, para participantes con un saldo medio diario de hasta <strong><span data-cap>1.000 €</span></strong>. Para competir se requiere un saldo mínimo de 50 €. El saldo medio se calcula sobre los últimos 3 meses.</p>
+  <p>El diseño prevé una sola liga en testnet y beta, para participantes con un saldo medio diario de hasta <strong><span data-cap>10.000 €</span></strong>. En testnet solo se usarían activos de prueba. Para competir se requiere un saldo mínimo de 50 €. El saldo medio se calcula sobre los últimos 3 meses.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Fase</th><th>Tramo de saldo medio diario</th><th>Porcentaje que clasifica</th></tr></thead>
       <tbody>
-        <tr><td>Testnet y beta</td><td>Una liga, hasta 1.000 €</td><td>20%</td></tr>
-        <tr><td>Mainnet futura</td><td>1.000–3.000 €</td><td>15%</td></tr>
-        <tr><td>Mainnet futura</td><td>3.000–6.000 €</td><td>10%</td></tr>
+        <tr><td>Testnet y beta</td><td>Una liga, hasta 10.000 €</td><td>20%</td></tr>
+        <tr><td>Mainnet futura</td><td>1.000 € ≤ saldo medio &lt; 3.000 €</td><td>15%</td></tr>
+        <tr><td>Mainnet futura</td><td>3.000 € ≤ saldo medio ≤ 6.000 €</td><td>10%</td></tr>
       </tbody>
     </table>
   </div>
-  <p>En testnet y beta, el tope de ahorro es de <span data-cap>1.000 €</span> por persona. En mainnet se prevé ampliarlo hasta 10.000 € por persona. La organización de las ligas y sus reglas para saldos superiores a 6.000 € siguen pendientes; todas las condiciones se publicarán antes de activar cada fase.</p>
+  <p>En testnet y beta, el tope individual propuesto es de <span data-cap>10.000 €</span>. En mainnet se prevén los dos tramos indicados; exactamente 3.000 € pertenecería al segundo. Aunque el tope individual previsto sería de 10.000 €, la clasificación para saldos superiores a 6.000 € y hasta ese tope está pendiente de definición. El tope no implica que exista una liga para ese rango; las reglas se publicarán antes de activar cada fase.</p>
 </section>
 
 <section id="r6">
@@ -134,8 +134,8 @@
   <div class="equation"><code>C = meses seguidos sin retirada neta / mín(antigüedad, 12)</code></div>
   <div class="equation"><code>A = mín(ahorro neto del mes / objetivo, 1)      objetivo = máx(mediana de los 6 meses anteriores, 30 €)</code></div>
   <div class="equation"><code>R = mín(racha, 24) / 24</code></div>
-  <p>Las ligas premian la antigüedad y el hábito de ahorro.</p>
-  <p><strong>Desempate:</strong> gana quien menos asignaciones ha recibido en los últimos 12 meses; si persiste, quien tiene la racha más larga; y si persiste, quien tiene más antigüedad.</p>
+  <p>La clasificación reconoce la antigüedad y el hábito de ahorro.</p>
+  <p><strong>Desempate:</strong> se prioriza a quien menos asignaciones ha recibido en los últimos 12 meses; si persiste, a quien tiene la racha más larga; y, por último, a quien tiene más antigüedad.</p>
 </section>
 
 <section id="r7">
@@ -149,10 +149,10 @@
   <div class="equation"><code>puntuación_ajustada_i = puntuación_i × (0,30 si mes 1; 0,60 si mes 2; 1,00 desde mes 3)</code></div>
   <p>El cooldown puede cambiar la posición en el ranking, pero no el importe asignado a una posición. Si se recibe otra asignación durante ese periodo, el cooldown vuelve a empezar al mes siguiente. La parte que exceda el límite individual pasa a la reserva y no se redistribuye.</p>
   <ul>
-    <li>En una fase futura de mainnet se prevé que clasifique el 15% de la liga de 1.000–3.000 €.</li>
-    <li>En una fase futura de mainnet se prevé que clasifique el 10% de la liga de 3.000–6.000 €.</li>
+    <li>En una fase futura de mainnet se prevé que clasifique el 15% de la liga para saldos medios desde 1.000 € y por debajo de 3.000 €.</li>
+    <li>En una fase futura de mainnet se prevé que clasifique el 10% de la liga para saldos medios desde 3.000 € hasta 6.000 €, ambos incluidos.</li>
   </ul>
-  <p>Los porcentajes de mainnet son una previsión y no están activos; sus reglas completas se publicarán antes de cada fase. El importe individual depende de la posición, de la bolsa disponible y de lo generado; no se garantiza. La asignación se abona al saldo de la persona.</p>
+  <p>Los porcentajes de mainnet son una previsión y no están activos; sus reglas completas se publicarán antes de cada fase. La clasificación de saldos superiores a 6.000 € y hasta el tope previsto de 10.000 € queda pendiente. El importe individual depende de la posición, de la bolsa disponible y de lo generado; no se garantiza. La asignación se abonaría al saldo de la persona.</p>
   <p><strong>Límite individual:</strong> por persona y mes, el saldo medio. Lo que exceda ese máximo va a la reserva (sección 8).</p>
 </section>
 
@@ -161,7 +161,7 @@
   <p>La bolsa se nutre del <strong>30% de lo que genera el ahorro</strong> depositado en N0Loss y de las aportaciones de patrocinadores.</p>
   <p>Durante testnet y beta hay una sola liga, por lo que la bolsa destinada a las ligas corresponde a esa liga. La distribución entre las ligas previstas para mainnet y el tratamiento de aportaciones de patrocinadores se especificarán antes de abrirlas.</p>
   <p>Las asignaciones <strong>no se anuncian por adelantado</strong>: dependen de lo que genere realmente el ahorro en el mes y se conocen al cierre. No están garantizadas.</p>
-  <p><strong>Reserva:</strong> se guarda el equivalente a un mes de bolsa, retenido poco a poco, para estabilizar las asignaciones en los meses flojos. Se retiene el 10% de la bolsa de cada mes hasta llenarla. Si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completa hasta ese 80%, mientras tenga saldo. La parte que exceda el límite individual también se suma a la reserva.</p>
+  <p><strong>Reserva propuesta:</strong> se guardaría el equivalente a un mes de bolsa, retenido poco a poco, para estabilizar las asignaciones en los meses flojos. Se retendría el 10% de la bolsa de cada mes hasta llenarla. Si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completaría hasta ese 80%, mientras tenga saldo. La parte que exceda el límite individual también se sumaría a la reserva. La política de redondeo al céntimo y el destino de los residuos no están definidos; estas reglas no son una liquidación operativa.</p>
 </section>
 
 <section id="r9">
