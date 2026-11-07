@@ -25,6 +25,19 @@ ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS public_alias VARCHAR(32);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_confirm_token ON waitlist (confirm_token_hash);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_public_alias ON waitlist (public_alias) WHERE public_alias IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS referral_emblem_awards (
+  id             BIGSERIAL PRIMARY KEY,
+  participant_id INTEGER NOT NULL REFERENCES waitlist(id) ON DELETE CASCADE,
+  period_start   DATE NOT NULL,
+  position       INTEGER NOT NULL CHECK (position > 0),
+  emblem_count   SMALLINT NOT NULL CHECK (emblem_count > 0),
+  awarded_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (participant_id, period_start)
+);
+
+CREATE INDEX IF NOT EXISTS idx_referral_emblem_awards_participant
+  ON referral_emblem_awards (participant_id, period_start DESC);
+
 CREATE OR REPLACE VIEW waitlist_stats AS
 SELECT
   COUNT(*) FILTER (WHERE confirmed_at IS NOT NULL)                                                AS total,
@@ -71,3 +84,5 @@ ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS referred_by VARCHAR(12);
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS affiliate_code_sent_at TIMESTAMPTZ;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_ref_code    ON waitlist (ref_code);
 CREATE INDEX        IF NOT EXISTS idx_waitlist_referred_by ON waitlist (referred_by);
+CREATE INDEX IF NOT EXISTS idx_waitlist_referrer_confirmed ON waitlist (referred_by, confirmed_at)
+  WHERE referred_by IS NOT NULL AND confirmed_at IS NOT NULL;

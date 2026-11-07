@@ -18,6 +18,10 @@
     {
       "path": "/api/cron/cleanup-waitlist",
       "schedule": "10 9 * * *"
+    },
+    {
+      "path": "/api/cron/settle-referral-emblems",
+      "schedule": "5 0 1 * *"
     }
   ]
 }

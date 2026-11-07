@@ -213,6 +213,23 @@ const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const REF_CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 const newRefCode = () => Array.from({ length: 8 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('');
 const newPublicAlias = () => `Invitador/a-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+const REFERRAL_EMBLEM_TIERS = [
+  { maxPosition: 1, count: 25 },
+  { maxPosition: 5, count: 15 },
+  { maxPosition: 10, count: 10 },
+  { maxPosition: 20, count: 7 },
+  { maxPosition: 50, count: 5 },
+  { maxPosition: 100, count: 3 },
+  { maxPosition: 200, count: 2 },
+  { maxPosition: Infinity, count: 1 },
+];
+const referralEmblemsForPosition = position =>
+  REFERRAL_EMBLEM_TIERS.find(tier => position <= tier.maxPosition).count;
+const REFERRAL_EMBLEM_CASE = `CASE ${
+  REFERRAL_EMBLEM_TIERS.slice(0, -1)
+    .map(tier => `WHEN position <= ${tier.maxPosition} THEN ${tier.count}`)
+    .join(' ')
+} ELSE ${REFERRAL_EMBLEM_TIERS[REFERRAL_EMBLEM_TIERS.length - 1].count} END`;
 
 // Asigna un código propio a una alta confirmada (si aún no lo tiene) y lo devuelve.
 async function ensureRefCode(id) {
@@ -480,18 +497,23 @@ router.get('/waitlist/referral', checkLimiter, referralValidation, async (req, r
   try {
     const { rows } = await db.query(
       `WITH confirmed AS (
-         SELECT w.ref_code, w.confirmed_at,
+         SELECT w.id, w.ref_code, w.confirmed_at,
                 (SELECT COUNT(*) FROM waitlist r
                   WHERE r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL) AS invited
          FROM waitlist w
          WHERE w.confirmed_at IS NOT NULL
        ),
        ranked AS (
-         SELECT ref_code, invited,
+         SELECT id, ref_code, invited,
                 ROW_NUMBER() OVER (ORDER BY invited DESC, confirmed_at ASC) AS position
          FROM confirmed
        )
-       SELECT invited::int, position::int, (SELECT COUNT(*) FROM confirmed)::int AS total
+       SELECT invited::int, position::int, (SELECT COUNT(*) FROM confirmed)::int AS total,
+              COALESCE((
+                SELECT SUM(a.emblem_count)
+                FROM referral_emblem_awards a
+                WHERE a.participant_id = ranked.id
+              ), 0)::int AS emblems_accumulated
        FROM ranked WHERE ref_code = $1`,
       [req.query.code]
     );
@@ -506,12 +528,19 @@ router.get('/waitlist/referral', checkLimiter, referralValidation, async (req, r
 router.get('/waitlist/referral-ranking', async (_req, res) => {
   try {
     const { rows } = await db.query(
-      `WITH eligible AS (
+      `WITH month_bounds AS (
+         SELECT date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Madrid') AS month_start
+       ),
+       eligible AS (
          SELECT w.id, w.confirmed_at, w.created_at, COUNT(r.id)::int AS invited
-         FROM waitlist w
+         FROM month_bounds b
+         JOIN waitlist w
+           ON w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
          LEFT JOIN waitlist r
-           ON r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL
-         WHERE w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
+           ON r.referred_by = w.ref_code
+          AND r.confirmed_at IS NOT NULL
+          AND r.confirmed_at >= (b.month_start AT TIME ZONE 'Europe/Madrid')
+          AND r.confirmed_at < ((b.month_start + INTERVAL '1 month') AT TIME ZONE 'Europe/Madrid')
          GROUP BY w.id, w.confirmed_at, w.created_at
          HAVING COUNT(r.id) > 0
        ),
@@ -533,6 +562,7 @@ router.get('/waitlist/referral-ranking', async (_req, res) => {
       alias: await ensurePublicAlias(row.id),
       invited: row.invited,
       total: row.total,
+      emblems_this_month: referralEmblemsForPosition(row.position),
     })));
     res.set('Cache-Control', 'public, max-age=300');
     return res.json({
@@ -544,6 +574,59 @@ router.get('/waitlist/referral-ranking', async (_req, res) => {
   } catch (err) {
     console.error('[GET /waitlist/referral-ranking]', err.message);
     return res.status(500).json({ ok: false, message: 'No se pudo cargar el ranking de referidos.' });
+  }
+});
+
+router.get('/cron/settle-referral-emblems', async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ ok: false, message: 'No autorizado' });
+  }
+
+  try {
+    const { rows: periodRows } = await db.query(
+      `SELECT (date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Madrid')
+               - INTERVAL '1 month')::date AS period_start`
+    );
+    const periodStart = periodRows[0].period_start;
+    const result = await db.query(
+      `WITH month_bounds AS (
+         SELECT date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Madrid') AS month_start
+       ),
+       eligible AS (
+         SELECT w.id, w.confirmed_at, w.created_at, COUNT(r.id)::int AS invited
+         FROM month_bounds b
+         JOIN waitlist w
+           ON w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
+         LEFT JOIN waitlist r
+           ON r.referred_by = w.ref_code
+          AND r.confirmed_at IS NOT NULL
+          AND r.confirmed_at >= ((b.month_start - INTERVAL '1 month') AT TIME ZONE 'Europe/Madrid')
+          AND r.confirmed_at < (b.month_start AT TIME ZONE 'Europe/Madrid')
+         GROUP BY w.id, w.confirmed_at, w.created_at
+         HAVING COUNT(r.id) > 0
+       ),
+       ranked AS (
+         SELECT id, ROW_NUMBER() OVER (
+                  ORDER BY invited DESC, confirmed_at ASC, created_at ASC, id ASC
+                ) AS position
+         FROM eligible
+       )
+       INSERT INTO referral_emblem_awards (participant_id, period_start, position, emblem_count)
+       SELECT ranked.id,
+              (b.month_start - INTERVAL '1 month')::date,
+              ranked.position::int,
+              ${REFERRAL_EMBLEM_CASE}
+       FROM ranked
+       CROSS JOIN month_bounds b
+       ON CONFLICT (participant_id, period_start) DO NOTHING`
+    );
+
+    console.log(`[GET /cron/settle-referral-emblems] ${result.rowCount} asignaciones para ${periodStart}`);
+    return res.json({ ok: true, period_start: periodStart, awarded: result.rowCount });
+  } catch (err) {
+    console.error('[GET /cron/settle-referral-emblems]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudieron asignar los emblemas mensuales.' });
   }
 });
 

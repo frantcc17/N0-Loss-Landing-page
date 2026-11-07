@@ -245,6 +245,7 @@ async function initMyPlace() {
     }
     document.getElementById('place-position').textContent = `${result.position.toLocaleString('es-ES')}.º`;
     document.getElementById('place-invited').textContent = result.invited.toLocaleString('es-ES');
+    document.getElementById('place-emblems').textContent = result.emblems_accumulated.toLocaleString('es-ES');
     card.querySelector('.place-stats').hidden = false;
     msg.textContent = `Eres el ${result.position.toLocaleString('es-ES')}.º de ${result.total.toLocaleString('es-ES')} personas en la cola de la beta.`;
     fillShare(card.querySelector('[data-share]'), code);
@@ -275,7 +276,13 @@ async function initReferralRanking() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || 'No se pudo cargar el ranking.');
       if (!Array.isArray(result.entries)) throw new Error('La respuesta del ranking no es válida.');
-      if (result.entries.some(entry => !entry || typeof entry.alias !== 'string' || !entry.alias)) {
+      if (result.entries.some(entry =>
+        !entry ||
+        typeof entry.alias !== 'string' ||
+        !entry.alias ||
+        !Number.isInteger(entry.emblems_this_month) ||
+        entry.emblems_this_month < 1
+      )) {
         throw new Error('La respuesta del ranking no contiene alias válidos.');
       }
 
@@ -295,7 +302,7 @@ async function initReferralRanking() {
             `${entry.position}.º`,
             entry.alias,
             Number(entry.invited).toLocaleString('es-ES'),
-            'Pendiente de definir',
+            Number(entry.emblems_this_month).toLocaleString('es-ES'),
           ];
           values.forEach(value => {
             const cell = document.createElement('td');
@@ -304,7 +311,7 @@ async function initReferralRanking() {
           });
           return row;
         }));
-        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones confirmadas. Se actualiza cada pocos minutos.`;
+        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones confirmadas este mes. Puestos y emblemas son provisionales hasta el cierre; se actualiza cada pocos minutos.`;
       });
     } catch (err) {
       console.error('[N0Loss] No se pudo cargar el ranking de referidos:', err);
