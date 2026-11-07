@@ -58,18 +58,18 @@
     <p class="tagline">El ahorro que premia la constancia: ahorro no custodial con ligas de constancia sobre Stellar / Soroban</p>
     <p class="meta">Versión v4.1 — Documento consolidado</p>
     <p class="meta">Fecha: Octubre 2026</p>
-    <p class="meta">Estado: Pre-lanzamiento — modelo económico definido; sin depósitos reales</p>
+    <p class="meta">Estado: Pre-lanzamiento — documento de diseño; sin contratos desplegados ni depósitos reales</p>
     <p class="meta">Licencia: Creative Commons BY-NC 4.0</p>
   </div>
 </header>
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es una <strong>aplicación de ahorro no custodial</strong> construida sobre <strong>Stellar/Soroban</strong> que premia el hábito de ahorrar, no la suerte ni el dinero que se tiene. Está pensada para que las familias de España (y después de Latinoamérica) construyan un colchón de ahorro. El usuario ingresa euros vía MoneyGram, que se convierten en EURC (por defecto en España) o USDC, en una cuenta que solo él controla, sin comisión de entrada ni de salida. El saldo se invierte en <strong>bóvedas de DeFindex</strong> (préstamos con garantía). Lo generado es variable y no está garantizado.</p>
-  <p>De lo que genera el ahorro, el <strong>60%</strong> es para cada ahorrador sobre su propio saldo, se acumula de forma continua y lo cobra siempre. El <strong>30%</strong> forma la bolsa de premios de las <strong>ligas de constancia</strong>, que se reparte íntegramente entre los ahorradores cada mes mediante un ranking determinista, sin ningún elemento de azar. El <strong>10%</strong> es para N0Loss. El mínimo del 60% y el máximo del 10% están fijados en el contrato.</p>
+  <p>N0Loss es un <strong>proyecto de aplicación de ahorro</strong> que propone una experiencia gamificada sobre <strong>Stellar/Soroban</strong> para ayudar a crear hábitos de ahorro. El modelo estudia explorar proveedores de conversión a EURC o USDC y una posible integración con bóvedas de DeFindex, pero no hay contratos, integraciones, cuentas ni fondos operativos. La siguiente fase prevista es una demo básica en Soroban Testnet para seguimiento y métricas, sin fondos reales.</p>
+  <p>El modelo económico propone asignar el <strong>60%</strong> de lo generado al usuario, el <strong>30%</strong> a una bolsa de ligas y el <strong>10%</strong> a N0Loss. Son parámetros de diseño pendientes de validación e implementación: no existe rendimiento actual, derecho de cobro ni contrato que garantice esos porcentajes.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
-    Documento informativo; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de constitución legal, no cuenta con autorización ni licencia y no acepta depósitos reales. Las cifras son estimaciones ilustrativas; lo generado es variable y no está garantizado.
+    Documento de diseño; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de pre-lanzamiento, no acepta depósitos reales y no tiene contratos financieros desplegados. Las cifras son simulaciones ilustrativas, no rendimientos observados; cualquier implementación dependerá de validación técnica, legal y operativa.
   </div>
 </div>
 
@@ -109,14 +109,14 @@
     <table>
       <thead><tr><th>Contrato / módulo</th><th>Función</th><th>Building block de Stellar</th></tr></thead>
       <tbody>
-        <tr><td><strong>Vault</strong></td><td>Uno por activo (EURC, USDC). Depósito y retiro no custodial; el principal se contabiliza en cuotas (shares) de la bóveda; tope por persona. Los retiros no se pueden pausar.</td><td>SAC / SEP-41</td></tr>
+        <tr><td><strong>Vault</strong></td><td>Arquitectura objetivo, pendiente de desarrollo: depósito y retiro no custodial, contabilidad en shares y tope por persona. La imposibilidad de pausar retiros es un objetivo de diseño, no una garantía actual.</td><td>SAC / SEP-41, por validar</td></tr>
         <tr><td><strong>Strategy Router</strong></td><td>Asigna el capital a las estrategias autorizadas dentro de sus límites; mantiene un colchón de liquidez y gestiona la cola de retiros (sección 7).</td><td>Contrato Soroban</td></tr>
         <tr><td><strong>Adaptador DeFindex</strong></td><td>Deposita y retira de las bóvedas de DeFindex y lee su valor. En el futuro, un adaptador de Spiko con la misma interfaz.</td><td>Bóvedas DeFindex</td></tr>
-        <tr><td><strong>FeeSplitter</strong></td><td>Reparte lo que genera el ahorro: 60% al ahorrador (se queda en la Vault y sube el valor de su cuota), 30% a LeagueVault y 10% a N0Loss. Los límites 60% mínimo y 10% máximo son inmutables.</td><td>Contrato Soroban</td></tr>
-        <tr><td><strong>LeagueVault</strong></td><td>Bolsa de premios de las ligas y su reserva. Recibe el 30% y las aportaciones de patrocinadores; publica la raíz de Merkle mensual y paga los premios reclamados.</td><td>Contrato Soroban</td></tr>
+        <tr><td><strong>FeeSplitter</strong></td><td>Módulo propuesto para repartir un rendimiento futuro en 60/30/10; no está implementado ni tiene límites inmutables.</td><td>Soroban, por desarrollar</td></tr>
+        <tr><td><strong>LeagueVault</strong></td><td>Módulo propuesto para la bolsa de las ligas y su reserva; recepción de fondos y pruebas verificables pendientes de desarrollo.</td><td>Soroban, por desarrollar</td></tr>
         <tr><td><strong>SponsorVault</strong></td><td>Bóveda propia de cada patrocinador: conserva su principal, dona lo que genera a LeagueVault y aplica el preaviso de retiro de 30 días. También custodia el importe de los retos patrocinados.</td><td>Contrato Soroban + Strategy Router</td></tr>
         <tr><td><strong>Governance</strong></td><td>Multifirma y timelock de al menos 30 días para cualquier cambio de contratos o parámetros; aplica los límites inmutables.</td><td>Contrato Soroban (OpenZeppelin Stellar)</td></tr>
-        <tr><td><strong>Onboarding</strong></td><td>KYC (una persona, una cuenta) y rampa euro ↔ EURC/USDC.</td><td>MoneyGram Ramps (SEP-24); SEP-12</td></tr>
+        <tr><td><strong>Onboarding</strong></td><td>Flujo de identidad y conversión por definir; no hay integración operativa ni proveedor confirmado.</td><td>MoneyGram Ramps (SEP-24); SEP-12, por evaluar</td></tr>
         <tr><td><strong>Wallets con passkey</strong></td><td>Cuentas inteligentes que el usuario controla con la biometría de su móvil, sin frases semilla.</td><td>Smart Account Kit; SEP-45</td></tr>
       </tbody>
     </table>
@@ -165,8 +165,8 @@
     <table>
       <thead><tr><th>Destino</th><th>Peso</th><th>Descripción</th></tr></thead>
       <tbody>
-        <tr><td>Ahorrador</td><td>60%</td><td>Sobre su propio saldo y en proporción a él. Se acumula de forma continua y lo cobra siempre, participe o no en las ligas.</td></tr>
-        <tr><td>Bolsa de premios de las ligas</td><td>30%</td><td>Va a LeagueVault y se reparte íntegramente entre los ahorradores cada mes.</td></tr>
+        <tr><td>Ahorrador</td><td>60% propuesto</td><td>Sobre su propio saldo y en proporción a él. El reparto no está implementado ni garantizado.</td></tr>
+        <tr><td>Bolsa de las ligas</td><td>30% propuesto</td><td>El diseño prevé distribuirlo a través de LeagueVault; el contrato no existe todavía.</td></tr>
         <tr><td>N0Loss</td><td>10%</td><td>Operación y reserva técnica. Único ingreso de N0Loss por comisión.</td></tr>
       </tbody>
     </table>
@@ -174,7 +174,7 @@
   <div class="equation"><code>Y = valor_activos(t) − valor_activos(t − 1)      (excedente registrado)</code></div>
   <div class="equation"><code>Ahorradores = 0,60 · Y      LeagueVault = 0,30 · Y      N0Loss = 0,10 · Y</code></div>
   <div class="equation"><code>Parte_usuario_i ≈ saldo_i × 0,95 × APR × 0,60      (por año)</code></div>
-  <p>El 60% se queda en la Vault y se refleja en el valor de la cuota de cada ahorrador, de modo que se acumula de forma continua. <strong>Límites inmutables:</strong> la parte del ahorrador no puede bajar del 60% y la de N0Loss no puede superar el 10%. Sin comisión de entrada ni de salida.</p>
+  <p>El diseño contempla que la parte del usuario se refleje en el valor de su cuota. Los límites económicos, la acumulación y las comisiones no están implementados ni fijados por contrato.</p>
 </section>
 
 <!-- ══ 5 ══ -->
@@ -231,7 +231,7 @@
     <li><strong>Retirada de emergencia:</strong> una al año, de hasta el 25% del saldo, no rompe la constancia.</li>
     <li><strong>Asignación máxima</strong> por persona y mes: su saldo medio.</li>
     <li><strong>Saldo mínimo</strong> para competir: 50 €.</li>
-    <li><strong>Historial por persona verificada</strong> (KYC: una persona, una cuenta).</li>
+    <li><strong>Historial por persona verificada</strong> (mecanismo KYC propuesto; proveedor y proceso aún por definir).</li>
     <li><strong>Voluntario:</strong> quien no participa cobra exactamente lo mismo.</li>
   </ul>
 
@@ -278,14 +278,14 @@
   </div>
   <ul>
     <li><strong>Precios:</strong> cuota mensual fija por patrocinador según el nivel de visibilidad, y precio por participante y año en los programas B2B2C. Los importes se fijarán con los primeros patrocinadores y programas piloto durante la beta.</li>
-    <li><strong>Financiación y punto de equilibrio:</strong> el desarrollo hasta la beta se financia con la solicitud al SCF (tramos 2 y 3). Los ingresos de patrocinio y B2B2C empiezan con la apertura por fases. El punto de equilibrio se calculará con los costes reales y los datos de la beta.</li>
+    <li><strong>Financiación y punto de equilibrio:</strong> una posible vía es solicitar apoyo al SCF; no hay una concesión confirmada. Patrocinios e ingresos B2B2C son hipótesis futuras, no ingresos actuales. El punto de equilibrio requiere costes validados y datos de una beta que todavía no existe.</li>
   </ul>
 </section>
 
 <!-- ══ 7 ══ -->
 <section id="s7">
   <h2 class="section-title">7. Liquidez, retiros y pérdidas</h2>
-  <p>El usuario puede retirar su dinero en cualquier momento, sin comisión. Los retiros <strong>nunca se pueden pausar</strong>: ningún rol de gobernanza tiene esa capacidad.</p>
+  <p>El diseño objetivo busca permitir solicitudes de retiro y limitar la capacidad de pausa del contrato. No hay contratos desplegados ni retiros disponibles, por lo que la disponibilidad, los plazos, los costes y las excepciones no están garantizados. Cualquier implementación deberá probarse y publicarse antes de aceptar fondos.</p>
 
   <h3 class="subsection-title">7.1 Orden de liquidez</h3>
   <div class="table-wrap">
@@ -421,7 +421,7 @@
         <tr><td>Reparto incorrecto del excedente</td><td>Los porcentajes se comprueban en el contrato (≥ 60% para el ahorrador, ≤ 10% para N0Loss). Solo se reparte lo que supera el valor de cuota máximo anterior, así que nunca se cobra sobre el principal ni dos veces sobre lo mismo.</td><td>Bajo.</td></tr>
         <tr><td>Bloqueo de retiros</td><td>No existe ninguna función para pausar retiros. Si falta liquidez, la cola por orden de llegada se atiende en cuanto entra; el tope por persona limita su tamaño.</td><td>Esperas en momentos de liquidez muy baja.</td></tr>
         <tr><td colspan="3"><strong>B. Claves de administración</strong></td></tr>
-        <tr><td>Robo o mal uso de una clave de administración, también desde dentro del equipo</td><td>Multifirma 2 de 3 (fundador, socio técnico y una clave de recuperación custodiada por separado), con claves en dispositivos distintos. Todo cambio pasa por un timelock de 30 días visible en la red y avisado en la app, y como los retiros no se pueden pausar, cualquiera puede salir antes de que entre en vigor. Ningún rol puede mover fondos de la Vault a otra dirección, cambiar los límites inmutables ni pausar retiros.</td><td>Que los usuarios no reaccionen dentro del plazo de 30 días.</td></tr>
+        <tr><td>Robo o mal uso de una clave de administración, también desde dentro del equipo</td><td>Controles propuestos: multifirma 2 de 3, timelock y límites de permisos. Todavía no existen contratos que implementen estos controles ni retiros disponibles.</td><td>Riesgos de implementación, configuración y gestión de claves por validar.</td></tr>
         <tr><td>Retirada urgente de una estrategia</td><td>La única acción sin timelock es devolver fondos de una estrategia a la Vault: solo puede ir en esa dirección, nunca hacia fuera.</td><td>Bajo.</td></tr>
         <tr><td colspan="3"><strong>C. DeFindex (dependencia externa)</strong></td></tr>
         <tr><td>Fallo, exploit o insolvencia de la bóveda o del mercado de préstamo subyacente</td><td>Límite por estrategia; seguimiento del valor de cuota de DeFindex y de la utilización; retirada urgente a la Vault; modo pérdida con reparto proporcional (sección 7.3).</td><td>Pérdida de parte del principal: no se puede eliminar.</td></tr>
@@ -434,7 +434,7 @@
         <tr><td>Que el operador publique un ranking erróneo o interesado</td><td>Fórmula, código del cálculo y datos públicos para que cualquiera lo reproduzca; 7 días de impugnación; el contrato rechaza una raíz cuyos premios sumen más que la bolsa disponible de cada liga; el equipo no puede participar.</td><td>Errores que nadie impugne a tiempo.</td></tr>
         <tr><td colspan="3"><strong>E. Fuera de la cadena</strong></td></tr>
         <tr><td>Suplantación de la web o de la app (phishing)</td><td>Cuentas con passkey (WebAuthn), ligadas al dominio y resistentes al phishing; sin frases semilla que se puedan robar.</td><td>Ataques al dispositivo del usuario.</td></tr>
-        <tr><td>Filtración de datos de identidad</td><td>El KYC lo hace el anchor (MoneyGram); N0Loss guarda el mínimo para garantizar «una persona, una cuenta».</td><td>Incidentes en los proveedores.</td></tr>
+        <tr><td>Filtración de datos de identidad</td><td>Proveedor, proceso KYC y datos tratados pendientes de definición; no hay integración con MoneyGram ni recopilación de documentos de identidad por N0Loss.</td><td>Riesgos del proveedor que se seleccione y del tratamiento por definir.</td></tr>
       </tbody>
     </table>
   </div>
@@ -447,7 +447,7 @@
     <li><strong>Sin azar, no es juego:</strong> las ligas no tienen ningún componente de azar ni requieren pagar por participar. Los premios se asignan con un ranking determinista y una fórmula pública.</li>
     <li><strong>Origen del excedente:</strong> el excedente no lo paga el emisor de la stablecoin: procede de invertir el saldo en otros activos (préstamos con garantía a través de DeFindex y, en el futuro, letras del Tesoro tokenizadas) y se reparte a cada ahorrador en proporción a su saldo. Solo el reparto del 30% de la bolsa de premios depende de la constancia y de otros factores de la puntuación (ahorro nuevo y racha). La opinión legal sobre el encaje del producto en MiCA, incluido su artículo 50, y sobre si constituye un servicio de inversión se encargará en el primer mes tras la concesión (sección 12); hasta recibirla no se aceptarán depósitos reales.</li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
-    <li><strong>KYC/AML:</strong> onboarding vía MoneyGram y anchors de Stellar (SEP-12/24). Una persona verificada, una cuenta.</li>
+    <li><strong>KYC/AML:</strong> proveedor, requisitos y proceso pendientes de definición; todavía no hay onboarding ni verificación de usuarios.</li>
     <li>No se aceptan depósitos reales hasta cerrar estos puntos.</li>
   </ul>
 </section>
@@ -467,7 +467,7 @@
 <!-- ══ 12 ══ -->
 <section id="s12">
   <h2 class="section-title">12. Hoja de ruta</h2>
-  <p>La validación (web, lista de espera con doble confirmación y modelo económico) está completa. Esta es la propuesta a partir de la concesión del SCF; los meses se cuentan desde la concesión y se ajustarán a los plazos reales del programa.</p>
+  <p>La web y la lista de espera están disponibles; los contratos y la operativa financiera no. El calendario siguiente es un escenario de planificación, no un compromiso ni un plan aprobado por el SCF. El proyecto prevé presentar una propuesta al programa; la financiación no está concedida.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Etapa</th><th>Duración orientativa</th><th>Qué se cierra</th></tr></thead>

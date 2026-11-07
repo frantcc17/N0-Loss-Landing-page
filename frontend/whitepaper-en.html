@@ -58,18 +58,18 @@
     <p class="tagline">Savings that reward consistency: non-custodial savings with Consistency Leagues on Stellar / Soroban</p>
     <p class="meta">Version v4.1 — Consolidated document (English translation of the Spanish original)</p>
     <p class="meta">Date: October 2026</p>
-    <p class="meta">Status: Pre-launch — economic model defined; no real deposits</p>
+    <p class="meta">Status: Pre-launch — design document; no deployed contracts or real deposits</p>
     <p class="meta">License: Creative Commons BY-NC 4.0</p>
   </div>
 </header>
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss is a <strong>non-custodial savings app</strong> built on <strong>Stellar/Soroban</strong> that rewards the habit of saving, not luck or how much money someone has. It is designed to help families in Spain (and later in Latin America) build an emergency fund. Users deposit euros through MoneyGram, converted into EURC (the default in Spain) or USDC, into an account that only they control, with no deposit or withdrawal fees. Balances are placed in <strong>DeFindex vaults</strong> (over-collateralised lending). What they generate is variable and not guaranteed.</p>
-  <p>Of what savings generate, <strong>60%</strong> goes to each saver on their own balance, accrues continuously and is always paid. <strong>30%</strong> funds the prize pool of the <strong>Consistency Leagues</strong>, distributed in full among savers every month through a deterministic ranking with no element of chance. <strong>10%</strong> goes to N0Loss. The 60% minimum and the 10% maximum are fixed in the contract.</p>
+  <p>N0Loss is a <strong>savings-app project</strong> proposing a gamified experience on <strong>Stellar/Soroban</strong> to help people build saving habits. The design explores potential EURC or USDC conversion providers and a possible DeFindex vault integration, but there are no operational contracts, integrations, accounts or funds. The next planned phase is a basic Soroban Testnet demo for tracking and metrics, with no real funds.</p>
+  <p>The economic model proposes allocating <strong>60%</strong> of generated yield to the user, <strong>30%</strong> to a league pool and <strong>10%</strong> to N0Loss. These are design parameters pending validation and implementation: there is no current yield, payment entitlement or contract guaranteeing these percentages.</p>
   <div class="legal-notice">
     <strong>Legal notice</strong>
-    Informational document; it is not financial, investment or legal advice. N0Loss is in the process of incorporation, holds no authorisation or licence and does not accept real deposits. Figures are illustrative estimates; what savings generate is variable and not guaranteed. In case of discrepancy, the Spanish version prevails.
+    Design document; it is not financial, investment or legal advice. N0Loss is pre-launch, does not accept real deposits and has no deployed financial contracts. Figures are illustrative simulations, not observed returns; any implementation is subject to technical, legal and operational validation. In case of discrepancy, the Spanish version prevails.
   </div>
 </div>
 
@@ -109,14 +109,14 @@
     <table>
       <thead><tr><th>Contract / module</th><th>Function</th><th>Stellar building block</th></tr></thead>
       <tbody>
-        <tr><td><strong>Vault</strong></td><td>One per asset (EURC, USDC). Non-custodial deposits and withdrawals; principal accounted for in vault shares; per-person cap. Withdrawals cannot be paused.</td><td>SAC / SEP-41</td></tr>
+        <tr><td><strong>Vault</strong></td><td>Target architecture, pending development: non-custodial deposits and withdrawals, share accounting and a per-person cap. The inability to pause withdrawals is a design goal, not a current guarantee.</td><td>SAC / SEP-41, to be validated</td></tr>
         <tr><td><strong>Strategy Router</strong></td><td>Allocates capital to authorised strategies within their limits; keeps a liquidity buffer and manages the withdrawal queue (section 7).</td><td>Soroban contract</td></tr>
         <tr><td><strong>DeFindex adapter</strong></td><td>Deposits into and withdraws from DeFindex vaults and reads their value. Later, a Spiko adapter with the same interface.</td><td>DeFindex vaults</td></tr>
-        <tr><td><strong>FeeSplitter</strong></td><td>Splits what savings generate: 60% to the saver (it stays in the Vault and raises their share value), 30% to LeagueVault and 10% to N0Loss. The 60% minimum and 10% maximum are immutable.</td><td>Soroban contract</td></tr>
-        <tr><td><strong>LeagueVault</strong></td><td>League prize pool and its reserve. Receives the 30% and sponsor contributions; publishes the monthly Merkle root and pays claimed prizes.</td><td>Soroban contract</td></tr>
+        <tr><td><strong>FeeSplitter</strong></td><td>Proposed module to split future yield 60/30/10; not implemented and no limits are immutable.</td><td>Soroban, to be developed</td></tr>
+        <tr><td><strong>LeagueVault</strong></td><td>Proposed module for the league pool and reserve; fund handling and verifiable proofs remain to be developed.</td><td>Soroban, to be developed</td></tr>
         <tr><td><strong>SponsorVault</strong></td><td>A sponsor's own vault: the sponsor keeps its principal, donates what it generates to LeagueVault and is subject to a 30-day withdrawal notice. It also holds the funds for sponsored challenges.</td><td>Soroban contract + Strategy Router</td></tr>
         <tr><td><strong>Governance</strong></td><td>Multisig and a timelock of at least 30 days for any change to contracts or parameters; enforces the immutable limits.</td><td>Soroban contract (OpenZeppelin Stellar)</td></tr>
-        <tr><td><strong>Onboarding</strong></td><td>KYC (one person, one account) and euro ↔ EURC/USDC ramp.</td><td>MoneyGram Ramps (SEP-24); SEP-12</td></tr>
+        <tr><td><strong>Onboarding</strong></td><td>Identity and conversion flow to be defined; no operational integration or confirmed provider.</td><td>MoneyGram Ramps (SEP-24); SEP-12, under evaluation</td></tr>
         <tr><td><strong>Passkey wallets</strong></td><td>Smart accounts controlled with the phone's biometrics, with no seed phrases.</td><td>Smart Account Kit; SEP-45</td></tr>
       </tbody>
     </table>
@@ -165,8 +165,8 @@
     <table>
       <thead><tr><th>Destination</th><th>Weight</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td>Saver</td><td>60%</td><td>On their own balance and in proportion to it. Accrues continuously and is always paid, whether or not they take part in the leagues.</td></tr>
-        <tr><td>League prize pool</td><td>30%</td><td>Goes to LeagueVault and is distributed in full among savers every month.</td></tr>
+        <tr><td>Saver</td><td>60% proposed</td><td>On their own balance and in proportion to it. The allocation is not implemented or guaranteed.</td></tr>
+        <tr><td>League pool</td><td>30% proposed</td><td>The design proposes distribution through LeagueVault; the contract does not exist yet.</td></tr>
         <tr><td>N0Loss</td><td>10%</td><td>Operations and technical reserve. N0Loss's only fee income.</td></tr>
       </tbody>
     </table>
@@ -174,7 +174,7 @@
   <div class="equation"><code>Y = asset_value(t) − asset_value(t − 1)      (recorded surplus)</code></div>
   <div class="equation"><code>Savers = 0.60 · Y      LeagueVault = 0.30 · Y      N0Loss = 0.10 · Y</code></div>
   <div class="equation"><code>UserShare_i ≈ balance_i × 0.95 × APR × 0.60      (per year)</code></div>
-  <p>The 60% stays in the Vault and is reflected in each saver's share value, so it accrues continuously. <strong>Immutable limits:</strong> the saver's share cannot go below 60% and N0Loss's cannot exceed 10%. No deposit or withdrawal fees.</p>
+  <p>The design contemplates reflecting the user's share in the value of their vault share. Economic limits, accrual and fees are not implemented or fixed in a contract.</p>
 </section>
 
 <!-- ══ 5 ══ -->
@@ -278,14 +278,14 @@
   </div>
   <ul>
     <li><strong>Pricing:</strong> a fixed monthly fee per sponsor depending on the visibility level, and a price per participant per year for B2B2C programmes. Amounts will be set with the first sponsors and pilot programmes during the beta.</li>
-    <li><strong>Funding and break-even:</strong> development up to the beta is funded through the SCF application (tranches 2 and 3). Sponsorship and B2B2C revenue start with the phased opening. Break-even will be calculated with actual costs and beta data.</li>
+    <li><strong>Funding and break-even:</strong> applying for SCF support is a potential funding path; no award is confirmed. Sponsorship and B2B2C revenue are future hypotheses, not current income. Break-even requires validated costs and beta data, which are not yet available.</li>
   </ul>
 </section>
 
 <!-- ══ 7 ══ -->
 <section id="s7">
   <h2 class="section-title">7. Liquidity, withdrawals and losses</h2>
-  <p>Users can withdraw their money at any time, free of charge. Withdrawals <strong>can never be paused</strong>: no governance role has that power.</p>
+  <p>The target design aims to allow withdrawal requests and limit the contract's ability to pause them. No contracts are deployed and withdrawals are unavailable, so availability, timing, costs and exceptions are not guaranteed. Any implementation must be tested and documented before accepting funds.</p>
 
   <h3 class="subsection-title">7.1 Liquidity order</h3>
   <div class="table-wrap">
@@ -404,7 +404,7 @@
         <tr><td>Stablecoin depeg (EURC, USDC)</td><td>Stablecoins from regulated issuers. Cannot be eliminated.</td></tr>
         <tr><td>Drop in what savings generate</td><td>The saver bears the variation of their 60%; prizes depend on what is actually generated and the one-month reserve smooths them.</td></tr>
         <tr><td>Liquidity (high utilisation; later, Spiko redemptions on business days only)</td><td>Liquidity order, buffer sized for the worst case and fair withdrawal queue (section 7).</td></tr>
-        <tr><td>Malicious upgrades or parameter changes</td><td>Multisig and a timelock of at least 30 days with in-app notice; immutable limits; withdrawals cannot be paused, so anyone can exit before a change takes effect.</td></tr>
+        <tr><td>Malicious upgrades or parameter changes</td><td>Proposed controls include multisig, a timelock and permission limits; no deployed contracts currently implement them, and withdrawals are unavailable.</td></tr>
         <tr><td>Ranking manipulation</td><td>Public formula; on-chain Merkle root; challenge period; KYC (one person, one account); the team does not take part.</td></tr>
       </tbody>
     </table>
@@ -421,7 +421,7 @@
         <tr><td>Incorrect surplus split</td><td>Percentages are enforced in the contract (≥ 60% for the saver, ≤ 10% for N0Loss). Only value above the previous high-water mark is split, so nothing is ever taken from principal or split twice.</td><td>Low.</td></tr>
         <tr><td>Blocked withdrawals</td><td>There is no function to pause withdrawals. If liquidity is short, the first-come, first-served queue is served as funds arrive; the per-person cap limits its size.</td><td>Waiting times when liquidity is very low.</td></tr>
         <tr><td colspan="3"><strong>B. Admin keys</strong></td></tr>
-        <tr><td>Theft or misuse of an admin key, including by insiders</td><td>2-of-3 multisig (founder, technical partner and a recovery key held separately), with keys on separate devices. Every change goes through a 30-day timelock visible on-chain and announced in the app, and since withdrawals cannot be paused, anyone can exit before it takes effect. No role can move Vault funds to another address, change the immutable limits or pause withdrawals.</td><td>Users not reacting within the 30-day window.</td></tr>
+        <tr><td>Theft or misuse of an admin key, including by insiders</td><td>Proposed controls: 2-of-3 multisig, timelock and permission limits. No contracts currently implement these controls and withdrawals are unavailable.</td><td>Implementation, configuration and key-management risks remain to be validated.</td></tr>
         <tr><td>Urgent withdrawal from a strategy</td><td>The only action without a timelock is returning funds from a strategy to the Vault: it can only go in that direction, never outwards.</td><td>Low.</td></tr>
         <tr><td colspan="3"><strong>C. DeFindex (external dependency)</strong></td></tr>
         <tr><td>Failure, exploit or insolvency of the vault or the underlying lending market</td><td>Per-strategy limit; monitoring of the DeFindex share value and utilisation; urgent withdrawal to the Vault; loss mode with proportional sharing (section 7.3).</td><td>Loss of part of the principal: cannot be eliminated.</td></tr>
@@ -434,7 +434,7 @@
         <tr><td>Operator publishing a wrong or self-serving ranking</td><td>Formula, computation code and data are public so anyone can reproduce it; 7-day challenge period; the contract rejects a root whose prizes add up to more than each league's available pool; the team cannot take part.</td><td>Errors nobody challenges in time.</td></tr>
         <tr><td colspan="3"><strong>E. Off-chain</strong></td></tr>
         <tr><td>Impersonation of the website or app (phishing)</td><td>Passkey accounts (WebAuthn), bound to the domain and phishing-resistant; no seed phrases to steal.</td><td>Attacks on the user's device.</td></tr>
-        <tr><td>Identity data leak</td><td>KYC is done by the anchor (MoneyGram); N0Loss keeps the minimum needed to enforce «one person, one account».</td><td>Incidents at providers.</td></tr>
+        <tr><td>Identity data leak</td><td>Provider, KYC process and data collected are to be defined; there is no MoneyGram integration and N0Loss does not collect identity documents.</td><td>Risks of any selected provider and data processing remain to be defined.</td></tr>
       </tbody>
     </table>
   </div>
@@ -447,7 +447,7 @@
     <li><strong>No randomness, not gambling:</strong> the leagues have no element of chance and require no payment to take part. Prizes are allocated through a deterministic ranking with a public formula.</li>
     <li><strong>Source of the surplus:</strong> the surplus is not paid by the stablecoin issuer: it comes from placing balances in other assets (over-collateralised lending through DeFindex and, later, tokenised Treasury bills) and is split to each saver in proportion to their balance. Only the distribution of the 30% prize pool depends on consistency and the other scoring factors (new savings and streak). A legal opinion on how the product fits MiCA, including its Article 50, and on whether it constitutes an investment service will be commissioned in the first month after the award (section 12); no real deposits will be accepted until it is received.</li>
     <li><strong>N0Loss as an entity:</strong> being incorporated in Spain; it has prepared its application to the Spanish Regulatory Sandbox (Law 7/2020), to which it has not yet been admitted. In Latin America, licences are being identified country by country.</li>
-    <li><strong>KYC/AML:</strong> onboarding through MoneyGram and Stellar anchors (SEP-12/24). One verified person, one account.</li>
+    <li><strong>KYC/AML:</strong> provider, requirements and process remain to be defined; onboarding and user verification are not available.</li>
     <li>No real deposits are accepted until these points are closed.</li>
   </ul>
 </section>
@@ -467,7 +467,7 @@
 <!-- ══ 12 ══ -->
 <section id="s12">
   <h2 class="section-title">12. Roadmap</h2>
-  <p>Validation (website, double opt-in waitlist and economic model) is complete. This is the plan from the SCF award; months are counted from the award and will be adjusted to the programme's actual timelines.</p>
+  <p>The website and waitlist are available; financial contracts and operations are not. The timeline below is a planning scenario, not a commitment or an SCF-approved plan. The project intends to submit a proposal; funding has not been awarded.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Stage</th><th>Indicative duration</th><th>What gets closed</th></tr></thead>

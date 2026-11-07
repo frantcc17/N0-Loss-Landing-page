@@ -1059,12 +1059,12 @@ function initTour() {
     b.addEventListener('click', () => { onClick(); render(); });
     return b;
   };
-  const passBtn = () => btn(`Aportar ${fmtEur(st.amount)} y pasar al mes siguiente`, () => passMonth(st.amount), true);
+  const passBtn = () => btn(`Simular ${fmtEur(st.amount)} de aportación y avanzar un mes`, () => passMonth(st.amount), true);
 
   const STEPS = [
     {
-      title: 'Aportas',
-      desc: 'Ingresas euros con MoneyGram y se convierten en EURC, en una cuenta que solo controlas tú. Elige cuánto apartas cada mes y avanza unos meses.',
+      title: 'Aportación simulada',
+      desc: 'Esta simulación representa una aportación hipotética. No hay integración con MoneyGram ni cuenta financiera; elige una cantidad de ejemplo y avanza unos meses.',
       actions: () => [
         ...[30, 50, 100].map(a => { const b = btn(`${a} €/mes`, () => { st.amount = a; }); b.setAttribute('aria-pressed', String(st.amount === a)); return b; }),
         passBtn(),
@@ -1072,37 +1072,37 @@ function initTour() {
       panel: () => `Aportación elegida: <strong>${fmtEur(st.amount)} al mes</strong>.${st.month ? ` Llevas ${st.month} ${st.month === 1 ? 'mes' : 'meses'} ahorrando.` : ''}`,
     },
     {
-      title: 'Se invierte',
-      desc: 'Tu saldo se deposita en una bóveda de DeFindex, que lo presta a quien deja una garantía mayor que el préstamo. Una parte se queda como colchón para atender retiros.',
+      title: 'Estrategia hipotética',
+      desc: 'El modelo contempla evaluar bóvedas de DeFindex. No hay una bóveda de N0Loss activa ni fondos invertidos; las cifras de esta pantalla son simuladas.',
       actions: () => [passBtn()],
       panel: () => st.balance
-        ? `<strong>${eur(st.balance * CFG.investedRatio)}</strong> en la bóveda de DeFindex (95%) y <strong>${eur(st.balance * (1 - CFG.investedRatio))}</strong> de colchón para retiros (5%).`
-        : 'Aún no hay saldo: vuelve al paso 1 y aporta.',
+        ? `<strong>${eur(st.balance * CFG.investedRatio)}</strong> asignados hipotéticamente a una estrategia (95%) y <strong>${eur(st.balance * (1 - CFG.investedRatio))}</strong> a una reserva supuesta (5%).`
+        : 'Aún no hay saldo simulado: vuelve al paso 1 y elige una aportación de ejemplo.',
     },
     {
-      title: 'Tu parte',
-      desc: 'De lo que genera tu ahorro, el 60% es para ti y se acumula cada día en tu saldo; el 30% va a la bolsa de premios y el 10% a N0Loss. Es variable y no está garantizado.',
+      title: 'Reparto propuesto',
+      desc: 'El modelo propone un reparto 60/30/10 sobre lo que se genere. No está implementado y no representa un rendimiento observado ni un pago garantizado.',
       actions: () => [passBtn()],
       panel: () => st.month
         ? `El último mes tu parte fue de <strong>${eur(st.lastGain)}</strong>. En total llevas <strong>${eur(st.share)}</strong>.`
-        : 'Tu parte empieza a acumularse en cuanto tienes saldo.',
+        : 'La simulación mostrará una parte hipotética al avanzar meses.',
     },
     {
-      title: 'Tu liga',
-      desc: 'Compites solo con gente de saldo parecido. La liga se asigna por tu saldo medio diario de los últimos 3 meses.',
+      title: 'Liga hipotética',
+      desc: 'La propuesta contempla ligas agrupadas por saldo medio. No hay ligas activas ni usuarios compitiendo en este momento.',
       actions: () => [passBtn()],
       panel: () => {
         const l = league();
-        return l ? `Tu saldo medio de los últimos meses es de <strong>${eur(avg3())}</strong>: estás en la <strong>${l.name}</strong> (hasta ${fmtEur(l.max)}).` : 'Necesitas al menos un mes de ahorro para tener liga.';
+        return l ? `El saldo medio simulado es de <strong>${eur(avg3())}</strong>: en este ejemplo correspondería a <strong>${l.name}</strong> (hasta ${fmtEur(l.max)}).` : 'Este ejemplo necesita al menos un mes simulado para mostrar una liga hipotética.';
       },
     },
     {
-      title: 'Puntos',
-      desc: 'Tu puntuación mensual combina constancia (50%), ahorro nuevo frente a tu propio ritmo (35%) y racha de meses ahorrando al menos 30 € (15%).',
+      title: 'Puntuación propuesta',
+      desc: 'La fórmula de diseño combina constancia (50%), ahorro nuevo frente al ritmo propio (35%) y racha (15%). Todavía no se usa para clasificar usuarios.',
       actions: () => [passBtn()],
       panel: () => {
         const sc = score();
-        if (!sc) return 'Aún no tienes puntuación: aporta al menos un mes.';
+        if (!sc) return 'Aún no hay puntuación en este ejemplo: simula al menos un mes.';
         const pct = n => `${Math.round(n * 100)}%`;
         const cooldownNote = sc.cooldownFactor < 1
           ? `<br>Cooldown: reducción del <strong>${pct(1 - sc.cooldownFactor)}</strong> sobre la puntuación competitiva.`
@@ -1111,46 +1111,46 @@ function initTour() {
       },
     },
     {
-      title: 'Cierre',
-      desc: 'Al cierre de cada mes se calcula el ranking con la fórmula pública y se publica en la red una raíz de Merkle. Hay 7 días para impugnarlo y después se aplican las asignaciones.',
+      title: 'Cierre hipotético',
+      desc: 'La propuesta contempla publicar resultados verificables y un plazo de impugnación. No hay ranking, raíz de Merkle ni asignaciones de N0Loss desplegados.',
       actions: () => [passBtn()],
       panel: () => (st.month >= 3
-        ? 'Ya puedes clasificar: llevas 3 meses o más.'
-        : `Podrás clasificar desde tu tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
+        ? 'Este ejemplo cumple el umbral propuesto de 3 meses; no es una clasificación real.'
+        : `En el ejemplo, el umbral propuesto se alcanzaría desde el tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
     },
     {
       title: 'Clasificación',
-      desc: 'En testnet y beta, el 20% con mejor puntuación de la liga única clasifica para recibir una parte de la bolsa. Tras una asignación, el cooldown reduce la puntuación competitiva un 70% el primer mes, un 40% el segundo y nada desde el tercero; el importe se calcula por posición sin reducción.',
+      desc: 'El diseño propone que el 20% con mejor puntuación de una liga clasifique. El cooldown propuesto afectaría a la puntuación, no al importe estimado. Estas reglas aún no están desplegadas.',
       actions: () => [btn('Simular que recibes una asignación', () => {
         const l = league();
         if (st.month < 3 || st.balance < 50 || !l) {
-          st.note = 'Necesitas al menos 3 meses y 50 € de saldo para clasificar.';
+          st.note = 'El ejemplo requiere al menos 3 meses y 50 € de saldo simulado para mostrar el supuesto de clasificación.';
           return;
         }
         st.monthsSinceAllocation = 0;
-        st.note = 'Asignación simulada. El cooldown reducirá tu puntuación competitiva un 70% el mes siguiente y un 40% el segundo; desde el tercer mes no habrá reducción. El importe de cualquier asignación se calcularía según tu posición, sin aplicar estos porcentajes. La demo no añade una cantidad ficticia a tu saldo.';
+        st.note = 'Supuesto de asignación simulado. El cooldown propuesto reduciría la puntuación competitiva un 70% el mes siguiente y un 40% el segundo; desde el tercero no habría reducción. El importe se estimaría por posición. No es una asignación real y no se añade dinero a tu saldo.';
       }, true)],
-      panel: () => st.note || 'Pulsa el botón para simular una asignación. El cooldown afecta a la puntuación de los meses siguientes, no al importe. La demo no estima cantidades individuales.',
+      panel: () => st.note || 'Pulsa para simular un supuesto de asignación. El cooldown modificaría la puntuación de los meses siguientes, no el importe estimado. No hay asignaciones reales.',
     },
     {
-      title: 'Retirar',
-      desc: 'Puedes retirar cuando quieras, sin comisión. Una retirada neta rompe tu constancia, salvo una retirada de emergencia al año de hasta el 25% de tu saldo.',
+      title: 'Retirada simulada',
+      desc: 'No hay retiros disponibles en N0Loss. Este paso solo simula cómo una retirada hipotética afectaría a la fórmula de constancia propuesta; los plazos y comisiones siguen por definir.',
       actions: () => [
-        btn('Retirar 100 €', () => {
+        btn('Simular retirada de 100 €', () => {
           const amt = Math.min(100, st.balance);
           st.balance -= amt;
           st.monthsWithoutNetWithdrawal = 0;
-          st.note = `Has retirado ${eur(amt)}. Como es una retirada neta, tu constancia vuelve a empezar.`;
+          st.note = `En la simulación, retiraste ${eur(amt)}. Según la fórmula propuesta, esta retirada neta reiniciaría la constancia.`;
         }),
-        btn('Retirada de emergencia (25%)', () => {
-          if (st.emergencyUsed) { st.note = 'Ya has usado tu retirada de emergencia de este año.'; return; }
+        btn('Simular retirada de emergencia (25%)', () => {
+          if (st.emergencyUsed) { st.note = 'En esta simulación ya usaste la retirada de emergencia hipotética de este año.'; return; }
           const amt = st.balance * 0.25;
           st.balance -= amt;
           st.emergencyUsed = true;
-          st.note = `Retirada de emergencia de ${eur(amt)}: tu constancia se mantiene.`;
+          st.note = `En la simulación, la retirada hipotética es de ${eur(amt)}. El diseño propone que esta excepción no afecte a la constancia; la regla no está implementada.`;
         }),
       ],
-      panel: () => st.note || 'Prueba los dos tipos de retirada y mira cómo cambian tu saldo y tu constancia.',
+      panel: () => st.note || 'Simula estas retiradas hipotéticas para ver cómo afectarían al saldo y a la fórmula propuesta de constancia.',
     },
   ];
 

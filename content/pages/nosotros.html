@@ -54,30 +54,30 @@
   <div class="sec-head">
     <div class="eyebrow">Tecnología</div>
     <h2 data-split>Construido sobre <span class="hl-green">Stellar</span></h2>
-    <p class="lead">Contratos inteligentes en Soroban, bóvedas de DeFindex y entrada y salida en euros con MoneyGram.</p>
+    <p class="lead">La propuesta técnica contempla contratos en Soroban, una posible integración con DeFindex y explorar proveedores de entrada y salida en euros. Ninguna de estas integraciones está operativa.</p>
   </div>
 
   <div class="table-container">
     <table class="comparison-table tech-table">
       <thead><tr><th>Pieza</th><th>Qué hace</th><th>Tecnología de Stellar</th></tr></thead>
       <tbody>
-        <tr><td><strong>Contratos de N0Loss</strong></td><td>Vault (depósitos y retiros, tope por persona), Strategy Router, adaptador DeFindex, FeeSplitter (60/30/10), LeagueVault (bolsa de la liga y reserva), SponsorVault y Governance (multifirma y timelock de 30 días)</td><td>Soroban (Rust), OpenZeppelin Stellar</td></tr>
-        <tr><td><strong>Bóvedas</strong></td><td>El saldo se invierte en bóvedas de préstamos con garantía</td><td>DeFindex</td></tr>
-        <tr><td><strong>Dinero</strong></td><td>EURC, una stablecoin en euros, por defecto en España; USDC como alternativa</td><td>EURC y USDC (SEP-41)</td></tr>
-        <tr><td><strong>Entrada y salida</strong></td><td>Ingresar y retirar euros, con verificación de identidad</td><td>MoneyGram Ramps (SEP-24, SEP-12)</td></tr>
-        <tr><td><strong>Cuenta del usuario</strong></td><td>Cuenta inteligente controlada con la huella o la cara del móvil, sin frases semilla</td><td>Smart Account Kit (passkeys), SEP-45</td></tr>
-        <tr><td><strong>Ranking verificable</strong></td><td>Cálculo con fórmula pública y raíz de Merkle publicada en la red, con plazo de impugnación</td><td>Soroban</td></tr>
+        <tr><td><strong>Contratos de N0Loss</strong></td><td>Arquitectura objetivo: contratos básicos de seguimiento y métricas para una demo en Testnet; los módulos de depósitos, reparto, ligas y gobernanza son ideas por validar.</td><td>Soroban (Rust), sujeto a selección técnica</td></tr>
+        <tr><td><strong>Bóvedas</strong></td><td>Se estudia una posible integración para una fase futura; no hay fondos de N0Loss invertidos.</td><td>DeFindex, en evaluación</td></tr>
+        <tr><td><strong>Activos</strong></td><td>EURC y USDC se consideran en el diseño; no hay activos aceptados por N0Loss.</td><td>Activos Stellar, sujeto a revisión</td></tr>
+        <tr><td><strong>Entrada y salida</strong></td><td>Proveedor y flujos de euros por definir; no existe integración operativa ni retiros.</td><td>MoneyGram Ramps, por evaluar</td></tr>
+        <tr><td><strong>Cuenta del usuario</strong></td><td>Opciones de autenticación y control de cuenta pendientes de diseño e implementación.</td><td>Passkeys / SEP-45, por evaluar</td></tr>
+        <tr><td><strong>Seguimiento y ranking</strong></td><td>La demo prevista prioriza el tracking y las métricas; las pruebas verificables del ranking son una fase posterior.</td><td>Soroban, por desarrollar</td></tr>
       </tbody>
     </table>
   </div>
 
   <h3 class="block-title">Estado del desarrollo</h3>
   <ul class="rules-list">
-    <li><strong>Modelo económico y reglas de las ligas:</strong> definidos. Detalle técnico y modelo de amenazas en el <a href="/whitepaper">whitepaper</a> (también <a href="/whitepaper-en" hreflang="en" lang="en">en inglés</a>).</li>
-    <li><strong>Contratos en testnet:</strong> en desarrollo; corresponden al tramo 2 de nuestra solicitud al Stellar Community Fund (SCF). La dirección del contrato se publicará aquí en cuanto esté desplegado (meses 1–3 desde la concesión).</li>
-    <li><strong>Código abierto:</strong> el repositorio de los contratos se publicará al arrancar el desarrollo (mes 0–1 desde la concesión del SCF).</li>
-    <li><strong>Demo:</strong> recorrido de la app en 8 pasos, de la primera aportación a la retirada. <a href="/#demo">Verla en la portada</a> o <a href="https://youtu.be/e_ir2yXRnRQ" target="_blank" rel="noopener noreferrer">en YouTube</a>.</li>
-    <li><strong>Auditoría:</strong> prevista a través del Audit Bank del SCF, antes de recibir fondos reales.</li>
+    <li><strong>Modelo y reglas:</strong> son propuestas de diseño, no reglas operativas ni vinculantes. Consulta el <a href="/whitepaper">whitepaper</a> (también <a href="/whitepaper-en" hreflang="en" lang="en">en inglés</a>) como documento de trabajo.</li>
+    <li><strong>Contratos:</strong> todavía no hay contratos de N0Loss en Testnet. La siguiente fase prevista es una demo básica de seguimiento y métricas, sin fondos reales.</li>
+    <li><strong>SCF:</strong> el proyecto prevé presentarse al Stellar Community Fund; no se ha concedido financiación ni auditoría.</li>
+    <li><strong>Demo interactiva:</strong> el recorrido de 8 pasos en la portada es una simulación local del diseño, no una aplicación conectada a contratos. <a href="/#demo">Ver la simulación</a> o <a href="https://youtu.be/e_ir2yXRnRQ" target="_blank" rel="noopener noreferrer">el vídeo</a>.</li>
+    <li><strong>Auditoría:</strong> no se ha realizado. Cualquier auditoría y su calendario dependerán del desarrollo y de acuerdos futuros.</li>
   </ul>
 </section>
 

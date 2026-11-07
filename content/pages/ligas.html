@@ -3,14 +3,19 @@
   <div class="sec-head">
     <div class="eyebrow">Ligas de constancia</div>
     <h1>Una liga donde <span class="hl-green">tu constancia cuenta</span></h1>
-    <p class="lead">Un ranking con fórmula pública reconoce tu hábito de ahorro, el ahorro nuevo y tu racha. Participar es gratuito y voluntario.</p>
+    <p class="lead">N0Loss está en pre-lanzamiento: las ligas no están activas y no hay fondos ni contratos financieros. La fórmula y las reglas de esta página describen un diseño propuesto, pendiente de implementación y validación.</p>
   </div>
 
-  <h2 class="block-title">Una liga en testnet y beta</h2>
+  <div class="pending-block">
+    <div class="pending-tag">Estado del producto</div>
+    <h2>Sin ligas activas</h2>
+    <p>La próxima fase prevista es una demo de contratos básicos en Soroban Testnet para seguimiento y métricas, sin fondos reales. Una liga de prueba y cualquier beta dependerán de desarrollo, pruebas y revisión; no hay fecha ni apertura confirmada.</p>
+  </div>
+  <h2 class="block-title">Diseño previsto para una futura liga de prueba</h2>
   <div class="league-grid">
     <div class="league-card"><span class="chip chip-gold">Liga única</span><strong>Hasta 1.000 €</strong></div>
   </div>
-  <p class="block-note">Durante testnet y beta habrá una sola liga, con un tope de ahorro de 1.000 € por persona. Para competir se requiere un saldo mínimo de 50 €. En mainnet se prevé ampliar el tope hasta 10.000 € por persona. Se han previsto ligas de 1.000–3.000 € y 3.000–6.000 €; la organización y las reglas para saldos superiores a 6.000 € están pendientes de definición y publicación.</p>
+  <p class="block-note">El plan contempla probar una sola liga y definir sus topes antes de cualquier beta. No hay depósitos ni límites operativos. Las ligas futuras de mainnet son una planificación sujeta a validación; las reglas completas se publicarían antes de activar cualquier fase.</p>
 
   <h2 class="block-title">Cómo se puntúa</h2>
   <div class="score-grid">
@@ -42,13 +47,13 @@
     </article>
   </div>
   <p class="block-note">Las insignias y su canje todavía no están disponibles ni forman parte de las reglas actuales de las ligas. Los criterios, el catálogo y las condiciones se definirán antes de su lanzamiento; las insignias no son dinero ni garantizan descuentos o beneficios.</p>
-  <h2 class="block-title">Porcentaje de participantes que clasifica</h2>
+  <h2 class="block-title">Porcentaje propuesto de participantes que clasificaría</h2>
   <div class="tier-grid">
     <div class="tier-card"><strong>Testnet y beta</strong><span>Clasifica el <b>20%</b> con mejor puntuación de la liga única.</span></div>
     <div class="tier-card"><strong>Mainnet · 1.000–3.000 €</strong><span>Clasifica el <b>15%</b> con mejor puntuación.</span></div>
     <div class="tier-card"><strong>Mainnet · 3.000–6.000 €</strong><span>Clasifica el <b>10%</b> con mejor puntuación.</span></div>
   </div>
-  <p class="block-note">Quienes clasifican reciben una parte de la bolsa según su posición en el ranking; no se reparte por sorteo ni a partes iguales. El importe depende de lo generado, de la bolsa disponible y de las reglas vigentes; no está garantizado. Los porcentajes de las ligas de mainnet son una planificación futura.</p>
+  <p class="block-note">La propuesta asignaría una parte de la bolsa según la posición en el ranking, sin sorteo ni reparto igualitario. No hay bolsa activa ni asignaciones disponibles. Los porcentajes y el mecanismo de mainnet son una planificación futura y no garantizan importes.</p>
   <p class="block-note"><strong>Desempate:</strong> prioriza a quien haya clasificado menos veces en los últimos 12 meses; si sigue el empate, quien tiene la racha más larga; y si aún sigue, quien lleva más tiempo ahorrando.</p>
 
   <h2 class="block-title" id="calculadora-premios">Estimador de distribución de la bolsa beta</h2>
@@ -104,16 +109,16 @@
           </table>
         </div>
     </div>
-    <p class="prize-calc-note">Estimación ilustrativa: se destina a la bolsa el 30% de lo generado sobre el 95% invertido y clasifica aproximadamente el 20% de participantes. El reparto lineal asigna un peso de 5 a la primera posición y de 1 a la última, y cada asignación se limita al saldo medio por persona; cualquier exceso va a la reserva. El cooldown reduce la puntuación competitiva un 70% el primer mes y un 40% el segundo; desde el tercero no la reduce. No modifica el importe asignado, sino que puede afectar a la posición que se alcance en el ranking. El estimador no incluye patrocinios ni modela la retención o el uso de la reserva; tampoco garantiza rendimientos ni distribuciones reales.</p>
+    <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el límite por persona, la reserva y el cooldown también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. El estimador no modela patrocinios ni la retención o el uso de la reserva.</p>
   </div>
   <h2 class="block-title">Reglas clave</h2>
   <ul class="rules-list">
     <li><strong>La puntuación reconoce la antigüedad y el hábito:</strong> cuanto más tiempo llevas ahorrando con constancia, mejor posición puedes alcanzar.</li>
-    <li><strong>Cooldown progresivo tras recibir una asignación:</strong> la puntuación competitiva se reduce un 70% el mes siguiente, un 40% el segundo y no se reduce desde el tercero. No afecta al importe de la asignación.</li>
-    <li><strong>Una retirada de emergencia al año</strong>, de hasta el 25% de tu saldo, no rompe tu constancia.</li>
-    <li><strong>Participar es voluntario:</strong> si no participas, cobras exactamente lo mismo.</li>
-    <li><strong>Límite máximo de asignación</strong> por persona y mes: tu saldo medio; lo que sobre va a la reserva. <strong>Saldo mínimo</strong> para competir: 50 €.</li>
-    <li><strong>Una persona, una cuenta:</strong> el historial va ligado a cada persona verificada (KYC).</li>
+    <li><strong>Cooldown propuesto tras una asignación:</strong> la puntuación competitiva se reduciría un 70% el primer mes y un 40% el segundo; desde el tercero no habría reducción. No afectaría al importe por posición. La regla no está implementada.</li>
+    <li><strong>Retirada de emergencia:</strong> el borrador contempla una excepción anual de hasta el 25%, pero no hay retiros disponibles ni una regla operativa.</li>
+    <li><strong>Participación:</strong> el modelo propone que las ligas sean voluntarias; no hay ligas ni reparto activos.</li>
+    <li><strong>Límite de asignación y saldo mínimo:</strong> el borrador propone limitar asignaciones al saldo medio y exige definir una reserva. Los valores publicados no están fijados en contratos.</li>
+    <li><strong>Verificación:</strong> el modelo contempla una persona por cuenta; no se realiza KYC ni hay proveedor operativo seleccionado.</li>
   </ul>
 
   <h2 class="block-title">Ampliación prevista en mainnet</h2>
@@ -127,7 +132,7 @@
   </ul>
 
   <div class="callout">
-    <strong>La distribución no se anuncia por adelantado.</strong> Depende de lo que genera el ahorro cada mes y se conoce al cierre del mes. Una reserva equivalente a un mes de bolsa ayuda a estabilizarla en los meses flojos. No está garantizada.
+    <strong>Modelo de distribución propuesto.</strong> Si se implementara, dependería de lo que generase la estrategia. No hay bolsa, reserva ni distribución mensual operativas; sus reglas y parámetros deben validarse antes de cualquier lanzamiento.
   </div>
 
   <div class="premios-links">
@@ -139,13 +144,13 @@
 <section class="sec" id="reparto">
   <div class="sec-head">
     <div class="eyebrow">Reparto</div>
-    <h2 data-split>60 / 30 / 10: así se reparte <span class="hl-green">lo que genera tu ahorro</span></h2>
-    <p class="lead">El reparto se aplica solo sobre lo que genera tu ahorro, nunca sobre tu dinero. N0Loss solo se queda el 10%.</p>
+    <h2 data-split>60 / 30 / 10: reparto económico <span class="hl-green">propuesto</span></h2>
+    <p class="lead">Es una hipótesis del modelo, no una prestación activa ni una distribución garantizada. No hay contratos financieros desplegados.</p>
   </div>
 
   <div class="split-wrap">
     <figure class="split-chart" aria-labelledby="split-caption">
-      <div class="split-bar" role="img" aria-label="Reparto: 60% para ti, 30% para la bolsa de las ligas, 10% para N0Loss">
+      <div class="split-bar" role="img" aria-label="Reparto propuesto: 60% para el usuario, 30% para la bolsa de las ligas, 10% para N0Loss">
         <div class="split-seg split-user" style="flex-basis:60%" title="Para ti: 60% de lo que genera tu ahorro"><span>60%</span></div>
         <div class="split-seg split-promo" style="flex-basis:30%" title="Bolsa de las ligas: 30%"><span>30%</span></div>
         <div class="split-seg split-ops" style="flex-basis:10%" title="N0Loss: 10%"><span>10%</span></div>
@@ -154,15 +159,15 @@
         <span class="split-brace-fee split-brace-savers">Para los ahorradores · 90%</span>
         <span class="split-brace-user split-brace-rest"></span>
       </div>
-      <figcaption id="split-caption" class="split-caption">Reparto de lo que genera el ahorro depositado en N0Loss.</figcaption>
+      <figcaption id="split-caption" class="split-caption">Hipótesis de reparto sobre un rendimiento futuro, si se implementa.</figcaption>
     </figure>
 
     <ul class="split-legend">
-      <li><span class="split-key split-user" aria-hidden="true"></span><div><strong>Para ti · 60%</strong><p>Sobre tu propio saldo y en proporción a él. Se acumula cada día y lo cobras siempre, participes o no en las ligas.</p></div></li>
-      <li><span class="split-key split-promo" aria-hidden="true"></span><div><strong>Bolsa de las ligas · 30%</strong><p>Se distribuye entre quienes clasifican, cada mes, según las reglas de las ligas y su posición en el ranking.</p></div></li>
-      <li><span class="split-key split-ops" aria-hidden="true"></span><div><strong>N0Loss · 10%</strong><p>Operación y reserva técnica. Es el único ingreso de N0Loss por comisión.</p></div></li>
+      <li><span class="split-key split-user" aria-hidden="true"></span><div><strong>Para el usuario · 60%</strong><p>Parte propuesta sobre el saldo propio. No se acumula ni se paga actualmente.</p></div></li>
+      <li><span class="split-key split-promo" aria-hidden="true"></span><div><strong>Bolsa de las ligas · 30%</strong><p>Porción propuesta para una distribución futura, sujeta a reglas aún no implementadas.</p></div></li>
+      <li><span class="split-key split-ops" aria-hidden="true"></span><div><strong>N0Loss · 10%</strong><p>Porción propuesta para operación y reserva; no constituye un ingreso actual.</p></div></li>
     </ul>
   </div>
 
-  <p class="split-note">Los límites están fijados en el contrato y no se pueden cambiar: al menos el 60% es para ti y como máximo el 10% es para N0Loss.</p>
+  <p class="split-note">Los porcentajes y límites son parámetros de diseño. Aún no están fijados por contrato y pueden cambiar tras la validación del modelo.</p>
 </section>

@@ -126,24 +126,24 @@
     <section class="demo-section" id="demo" aria-labelledby="demo-title">
       <div class="demo-head">
         <div class="eyebrow">Demo interactiva</div>
-        <h2 id="demo-title">Pruébalo: un año de ahorro en N0Loss, paso a paso</h2>
-        <p class="demo-sub">Simulación con datos de ejemplo y lo que generan las bóvedas al 4,5% al año: no se mueve dinero real.</p>
+        <h2 id="demo-title">Explora cómo funcionaría N0Loss</h2>
+        <p class="demo-sub">Simulación con datos de ejemplo y un supuesto hipotético del 4,5% anual. No es una rentabilidad observada ni se mueve dinero real.</p>
       </div>
       <div class="tour" id="tour">
         <ol class="tour-steps" aria-label="Pasos de la demo">
-          <li><button type="button" data-step="0"><span class="tour-num">1</span>Aportas</button></li>
-          <li><button type="button" data-step="1"><span class="tour-num">2</span>Se invierte</button></li>
-          <li><button type="button" data-step="2"><span class="tour-num">3</span>Tu parte</button></li>
-          <li><button type="button" data-step="3"><span class="tour-num">4</span>Tu liga</button></li>
-          <li><button type="button" data-step="4"><span class="tour-num">5</span>Puntos</button></li>
+          <li><button type="button" data-step="0"><span class="tour-num">1</span>Aportación</button></li>
+          <li><button type="button" data-step="1"><span class="tour-num">2</span>Estrategia</button></li>
+          <li><button type="button" data-step="2"><span class="tour-num">3</span>Reparto</button></li>
+          <li><button type="button" data-step="3"><span class="tour-num">4</span>Liga</button></li>
+          <li><button type="button" data-step="4"><span class="tour-num">5</span>Puntuación</button></li>
           <li><button type="button" data-step="5"><span class="tour-num">6</span>Cierre</button></li>
-          <li><button type="button" data-step="6"><span class="tour-num">7</span>Clasificas</button></li>
-          <li><button type="button" data-step="7"><span class="tour-num">8</span>Retirar</button></li>
+          <li><button type="button" data-step="6"><span class="tour-num">7</span>Clasificación</button></li>
+          <li><button type="button" data-step="7"><span class="tour-num">8</span>Retirada</button></li>
         </ol>
         <div class="tour-body">
           <div class="tour-text">
             <p class="tour-kicker">Paso <span id="tour-n">1</span> de 8</p>
-            <h3 id="tour-title">Aportas</h3>
+            <h3 id="tour-title">Aportación simulada</h3>
             <p id="tour-desc" class="tour-desc"></p>
             <div class="tour-actions" id="tour-actions"></div>
             <div class="tour-nav">
@@ -153,11 +153,11 @@
           </div>
           <div class="tour-phone">
             <div class="tour-screen" aria-live="polite">
-              <div class="ts-top"><span>Tu ahorro</span><span class="chip chip-green">Simulación</span></div>
+              <div class="ts-top"><span>Ahorro simulado</span><span class="chip chip-green">Simulación</span></div>
               <div class="ts-balance" id="ts-balance">0,00 €</div>
               <dl class="ts-stats">
                 <div><dt>Mes</dt><dd id="ts-month">0</dd></div>
-                <div><dt>Tu parte acumulada</dt><dd id="ts-share">0,00 €</dd></div>
+                <div><dt>Parte hipotética</dt><dd id="ts-share">0,00 €</dd></div>
                 <div><dt>Racha</dt><dd id="ts-streak">0 meses</dd></div>
                 <div><dt>Liga</dt><dd id="ts-league">—</dd></div>
               </dl>
@@ -170,9 +170,9 @@
     </section>
 
     <section class="kpis" aria-label="Resumen de métricas">
-      <div class="kpi"><div class="kpi-val kpi-green">60%</div><div class="kpi-label">De lo que genera tu ahorro, siempre para ti</div></div>
-      <div class="kpi"><div class="kpi-val">Mensual</div><div class="kpi-label">Reparto según la constancia</div></div>
-      <div class="kpi"><div class="kpi-val">0 €</div><div class="kpi-label">Comisión de entrada o de salida</div></div>
+      <div class="kpi"><div class="kpi-val kpi-green">60%</div><div class="kpi-label">Parte propuesta para el usuario; aún no implementada</div></div>
+      <div class="kpi"><div class="kpi-val">Mensual</div><div class="kpi-label">Frecuencia propuesta para las ligas</div></div>
+      <div class="kpi"><div class="kpi-val">Por definir</div><div class="kpi-label">Comisiones de una futura operativa</div></div>
     </section>
 
     <!-- ============ ACCESO A LAS GUÍAS ============ -->
@@ -267,6 +267,7 @@
         <li>N0Loss está en fase de pre-lanzamiento y de constitución legal. Aún no cuenta con entidad regulada, licencia ni autorización de ningún supervisor (CNMV, Banco de España u otro). Nada en esta página es una oferta de servicios financieros ni una afirmación de estar ya autorizados.</li>
         <li>Nuestra intención es solicitar el acceso al sandbox regulatorio español (Ley 7/2020); hoy no formamos parte de él. En Latinoamérica estamos en fase de identificación de licencias, país por país.</li>
         <li>No se aceptan depósitos reales todavía. Unirte a la lista de espera es gratuito, no supone ningún compromiso económico y no garantiza acceso ni fecha de lanzamiento en tu país.</li>
+        <li>Los depósitos, las estrategias, los repartos, los retiros y las ligas descritos son un diseño propuesto, no funciones disponibles. La siguiente fase prevista es una demo de contratos básicos en Soroban Testnet para seguimiento y métricas, sin fondos reales; su alcance y calendario pueden cambiar.</li>
         <li>Lo que genera tu ahorro es variable y no está garantizado. Tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos y están expuestos a riesgos de las inversiones subyacentes (préstamos con garantía a través de bóvedas de DeFindex) y de desanclaje de las stablecoins (USDC, EURC).</li>
         <li>Las ligas de constancia son gratuitas y voluntarias y se rigen por reglas públicas. El reparto depende de lo que genere realmente el ahorro, que es variable y no está garantizado.</li>
         <li>La calculadora es un modelo ilustrativo con los supuestos indicados y puede diferir del funcionamiento final del producto.</li>
@@ -298,18 +299,18 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-example-title">
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-example-title">Cómo se reparte lo que genera tu ahorro</h3>
-      <p>Sea cual sea lo que genere la cartera, el reparto se aplica siempre en la misma proporción sobre lo generado, nunca sobre tu dinero.</p>
+      <p>El modelo económico propuesto aplicaría el reparto sobre lo generado, nunca sobre el dinero aportado. Todavía no hay una cartera activa ni contratos que lo implementen.</p>
       <table class="mtable">
         <thead><tr><th>Destino</th><th>% de lo generado</th></tr></thead>
         <tbody>
-          <tr><td class="hl">Para ti (sobre tu propio saldo)</td><td class="hl">60%</td></tr>
-          <tr><td>Fondo de reparto de las ligas</td><td>30%</td></tr>
+          <tr><td class="hl">Para el usuario (sobre su propio saldo)</td><td class="hl">60%</td></tr>
+          <tr><td>Bolsa de las ligas</td><td>30%</td></tr>
           <tr><td>N0Loss (operación y reserva técnica)</td><td>10%</td></tr>
         </tbody>
       </table>
-      <p>Tu <strong>60%</strong> se calcula sobre tu propio saldo, se acumula cada día y lo cobras siempre, participes o no en las ligas. El <strong>30%</strong> se reparte íntegramente entre los ahorradores cada mes, junto con lo que aporten los patrocinadores. El <strong>10%</strong> es el único ingreso de N0Loss por comisión. El contrato fija un mínimo del 60% para ti y un máximo del 10% para N0Loss.</p>
+      <p>El diseño propone asignar un <strong>60%</strong> al usuario, un <strong>30%</strong> a la bolsa mensual de las ligas y un <strong>10%</strong> a N0Loss. Esta distribución, sus límites y cualquier aportación de patrocinadores están pendientes de implementación y validación; no son una rentabilidad ni un derecho actualmente disponibles.</p>
       <div class="modal-footnote">
-        <p>Lo que genera tu ahorro procede de préstamos con garantía a través de bóvedas de DeFindex sobre Stellar. Es variable y no está garantizado. El reparto de las ligas se rige por sus <a href="/bases">reglas públicas</a>.</p>
+        <p>La estrategia contempla evaluar préstamos con garantía a través de bóvedas de DeFindex sobre Stellar. No hay una bóveda de N0Loss activa ni fondos invertidos. Consulta el estado y las reglas propuestas en <a href="/seguridad">Seguridad</a> y <a href="/bases">Reglas de las ligas</a>.</p>
       </div>
     </div>
   </div>
@@ -383,8 +384,8 @@
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-terms-title">Términos de servicio</h3>
       <p>Mientras N0Loss esté en fase de pre-lanzamiento y de constitución legal, esta web solo tiene fines informativos y sirve para gestionar la lista de espera. No presta servicios financieros ni acepta depósitos reales.</p>
-      <p>Las condiciones de uso de la app se publicarán antes de que se pueda ahorrar con dinero real, y habrá que aceptarlas expresamente para usarla. Recogerán, como mínimo: que N0Loss no custodia tu dinero, los riesgos y la ausencia de garantía, el reparto 60/30/10 sin comisión de entrada ni de salida, cómo se retira y la cola de retiros, el modo pérdida, las reglas de las ligas, los cambios con aviso de 30 días y la ley aplicable.</p>
-      <p>Las ligas de constancia se rigen por sus <a href="/bases">reglas</a>. Para cualquier duda, escríbenos a contact@n0loss.com.</p>
+      <p>Antes de cualquier operativa con fondos reales se publicarán las condiciones finales, que deberán identificar la entidad responsable, la custodia y el control de activos, la estrategia y sus riesgos, los posibles costes, las reglas de liquidez y retiro, y las condiciones de las ligas. Estos puntos aún no constituyen prestaciones disponibles ni están todos definidos.</p>
+      <p>El documento de <a href="/bases">reglas de las ligas</a> es una propuesta no vinculante. Para cualquier duda, escríbenos a contact@n0loss.com.</p>
     </div>
   </div>
 
