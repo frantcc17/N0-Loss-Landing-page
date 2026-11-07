@@ -507,7 +507,7 @@ function initCollabForm() {
 /* =======================================================
    CALCULADORA DE AHORRO
    Bloque principal: tu reparto (60% de lo que genera tu saldo).
-   Bloque secundario: los premios de tu liga en un mes, pagados con
+   Bloque secundario: la asignación estimada a tu posición en la liga,
    el 30% de lo que genera el ahorro de todos y los patrocinadores.
    Testnet y beta: clasifica el 20% con mejor puntuación de la liga única.
    ======================================================= */
@@ -998,7 +998,7 @@ function initNavActive() {
    DEMO INTERACTIVA (portada, #tour)
    Simula un año en N0Loss con las reglas públicas: aportaciones, la parte
    del ahorrador (60% de lo que genera al 4,5% con el 95% invertido), liga
-   por saldo medio de 3 meses, puntuación, premio de ejemplo y retiradas.
+   por saldo medio de 3 meses, puntuación, asignación ilustrativa y retiradas.
    ======================================================= */
 function initTour() {
   const root = document.getElementById('tour');

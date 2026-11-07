@@ -98,7 +98,7 @@
 <section id="s1">
   <h2 class="section-title">1. Introducción y motivación</h2>
   <p>Muchas familias no tienen un colchón de ahorro para imprevistos. Las cuentas corrientes apenas remuneran y los productos de ahorro tradicionales exigen inmovilizar el dinero. Ahorrar cuesta sobre todo por falta de hábito: el incentivo para apartar una cantidad cada mes es débil y llega tarde.</p>
-  <p>Los productos de ahorro con premios tienen precedentes, como los Premium Bonds británicos de NS&amp;I o las cuentas <em>prize-linked savings</em> de cooperativas de crédito en EE. UU., y muestran que un premio visible anima a ahorrar. N0Loss toma esa idea, pero <strong>sin azar</strong>: el ahorrador recibe siempre su parte de lo que genera su ahorro, y los premios se reparten con un ranking público que mide la constancia y el ahorro frente al propio ritmo de cada persona, dentro de ligas de saldo parecido. Los premios van a la constancia, no a la suerte ni a lo que se tiene.</p>
+  <p>Los productos de ahorro históricamente denominados <em>prize-linked savings</em> tienen precedentes como los Premium Bonds británicos de NS&amp;I y algunas cuentas de cooperativas de crédito en EE. UU. En esos productos, el término alude a su mecanismo específico de asignación. N0Loss no propone sorteos: su diseño plantea que cada persona reciba su parte de lo que genere su ahorro y que una parte de la bolsa se distribuya según un ranking público de constancia y progreso frente al propio ritmo, dentro de ligas de saldo parecido. Cualquier cantidad dependería de la posición y de los fondos disponibles; no hay asignaciones activas ni garantizadas.</p>
 </section>
 
 <!-- ══ 2 ══ -->
@@ -180,7 +180,7 @@
 <!-- ══ 5 ══ -->
 <section id="s5">
   <h2 class="section-title">5. Ligas de constancia</h2>
-  <p>Participar es <strong>gratuito y voluntario</strong>: quien no participa cobra exactamente lo mismo. No hay ningún elemento de azar: los ganadores salen de un ranking determinista con fórmula pública.</p>
+  <p>La participación propuesta sería <strong>gratuita y voluntaria</strong>: quien no participa recibiría la misma parte individual de lo generado. El diseño no contempla azar; las cantidades se determinarían mediante un ranking basado en una fórmula pública.</p>
 
   <h3 class="subsection-title">5.1 Ligas y fases</h3>
   <p>En testnet y beta habrá una sola liga, para participantes con saldo medio diario de hasta <strong>1.000 €</strong>; el tope individual de ahorro también será de 1.000 €. El saldo medio se calcula sobre los últimos 3 meses. Las fases y los porcentajes siguientes describen el plan de producto y no están activos.</p>
@@ -214,7 +214,7 @@
   <div class="equation"><code>Puntuación_i = 0,50 × C_i + 0,35 × A_i + 0,15 × R_i</code></div>
   <div class="equation"><code>Puntuación_competitiva_i = Puntuación_i × (0,30 en el primer mes; 0,60 en el segundo; 1,00 desde el tercero)</code></div>
   <ul>
-    <li><strong>Constancia (C, 50%):</strong> meses seguidos sin retirada neta, en una ventana móvil de 12 meses. Los nuevos se miden sobre los meses que llevan y pueden optar a premio desde el tercer mes.
+    <li><strong>Constancia (C, 50%):</strong> meses seguidos sin retirada neta, en una ventana móvil de 12 meses. Los nuevos se medirían según los meses que llevan y podrían entrar en la clasificación desde el tercer mes.
       <div class="equation"><code>C_i = meses_seguidos_sin_retirada_neta_i / mín(antigüedad_i, 12)</code></div></li>
     <li><strong>Ahorro nuevo (A, 35%):</strong> lo que se ahorra en el mes frente al propio historial, con un máximo del 100% del objetivo. Cada persona compite contra sí misma, no contra quien tiene más.
       <div class="equation"><code>objetivo_i = máx(mediana(ahorro_neto_i, 6 meses anteriores), 30 €)      A_i = mín(ahorro_neto_mes_i / objetivo_i, 1)</code></div></li>
@@ -245,9 +245,9 @@
   <h3 class="subsection-title">5.7 Ranking verificable</h3>
   <ol>
     <li><strong>Cálculo:</strong> al cierre del mes, el ranking se calcula fuera de la cadena con la fórmula pública y los datos de la cadena (saldos, aportaciones y retiradas).</li>
-    <li><strong>Publicación:</strong> se publica en LeagueVault una raíz de Merkle con los ganadores y sus importes, junto con los datos para reproducir el cálculo.</li>
+    <li><strong>Publicación:</strong> se publicaría en LeagueVault una raíz de Merkle con las personas clasificadas y las cantidades asignadas, junto con los datos para reproducir el cálculo.</li>
     <li><strong>Impugnación (7 días naturales):</strong> cualquiera puede reproducir el cálculo con los datos publicados y señalar una discrepancia, desde la app o en contact@n0loss.com. Si es válida, se corrige el ranking, se publica una nueva raíz y el plazo vuelve a empezar.</li>
-    <li><strong>Cobro (90 días):</strong> después, cada ganador reclama su premio con su prueba de Merkle y se abona a su saldo. Lo que no se reclame en 90 días va a la reserva de premios.</li>
+    <li><strong>Reclamación (90 días):</strong> después, cada persona clasificada podría reclamar la cantidad asignada con su prueba de Merkle para abonarla a su saldo. Lo que no se reclame en 90 días iría a la reserva de la liga.</li>
   </ol>
   <p>Cada usuario puede comprobar su propia posición. El equipo de N0Loss no puede participar en las ligas.</p>
 </section>
@@ -257,12 +257,12 @@
   <h2 class="section-title">6. Patrocinadores</h2>
   <p>Las empresas pueden apoyar el ahorro de tres formas:</p>
   <ul>
-    <li><strong>Aportación a la bolsa de premios</strong> de las ligas.</li>
-    <li><strong>Retos patrocinados:</strong> un premio garantizado al cumplir un hito (por ejemplo, 6 meses de racha), con el importe depositado por adelantado.</li>
+    <li><strong>Aportación a la bolsa de las ligas</strong>.</li>
+    <li><strong>Retos patrocinados:</strong> una cantidad definida por cumplir un hito (por ejemplo, 6 meses de racha), con los fondos depositados por adelantado.</li>
     <li><strong>Capital en una bóveda propia (SponsorVault):</strong> el patrocinador conserva su principal, dona lo que genera a LeagueVault y tiene un preaviso de retiro de 30 días.</li>
   </ul>
   <div class="equation"><code>Patrocinio_mes = Σ aportaciones + Σ (capital_k × 0,95 × APR / 12)</code></div>
-  <p>Las aportaciones a la bolsa y lo que generan y donan las SponsorVault se dirigen a las ligas de mayor saldo (sección 5.2). Los patrocinadores pagan a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de lo que aportan a premios. N0Loss no promete ningún retorno a los patrocinadores; su capital está expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo y préstamos rápidos, juego y apuestas, tabaco, bebidas alcohólicas, armas y promotores de criptoactivos especulativos.</p>
+  <p>Las aportaciones a la bolsa y lo que generan y donan las SponsorVault se dirigen a las ligas de mayor saldo (sección 5.2). Los patrocinadores pagarían a N0Loss una <strong>cuota por el servicio de visibilidad</strong>, aparte de sus aportaciones a las ligas. N0Loss no promete ningún retorno a los patrocinadores; su capital estaría expuesto a los mismos riesgos de protocolo que el de los ahorradores. <strong>Sectores excluidos:</strong> crédito al consumo y préstamos rápidos, juego y apuestas, tabaco, bebidas alcohólicas, armas y promotores de criptoactivos especulativos.</p>
 
   <h3 class="subsection-title">6.1 Modelo de negocio</h3>
   <p>El 10% del excedente cubre la operación y crece con el ahorro total, pero no basta por sí solo: con unos costes de 300.000 €/año (supuesto ilustrativo) y la cartera al 4%, harían falta unos 79 M€ de ahorro. Por eso los ingresos principales son los servicios a terceros:</p>
@@ -350,13 +350,13 @@
         <tr><td>Ahorro total</td><td>10.000.000 €</td></tr>
         <tr><td>Excedente generado (95% invertido, 4,5%)</td><td>≈ 35.625 €/mes</td></tr>
         <tr><td>Para los ahorradores (60%)</td><td>≈ 21.375 €/mes</td></tr>
-        <tr><td>Bolsa de premios de las ligas (30%)</td><td>≈ 10.688 €/mes</td></tr>
+        <tr><td>Bolsa de las ligas (30%)</td><td>≈ 10.688 €/mes</td></tr>
         <tr><td>N0Loss (10%)</td><td>≈ 3.563 €/mes</td></tr>
       </tbody>
     </table>
   </div>
   <p>La expansión prevista de mainnet ampliaría el tope individual hasta 10.000 € y abriría por fases ligas para saldos medios de 1.000–3.000 € (clasifica el 15%) y 3.000–6.000 € (clasifica el 10%). Las reglas para saldos superiores a 6.000 €, la distribución de la bolsa entre ligas y el tratamiento del patrocinio deberán publicarse antes de activar esas fases.</p>
-  <div class="note">Cifras ilustrativas. Lo generado es variable y no está garantizado. Los premios reales se conocen al cierre de cada mes.</div>
+  <div class="note">Cifras ilustrativas. Lo generado es variable y no está garantizado. La cantidad disponible para distribuir solo se conocería al cierre de cada mes.</div>
 
   <h3 class="subsection-title">8.3 Parámetros</h3>
   <div class="table-wrap">
@@ -380,7 +380,7 @@
         <tr><td>Saldo mínimo para competir</td><td>50 €</td></tr>
         <tr><td>Retirada de emergencia</td><td>1 al año, hasta el 25% del saldo</td></tr>
         <tr><td>Reserva</td><td>1 mes de bolsa; retención del 10% hasta llenarla; uso por debajo del 80% de la media</td></tr>
-        <tr><td>Impugnación / cobro de premios</td><td>7 días / 90 días (lo no reclamado va a la reserva)</td></tr>
+        <tr><td>Impugnación / reclamación de asignaciones</td><td>7 días / 90 días (lo no reclamado iría a la reserva)</td></tr>
         <tr><td>Colchón de liquidez / descuento DeFindex</td><td>5% / 50%</td></tr>
         <tr><td>Límite por estrategia / Spiko</td><td>60% / 40% de lo invertido</td></tr>
         <tr><td>Timelock</td><td>≥ 30 días</td></tr>
@@ -402,7 +402,7 @@
         <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de recibir fondos reales; tope por persona.</td></tr>
         <tr><td>Fallo o exploit en las bóvedas de DeFindex o en los mercados de préstamo</td><td>Protocolos auditados; límite por estrategia; monitorización de garantías; modo pérdida con reparto proporcional (sección 7.3). No puede eliminarse: puede afectar al principal.</td></tr>
         <tr><td>Desanclaje de stablecoins (EURC, USDC)</td><td>Stablecoins de emisores regulados. No puede eliminarse.</td></tr>
-        <tr><td>Caída de lo generado</td><td>El ahorrador asume la variación de su 60%; los premios dependen de lo generado realmente y la reserva de un mes los suaviza.</td></tr>
+        <tr><td>Caída de lo generado</td><td>El ahorrador asumiría la variación de su 60%; las asignaciones dependerían de lo generado realmente y la reserva propuesta de un mes podría suavizarlas.</td></tr>
         <tr><td>Liquidez (utilización alta; en el futuro, reembolsos de Spiko solo en días hábiles)</td><td>Orden de liquidez, colchón dimensionado para el peor caso y cola de retiros justa (sección 7).</td></tr>
         <tr><td>Upgrades o cambios de parámetros maliciosos</td><td>Multifirma y timelock de al menos 30 días con aviso en la app; límites inmutables; los retiros no se pueden pausar, así que cualquiera puede salir antes de que un cambio entre en vigor.</td></tr>
         <tr><td>Manipulación del ranking</td><td>Fórmula pública; raíz de Merkle en la cadena; plazo de impugnación; KYC (una persona, una cuenta); el equipo no participa.</td></tr>
@@ -411,7 +411,7 @@
   </div>
 
   <h3 class="subsection-title">9.1 Modelo de amenazas</h3>
-  <p>Lo que hay que proteger: los saldos de los ahorradores (Vault), la bolsa de premios y su reserva (LeagueVault), el capital de los patrocinadores (SponsorVault) y la integridad del ranking. Lo que sigue son <strong>requisitos de diseño</strong> que los contratos deben cumplir; se comprobarán con tests y en la auditoría, y el modelo completo se publicará junto al repositorio.</p>
+  <p>Lo que hay que proteger: los saldos de los ahorradores (Vault), la bolsa de las ligas y su reserva (LeagueVault), el capital de los patrocinadores (SponsorVault) y la integridad del ranking. Lo que sigue son <strong>requisitos de diseño</strong> que los contratos deberían cumplir; se comprobarían con tests y una auditoría, y el modelo completo se publicaría junto al repositorio.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Amenaza</th><th>Cómo se mitiga</th><th>Riesgo que queda</th></tr></thead>
@@ -431,7 +431,7 @@
         <tr><td>Varias cuentas de una misma persona</td><td>KYC (una persona, una cuenta), tope por persona y saldo mínimo de 50 € para competir.</td><td>Fraude de identidad que supere el KYC.</td></tr>
         <tr><td>Retirar y volver a ingresar para inflar el ahorro nuevo</td><td>Se mide el ahorro neto del mes (aportaciones menos retiradas); una retirada neta rompe la constancia; el objetivo es la mediana propia y la nota tiene un máximo del 100%.</td><td>Bajo.</td></tr>
         <tr><td>Movimientos de última hora antes del cierre del mes</td><td>La liga se asigna por saldo medio diario de 3 meses, no por el saldo en un momento concreto.</td><td>Bajo.</td></tr>
-        <tr><td>Que el operador publique un ranking erróneo o interesado</td><td>Fórmula, código del cálculo y datos públicos para que cualquiera lo reproduzca; 7 días de impugnación; el contrato rechaza una raíz cuyos premios sumen más que la bolsa disponible de cada liga; el equipo no puede participar.</td><td>Errores que nadie impugne a tiempo.</td></tr>
+        <tr><td>Que el operador publique un ranking erróneo o interesado</td><td>Fórmula, código del cálculo y datos públicos para que cualquiera lo reproduzca; 7 días de impugnación; el contrato rechazaría una raíz cuyos importes asignados superasen la bolsa disponible de cada liga; el equipo no podría participar.</td><td>Errores que nadie impugne a tiempo.</td></tr>
         <tr><td colspan="3"><strong>E. Fuera de la cadena</strong></td></tr>
         <tr><td>Suplantación de la web o de la app (phishing)</td><td>Cuentas con passkey (WebAuthn), ligadas al dominio y resistentes al phishing; sin frases semilla que se puedan robar.</td><td>Ataques al dispositivo del usuario.</td></tr>
         <tr><td>Filtración de datos de identidad</td><td>Proveedor, proceso KYC y datos tratados pendientes de definición; no hay integración con MoneyGram ni recopilación de documentos de identidad por N0Loss.</td><td>Riesgos del proveedor que se seleccione y del tratamiento por definir.</td></tr>
@@ -444,8 +444,8 @@
 <section id="s10">
   <h2 class="section-title">10. Cumplimiento regulatorio</h2>
   <ul>
-    <li><strong>Sin azar, no es juego:</strong> las ligas no tienen ningún componente de azar ni requieren pagar por participar. Los premios se asignan con un ranking determinista y una fórmula pública.</li>
-    <li><strong>Origen del excedente:</strong> el excedente no lo paga el emisor de la stablecoin: procede de invertir el saldo en otros activos (préstamos con garantía a través de DeFindex y, en el futuro, letras del Tesoro tokenizadas) y se reparte a cada ahorrador en proporción a su saldo. Solo el reparto del 30% de la bolsa de premios depende de la constancia y de otros factores de la puntuación (ahorro nuevo y racha). La opinión legal sobre el encaje del producto en MiCA, incluido su artículo 50, y sobre si constituye un servicio de inversión se encargará en el primer mes tras la concesión (sección 12); hasta recibirla no se aceptarán depósitos reales.</li>
+    <li><strong>Sin azar:</strong> la propuesta de ligas no contempla azar ni pago por participar. Las cantidades se asignarían mediante un ranking determinista y una fórmula pública, pendiente de implementación y revisión legal.</li>
+    <li><strong>Origen del excedente:</strong> el excedente no lo pagaría el emisor de la stablecoin: en el diseño procedería de invertir saldos en otros activos y se repartiría proporcionalmente. La distribución propuesta de una parte de la bolsa dependería de la constancia y otros factores de puntuación (ahorro nuevo y racha). El origen, la naturaleza y el tratamiento legal de estos flujos deberán validarse antes de aceptar depósitos reales.</li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
     <li><strong>KYC/AML:</strong> proveedor, requisitos y proceso pendientes de definición; todavía no hay onboarding ni verificación de usuarios.</li>
     <li>No se aceptan depósitos reales hasta cerrar estos puntos.</li>
@@ -456,7 +456,7 @@
 <section id="s11">
   <h2 class="section-title">11. Gobernanza</h2>
   <ul>
-    <li><strong>Parámetros editables, dentro de límites:</strong> tope por persona, ligas y sus tramos, pesos de la puntuación, escalones, reserva de premios, colchón de liquidez y estrategias autorizadas.</li>
+    <li><strong>Parámetros editables, dentro de límites:</strong> tope por persona, ligas y sus tramos, pesos de la puntuación, distribución por posición, reserva de las ligas, colchón de liquidez y estrategias autorizadas.</li>
     <li><strong>Inmutables:</strong> el 60% mínimo para el ahorrador, el 10% máximo para N0Loss y la imposibilidad de pausar los retiros.</li>
     <li><strong>Timelock:</strong> cualquier cambio en los contratos o en los parámetros pasa por un timelock de al menos 30 días, con aviso en la app. Control inicial por multifirma.</li>
     <li><strong>Cambios no retroactivos:</strong> no afectan a meses ya cerrados, y las reglas del ranking cambian como máximo una vez por trimestre.</li>
