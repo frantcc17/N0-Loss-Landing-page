@@ -195,12 +195,12 @@
             <h3 id="prize-position-title">Distribución estimada por posición</h3>
             <label for="prize-position">Tu posición en el ranking de clasificados</label>
             <input class="inp-light" type="number" id="prize-position" min="1" step="1" value="1" inputmode="numeric">
-            <label for="prize-cooldown">Mes desde tu última asignación</label>
+            <label for="prize-cooldown">Cooldown tras tu última asignación</label>
             <select class="inp-light" id="prize-cooldown">
-              <option value="0">Sin asignación reciente · 100%</option>
-              <option value="1">Primer mes después · 30%</option>
-              <option value="2">Segundo mes después · 60%</option>
-              <option value="3" selected>Tercer mes y siguientes · 100%</option>
+              <option value="0">Sin cooldown activo · sin reducción</option>
+              <option value="1">Primer mes después · puntuación −70%</option>
+              <option value="2">Segundo mes después · puntuación −40%</option>
+              <option value="3" selected>Tercer mes y siguientes · sin reducción</option>
             </select>
             <p class="prize-position-result" id="prize-position-result" role="status" aria-live="polite">—</p>
             <div class="prize-calc-table-wrap">
@@ -210,12 +210,12 @@
               </table>
             </div>
         </div>
-        <p class="prize-calc-note">Estimación ilustrativa: se destina a la bolsa el 30% de lo generado sobre el 95% invertido y clasifica aproximadamente el 20% de participantes. El reparto lineal asigna un peso de 5 a la primera posición y de 1 a la última, normaliza el total y aplica el factor progresivo del 30%, 60% o 100%. Cada asignación se limita al saldo medio por persona; cualquier parte no asignada va a la reserva. No incluye patrocinios ni modela la retención o el uso de la reserva; tampoco garantiza rendimientos ni distribuciones reales.</p>
+        <p class="prize-calc-note">Estimación ilustrativa: se destina a la bolsa el 30% de lo generado sobre el 95% invertido y clasifica aproximadamente el 20% de participantes. El reparto lineal asigna un peso de 5 a la primera posición y de 1 a la última, y cada asignación se limita al saldo medio por persona; cualquier exceso va a la reserva. El cooldown reduce la puntuación competitiva un 70% el primer mes y un 40% el segundo; desde el tercero no la reduce. No modifica el importe asignado, sino que puede afectar a la posición que se alcance en el ranking. El estimador no incluye patrocinios ni modela la retención o el uso de la reserva; tampoco garantiza rendimientos ni distribuciones reales.</p>
       </div>
       <h2 class="block-title">Reglas clave</h2>
       <ul class="rules-list">
         <li><strong>La puntuación reconoce la antigüedad y el hábito:</strong> cuanto más tiempo llevas ahorrando con constancia, mejor posición puedes alcanzar.</li>
-        <li><strong>Descanso progresivo tras recibir una asignación:</strong> el mes siguiente se aplica el 30%, el segundo el 60% y desde el tercero el 100%. La parte no asignada pasa a la reserva.</li>
+        <li><strong>Cooldown progresivo tras recibir una asignación:</strong> la puntuación competitiva se reduce un 70% el mes siguiente, un 40% el segundo y no se reduce desde el tercero. No afecta al importe de la asignación.</li>
         <li><strong>Una retirada de emergencia al año</strong>, de hasta el 25% de tu saldo, no rompe tu constancia.</li>
         <li><strong>Participar es voluntario:</strong> si no participas, cobras exactamente lo mismo.</li>
         <li><strong>Límite máximo de asignación</strong> por persona y mes: tu saldo medio; lo que sobre va a la reserva. <strong>Saldo mínimo</strong> para competir: 50 €.</li>

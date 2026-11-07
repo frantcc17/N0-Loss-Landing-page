@@ -203,15 +203,16 @@
   <h3 class="subsection-title">5.3 Clasificación y distribución</h3>
   <p>En testnet y beta clasifica cada mes el <strong>20% con mejor puntuación</strong> de la liga única, redondeado hacia arriba: <code>Q = techo(0,20 × N)</code>, donde N es el número de participantes elegibles. La bolsa se distribuye según la posición en el ranking, no por sorteo ni a partes iguales. La estimación actual usa un peso lineal de 5 para la primera posición y 1 para la última:</p>
   <div class="equation"><code>peso_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Bolsa_L × peso_i / Σ peso_j</code></div>
-  <p>Si solo hay una posición clasificatoria, su base es la bolsa completa. Luego se aplica un factor de descanso progresivo y el límite de saldo medio:</p>
-  <div class="equation"><code>asignación_i = mín(saldo_medio_i, base_i × factor_i)</code></div>
-  <p>El factor es 30% el primer mes después de recibir una asignación, 60% el segundo y 100% desde el tercero. Se puede volver a clasificar cada mes; el factor reduce la cantidad asignada, no excluye del ranking. Si se recibe otra asignación en ese periodo, el ciclo progresivo vuelve a empezar al mes siguiente. La parte no asignada por el factor o el límite individual va a la reserva, no se redistribuye. Los importes dependen de la bolsa efectiva y no están garantizados.</p>
+  <p>Si solo hay una posición clasificatoria, su base es la bolsa completa. La asignación se limita al saldo medio individual: <code>asignación_i = mín(saldo_medio_i, base_i)</code>. El cooldown no reduce el importe. Durante los dos meses posteriores a una asignación, reduce la puntuación competitiva un 70% el primer mes y un 40% el segundo; desde el tercer mes no hay reducción:</p>
+  <div class="equation"><code>puntuación_ajustada_i = puntuación_i × (0,30 en mes 1; 0,60 en mes 2; 1,00 desde mes 3)</code></div>
+  <p>El cooldown puede cambiar la posición en el ranking, pero no el importe asignado a esa posición. Si se recibe otra asignación en ese periodo, el cooldown vuelve a empezar al mes siguiente. Solo lo que exceda el límite individual va a la reserva, no se redistribuye. Los importes dependen de la bolsa efectiva y no están garantizados.</p>
   <p>En la expansión futura de mainnet se prevé que clasifique el 15% de la liga de 1.000–3.000 € y el 10% de la liga de 3.000–6.000 €. Las condiciones completas se publicarán antes de activar esas fases.</p>
   <p>La asignación se abona al saldo de la persona. Las reglas completas de las fases futuras de mainnet se publicarán antes de activarlas.</p>
 
   <h3 class="subsection-title">5.4 Puntuación</h3>
-  <p>La puntuación mensual de cada participante combina tres criterios, cada uno normalizado entre 0 y 1:</p>
+  <p>La puntuación base mensual combina tres criterios, cada uno normalizado entre 0 y 1. Después se aplica el cooldown posterior a una asignación para obtener la puntuación competitiva:</p>
   <div class="equation"><code>Puntuación_i = 0,50 × C_i + 0,35 × A_i + 0,15 × R_i</code></div>
+  <div class="equation"><code>Puntuación_competitiva_i = Puntuación_i × (0,30 en el primer mes; 0,60 en el segundo; 1,00 desde el tercero)</code></div>
   <ul>
     <li><strong>Constancia (C, 50%):</strong> meses seguidos sin retirada neta, en una ventana móvil de 12 meses. Los nuevos se miden sobre los meses que llevan y pueden optar a premio desde el tercer mes.
       <div class="equation"><code>C_i = meses_seguidos_sin_retirada_neta_i / mín(antigüedad_i, 12)</code></div></li>
@@ -224,7 +225,7 @@
 
   <h3 class="subsection-title">5.5 Reglas</h3>
   <ul>
-    <li><strong>Descanso progresivo:</strong> tras una asignación, se aplica un factor del 30% el primer mes, 60% el segundo y 100% desde el tercero. Se puede volver a clasificar durante ese periodo.</li>
+    <li><strong>Cooldown progresivo:</strong> durante los dos meses posteriores a una asignación, la puntuación competitiva se reduce un 70% el primer mes y un 40% el segundo. Desde el tercer mes no se reduce; el importe asignado no se modifica por el cooldown.</li>
     <li><strong>Antigüedad y hábito:</strong> el diseño premia expresamente la antigüedad y el hábito de ahorro.</li>
     <li><strong>Desempate:</strong> quien menos asignaciones ha recibido en 12 meses; después, la racha más larga; después, la antigüedad.</li>
     <li><strong>Retirada de emergencia:</strong> una al año, de hasta el 25% del saldo, no rompe la constancia.</li>
@@ -235,7 +236,7 @@
   </ul>
 
   <h3 class="subsection-title">5.6 Reserva de un mes</h3>
-  <p>Las asignaciones no se anuncian por adelantado: dependen de lo que se genere realmente en el mes y se conocen al cierre. Para estabilizarlas en los meses flojos, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco y recibe también lo que no se asigna por el descanso progresivo o el límite individual. La reserva forma parte de la bolsa de los ahorradores.</p>
+  <p>Las asignaciones no se anuncian por adelantado: dependen de lo que se genere realmente en el mes y se conocen al cierre. Para estabilizarlas en los meses flojos, LeagueVault guarda una reserva equivalente a un mes de bolsa, que se retiene poco a poco y recibe también lo que excede el límite individual. La reserva forma parte de la bolsa de los ahorradores.</p>
   <ul>
     <li><strong>Retención:</strong> se guarda el 10% de la bolsa de cada mes hasta que la reserva alcanza la bolsa media de los 3 últimos meses. Mientras está llena, no se retiene nada, y lo que la supere se reparte al mes siguiente.</li>
     <li><strong>Uso:</strong> si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completa hasta ese 80%, mientras tenga saldo.</li>
@@ -370,11 +371,11 @@
         <tr><td>Asignación de liga</td><td>Saldo medio diario de los últimos 3 meses</td></tr>
         <tr><td>Ligas de testnet y beta</td><td>Una liga hasta 1.000 €; clasifica el 20% de mayor puntuación</td></tr>
         <tr><td>Expansión prevista en mainnet</td><td>Tope hasta 10.000 €; 1.000–3.000 €: clasifica el 15% · 3.000–6.000 €: clasifica el 10% · reglas sobre 6.000 € pendientes</td></tr>
-        <tr><td>Distribución entre quienes clasifican</td><td>Peso lineal 5:1 según posición; se aplica el descanso progresivo y lo no asignado va a la reserva</td></tr>
+        <tr><td>Distribución entre quienes clasifican</td><td>Peso lineal 5:1 según posición; el cooldown afecta a la puntuación competitiva, no al importe</td></tr>
         <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% (objetivo mínimo 30 €) · racha 15% (al menos 30 € al mes; cuenta hasta 24 meses)</td></tr>
         <tr><td>Desempate</td><td>Menos asignaciones en 12 meses → racha más larga → antigüedad</td></tr>
         <tr><td>Patrocinio en futuras ligas</td><td>Reglas de distribución por definir y publicar antes de su activación</td></tr>
-        <tr><td>Descanso progresivo tras una asignación</td><td>30% el primer mes, 60% el segundo y 100% desde el tercero; lo no asignado va a la reserva</td></tr>
+        <tr><td>Cooldown después de una asignación</td><td>Reducción de puntuación del 70% el primer mes y del 40% el segundo; sin reducción desde el tercero</td></tr>
         <tr><td>Asignación máxima por persona y mes</td><td>Su saldo medio</td></tr>
         <tr><td>Saldo mínimo para competir</td><td>50 €</td></tr>
         <tr><td>Retirada de emergencia</td><td>1 al año, hasta el 25% del saldo</td></tr>

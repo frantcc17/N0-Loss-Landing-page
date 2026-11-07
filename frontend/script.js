@@ -557,12 +557,12 @@ function computeLeaguePrizes({ APR, leagues }) {
   return { totalUsers, totalBalance, totalYieldPool, leagues: results };
 }
 
-function estimatedPrizeByPosition(pool, qualifiers, position, balanceCap, cooldownFactor = 1) {
+function estimatedPrizeByPosition(pool, qualifiers, position, balanceCap) {
   if (qualifiers < 1 || position < 1 || position > qualifiers) return 0;
   const progress = qualifiers === 1 ? 0 : (position - 1) / (qualifiers - 1);
   const weight = qualifiers === 1 ? 1 : 5 - 4 * progress;
   const totalWeight = qualifiers === 1 ? 1 : qualifiers * 3;
-  return Math.min(pool * weight / totalWeight * cooldownFactor, balanceCap);
+  return Math.min(pool * weight / totalWeight, balanceCap);
 }
 
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
@@ -744,17 +744,18 @@ function initLeaguePrizeCalculator() {
       position = Math.min(Math.max(Math.round(position) || 1, 1), league.winners);
       positionInput.value = String(position);
     }
-    const monthsSinceAllocation = Number(cooldownInput.value);
-    const cooldownFactor = monthsSinceAllocation === 1 ? 0.3 : monthsSinceAllocation === 2 ? 0.6 : 1;
-    const selectedPrize = estimatedPrizeByPosition(league.pool, league.winners, position, league.average, cooldownFactor);
-    positionResult.textContent = `Puesto ${integer(position)} de ${integer(league.winners)} · factor ${integer(cooldownFactor * 100)}%: ${eur(selectedPrize)} estimados`;
+    const cooldownMonth = Number(cooldownInput.value);
+    const scoreFactor = cooldownMonth === 1 ? 0.3 : cooldownMonth === 2 ? 0.6 : 1;
+    const scoreReduction = 1 - scoreFactor;
+    const selectedAllocation = estimatedPrizeByPosition(league.pool, league.winners, position, league.average);
+    positionResult.textContent = `Puesto ${integer(position)} de ${integer(league.winners)} · asignación estimada: ${eur(selectedAllocation)}. El cooldown reduce la puntuación competitiva un ${integer(scoreReduction * 100)}%, no este importe.`;
 
     const examplePositions = [...new Set([1, Math.ceil(league.winners / 2), league.winners])];
     positionExamples.replaceChildren(...examplePositions.map(rank => {
       const row = document.createElement('tr');
       const values = [
         `Puesto ${integer(rank)} de ${integer(league.winners)}`,
-        eur(estimatedPrizeByPosition(league.pool, league.winners, rank, league.average, cooldownFactor)),
+        eur(estimatedPrizeByPosition(league.pool, league.winners, rank, league.average)),
       ];
       values.forEach(value => {
         const cell = document.createElement('td');
@@ -1028,7 +1029,10 @@ function initTour() {
     const target = Math.max(median(prev), 30);
     const A = Math.min((st.contributions[st.contributions.length - 1] || 0) / target, 1);
     const R = Math.min(st.streak, 24) / 24;
-    return { C, A, R, total: 0.5 * C + 0.35 * A + 0.15 * R };
+    const baseTotal = 0.5 * C + 0.35 * A + 0.15 * R;
+    const cooldownFactor = st.monthsSinceAllocation === 1 ? 0.3
+      : st.monthsSinceAllocation === 2 ? 0.6 : 1;
+    return { C, A, R, baseTotal, cooldownFactor, total: baseTotal * cooldownFactor };
   };
 
   function passMonth(amount) {
@@ -1100,7 +1104,10 @@ function initTour() {
         const sc = score();
         if (!sc) return 'Aún no tienes puntuación: aporta al menos un mes.';
         const pct = n => `${Math.round(n * 100)}%`;
-        return `Constancia <strong>${pct(sc.C)}</strong> · Ahorro nuevo <strong>${pct(sc.A)}</strong> · Racha <strong>${pct(sc.R)}</strong><br>Puntuación: <strong>${sc.total.toFixed(2).replace('.', ',')}</strong> sobre 1.${st.amount < 30 ? ' Con menos de 30 € al mes no sumas racha.' : ''}`;
+        const cooldownNote = sc.cooldownFactor < 1
+          ? `<br>Cooldown: reducción del <strong>${pct(1 - sc.cooldownFactor)}</strong> sobre la puntuación competitiva.`
+          : '';
+        return `Constancia <strong>${pct(sc.C)}</strong> · Ahorro nuevo <strong>${pct(sc.A)}</strong> · Racha <strong>${pct(sc.R)}</strong><br>Puntuación base: <strong>${sc.baseTotal.toFixed(2).replace('.', ',')}</strong> · puntuación competitiva: <strong>${sc.total.toFixed(2).replace('.', ',')}</strong> sobre 1.${cooldownNote}${st.amount < 30 ? ' Con menos de 30 € al mes no sumas racha.' : ''}`;
       },
     },
     {
@@ -1113,20 +1120,17 @@ function initTour() {
     },
     {
       title: 'Clasificación',
-      desc: 'En testnet y beta, el 20% con mejor puntuación de la liga única clasifica para recibir una parte de la bolsa. El reparto sigue el ranking, y tras una asignación se aplica una reducción progresiva durante dos meses.',
+      desc: 'En testnet y beta, el 20% con mejor puntuación de la liga única clasifica para recibir una parte de la bolsa. Tras una asignación, el cooldown reduce la puntuación competitiva un 70% el primer mes, un 40% el segundo y nada desde el tercero; el importe se calcula por posición sin reducción.',
       actions: () => [btn('Simular que recibes una asignación', () => {
         const l = league();
-        if (st.month < 3 || st.balance < 50 || st.monthsSinceAllocation === 0 || !l) {
-          st.note = st.monthsSinceAllocation === 0
-            ? 'La asignación se calcula una vez al cierre de cada mes. Avanza al mes siguiente para continuar.'
-            : 'Necesitas al menos 3 meses y 50 € de saldo para clasificar.';
+        if (st.month < 3 || st.balance < 50 || !l) {
+          st.note = 'Necesitas al menos 3 meses y 50 € de saldo para clasificar.';
           return;
         }
-        const factor = st.monthsSinceAllocation === 1 ? 30 : st.monthsSinceAllocation === 2 ? 60 : 100;
         st.monthsSinceAllocation = 0;
-        st.note = `Asignación simulada. ${factor < 100 ? `Este mes se aplicaría un factor del ${factor}%; el resto iría a la reserva.` : 'Se aplicaría el 100% del importe estimado.'} La demo no añade una cantidad ficticia a tu saldo.`;
+        st.note = 'Asignación simulada. El cooldown reducirá tu puntuación competitiva un 70% el mes siguiente y un 40% el segundo; desde el tercer mes no habrá reducción. El importe de cualquier asignación se calcularía según tu posición, sin aplicar estos porcentajes. La demo no añade una cantidad ficticia a tu saldo.';
       }, true)],
-      panel: () => st.note || 'Pulsa el botón para simular una clasificación. La demo no estima importes individuales.',
+      panel: () => st.note || 'Pulsa el botón para simular una asignación. El cooldown afecta a la puntuación de los meses siguientes, no al importe. La demo no estima cantidades individuales.',
     },
     {
       title: 'Retirar',

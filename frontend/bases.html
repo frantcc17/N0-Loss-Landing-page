@@ -61,7 +61,7 @@
     <li><a href="#r4">Participación gratuita y voluntaria</a></li>
     <li><a href="#r5">Ligas y asignación</a></li>
     <li><a href="#r6">Puntuación y desempates</a></li>
-    <li><a href="#r7">Clasificación, distribución y descanso progresivo</a></li>
+    <li><a href="#r7">Clasificación, distribución y cooldown</a></li>
     <li><a href="#r8">Bolsa de las ligas y reserva</a></li>
     <li><a href="#r9">Publicación del ranking, impugnación y cobro</a></li>
     <li><a href="#r10">Retirada de emergencia</a></li>
@@ -139,18 +139,15 @@
 </section>
 
 <section id="r7">
-  <h2 class="section-title">7. Clasificación, distribución y descanso progresivo</h2>
+  <h2 class="section-title">7. Clasificación, distribución y cooldown</h2>
   <p>En testnet y beta, cada mes clasifica el 20% de participantes con mejor puntuación de la liga única. El número se redondea hacia arriba: <code>Q = techo(0,20 × N)</code>, donde N son los participantes elegibles. La bolsa se distribuye según la posición en el ranking, sin sorteo ni reparto igualitario.</p>
   <p>Para la estimación actual se usa un peso lineal: la primera posición tiene peso 5 y la última peso 1. Los pesos intermedios disminuyen linealmente:</p>
   <div class="equation"><code>peso_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Bolsa × peso_i / Σ peso_j</code></div>
-  <p>Si solo hay una posición clasificatoria, recibe como máximo la bolsa completa. Después se aplica el descanso progresivo y el límite individual:</p>
-  <div class="equation"><code>asignación_i = mín(saldo_medio_i, base_i × factor_i)</code></div>
-  <ul>
-    <li>Primer mes después de recibir una asignación: factor 30%.</li>
-    <li>Segundo mes después: factor 60%.</li>
-    <li>Tercer mes y siguientes: factor 100%.</li>
-  </ul>
-  <p>La parte no asignada por el factor o por el límite individual pasa a la reserva; no se redistribuye entre las demás posiciones. Cada posición vuelve a poder clasificar en cada ciclo: el descanso reduce progresivamente la asignación, no excluye del ranking. Si se recibe otra asignación durante ese periodo, el ciclo progresivo vuelve a empezar al mes siguiente.</p>
+  <p>Si solo hay una posición clasificatoria, recibe como máximo la bolsa completa. La asignación por posición se limita al saldo medio individual:</p>
+  <div class="equation"><code>asignación_i = mín(saldo_medio_i, base_i)</code></div>
+  <p>El importe no se reduce por el cooldown. En los dos meses siguientes a una asignación, sí se reduce la puntuación competitiva utilizada para determinar la posición: un 70% el primer mes y un 40% el segundo; desde el tercer mes no se aplica reducción. En forma de multiplicador:</p>
+  <div class="equation"><code>puntuación_ajustada_i = puntuación_i × (0,30 si mes 1; 0,60 si mes 2; 1,00 desde mes 3)</code></div>
+  <p>El cooldown puede cambiar la posición en el ranking, pero no el importe asignado a una posición. Si se recibe otra asignación durante ese periodo, el cooldown vuelve a empezar al mes siguiente. La parte que exceda el límite individual pasa a la reserva y no se redistribuye.</p>
   <ul>
     <li>En una fase futura de mainnet se prevé que clasifique el 15% de la liga de 1.000–3.000 €.</li>
     <li>En una fase futura de mainnet se prevé que clasifique el 10% de la liga de 3.000–6.000 €.</li>
@@ -164,7 +161,7 @@
   <p>La bolsa se nutre del <strong>30% de lo que genera el ahorro</strong> depositado en N0Loss y de las aportaciones de patrocinadores.</p>
   <p>Durante testnet y beta hay una sola liga, por lo que la bolsa destinada a las ligas corresponde a esa liga. La distribución entre las ligas previstas para mainnet y el tratamiento de aportaciones de patrocinadores se especificarán antes de abrirlas.</p>
   <p>Las asignaciones <strong>no se anuncian por adelantado</strong>: dependen de lo que genere realmente el ahorro en el mes y se conocen al cierre. No están garantizadas.</p>
-  <p><strong>Reserva:</strong> se guarda el equivalente a un mes de bolsa, retenido poco a poco, para estabilizar las asignaciones en los meses flojos. Se retiene el 10% de la bolsa de cada mes hasta llenarla. Si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completa hasta ese 80%, mientras tenga saldo. La parte no asignada por el descanso progresivo o el límite individual también se suma a la reserva.</p>
+  <p><strong>Reserva:</strong> se guarda el equivalente a un mes de bolsa, retenido poco a poco, para estabilizar las asignaciones en los meses flojos. Se retiene el 10% de la bolsa de cada mes hasta llenarla. Si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completa hasta ese 80%, mientras tenga saldo. La parte que exceda el límite individual también se suma a la reserva.</p>
 </section>
 
 <section id="r9">

@@ -203,15 +203,16 @@
   <h3 class="subsection-title">5.3 Qualification and distribution</h3>
   <p>During testnet and beta, the <strong>top 20% by score</strong> in the single league qualify each month, rounded up: <code>Q = ceil(0.20 × N)</code>, where N is the number of eligible participants. The pool is distributed by ranking position, not by random draw or in equal shares. The current estimate uses linear weights from 5 for first place to 1 for the last qualifying position:</p>
   <div class="equation"><code>weight_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Pool_L × weight_i / Σ weight_j</code></div>
-  <p>If there is only one qualifying position, its base is the full pool. A progressive cooldown factor and the average-balance cap are then applied:</p>
-  <div class="equation"><code>allocation_i = min(average_balance_i, base_i × factor_i)</code></div>
-  <p>The factor is 30% in the first month after an allocation, 60% in the second and 100% from the third month. Participants may qualify each month; the factor reduces the allocation and does not exclude anyone from the ranking. If another allocation is received during this period, the progressive cycle restarts the following month. Amounts left unused by the factor or individual cap go to the reserve rather than being redistributed. Amounts depend on the effective pool and are not guaranteed.</p>
+  <p>If there is only one qualifying position, its base is the full pool. The allocation is capped at the participant's average balance: <code>allocation_i = min(average_balance_i, base_i)</code>. The cooldown does not reduce the allocation amount. During the two months after an allocation, it reduces the competitive score by 70% in month one and 40% in month two; there is no reduction from month three:</p>
+  <div class="equation"><code>adjusted_score_i = score_i × (0.30 in month 1; 0.60 in month 2; 1.00 from month 3)</code></div>
+  <p>The cooldown can change a participant's ranking position, but not the amount assigned to that position. If another allocation is received during this period, the cooldown restarts the following month. Only amounts above the individual cap go to the reserve rather than being redistributed. Amounts depend on the effective pool and are not guaranteed.</p>
   <p>Future mainnet expansion plans call for 15% qualification in the €1,000–€3,000 league and 10% in the €3,000–€6,000 league. Full terms will be published before these phases are activated.</p>
   <p>The allocation is credited to the participant's balance. Full rules for future mainnet phases will be published before activation.</p>
 
   <h3 class="subsection-title">5.4 Scoring</h3>
-  <p>Each participant's monthly score combines three criteria, each normalised between 0 and 1:</p>
+  <p>Each participant's base monthly score combines three criteria, each normalised between 0 and 1. A post-allocation cooldown is then applied to produce the competitive score:</p>
   <div class="equation"><code>Score_i = 0.50 × C_i + 0.35 × A_i + 0.15 × R_i</code></div>
+  <div class="equation"><code>Competitive_score_i = Score_i × (0.30 in month 1; 0.60 in month 2; 1.00 from month 3)</code></div>
   <ul>
     <li><strong>Consistency (C, 50%):</strong> consecutive months without a net withdrawal, over a rolling 12-month window. Newcomers are measured over the months they have, and can win a prize from their third month.
       <div class="equation"><code>C_i = consecutive_months_without_net_withdrawal_i / min(tenure_i, 12)</code></div></li>
@@ -224,7 +225,7 @@
 
   <h3 class="subsection-title">5.5 Rules</h3>
   <ul>
-    <li><strong>Progressive cooldown:</strong> after an allocation, a 30% factor applies in month one, 60% in month two and 100% from month three. Participants remain eligible to qualify during this period.</li>
+    <li><strong>Progressive cooldown:</strong> during the two months after an allocation, the competitive score is reduced by 70% in month one and 40% in month two. There is no reduction from month three; the cooldown does not change the allocation amount.</li>
     <li><strong>Tenure and habit:</strong> the design explicitly rewards tenure and the saving habit.</li>
     <li><strong>Tie-break:</strong> fewest allocations received in the last 12 months; then the longest streak; then tenure.</li>
     <li><strong>Emergency withdrawal:</strong> one per year, of up to 25% of the balance, does not break consistency.</li>
@@ -235,7 +236,7 @@
   </ul>
 
   <h3 class="subsection-title">5.6 One-month reserve</h3>
-  <p>Allocations are not announced in advance: they depend on what is actually generated in the month and are known at month-end. To help stabilise them in weaker months, LeagueVault holds a reserve worth one month of pool, built up gradually, which also receives amounts unused by the progressive cooldown or individual cap. The reserve belongs to the savers' pool.</p>
+  <p>Allocations are not announced in advance: they depend on what is actually generated in the month and are known at month-end. To help stabilise them in weaker months, LeagueVault holds a reserve worth one month of pool, built up gradually, which also receives amounts above the individual cap. The reserve belongs to the savers' pool.</p>
   <ul>
     <li><strong>Retention:</strong> 10% of each month's pool is retained until the reserve reaches the average pool of the last 3 months. While it is full nothing is retained, and anything above it is distributed the following month.</li>
     <li><strong>Use:</strong> if a month's pool falls below 80% of the average of the previous 3 months, the reserve tops it up to that 80%, as long as it has funds.</li>
@@ -370,11 +371,11 @@
         <tr><td>League assignment</td><td>Average daily balance over the last 3 months</td></tr>
         <tr><td>Testnet and beta leagues</td><td>One league up to €1,000; top 20% by score qualify</td></tr>
         <tr><td>Planned mainnet expansion</td><td>Cap up to €10,000; €1,000–€3,000: 15% qualify · €3,000–€6,000: 10% qualify · rules above €6,000 pending</td></tr>
-        <tr><td>Distribution among qualifiers</td><td>Linear 5:1 weighting by ranking position; progressive cooldown applies and unused amounts go to the reserve</td></tr>
+        <tr><td>Distribution among qualifiers</td><td>Linear 5:1 weighting by ranking position; cooldown affects competitive score, not allocation amount</td></tr>
         <tr><td>Scoring</td><td>Consistency 50% · new savings 35% (minimum target €30) · streak 15% (at least €30 a month; counts up to 24 months)</td></tr>
         <tr><td>Tie-break</td><td>Fewest allocations in 12 months → longest streak → tenure</td></tr>
         <tr><td>Sponsorship in future leagues</td><td>Distribution rules to be defined and published before activation</td></tr>
-        <tr><td>Progressive cooldown after an allocation</td><td>30% in month 1, 60% in month 2 and 100% from month 3; unused amount goes to the reserve</td></tr>
+        <tr><td>Cooldown after an allocation</td><td>70% score reduction in month 1 and 40% in month 2; no reduction from month 3</td></tr>
         <tr><td>Maximum allocation per person per month</td><td>Their average balance</td></tr>
         <tr><td>Minimum balance to compete</td><td>€50</td></tr>
         <tr><td>Emergency withdrawal</td><td>1 per year, up to 25% of the balance</td></tr>
