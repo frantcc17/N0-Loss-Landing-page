@@ -526,9 +526,9 @@ function initCollabForm() {
 const CFG = {
   userShare: 0.60, poolShare: 0.30, opsShare: 0.10, investedRatio: 0.95,
   betaWinnerShare: 0.20,
-  capBeta: 10000,
+  capBeta: 1000,
   minBalance: 50,                      // saldo mínimo para competir en las ligas
-  leagues: [{ name: 'Liga única', max: 10000, share: 1, avg: 500 }],
+  leagues: [{ name: 'Liga inicial', max: 1000, share: 1, avg: 500 }],
 };
 
 const fmtEur = (n, d = 0) =>

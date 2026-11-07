@@ -62,7 +62,7 @@ const PAGES = [
     slug: 'ligas',
     content: 'pages/ligas.html',
     title: 'Ligas de constancia | N0Loss',
-    description: 'Una liga hasta 10.000 € en testnet y beta: clasifica el 20% con mejor puntuación. En mainnet se prevé abrir ligas por fases.',
+    description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 10.000 € y abrir dos ligas adicionales para un total de tres.',
     crumb: 'Ligas',
     updated: '2026-11-07',
   },
@@ -407,7 +407,7 @@ ${g.faq.map(f => `  <div class="guide-faq-item">\n    <h3>${esc(f.q)}</h3>\n    
     <button class="btn" type="submit">Quiero mi plaza</button>
   </form>
   <p class="inline-status" role="status" hidden></p>
-  <p class="guide-cta-micro">Beta por invitación: 1.000–2.000 plazas y tope propuesto de 10.000 € por persona para la liga única. Primero España; Latinoamérica, después: apúntate y te avisamos. Te enviaremos un email para confirmar.</p>
+  <p class="guide-cta-micro">En testnet y beta se propone una liga hasta 1.000 € por persona. La ampliación a 10.000 € y dos ligas adicionales se plantea para mainnet. Apúntate y te avisaremos; te enviaremos un email para confirmar.</p>
 </aside>`.trim() : '';
   const withTopCta = html => {
     if (!g.cta || !html.startsWith('<div class="callout">')) return html;

@@ -183,14 +183,14 @@
   <p>Taking part is <strong>free and voluntary</strong>: those who do not take part receive exactly the same. There is no element of chance: qualification would follow a deterministic ranking with a public formula.</p>
 
   <h3 class="subsection-title">5.1 Leagues and phases</h3>
-  <p>Testnet and beta are proposed to have a single league for participants with an average daily balance of up to <strong>€10,000</strong>; testnet would use test assets only. Average balance is measured over the last 3 months. The phases and percentages below describe the product roadmap and are not active.</p>
+  <p>Until the mainnet phase, testnet and beta are proposed to have a single league for participants with an average daily balance of up to <strong>€1,000</strong>; testnet would use test assets only. In a later mainnet expansion, the planned individual cap would rise to €10,000 and two additional leagues would open, three in total. Average balance is measured over the last 3 months. The phases and percentages below are not active.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Phase</th><th>Users</th><th>Per-person cap</th><th>Leagues</th></tr></thead>
       <tbody>
-        <tr><td>Testnet</td><td>Pilot with test assets</td><td>Up to €10,000, proposed</td><td>One league</td></tr>
-        <tr><td>Mainnet beta</td><td>1,000–2,000, by invitation</td><td>Up to €10,000, proposed</td><td>One league</td></tr>
-        <tr><td>Future mainnet expansion</td><td>Phased opening</td><td>Up to €10,000 per person, planned</td><td>€1,000 ≤ average balance &lt; €3,000 (15%) · €3,000 ≤ average balance ≤ €6,000 (10%); classification above €6,000 and up to €10,000 pending</td></tr>
+        <tr><td>Testnet and beta</td><td>Initial phase</td><td>Up to €1,000</td><td>One league; top 20% qualify</td></tr>
+        <tr><td>Mainnet expansion</td><td>Phased opening</td><td>Up to €10,000 per person, planned</td><td>Initial league (≤€1,000, 20%) + League 1 (&gt;€1,000–€3,000, 15%) + League 2 (&gt;€3,000–€6,000, 10%)</td></tr>
+        <tr><td>Average balances above €6,000 and up to €10,000</td><td>Mainnet expansion</td><td>Within planned individual cap</td><td>Outside the leagues for now</td></tr>
       </tbody>
     </table>
   </div>
@@ -206,7 +206,7 @@
   <p>If there is only one qualifying position, its base is the full pool. The allocation is capped at the participant's average balance: <code>allocation_i = min(average_balance_i, base_i)</code>. The cooldown does not reduce the allocation amount. During the two months after an allocation, it reduces the competitive score by 70% in month one and 40% in month two; there is no reduction from month three:</p>
   <div class="equation"><code>adjusted_score_i = score_i × (0.30 in month 1; 0.60 in month 2; 1.00 from month 3)</code></div>
   <p>The cooldown can change a participant's ranking position, but not the amount assigned to that position. If another allocation is received during this period, the cooldown restarts the following month. Only amounts above the individual cap go to the reserve rather than being redistributed. Amounts depend on the effective pool and are not guaranteed.</p>
-  <p>Future mainnet expansion plans call for 15% qualification for average balances from €1,000 and below €3,000, and 10% from €3,000 through €6,000, inclusive. Exactly €3,000 belongs to the second band. Classification for balances above €6,000 and up to the planned €10,000 cap is still undefined; a cap does not imply a league exists for that range.</p>
+  <p>Mainnet expansion would retain the initial league for average balances up to €1,000 (20%) and open two additional leagues: League 1 for balances above €1,000 and up to €3,000 (15%), and League 2 above €3,000 and up to €6,000 (10%). Exactly €1,000 stays in the initial league and exactly €3,000 belongs to League 1. There would be three leagues in total. Although the planned individual cap would rise to €10,000, average balances above €6,000 would remain outside the leagues for now.</p>
   <p>The allocation is credited to the participant's balance. Full rules for future mainnet phases will be published before activation.</p>
 
   <h3 class="subsection-title">5.4 Scoring</h3>
@@ -355,7 +355,7 @@
       </tbody>
     </table>
   </div>
-  <p>Planned mainnet expansion would open, in phases, a league for average balances from €1,000 to below €3,000 (15% qualify) and another from €3,000 through €6,000 inclusive (10% qualify). Exactly €3,000 belongs to the second band. Classification for balances above €6,000 and up to the planned €10,000 cap, pool distribution across leagues and sponsorship rules must be published before these phases are activated.</p>
+  <p>Planned mainnet expansion would retain the initial league up to €1,000 (20%) and open two additional leagues: League 1 for average balances above €1,000 and up to €3,000 (15%), and League 2 above €3,000 and up to €6,000 (10%). There would be three leagues in total. Although the planned individual cap would rise to €10,000, balances above €6,000 would remain outside the leagues for now. Pool distribution across leagues and sponsorship rules must be published before the expansion is activated.</p>
   <div class="note">Illustrative figures. What savings generate is variable and not guaranteed. The amount available for allocation would be known at each month-end.</div>
 
   <h3 class="subsection-title">8.3 Parameters</h3>
@@ -363,14 +363,14 @@
     <table>
       <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td>Per-person savings cap</td><td>Up to €10,000 proposed in testnet and beta; also planned as the mainnet cap</td></tr>
+        <tr><td>Per-person savings cap</td><td>Up to €1,000 in testnet and beta; up to €10,000 planned for mainnet</td></tr>
         <tr><td>Proposed N0Loss deposit / withdrawal fee</td><td>0 / 0; excludes possible provider, issuer or network costs, which are still to be confirmed</td></tr>
         <tr><td>Surplus split</td><td>60% saver / 30% league pool / 10% N0Loss (immutable limits: ≥ 60% and ≤ 10%)</td></tr>
         <tr><td>Saver's share</td><td>Continuous accrual</td></tr>
         <tr><td>League cycle</td><td>Monthly</td></tr>
         <tr><td>League assignment</td><td>Average daily balance over the last 3 months</td></tr>
-        <tr><td>Testnet and beta leagues</td><td>One league up to €10,000; top 20% by score qualify</td></tr>
-        <tr><td>Planned mainnet expansion</td><td>€1,000 ≤ average balance &lt; €3,000: 15% · €3,000 ≤ average balance ≤ €6,000: 10% · classification above €6,000 and up to planned €10,000 cap pending</td></tr>
+        <tr><td>Testnet and beta leagues</td><td>One league up to €1,000; top 20% by score qualify</td></tr>
+        <tr><td>Planned mainnet expansion</td><td>Three leagues total: initial league up to €1,000 (20%), League 1 above €1,000 and up to €3,000 (15%), League 2 above €3,000 and up to €6,000 (10%); balances above €6,000 and up to €10,000 remain outside the leagues for now</td></tr>
         <tr><td>Distribution among qualifiers</td><td>Linear 5:1 weighting by ranking position; cooldown affects competitive score, not allocation amount</td></tr>
         <tr><td>Scoring</td><td>Consistency 50% · new savings 35% (minimum target €30) · streak 15% (at least €30 a month; counts up to 24 months)</td></tr>
         <tr><td>Tie-break</td><td>Fewest allocations in 12 months → longest streak → tenure</td></tr>
@@ -475,7 +475,7 @@
         <tr><td>Kick-off</td><td>Month 0–1</td><td>Company incorporated, legal opinion commissioned, public repository, full threat model and contract specification.</td></tr>
         <tr><td>Tranche 2: testnet</td><td>Months 1–3</td><td>Contracts and DeFindex integration on testnet, ranking service, app demo and audit request to the SCF Audit Bank.</td></tr>
         <tr><td>Between tranches</td><td>Months 3–5</td><td>Audit and fixes, legal opinion received, agreement with MoneyGram, final rules and terms, and regulatory sandbox application.</td></tr>
-        <tr><td>Tranche 3: mainnet beta</td><td>Months 5–9</td><td>1,000–2,000 users by invitation, proposed €10,000 cap, one league with 20% of participants qualifying and weekly metrics.</td></tr>
+        <tr><td>Tranche 3: mainnet beta</td><td>Months 5–9</td><td>1,000–2,000 users by invitation, €1,000 cap, one league with 20% of participants qualifying and weekly metrics.</td></tr>
         <tr><td>Recalibration</td><td>Months 9–10</td><td>Parameter adjustments, higher caps and more leagues, first sponsors and B2B2C pilots.</td></tr>
         <tr><td>Later</td><td>—</td><td>Spiko as a second strategy, dollar vault and Latin America.</td></tr>
       </tbody>
