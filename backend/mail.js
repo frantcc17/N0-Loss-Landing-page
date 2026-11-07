@@ -164,4 +164,29 @@ N0Loss está en fase de pre-lanzamiento: no acepta depósitos reales ni cuenta t
   return { subject, html, text };
 }
 
-module.exports = { sendEmail, sendBatch, confirmationEmail, reminderEmail, welcomeEmail };
+function affiliateCodeEmail(code) {
+  const subject = 'Tu código de afiliado de N0Loss';
+  const link = inviteLink(code);
+  const html = layout({
+    preheader: 'Tu código personal para invitar a la lista de espera de N0Loss.',
+    title: subject,
+    bodyHtml: `
+      <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">Tu código de afiliado</h1>
+      <p style="margin:0 0 14px">Este es el código vinculado a tu email confirmado en la lista de espera:</p>
+      <p style="margin:0 0 14px;padding:16px;background:#EEF5EF;border-radius:12px;font-size:24px;font-weight:bold;letter-spacing:2px;color:#10160F">${esc(code)}</p>
+      <p style="margin:0 0 14px">También puedes compartir directamente este enlace. Las invitaciones cuentan cuando la persona confirma su email:</p>
+      <p style="margin:0 0 14px"><a href="${esc(link)}" style="color:#2E6B45;word-break:break-all">${esc(link)}</a></p>
+      <p style="margin:0;font-size:14px;color:#62665C">Actualmente, el código sirve para invitar a la lista de espera y ordenar la cola. No hay comisiones ni beneficios económicos definidos.</p>`,
+  });
+  const text = `Tu código de afiliado de N0Loss: ${code}
+
+Comparte este enlace para invitar a la lista de espera. Las invitaciones cuentan cuando la persona confirma su email:
+${link}
+
+Actualmente, el código sirve para invitar a la lista de espera y ordenar la cola. No hay comisiones ni beneficios económicos definidos.
+
+Dudas: ${REPLY_TO}`;
+  return { subject, html, text };
+}
+
+module.exports = { sendEmail, sendBatch, confirmationEmail, reminderEmail, welcomeEmail, affiliateCodeEmail };

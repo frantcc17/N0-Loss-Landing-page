@@ -42,19 +42,6 @@
     </article>
   </div>
   <p class="block-note">Las insignias y su canje todavía no están disponibles ni forman parte de las reglas actuales de las ligas. Los criterios, el catálogo y las condiciones se definirán antes de su lanzamiento; las insignias no son dinero ni garantizan descuentos o beneficios.</p>
-  <h2 class="block-title">Ranking de referidos</h2>
-  <p class="block-note">Invita a otras personas a la lista de espera: cuentan quienes se registran con tu enlace y confirman su email. El ranking muestra solo alias anónimos y el número de invitaciones confirmadas; no publicamos nombres, emails ni códigos. Si hay empate, va primero quien confirmó antes su email.</p>
-  <div class="referral-ranking" data-referral-ranking>
-    <div class="referral-ranking-wrap">
-      <table class="referral-ranking-table">
-        <thead><tr><th scope="col">Puesto</th><th scope="col">Alias</th><th scope="col">Invitaciones confirmadas</th><th scope="col">Emblema</th></tr></thead>
-        <tbody class="referral-ranking-list"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
-      </table>
-    </div>
-    <p class="referral-ranking-status" role="status" aria-live="polite"></p>
-    <button class="btn-link referral-ranking-retry" type="button" hidden>Volver a cargar</button>
-  </div>
-  <p class="block-note">El ranking es orientativo y se basa en invitaciones confirmadas de la lista de espera. La asignación de emblemas por puesto y sus condiciones se definirán más adelante; no se entregan ni se pueden canjear todavía.</p>
   <h2 class="block-title">Porcentaje de participantes que clasifica</h2>
   <div class="tier-grid">
     <div class="tier-card"><strong>Testnet y beta</strong><span>Clasifica el <b>20%</b> con mejor puntuación de la liga única.</span></div>
@@ -64,8 +51,8 @@
   <p class="block-note">Quienes clasifican reciben una parte de la bolsa según su posición en el ranking; no se reparte por sorteo ni a partes iguales. El importe depende de lo generado, de la bolsa disponible y de las reglas vigentes; no está garantizado. Los porcentajes de las ligas de mainnet son una planificación futura.</p>
   <p class="block-note"><strong>Desempate:</strong> prioriza a quien haya clasificado menos veces en los últimos 12 meses; si sigue el empate, quien tiene la racha más larga; y si aún sigue, quien lleva más tiempo ahorrando.</p>
 
-  <h2 class="block-title" id="calculadora-premios">Calculadora de la bolsa de la beta</h2>
-  <p class="block-note">Estima la bolsa mensual de la liga única a partir del número de participantes, su saldo medio y una rentabilidad anual supuesta. También muestra cuántas personas clasificarían aproximadamente; no calcula importes individuales, porque dependen de la posición en el ranking.</p>
+  <h2 class="block-title" id="calculadora-premios">Estimador de distribución de la bolsa beta</h2>
+  <p class="block-note">Estima la bolsa mensual de la liga única a partir del número de participantes, su saldo medio y una rentabilidad anual supuesta. La distribución simulada es lineal y decreciente: la primera posición recibe cinco veces lo de la última, antes de aplicar el límite individual.</p>
   <div class="prize-calc" id="prize-calculator">
     <div class="prize-calc-rate">
       <label for="prize-apr">Rentabilidad anual estimada de las bóvedas (%)</label>
@@ -98,12 +85,31 @@
         <tbody id="prize-calculator-results"></tbody>
       </table>
     </div>
-    <p class="prize-calc-note">Estimación ilustrativa: se destina a la bolsa el 30% de lo generado sobre el 95% invertido. En la liga única se clasifica aproximadamente el 20% de participantes. No se estiman importes individuales: dependen de la posición en el ranking y de las reglas vigentes. No se incluyen aportaciones de patrocinadores ni se garantizan rendimientos o distribuciones.</p>
+    <div class="prize-position-calc" aria-labelledby="prize-position-title">
+        <h3 id="prize-position-title">Distribución estimada por posición</h3>
+        <label for="prize-position">Tu posición en el ranking de clasificados</label>
+        <input class="inp-light" type="number" id="prize-position" min="1" step="1" value="1" inputmode="numeric">
+        <label for="prize-cooldown">Mes desde tu última asignación</label>
+        <select class="inp-light" id="prize-cooldown">
+          <option value="0">Sin asignación reciente · 100%</option>
+          <option value="1">Primer mes después · 30%</option>
+          <option value="2">Segundo mes después · 60%</option>
+          <option value="3" selected>Tercer mes y siguientes · 100%</option>
+        </select>
+        <p class="prize-position-result" id="prize-position-result" role="status" aria-live="polite">—</p>
+        <div class="prize-calc-table-wrap">
+          <table class="prize-calc-table">
+            <thead><tr><th scope="col">Posición en la liga</th><th scope="col">Importe mensual estimado</th></tr></thead>
+            <tbody id="prize-position-examples"></tbody>
+          </table>
+        </div>
+    </div>
+    <p class="prize-calc-note">Estimación ilustrativa: se destina a la bolsa el 30% de lo generado sobre el 95% invertido y clasifica aproximadamente el 20% de participantes. El reparto lineal asigna un peso de 5 a la primera posición y de 1 a la última, normaliza el total y aplica el factor progresivo del 30%, 60% o 100%. Cada asignación se limita al saldo medio por persona; cualquier parte no asignada va a la reserva. No incluye patrocinios ni modela la retención o el uso de la reserva; tampoco garantiza rendimientos ni distribuciones reales.</p>
   </div>
   <h2 class="block-title">Reglas clave</h2>
   <ul class="rules-list">
     <li><strong>La puntuación reconoce la antigüedad y el hábito:</strong> cuanto más tiempo llevas ahorrando con constancia, mejor posición puedes alcanzar.</li>
-    <li><strong>Descanso de 3 meses</strong> después de clasificar en primer lugar.</li>
+    <li><strong>Descanso progresivo tras recibir una asignación:</strong> el mes siguiente se aplica el 30%, el segundo el 60% y desde el tercero el 100%. La parte no asignada pasa a la reserva.</li>
     <li><strong>Una retirada de emergencia al año</strong>, de hasta el 25% de tu saldo, no rompe tu constancia.</li>
     <li><strong>Participar es voluntario:</strong> si no participas, cobras exactamente lo mismo.</li>
     <li><strong>Límite máximo de asignación</strong> por persona y mes: tu saldo medio; lo que sobre va a la reserva. <strong>Saldo mínimo</strong> para competir: 50 €.</li>

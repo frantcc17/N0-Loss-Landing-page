@@ -200,10 +200,14 @@
   <div class="equation"><code>Pool_month = 0.30 · Y_month + Sponsorship_month − Reserve_retention + Reserve_use</code></div>
   <p class="caption">Y_month: surplus generated during the month. The actual pool depends on what is generated, contributions and reserve rules.</p>
 
-  <h3 class="subsection-title">5.3 Qualification</h3>
-  <p>During testnet and beta, the <strong>top 20% by score</strong> in the single league qualify each month. The pool is distributed among qualifiers according to their ranking position, not by random draw or in equal shares. The amount depends on the effective pool and applicable rules; it is not guaranteed.</p>
+  <h3 class="subsection-title">5.3 Qualification and distribution</h3>
+  <p>During testnet and beta, the <strong>top 20% by score</strong> in the single league qualify each month, rounded up: <code>Q = ceil(0.20 × N)</code>, where N is the number of eligible participants. The pool is distributed by ranking position, not by random draw or in equal shares. The current estimate uses linear weights from 5 for first place to 1 for the last qualifying position:</p>
+  <div class="equation"><code>weight_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Pool_L × weight_i / Σ weight_j</code></div>
+  <p>If there is only one qualifying position, its base is the full pool. A progressive cooldown factor and the average-balance cap are then applied:</p>
+  <div class="equation"><code>allocation_i = min(average_balance_i, base_i × factor_i)</code></div>
+  <p>The factor is 30% in the first month after an allocation, 60% in the second and 100% from the third month. Participants may qualify each month; the factor reduces the allocation and does not exclude anyone from the ranking. If another allocation is received during this period, the progressive cycle restarts the following month. Amounts left unused by the factor or individual cap go to the reserve rather than being redistributed. Amounts depend on the effective pool and are not guaranteed.</p>
   <p>Future mainnet expansion plans call for 15% qualification in the €1,000–€3,000 league and 10% in the €3,000–€6,000 league. Full terms will be published before these phases are activated.</p>
-  <p>The amount is credited to the winner's balance. Any amount above the maximum goes to the reserve (section 5.6).</p>
+  <p>The allocation is credited to the participant's balance. Full rules for future mainnet phases will be published before activation.</p>
 
   <h3 class="subsection-title">5.4 Scoring</h3>
   <p>Each participant's monthly score combines three criteria, each normalised between 0 and 1:</p>
@@ -220,18 +224,18 @@
 
   <h3 class="subsection-title">5.5 Rules</h3>
   <ul>
-    <li><strong>Rest period:</strong> 3 months after winning any prize.</li>
+    <li><strong>Progressive cooldown:</strong> after an allocation, a 30% factor applies in month one, 60% in month two and 100% from month three. Participants remain eligible to qualify during this period.</li>
     <li><strong>Tenure and habit:</strong> the design explicitly rewards tenure and the saving habit.</li>
-    <li><strong>Tie-break:</strong> fewest prizes won in the last 12 months; then the longest streak; then tenure.</li>
+    <li><strong>Tie-break:</strong> fewest allocations received in the last 12 months; then the longest streak; then tenure.</li>
     <li><strong>Emergency withdrawal:</strong> one per year, of up to 25% of the balance, does not break consistency.</li>
-    <li><strong>Maximum prize</strong> per person per month: their average balance.</li>
+    <li><strong>Maximum allocation</strong> per person per month: their average balance.</li>
     <li><strong>Minimum balance</strong> to compete: €50.</li>
     <li><strong>History tied to a verified person</strong> (KYC: one person, one account).</li>
     <li><strong>Voluntary:</strong> those who do not take part receive exactly the same.</li>
   </ul>
 
   <h3 class="subsection-title">5.6 One-month reserve</h3>
-  <p>Prizes are not announced in advance: they depend on what is actually generated in the month and are known at month-end. To keep them steady in weaker months, LeagueVault holds a reserve worth one month of pool, built up gradually, which also receives any excess when the maximum prize applies. The reserve belongs to the savers' pool.</p>
+  <p>Allocations are not announced in advance: they depend on what is actually generated in the month and are known at month-end. To help stabilise them in weaker months, LeagueVault holds a reserve worth one month of pool, built up gradually, which also receives amounts unused by the progressive cooldown or individual cap. The reserve belongs to the savers' pool.</p>
   <ul>
     <li><strong>Retention:</strong> 10% of each month's pool is retained until the reserve reaches the average pool of the last 3 months. While it is full nothing is retained, and anything above it is distributed the following month.</li>
     <li><strong>Use:</strong> if a month's pool falls below 80% of the average of the previous 3 months, the reserve tops it up to that 80%, as long as it has funds.</li>
@@ -366,15 +370,15 @@
         <tr><td>League assignment</td><td>Average daily balance over the last 3 months</td></tr>
         <tr><td>Testnet and beta leagues</td><td>One league up to €1,000; top 20% by score qualify</td></tr>
         <tr><td>Planned mainnet expansion</td><td>Cap up to €10,000; €1,000–€3,000: 15% qualify · €3,000–€6,000: 10% qualify · rules above €6,000 pending</td></tr>
-        <tr><td>Distribution among qualifiers</td><td>Based on ranking position; detailed formula published before activation</td></tr>
+        <tr><td>Distribution among qualifiers</td><td>Linear 5:1 weighting by ranking position; progressive cooldown applies and unused amounts go to the reserve</td></tr>
         <tr><td>Scoring</td><td>Consistency 50% · new savings 35% (minimum target €30) · streak 15% (at least €30 a month; counts up to 24 months)</td></tr>
-        <tr><td>Tie-break</td><td>Fewest prizes in 12 months → longest streak → tenure</td></tr>
+        <tr><td>Tie-break</td><td>Fewest allocations in 12 months → longest streak → tenure</td></tr>
         <tr><td>Sponsorship in future leagues</td><td>Distribution rules to be defined and published before activation</td></tr>
-        <tr><td>Rest after winning</td><td>3 months</td></tr>
-        <tr><td>Maximum prize per person per month</td><td>Their average balance</td></tr>
+        <tr><td>Progressive cooldown after an allocation</td><td>30% in month 1, 60% in month 2 and 100% from month 3; unused amount goes to the reserve</td></tr>
+        <tr><td>Maximum allocation per person per month</td><td>Their average balance</td></tr>
         <tr><td>Minimum balance to compete</td><td>€50</td></tr>
         <tr><td>Emergency withdrawal</td><td>1 per year, up to 25% of the balance</td></tr>
-        <tr><td>Prize reserve</td><td>1 month of pool; 10% retention until full; used below 80% of the average</td></tr>
+        <tr><td>Reserve</td><td>1 month of pool; 10% retention until full; used below 80% of the average</td></tr>
         <tr><td>Challenge / prize claim</td><td>7 days / 90 days (unclaimed goes to the reserve)</td></tr>
         <tr><td>Liquidity buffer / DeFindex haircut</td><td>5% / 50%</td></tr>
         <tr><td>Per-strategy limit / Spiko</td><td>60% / 40% of what is invested</td></tr>

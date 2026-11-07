@@ -227,7 +227,7 @@ if (top.includes('<!-- LOADER:START')) {
   top = top.slice(0, ldA) + top.slice(ldB);
 }
 const bottom = index.slice(mainClose)
-  .replace(/<!-- HOMEPAGE:REFERRAL-RANKING:START -->[\s\S]*?<!-- HOMEPAGE:REFERRAL-RANKING:END -->\s*/, '');
+  .replace(/<!-- HOMEPAGE:(?:REFERRAL-RANKING|AFFILIATE-CODE):START -->[\s\S]*?<!-- HOMEPAGE:(?:REFERRAL-RANKING|AFFILIATE-CODE):END -->\s*/g, '');
 
 function seoBlock({ url, title, description, type, jsonld, noindex }) {
   return `  <!-- Generado por scripts/build-pages.js: no editar a mano -->

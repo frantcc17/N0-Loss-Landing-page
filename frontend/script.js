@@ -319,6 +319,44 @@ async function initReferralRanking() {
   await load();
 }
 
+function initAffiliateCodeForm() {
+  const form = document.getElementById('affiliate-code-form');
+  if (!form) return;
+  const status = document.getElementById('affiliate-code-status');
+  const button = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Enviando…';
+    status.hidden = true;
+
+    try {
+      const response = await fetch(`${API_BASE}/waitlist/affiliate-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: form.elements.email.value.trim() }),
+      });
+      const result = await response.json().catch(() => ({}));
+      status.textContent = result.message || (response.ok
+        ? 'Si el email está confirmado, te enviaremos allí tu código.'
+        : 'No se pudo procesar la solicitud. Inténtalo más tarde.');
+      status.classList.toggle('is-error', !response.ok);
+      status.hidden = false;
+      if (response.ok) form.reset();
+    } catch (err) {
+      console.error('[N0Loss] No se pudo solicitar el código de afiliado:', err);
+      status.textContent = 'No se pudo enviar la solicitud. Comprueba tu conexión e inténtalo de nuevo.';
+      status.classList.add('is-error');
+      status.hidden = false;
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+}
+
 // Canal de origen: los enlaces que compartimos llevan ?ref=canal (o utm_source).
 // Se recuerda durante la visita y se añade al origen del alta: "hero|ref:stellar".
 // Los enlaces de invitación llevan ?invita=CÓDIGO: se guarda y se envía con el alta.
@@ -519,6 +557,14 @@ function computeLeaguePrizes({ APR, leagues }) {
   return { totalUsers, totalBalance, totalYieldPool, leagues: results };
 }
 
+function estimatedPrizeByPosition(pool, qualifiers, position, balanceCap, cooldownFactor = 1) {
+  if (qualifiers < 1 || position < 1 || position > qualifiers) return 0;
+  const progress = qualifiers === 1 ? 0 : (position - 1) / (qualifiers - 1);
+  const weight = qualifiers === 1 ? 1 : 5 - 4 * progress;
+  const totalWeight = qualifiers === 1 ? 1 : qualifiers * 3;
+  return Math.min(pool * weight / totalWeight * cooldownFactor, balanceCap);
+}
+
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
   document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
@@ -615,6 +661,10 @@ function initLeaguePrizeCalculator() {
   const results = document.getElementById('prize-calculator-results');
   const totalBalance = document.getElementById('prize-total-balance');
   const totalPool = document.getElementById('prize-total-pool');
+  const positionInput = document.getElementById('prize-position');
+  const cooldownInput = document.getElementById('prize-cooldown');
+  const positionResult = document.getElementById('prize-position-result');
+  const positionExamples = document.getElementById('prize-position-examples');
   const labels = ['Liga única'];
   const eur = value => fmtEur(value, 2);
   const integer = value => Math.round(value).toLocaleString('es-ES');
@@ -624,10 +674,12 @@ function initLeaguePrizeCalculator() {
     status.hidden = false;
     totalBalance.textContent = '—';
     totalPool.textContent = '—';
+    positionResult.textContent = '—';
+    positionExamples.replaceChildren();
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.colSpan = 4;
-    cell.textContent = 'Revisa los parámetros para calcular los premios.';
+    cell.textContent = 'Revisa los parámetros para estimar la distribución de la bolsa.';
     row.append(cell);
     results.replaceChildren(row);
   }
@@ -676,9 +728,44 @@ function initLeaguePrizeCalculator() {
       });
       return row;
     }));
+
+    const league = estimate.leagues[0];
+    positionInput.max = String(Math.max(league.winners, 1));
+    positionInput.disabled = league.winners === 0;
+    if (league.winners === 0) {
+      positionInput.value = '1';
+      positionResult.textContent = 'No hay participantes que clasifiquen con estos valores.';
+      positionExamples.replaceChildren();
+      return;
+    }
+
+    let position = Number(positionInput.value);
+    if (!Number.isInteger(position) || position < 1 || position > league.winners) {
+      position = Math.min(Math.max(Math.round(position) || 1, 1), league.winners);
+      positionInput.value = String(position);
+    }
+    const monthsSinceAllocation = Number(cooldownInput.value);
+    const cooldownFactor = monthsSinceAllocation === 1 ? 0.3 : monthsSinceAllocation === 2 ? 0.6 : 1;
+    const selectedPrize = estimatedPrizeByPosition(league.pool, league.winners, position, league.average, cooldownFactor);
+    positionResult.textContent = `Puesto ${integer(position)} de ${integer(league.winners)} · factor ${integer(cooldownFactor * 100)}%: ${eur(selectedPrize)} estimados`;
+
+    const examplePositions = [...new Set([1, Math.ceil(league.winners / 2), league.winners])];
+    positionExamples.replaceChildren(...examplePositions.map(rank => {
+      const row = document.createElement('tr');
+      const values = [
+        `Puesto ${integer(rank)} de ${integer(league.winners)}`,
+        eur(estimatedPrizeByPosition(league.pool, league.winners, rank, league.average, cooldownFactor)),
+      ];
+      values.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      });
+      return row;
+    }));
   }
 
-  root.querySelectorAll('input').forEach(input => input.addEventListener('input', render));
+  root.querySelectorAll('input, select').forEach(input => input.addEventListener('input', render));
   render();
 }
 
@@ -920,7 +1007,7 @@ function initTour() {
   const CAP = CFG.capBeta;
   const MONTH_RATE = 0.045 * CFG.investedRatio * CFG.userShare / 12;
   const fresh = () => ({ month: 0, balance: 0, share: 0, streak: 0, amount: 50, history: [], contributions: [],
-    monthsWithoutNetWithdrawal: 0, emergencyUsed: false, rest: 0, lastGain: 0, note: '' });
+    monthsWithoutNetWithdrawal: 0, emergencyUsed: false, monthsSinceAllocation: null, lastGain: 0, note: '' });
   let st = fresh();
   let step = 0;
 
@@ -956,7 +1043,7 @@ function initTour() {
     st.streak = paid >= 30 ? st.streak + 1 : 0;
     st.monthsWithoutNetWithdrawal += 1;
     st.history.push(st.balance);
-    if (st.rest > 0) st.rest -= 1;
+    if (st.monthsSinceAllocation !== null) st.monthsSinceAllocation = Math.min(st.monthsSinceAllocation + 1, 3);
     st.note = paid < amount ? `Has llegado al tope de la beta (${fmtEur(CAP)}): solo se han aportado ${eur(paid)}.` : '';
   }
 
@@ -1018,23 +1105,26 @@ function initTour() {
     },
     {
       title: 'Cierre',
-      desc: 'Al cierre de cada mes se calcula el ranking con la fórmula pública y se publica en la red una raíz de Merkle. Hay 7 días para impugnarlo y después se cobran los premios.',
+      desc: 'Al cierre de cada mes se calcula el ranking con la fórmula pública y se publica en la red una raíz de Merkle. Hay 7 días para impugnarlo y después se aplican las asignaciones.',
       actions: () => [passBtn()],
       panel: () => (st.month >= 3
-        ? 'Ya puedes optar a premio: llevas 3 meses o más.'
-        : `Podrás optar a premio desde tu tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
+        ? 'Ya puedes clasificar: llevas 3 meses o más.'
+        : `Podrás clasificar desde tu tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
     },
     {
       title: 'Clasificación',
-      desc: 'En testnet y beta, el 20% con mejor puntuación de la liga única clasifica para recibir una parte de la bolsa. La distribución sigue el ranking; no se reparte por sorteo ni a partes iguales.',
-      actions: () => [btn('Simular que clasificas dentro del 20%', () => {
+      desc: 'En testnet y beta, el 20% con mejor puntuación de la liga única clasifica para recibir una parte de la bolsa. El reparto sigue el ranking, y tras una asignación se aplica una reducción progresiva durante dos meses.',
+      actions: () => [btn('Simular que recibes una asignación', () => {
         const l = league();
-        if (st.month < 3 || st.balance < 50 || st.rest > 0 || !l) {
-          st.note = st.rest > 0 ? `Estás en descanso: te ${st.rest === 1 ? 'queda 1 mes' : `quedan ${st.rest} meses`}.` : 'Necesitas al menos 3 meses y 50 € de saldo para optar a premio.';
+        if (st.month < 3 || st.balance < 50 || st.monthsSinceAllocation === 0 || !l) {
+          st.note = st.monthsSinceAllocation === 0
+            ? 'La asignación se calcula una vez al cierre de cada mes. Avanza al mes siguiente para continuar.'
+            : 'Necesitas al menos 3 meses y 50 € de saldo para clasificar.';
           return;
         }
-        st.rest = 3;
-        st.note = 'Has clasificado en esta simulación. El importe dependería de la bolsa real y de tu posición; la demo no añade una cantidad ficticia a tu saldo.';
+        const factor = st.monthsSinceAllocation === 1 ? 30 : st.monthsSinceAllocation === 2 ? 60 : 100;
+        st.monthsSinceAllocation = 0;
+        st.note = `Asignación simulada. ${factor < 100 ? `Este mes se aplicaría un factor del ${factor}%; el resto iría a la reserva.` : 'Se aplicaría el 100% del importe estimado.'} La demo no añade una cantidad ficticia a tu saldo.`;
       }, true)],
       panel: () => st.note || 'Pulsa el botón para simular una clasificación. La demo no estima importes individuales.',
     },
@@ -1213,6 +1303,7 @@ async function initPage() {
     initModals,
     initCookieBanner,
     initWaitlistForm,
+    initAffiliateCodeForm,
     initConfirmPage,
     initMyPlace,
     initReferralRanking,

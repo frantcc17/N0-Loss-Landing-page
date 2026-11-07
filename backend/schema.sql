@@ -66,5 +66,6 @@ CREATE INDEX IF NOT EXISTS idx_beta_accounts_email ON beta_accounts (email);
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ;
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS ref_code    VARCHAR(12);
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS referred_by VARCHAR(12);
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS affiliate_code_sent_at TIMESTAMPTZ;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_ref_code    ON waitlist (ref_code);
 CREATE INDEX        IF NOT EXISTS idx_waitlist_referred_by ON waitlist (referred_by);

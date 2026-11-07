@@ -91,6 +91,14 @@ const checkLimiter = rateLimit({
   message: { ok: false, message: 'Demasiadas comprobaciones. Inténtalo más tarde.' },
 });
 
+const affiliateCodeLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo más tarde.' },
+});
+
 // Confirmación del email (doble opt-in).
 const confirmLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -222,6 +230,67 @@ async function ensureRefCode(id) {
 }
 const CONFIRM_HOURS = 48;   // validez del enlace de confirmación
 const RESEND_MINUTES = 2;   // tiempo mínimo entre dos correos de confirmación al mismo email
+const AFFILIATE_CODE_COOLDOWN_MINUTES = 15;
+
+const affiliateCodeValidation = [
+  body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+];
+
+router.post('/waitlist/affiliate-code', affiliateCodeLimiter, affiliateCodeValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, message: errors.array()[0].msg });
+  }
+
+  const email = req.body.email;
+  const genericMessage = 'Si el email está confirmado en la lista, te enviaremos allí tu código de afiliado. Revisa también la carpeta de spam; puedes solicitarlo de nuevo en 15 minutos.';
+
+  try {
+    const { rows: eligible } = await db.query(
+      'SELECT id FROM waitlist WHERE email = $1 AND confirmed_at IS NOT NULL LIMIT 1',
+      [email]
+    );
+    if (!eligible.length) {
+      return res.status(202).json({ ok: true, message: genericMessage });
+    }
+
+    const id = eligible[0].id;
+    const code = await ensureRefCode(id);
+    if (!code) throw new Error('No se pudo recuperar el código de afiliado');
+
+    const { rows } = await db.query(
+      `UPDATE waitlist
+       SET affiliate_code_sent_at = NOW()
+       WHERE id = $1
+         AND (affiliate_code_sent_at IS NULL
+              OR affiliate_code_sent_at < NOW() - make_interval(mins => $2))
+       RETURNING id, email, affiliate_code_sent_at`,
+      [id, AFFILIATE_CODE_COOLDOWN_MINUTES]
+    );
+    if (!rows.length) {
+      return res.status(202).json({ ok: true, message: genericMessage });
+    }
+
+    try {
+      await mail.sendEmail({ to: rows[0].email, ...mail.affiliateCodeEmail(code) });
+    } catch (err) {
+      await db.query(
+        'UPDATE waitlist SET affiliate_code_sent_at = NULL WHERE id = $1 AND affiliate_code_sent_at = $2',
+        [id, rows[0].affiliate_code_sent_at]
+      );
+      console.error('[POST /waitlist/affiliate-code] Error enviando el código:', err.message);
+      return res.status(502).json({
+        ok: false,
+        message: 'No se pudo enviar el correo ahora. Inténtalo de nuevo más tarde.',
+      });
+    }
+
+    return res.status(202).json({ ok: true, message: genericMessage });
+  } catch (err) {
+    console.error('[POST /waitlist/affiliate-code]', err.message);
+    return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
 
 // Alta en la lista de espera con doble opt-in: se guarda sin confirmar y se
 // envía un enlace de confirmación. Si el email ya estaba pendiente, se
