@@ -21,7 +21,9 @@ ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ DEFAULT N
 ALTER TABLE waitlist ALTER COLUMN confirmed_at DROP DEFAULT;
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS confirm_token_hash CHAR(64);
 ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS confirm_sent_at TIMESTAMPTZ;
+ALTER TABLE waitlist ADD COLUMN IF NOT EXISTS public_alias VARCHAR(32);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_confirm_token ON waitlist (confirm_token_hash);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_public_alias ON waitlist (public_alias) WHERE public_alias IS NOT NULL;
 
 CREATE OR REPLACE VIEW waitlist_stats AS
 SELECT

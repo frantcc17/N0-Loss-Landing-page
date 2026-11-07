@@ -212,6 +212,7 @@ const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const REF_CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 const newRefCode = () => Array.from({ length: 8 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join('');
+const newPublicAlias = () => `Invitador/a-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
 // Asigna un código propio a una alta confirmada (si aún no lo tiene) y lo devuelve.
 async function ensureRefCode(id) {
@@ -227,6 +228,25 @@ async function ensureRefCode(id) {
     }
   }
   throw new Error('No se pudo generar un código de invitación único');
+}
+
+async function ensurePublicAlias(id) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const { rows } = await db.query(
+        `UPDATE waitlist SET public_alias = COALESCE(public_alias, $1)
+         WHERE id = $2
+         RETURNING public_alias`,
+        [newPublicAlias(), id]
+      );
+      if (!rows[0]?.public_alias) throw new Error(`No se pudo encontrar la cuenta ${id} para asignar el alias`);
+      return rows[0].public_alias;
+    } catch (err) {
+      if (err.code === '23505' && err.constraint === 'idx_waitlist_public_alias') continue;
+      throw err;
+    }
+  }
+  throw new Error('No se pudo generar un alias público único');
 }
 const CONFIRM_HOURS = 48;   // validez del enlace de confirmación
 const RESEND_MINUTES = 2;   // tiempo mínimo entre dos correos de confirmación al mismo email
@@ -487,30 +507,38 @@ router.get('/waitlist/referral-ranking', async (_req, res) => {
   try {
     const { rows } = await db.query(
       `WITH eligible AS (
-         SELECT w.confirmed_at, COUNT(r.id)::int AS invited
+         SELECT w.id, w.confirmed_at, w.created_at, COUNT(r.id)::int AS invited
          FROM waitlist w
          LEFT JOIN waitlist r
            ON r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL
          WHERE w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
-         GROUP BY w.id, w.confirmed_at
+         GROUP BY w.id, w.confirmed_at, w.created_at
          HAVING COUNT(r.id) > 0
        ),
        ranked AS (
-         SELECT ROW_NUMBER() OVER (ORDER BY invited DESC, confirmed_at ASC) AS position,
+         SELECT id, ROW_NUMBER() OVER (
+                  ORDER BY invited DESC, confirmed_at ASC, created_at ASC, id ASC
+                ) AS position,
                 invited,
                 COUNT(*) OVER () AS total
          FROM eligible
        )
-       SELECT position::int, invited, total::int
+       SELECT id, position::int, invited, total::int
        FROM ranked
        WHERE position <= 10
        ORDER BY position`
     );
+    const entries = await Promise.all(rows.map(async row => ({
+      position: row.position,
+      alias: await ensurePublicAlias(row.id),
+      invited: row.invited,
+      total: row.total,
+    })));
     res.set('Cache-Control', 'public, max-age=300');
     return res.json({
       ok: true,
-      entries: rows,
-      total: rows.length ? rows[0].total : 0,
+      entries,
+      total: entries.length ? entries[0].total : 0,
       generated_at: new Date().toISOString(),
     });
   } catch (err) {

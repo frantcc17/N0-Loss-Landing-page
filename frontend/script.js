@@ -275,6 +275,9 @@ async function initReferralRanking() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || 'No se pudo cargar el ranking.');
       if (!Array.isArray(result.entries)) throw new Error('La respuesta del ranking no es válida.');
+      if (result.entries.some(entry => !entry || typeof entry.alias !== 'string' || !entry.alias)) {
+        throw new Error('La respuesta del ranking no contiene alias válidos.');
+      }
 
       if (!result.entries.length) {
         rankings.forEach(({ list }) => {
@@ -290,9 +293,9 @@ async function initReferralRanking() {
           const row = document.createElement('tr');
           const values = [
             `${entry.position}.º`,
-            `Invitador/a ${String(entry.position).padStart(2, '0')}`,
+            entry.alias,
             Number(entry.invited).toLocaleString('es-ES'),
-            'Por definir',
+            'Pendiente de definir',
           ];
           values.forEach(value => {
             const cell = document.createElement('td');
