@@ -226,7 +226,8 @@ if (top.includes('<!-- LOADER:START')) {
   const [ldA, ldB] = between(top, '  <!-- LOADER:START', '<!-- LOADER:END -->\n', 'LOADER:START/END');
   top = top.slice(0, ldA) + top.slice(ldB);
 }
-const bottom = index.slice(mainClose);
+const bottom = index.slice(mainClose)
+  .replace(/<!-- HOMEPAGE:REFERRAL-RANKING:START -->[\s\S]*?<!-- HOMEPAGE:REFERRAL-RANKING:END -->\s*/, '');
 
 function seoBlock({ url, title, description, type, jsonld, noindex }) {
   return `  <!-- Generado por scripts/build-pages.js: no editar a mano -->

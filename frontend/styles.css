@@ -294,6 +294,8 @@ main { display: block; }
   text-wrap: balance;
 }
 .hero-lead { margin-top: 24px; max-width: 640px; font-size: 20px; line-height: 1.55; color: var(--ink-2); }
+.hero-league-link { display: inline-block; margin-top: 10px; color: var(--green); font-size: 15px; font-weight: 600; text-underline-offset: 3px; }
+.hero-league-link:hover { color: var(--green-live); }
 
 .hero-form {
   margin-top: 32px;
@@ -318,6 +320,7 @@ main { display: block; }
 .hero-trust { margin-top: 16px; font-size: 14px; color: var(--ink-2); }
 .hero-trust span[aria-hidden] { margin: 0 6px; color: var(--ink-3); }
 .hero-note { margin-top: 4px; font-size: 13px; color: var(--ink-3); }
+.hero-note a { color: inherit; text-underline-offset: 2px; }
 
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-live); box-shadow: 0 0 0 4px rgba(74,222,128,.25); }
 
@@ -680,7 +683,21 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px 
 .micro { font-size: 13px; color: rgba(255,255,255,.66); max-width: 640px; line-height: 1.6; }
 .micro-link { color: var(--dark-accent); }
 .micro-link:hover { color: #fff; }
+.waitlist-readiness { margin-top: 12px; }
 .cta-card :focus-visible { outline-color: var(--dark-accent); }
+.referral-home {
+  width: 100%; max-width: 900px; margin-top: 20px; padding: 22px;
+  color: var(--ink); text-align: left;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.referral-home h3 { font-size: 20px; font-weight: 600; }
+.referral-home-intro, .referral-home-note { margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.referral-home-note { color: var(--ink-3); }
+.referral-ranking { margin-top: 12px; }
+.referral-home .referral-ranking-wrap { margin-top: 0; }
+.referral-home .referral-ranking-status { padding: 8px 12px 0; }
+.referral-home .referral-ranking-retry { margin: 8px 12px 0; }
 
 /* =======================================================
    AVISOS Y PIE

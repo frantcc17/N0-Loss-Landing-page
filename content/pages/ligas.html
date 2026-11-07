@@ -46,13 +46,15 @@
   <p class="block-note">Las insignias y su canje todavía no están disponibles ni forman parte de las reglas actuales de premios de las ligas. Los criterios, el catálogo y las condiciones se definirán antes de su lanzamiento; las insignias no son dinero ni garantizan descuentos o premios.</p>
   <h2 class="block-title">Ranking de referidos</h2>
   <p class="block-note">Invita a otras personas a la lista de espera: cuentan quienes se registran con tu enlace y confirman su email. El ranking muestra solo alias anónimos y el número de invitaciones confirmadas; no publicamos nombres, emails ni códigos. Si hay empate, va primero quien confirmó antes su email.</p>
-  <div class="referral-ranking-wrap">
-    <table class="referral-ranking-table">
-      <thead><tr><th scope="col">Puesto</th><th scope="col">Alias</th><th scope="col">Invitaciones confirmadas</th><th scope="col">Emblema</th></tr></thead>
-      <tbody id="referral-ranking-list"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
-    </table>
-    <p class="referral-ranking-status" id="referral-ranking-status" role="status" aria-live="polite"></p>
-    <button class="btn-link referral-ranking-retry" id="referral-ranking-retry" type="button" hidden>Volver a cargar</button>
+  <div class="referral-ranking" data-referral-ranking>
+    <div class="referral-ranking-wrap">
+      <table class="referral-ranking-table">
+        <thead><tr><th scope="col">Puesto</th><th scope="col">Alias</th><th scope="col">Invitaciones confirmadas</th><th scope="col">Emblema</th></tr></thead>
+        <tbody class="referral-ranking-list"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="referral-ranking-status" role="status" aria-live="polite"></p>
+    <button class="btn-link referral-ranking-retry" type="button" hidden>Volver a cargar</button>
   </div>
   <p class="block-note">El ranking es orientativo y se basa en invitaciones confirmadas de la lista de espera. La asignación de emblemas por puesto y sus condiciones se definirán más adelante; no se entregan ni se pueden canjear todavía.</p>
   <h2 class="block-title">Dos escalones de premios, cada mes</h2>

@@ -254,17 +254,21 @@ async function initMyPlace() {
 }
 
 async function initReferralRanking() {
-  const list = document.getElementById('referral-ranking-list');
-  if (!list) return;
-  const status = document.getElementById('referral-ranking-status');
-  const retry = document.getElementById('referral-ranking-retry');
+  const rankings = [...document.querySelectorAll('[data-referral-ranking]')].map(root => ({
+    list: root.querySelector('.referral-ranking-list'),
+    status: root.querySelector('.referral-ranking-status'),
+    retry: root.querySelector('.referral-ranking-retry'),
+  }));
+  if (!rankings.length) return;
 
   const load = async () => {
-    retry.hidden = true;
-    status.textContent = '';
-    const loadingRow = document.createElement('tr');
-    loadingRow.innerHTML = '<td colspan="4">Cargando ranking…</td>';
-    list.replaceChildren(loadingRow);
+    rankings.forEach(({ list, status, retry }) => {
+      retry.hidden = true;
+      status.textContent = '';
+      const loadingRow = document.createElement('tr');
+      loadingRow.innerHTML = '<td colspan="4">Cargando ranking…</td>';
+      list.replaceChildren(loadingRow);
+    });
 
     try {
       const response = await fetch(`${API_BASE}/waitlist/referral-ranking`);
@@ -273,39 +277,45 @@ async function initReferralRanking() {
       if (!Array.isArray(result.entries)) throw new Error('La respuesta del ranking no es válida.');
 
       if (!result.entries.length) {
-        const emptyRow = document.createElement('tr');
-        emptyRow.innerHTML = '<td colspan="4">Aún no hay invitaciones confirmadas.</td>';
-        list.replaceChildren(emptyRow);
+        rankings.forEach(({ list }) => {
+          const emptyRow = document.createElement('tr');
+          emptyRow.innerHTML = '<td colspan="4">Aún no hay invitaciones confirmadas.</td>';
+          list.replaceChildren(emptyRow);
+        });
         return;
       }
 
-      list.replaceChildren(...result.entries.map(entry => {
-        const row = document.createElement('tr');
-        const values = [
-          `${entry.position}.º`,
-          `Invitador/a ${String(entry.position).padStart(2, '0')}`,
-          Number(entry.invited).toLocaleString('es-ES'),
-          'Por definir',
-        ];
-        values.forEach(value => {
-          const cell = document.createElement('td');
-          cell.textContent = value;
-          row.append(cell);
-        });
-        return row;
-      }));
-      status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones confirmadas. Se actualiza cada pocos minutos.`;
+      rankings.forEach(({ list, status }) => {
+        list.replaceChildren(...result.entries.map(entry => {
+          const row = document.createElement('tr');
+          const values = [
+            `${entry.position}.º`,
+            `Invitador/a ${String(entry.position).padStart(2, '0')}`,
+            Number(entry.invited).toLocaleString('es-ES'),
+            'Por definir',
+          ];
+          values.forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.append(cell);
+          });
+          return row;
+        }));
+        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones confirmadas. Se actualiza cada pocos minutos.`;
+      });
     } catch (err) {
       console.error('[N0Loss] No se pudo cargar el ranking de referidos:', err);
-      const errorRow = document.createElement('tr');
-      errorRow.innerHTML = '<td colspan="4">El ranking no está disponible ahora mismo.</td>';
-      list.replaceChildren(errorRow);
-      status.textContent = err.message;
-      retry.hidden = false;
+      rankings.forEach(({ list, status, retry }) => {
+        const errorRow = document.createElement('tr');
+        errorRow.innerHTML = '<td colspan="4">El ranking no está disponible ahora mismo.</td>';
+        list.replaceChildren(errorRow);
+        status.textContent = err.message;
+        retry.hidden = false;
+      });
     }
   };
 
-  retry.addEventListener('click', load);
+  rankings.forEach(({ retry }) => retry.addEventListener('click', load));
   await load();
 }
 
