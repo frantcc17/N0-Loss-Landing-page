@@ -6,7 +6,7 @@ const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
 
 const state = {
   waitlistCount: 0,
-  cookieAccepted: false,
+  cookieNoticeDismissed: false,
 };
 
 /* =======================================================
@@ -89,11 +89,11 @@ function initCookieBanner() {
   const closeConfig = document.getElementById('close-cookie-config');
   const configPanel = document.getElementById('cookie-config-panel');
 
-  state.cookieAccepted = localStorage.getItem('n0loss_cookie_consent') === 'true';
-  if (state.cookieAccepted) { banner.classList.add('hidden'); return; }
+  state.cookieNoticeDismissed = localStorage.getItem('n0loss_cookie_notice_dismissed') === 'true';
+  if (state.cookieNoticeDismissed) { banner.classList.add('hidden'); return; }
 
   acceptBtn.addEventListener('click', () => {
-    localStorage.setItem('n0loss_cookie_consent', 'true');
+    localStorage.setItem('n0loss_cookie_notice_dismissed', 'true');
     banner.classList.add('hidden');
   });
   configBtn?.addEventListener('click', () => configPanel?.classList.toggle('hidden'));

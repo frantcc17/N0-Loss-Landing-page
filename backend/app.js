@@ -572,6 +572,46 @@ router.get('/cron/reminders', async (req, res) => {
   }
 });
 
+// Borra de forma diaria los registros de la lista que no llegaron a confirmar.
+const WAITLIST_RETENTION_DAYS = 30;
+const WAITLIST_CLEANUP_BATCH = 500;
+const WAITLIST_RETENTION_START = '2026-11-07T15:32:00Z';
+
+router.get('/cron/cleanup-waitlist', async (req, res) => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ ok: false, message: 'No autorizado' });
+  }
+
+  try {
+    const { rowCount } = await db.query(
+      `WITH expired AS (
+         SELECT id
+         FROM waitlist
+         WHERE confirmed_at IS NULL
+           AND created_at >= $1::timestamptz
+           AND COALESCE(confirm_sent_at, created_at) < NOW() - make_interval(days => $2)
+           AND (
+             confirm_sent_at IS NULL
+             OR confirm_sent_at < NOW() - make_interval(days => $2)
+           )
+         ORDER BY created_at
+         LIMIT $3
+       )
+       DELETE FROM waitlist AS w
+       USING expired
+       WHERE w.id = expired.id`,
+      [WAITLIST_RETENTION_START, WAITLIST_RETENTION_DAYS, WAITLIST_CLEANUP_BATCH]
+    );
+
+    console.log(`[GET /cron/cleanup-waitlist] Altas pendientes eliminadas: ${rowCount}`);
+    return res.json({ ok: true, deleted: rowCount });
+  } catch (err) {
+    console.error('[GET /cron/cleanup-waitlist]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudieron eliminar las altas caducadas.' });
+  }
+});
+
 // ---------------------------------------------------------------------
 // VINCULAR WALLET A LA BETA (puerta REAL en servidor)
 // El frontend llama aquí tras crear la smart account. Aquí la regla

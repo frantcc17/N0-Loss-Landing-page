@@ -279,7 +279,7 @@
     <div class="cta-card">
       <div class="eyebrow">Beta por invitación</div>
       <h2 data-split>Consigue tu <span class="hl-accent">plaza prioritaria</span> en la beta</h2>
-      <p class="cta-sub">1.000–2.000 plazas y un tope de 1.000 € por persona. Sin spam: solo te escribiremos para darte acceso.</p>
+      <p class="cta-sub">1.000–2.000 plazas y un tope de 1.000 € por persona. Confirma tu email para entrar en la lista y recibir novedades de la beta.</p>
       <form class="form-row" id="waitlist-form">
         <label class="sr-only" for="wl-email">Email</label>
         <input class="inp" id="wl-email" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
@@ -300,7 +300,7 @@
       <p class="micro waitlist-status" id="waitlist-status" role="status" hidden></p>
       <p class="micro waitlist-readiness">Pre-lanzamiento: aún no aceptamos depósitos. Apuntarte es gratis y no implica compromiso económico. <a class="micro-link" href="/seguridad#security">Consulta los riesgos y el estado del proyecto.</a></p>
       <p class="micro"><span id="waitlist-count">Sé de los 1.000 primeros en apuntarte</span></p>
-      <p class="micro">Te enviaremos un correo para confirmar tu email: el alta cuenta cuando lo confirmes. Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país.</p>
+      <p class="micro">Te enviaremos un correo para confirmar tu email: el alta cuenta cuando lo confirmes. Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país. <button class="link-inline" type="button" data-modal-target="modal-privacy">Cómo tratamos tus datos</button>.</p>
       <p class="micro">Primero abrimos en España; Latinoamérica, después. Si estás allí, apúntate y te avisamos.</p>
       <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
       <p class="micro">¿Dudas? Escríbenos directamente a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
@@ -376,7 +376,7 @@
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-privacy-title">Política de privacidad</h3>
       <div class="modal-scroll">
-        <p><strong>N0Loss — Última actualización: julio de 2026</strong></p>
+        <p><strong>N0Loss — Última actualización: noviembre de 2026</strong></p>
         <p>Esta web y el proyecto N0Loss están operados por Francisco Dylan Sánchez, en calidad de promotor del proyecto N0Loss ("N0Loss", "nosotros"), responsable del tratamiento a efectos de esta política. Una vez el proyecto se constituya como sociedad, esta política se actualizará para identificar a dicha sociedad como responsable.</p>
         <p>Esta política explica cómo usamos tus datos personales cuando visitas y/o usas nuestra web en https://n0loss.com. Cumplimos con el Reglamento (UE) 2016/679 ("RGPD"). Si tienes alguna duda, contáctanos en contact@n0loss.com.</p>
         <p><em>La web es solo informativa. Presenta el proyecto N0Loss y permite apuntarte a la lista de espera. No se ofrece ni presta ningún servicio financiero, de inversión ni de criptoactivos a través de la web, y nada en ella constituye una oferta o invitación a contratar dichos servicios.</em></p>
@@ -384,16 +384,18 @@
         <h4>¿Qué datos recogemos?</h4>
         <p>Solo los necesarios para operar la web y la lista de espera:</p>
         <ul>
-          <li><strong>Datos de la lista de espera:</strong> el email que nos facilitas voluntariamente al apuntarte, el país y el tramo de ahorro que eliges, la fecha y hora de tu registro y de la confirmación de tu email, y la dirección IP desde la que te apuntas. Si te apuntas con un enlace de invitación, guardamos el código de quien te invitó para ordenar la cola de la beta; a esa persona solo le mostramos cuántas de sus invitaciones se han confirmado, nunca tus datos.</li>
-          <li><strong>Datos de uso:</strong> información recogida automáticamente al visitar la web, como tu IP, tipo de navegador, sistema operativo, tipo de dispositivo, idioma, ubicación aproximada (país), páginas visitadas y horarios de acceso, mediante registros de servidor y las tecnologías descritas en nuestra Política de Cookies.</li>
-          <li><strong>Formulario de patrocinadores:</strong> el nombre de la empresa, la persona de contacto, el correo, el país, el tipo de patrocinio, el importe orientativo y el mensaje que incluyas. Guardamos una copia de estos datos en nuestra base de datos y, además, el formulario abre tu propio cliente de correo con un mensaje pre-rellenado dirigido a contact@n0loss.com, que solo se envía si tú lo confirmas desde tu correo.</li>
+          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. El formulario actual no pregunta por un tramo de ahorro, aunque la API admite ese dato si se envía. El ranking público muestra puestos y número de invitaciones confirmadas, no nombres ni emails.</li>
+          <li><strong>Datos de uso:</strong> Vercel Web Analytics recibe vistas de página y puede registrar URL, referente, fecha/hora, ubicación aproximada, navegador, sistema operativo y tipo de dispositivo. Según la documentación de Vercel, las estadísticas son agregadas, no usan cookies y la identificación temporal de visitantes se descarta a las 24 horas. El navegador también guarda el código de invitación/origen en sessionStorage durante la sesión.</li>
+          <li><strong>Formulario de patrocinadores:</strong> empresa, persona de contacto, email, país, tipo de colaboración y, si se facilitan, importe orientativo y mensaje. El formulario envía estos campos a nuestra API, que intenta guardar una copia en la base de datos y registra la dirección IP; además abre tu cliente de correo con un mensaje dirigido a contact@n0loss.com, que solo se envía si lo confirmas.</li>
+          <li><strong>Vinculación de cuenta en la beta:</strong> existe una ruta de API que, si se utiliza con un email confirmado, guarda ese email, la dirección de smart account y, opcionalmente, la dirección owner. Actualmente no hay un formulario visible en la web para vincular estas direcciones.</li>
         </ul>
-        <p>No recogemos categorías especiales de datos (art. 9 RGPD) y te pedimos que no nos las envíes. No recogemos a sabiendas información financiera, documentos de identidad ni direcciones de wallet.</p>
+        <p>No recogemos categorías especiales de datos (art. 9 RGPD) y te pedimos que no nos las envíes. La web no solicita documentos de identidad ni información financiera para la lista de espera.</p>
 
         <h4>Finalidades y bases legales</h4>
         <ul>
           <li><strong>Operar la web:</strong> tratamos datos de uso para poner la web a tu disposición y que funcione correctamente. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
-          <li><strong>Gestionar la lista de espera:</strong> tratamos tu email para registrar tu interés y contactarte con novedades del proyecto, sus fases de pruebas y su lanzamiento. Base: tu consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento.</li>
+          <li><strong>Gestionar la lista de espera:</strong> tratamos tu email para confirmar el alta y, una vez confirmada, enviarte comunicaciones sobre el proyecto y sus fases. Base: tu consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento.</li>
+          <li><strong>Gestionar invitaciones:</strong> asociamos los códigos de invitación y contamos las altas confirmadas para calcular el ranking y la posición en la lista. Base: nuestro interés legítimo en gestionar la lista y el sistema de invitaciones (art. 6.1.f RGPD).</li>
           <li><strong>Seguridad:</strong> tratamos datos de uso para detectar y prevenir actividad sospechosa, fraude y ataques. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
           <li><strong>Responder consultas:</strong> tratamos los datos que nos envíes por email, incluidos los del formulario de patrocinadores, para poder contestarte y valorar tu propuesta. Base: nuestro interés legítimo (art. 6.1.f RGPD) y, en su caso, la ejecución de medidas precontractuales a tu solicitud (art. 6.1.b RGPD).</li>
           <li><strong>Cumplimiento legal:</strong> cuando sea necesario para cumplir obligaciones legales o defender nuestros derechos. Base: art. 6.1.c y 6.1.f RGPD.</li>
@@ -401,19 +403,19 @@
         <p>No vendemos tus datos, no los usamos para publicidad de terceros y no tomamos decisiones automatizadas, incluida la elaboración de perfiles, que produzcan efectos legales sobre ti.</p>
 
         <h4>¿Con quién compartimos tus datos?</h4>
-        <p>Solo con proveedores que nos ayudan a operar la web, como encargados del tratamiento (art. 28 RGPD): el proveedor de hosting de la web y Resend, el servicio que usamos para enviarte el correo de confirmación de tu email y el de bienvenida de la lista de espera. Resend, Inc. tiene su sede en Estados Unidos y actúa como encargado del tratamiento con un contrato conforme al artículo 28 del RGPD; la transferencia de datos se ampara en su certificación en el Marco de Privacidad de Datos UE-EE. UU. y en las cláusulas contractuales tipo de la Comisión Europea incluidas en ese contrato. También podemos compartir datos con autoridades públicas cuando la ley lo exija, y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
+        <p>Compartimos los datos necesarios con Vercel, que aloja la web y presta Vercel Web Analytics; con Resend, que envía los correos de confirmación, recordatorio y bienvenida; y con el proveedor de la base de datos configurado para el servicio. También podemos compartir datos con autoridades públicas cuando la ley lo exija y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
 
         <h4>Transferencias internacionales</h4>
-        <p>Algunos proveedores pueden estar fuera del Espacio Económico Europeo, en particular en Estados Unidos. En esos casos nos basamos en una decisión de adecuación de la Comisión Europea (incluido, en su caso, el EU-U.S. Data Privacy Framework) o en garantías adecuadas como las Cláusulas Contractuales Tipo. Puedes escribirnos a contact@n0loss.com para más información.</p>
+        <p>Algunos proveedores pueden tratar datos desde países fuera del Espacio Económico Europeo. La ubicación y las garantías aplicables dependen del proveedor y de la configuración del servicio. Puedes escribirnos a contact@n0loss.com para solicitar información sobre las transferencias aplicables a tus datos.</p>
 
         <h4>¿Cuánto tiempo conservamos tus datos?</h4>
-        <p>No más tiempo del razonablemente necesario para las finalidades para las que se recogieron, o el que exija la ley. Los datos de la lista de espera se conservan hasta que retires tu consentimiento, te des de baja, o hasta que cerremos la lista, lo que ocurra antes. Los registros de servidor y de seguridad se conservan por periodos limitados.</p>
+        <p>Los registros confirmados de la lista de espera se conservan hasta que retires tu consentimiento o cerremos la lista. Las altas sin confirmar que ya existían el 7 de noviembre de 2026 no se eliminan mediante esta tarea. Para las nuevas altas sin confirmar, una tarea diaria elimina los datos al superar los 30 días desde el último correo de confirmación; si no se pudo enviar ninguno, el plazo cuenta desde el alta. Las solicitudes de patrocinio no tienen un borrado automático configurado. Puedes pedir la supresión escribiendo a contact@n0loss.com. Los registros técnicos de Vercel y otros proveedores se conservan conforme a sus políticas.</p>
 
         <h4>¿Cómo protegemos tus datos?</h4>
         <p>Aplicamos medidas técnicas y organizativas adecuadas, incluida la conexión cifrada (HTTPS/TLS) y controles de acceso. Ninguna transmisión por internet es completamente segura, por lo que no podemos garantizar una seguridad absoluta.</p>
 
         <h4>Tus derechos</h4>
-        <p>Tienes derecho a acceder, rectificar, suprimir, limitar el tratamiento, portar tus datos (cuando el tratamiento se base en tu consentimiento) y oponerte al tratamiento basado en interés legítimo. Puedes retirar tu consentimiento en cualquier momento; cada email que enviamos a la lista de espera incluye un enlace para darte de baja. Para ejercer tus derechos, escríbenos a contact@n0loss.com; te responderemos sin dilación y, en todo caso, en el plazo de un mes. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, www.aepd.es).</p>
+        <p>Tienes derecho a acceder, rectificar, suprimir, limitar el tratamiento, portar tus datos (cuando el tratamiento se base en tu consentimiento) y oponerte al tratamiento basado en interés legítimo. Puedes retirar tu consentimiento y pedir la baja respondiendo al correo de bienvenida o escribiendo a contact@n0loss.com; actualmente los correos no incluyen un enlace automático de baja. Para ejercer tus derechos, escríbenos a esa dirección; te responderemos sin dilación y, en todo caso, en el plazo de un mes. También puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, www.aepd.es).</p>
 
         <h4>Menores de edad</h4>
         <p>La web no está dirigida a menores de 18 años y no recogemos a sabiendas datos de menores. Si detectamos que lo hemos hecho, los eliminaremos.</p>
@@ -442,33 +444,31 @@
       <button class="mclose" type="button" data-modal-close>×</button>
       <h3 id="modal-cookies-title">Política de cookies</h3>
       <div class="modal-scroll">
-        <p><strong>N0Loss — Última actualización: julio de 2026</strong></p>
+        <p><strong>N0Loss — Última actualización: noviembre de 2026</strong></p>
         <p>Esta política explica cómo la web de N0Loss (https://n0loss.com) usa cookies y tecnologías similares. Complementa nuestra Política de Privacidad y se ofrece conforme al artículo 22.2 de la Ley 34/2002 (LSSI), el RGPD y las directrices de la AEPD.</p>
 
         <h4>¿Qué son las cookies?</h4>
-        <p>Una cookie es un pequeño archivo de texto que se guarda en tu dispositivo a través del navegador cuando visitas una web. Permiten reconocer tu dispositivo, recordar tus preferencias y, según el tipo, recoger información sobre cómo usas la web. Tratamos igual otras tecnologías similares (almacenamiento local, píxeles, web beacons). Las cookies se conservan como máximo durante el periodo cubierto por tu consentimiento, que no supera los 12 meses, transcurridos los cuales se vuelve a pedir el consentimiento.</p>
+        <p>Además de cookies, una web puede usar almacenamiento local (localStorage) o temporal de sesión (sessionStorage). Esta web no usa cookies propias para recordar tus elecciones: guarda en localStorage que has cerrado este aviso y utiliza sessionStorage para conservar temporalmente el origen y el código de invitación durante la sesión.</p>
 
         <h4>¿Qué cookies usamos?</h4>
-        <p>Actualmente la web solo usa cookies técnicas estrictamente necesarias: son esenciales para que la web funcione (por ejemplo, para la navegación, recordar tus preferencias de cookies o mantener la seguridad básica) y no se pueden desactivar. Conforme al art. 22.2 LSSI, estas cookies no requieren tu consentimiento.</p>
-        <p>Para medir las visitas usamos Vercel Web Analytics, que no usa cookies ni guarda tu dirección IP: cuenta las visitas de forma agregada, con un identificador que cambia cada día.</p>
-        <p>No usamos actualmente cookies de analítica, de preferencias ni publicitarias. Si las introducimos en el futuro, actualizaremos esta política y pediremos tu consentimiento previo mediante un banner de cookies.</p>
+        <p>La web no instala cookies propias de analítica, preferencias o publicidad. Para medir visitas carga <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Web Analytics</a>. Según la documentación del proveedor, no usa cookies, presenta estadísticas agregadas y descarta la identificación temporal de visitantes a las 24 horas.</p>
 
         <table class="mtable">
           <thead><tr><th>Tipo</th><th>Descripción</th></tr></thead>
           <tbody>
-            <tr><td class="hl">Estrictamente necesarias</td><td>Permiten funciones básicas como la navegación, recordar tus elecciones de cookies y la seguridad de la web. La web no puede funcionar correctamente sin ellas. Pueden ser de sesión o persistentes, con duración limitada.</td></tr>
-            <tr><td>Preferencias (no usadas actualmente)</td><td>Recordarían tus elecciones (p. ej. idioma). Solo con tu consentimiento previo.</td></tr>
-            <tr><td>Analíticas (no usadas actualmente)</td><td>Recogerían estadísticas agregadas de uso de la web. Solo con tu consentimiento previo.</td></tr>
+            <tr><td class="hl">Cookies propias</td><td>La web no utiliza actualmente cookies propias.</td></tr>
+            <tr><td>Almacenamiento del navegador</td><td>localStorage recuerda que cerraste este aviso; sessionStorage conserva temporalmente el origen y código de invitación durante la sesión.</td></tr>
+            <tr><td>Analítica</td><td>Vercel Web Analytics mide vistas y datos agregados de uso sin utilizar cookies, según la documentación del proveedor.</td></tr>
             <tr><td>Publicitarias (no usadas)</td><td>No usamos ni planeamos usar cookies publicitarias.</td></tr>
           </tbody>
         </table>
 
         <h4>¿Cómo puedes gestionar las cookies?</h4>
-        <p>Como solo usamos almacenamiento técnico, no te pedimos consentimiento. Puedes gestionar o eliminar las cookies y el almacenamiento local desde tu navegador. Bloquear o eliminar algunas cookies puede afectar al funcionamiento de la web.</p>
+        <p>El botón «Entendido» solo cierra este aviso y guarda esa elección en localStorage; no registra consentimiento para analítica ni publicidad. Puedes borrar el almacenamiento local y de sesión desde la configuración de tu navegador. Si desactivas sessionStorage, los códigos de invitación pueden no conservarse al navegar durante la sesión.</p>
         <p>Instrucciones para los navegadores más comunes: Chrome (Ajustes → Privacidad y seguridad → Cookies de terceros / Configuración de sitios), Firefox (Ajustes → Privacidad y seguridad → Cookies y datos del sitio), Safari (Ajustes → Privacidad y seguridad), Edge (Ajustes → Cookies y permisos del sitio).</p>
 
         <h4>Datos personales recogidos mediante cookies</h4>
-        <p>Cuando las cookies impliquen tratamiento de datos personales (por ejemplo, IPs en los registros de servidor), ese tratamiento se rige por nuestra Política de Privacidad. Puedes ejercer tus derechos de acceso, rectificación, supresión, limitación, portabilidad y oposición, y retirar tu consentimiento en cualquier momento, escribiendo a contact@n0loss.com. También puedes reclamar ante la AEPD (www.aepd.es).</p>
+        <p>El tratamiento de datos relacionado con la analítica y el almacenamiento del navegador se explica en nuestra Política de Privacidad. Puedes ejercer tus derechos escribiendo a contact@n0loss.com o reclamar ante la AEPD (www.aepd.es).</p>
 
         <h4>Actualizaciones de esta política</h4>
         <p>Podemos actualizar esta política, en particular si introducimos nuevas cookies. Los cambios serán efectivos al publicarse en la web y, cuando sea necesario, volveremos a pedir tu consentimiento.</p>
@@ -481,7 +481,7 @@
 
   <div class="cookie-banner" id="cookie-banner" aria-live="polite">
     <div class="cookie-content">
-      <p><strong>Sin cookies de seguimiento:</strong> esta web solo usa almacenamiento técnico necesario para funcionar. No usamos cookies de analítica ni de publicidad: medimos las visitas sin cookies. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
+      <p><strong>Información sobre cookies y almacenamiento:</strong> medimos visitas con Vercel Web Analytics sin cookies y usamos almacenamiento del navegador para recordar que cerraste este aviso y conservar temporalmente invitaciones. «Entendido» solo cierra el aviso. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
       <div class="cookie-actions">
         <button class="btn btn-sm" id="accept-cookies">Entendido</button>
       </div>
