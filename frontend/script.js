@@ -67,6 +67,8 @@ function initModals() {
       document.querySelectorAll('.modal-bg.open').forEach(closeModal);
     }
   });
+  const hashTarget = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (hashTarget?.classList.contains('modal-bg')) openModal(hashTarget.id);
 }
 
 function openModal(id) {
@@ -88,6 +90,7 @@ function initCookieBanner() {
   const configBtn   = document.getElementById('config-cookies');
   const closeConfig = document.getElementById('close-cookie-config');
   const configPanel = document.getElementById('cookie-config-panel');
+  if (!banner) return;
 
   state.cookieNoticeDismissed = localStorage.getItem('n0loss_cookie_notice_dismissed') === 'true';
   if (state.cookieNoticeDismissed) { banner.classList.add('hidden'); return; }
@@ -363,6 +366,141 @@ function initAffiliateCodeForm() {
     } finally {
       button.disabled = false;
       button.textContent = label;
+    }
+  });
+}
+
+function initAccountPage() {
+  const page = document.getElementById('account-page');
+  if (!page) return;
+
+  const access = document.getElementById('account-access');
+  const confirmation = document.getElementById('account-confirmation');
+  const authenticated = document.getElementById('account-authenticated');
+  const status = document.getElementById('account-status');
+  const registerForm = document.getElementById('account-register-form');
+  const loginForm = document.getElementById('account-login-form');
+  const confirmToken = new URLSearchParams(location.search).get('confirm');
+
+  const showStatus = (message, isError = false) => {
+    status.textContent = message;
+    status.classList.toggle('is-error', isError);
+    status.hidden = !message;
+  };
+  const enterDemo = () => location.replace('/demo');
+  const request = async (path, body) => {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(body),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.message || 'No se pudo completar la solicitud.');
+    return result;
+  };
+
+  if (confirmToken) {
+    access.hidden = true;
+    confirmation.hidden = false;
+    document.getElementById('account-confirm-btn').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = 'Confirmando…';
+      try {
+        await request('/account/confirm', { token: confirmToken });
+        location.replace('/demo');
+      } catch (err) {
+        showStatus(err.message, true);
+        button.disabled = false;
+        button.textContent = 'Reintentar confirmación';
+      }
+    });
+    return;
+  }
+
+  fetch(`${API_BASE}/account/me`, { credentials: 'include' })
+    .then(async response => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || 'No se pudo consultar la sesión.');
+      if (result.authenticated) enterDemo();
+    })
+    .catch(err => console.error('[N0Loss] No se pudo consultar la cuenta:', err));
+
+  page.querySelectorAll('[data-account-mode]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const register = tab.dataset.accountMode === 'register';
+      registerForm.hidden = !register;
+      loginForm.hidden = register;
+      page.querySelectorAll('[data-account-mode]').forEach(item => {
+        const selected = item === tab;
+        item.classList.toggle('is-active', selected);
+        item.setAttribute('aria-selected', String(selected));
+      });
+      showStatus('');
+    });
+  });
+
+  registerForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!registerForm.reportValidity()) return;
+    const button = registerForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = 'Creando cuenta…';
+    try {
+      const result = await request('/account/register', {
+        email: registerForm.elements.email.value.trim(),
+        password: registerForm.elements.password.value,
+        invite: registerForm.elements.invite.value.trim(),
+        privacyAccepted: registerForm.elements.privacyAccepted.checked,
+      });
+      if (result.authenticated) enterDemo();
+      else {
+        registerForm.reset();
+        showStatus(result.message || 'Revisa tu email para activar la cuenta.');
+      }
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+
+  loginForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!loginForm.reportValidity()) return;
+    const button = loginForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = 'Entrando…';
+    try {
+      await request('/account/login', {
+        email: loginForm.elements.email.value.trim(),
+        password: loginForm.elements.password.value,
+      });
+      enterDemo();
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  });
+
+  document.getElementById('account-logout').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await request('/account/logout', {});
+      authenticated.hidden = true;
+      access.hidden = false;
+      showStatus('Has cerrado sesión.');
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      button.disabled = false;
     }
   });
 }
@@ -1318,6 +1456,7 @@ async function initPage() {
     initCookieBanner,
     initWaitlistForm,
     initAffiliateCodeForm,
+    initAccountPage,
     initConfirmPage,
     initMyPlace,
     initReferralRanking,
@@ -1343,10 +1482,12 @@ async function initPage() {
     }
   }
 
-  try {
-    await refreshWaitlistCount();
-  } catch (err) {
-    console.error('[N0Loss] Error en refreshWaitlistCount:', err);
+  if (document.getElementById('waitlist-count')) {
+    try {
+      await refreshWaitlistCount();
+    } catch (err) {
+      console.error('[N0Loss] Error en refreshWaitlistCount:', err);
+    }
   }
 }
 

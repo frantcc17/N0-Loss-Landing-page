@@ -86,3 +86,31 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_waitlist_ref_code    ON waitlist (ref_code
 CREATE INDEX        IF NOT EXISTS idx_waitlist_referred_by ON waitlist (referred_by);
 CREATE INDEX IF NOT EXISTS idx_waitlist_referrer_confirmed ON waitlist (referred_by, confirmed_at)
   WHERE referred_by IS NOT NULL AND confirmed_at IS NOT NULL;
+
+-- Cuentas para la demo: las cuentas siempre quedan vinculadas a una entrada
+-- de la lista, y solo se habilitan cuando su email está verificado.
+CREATE TABLE IF NOT EXISTS account_users (
+  id                 BIGSERIAL PRIMARY KEY,
+  waitlist_id        INTEGER NOT NULL UNIQUE REFERENCES waitlist(id) ON DELETE CASCADE,
+  email              VARCHAR(320) NOT NULL UNIQUE,
+  password_hash      TEXT NOT NULL,
+  privacy_consent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  email_confirmed_at TIMESTAMPTZ,
+  confirm_token_hash CHAR(64),
+  confirm_sent_at    TIMESTAMPTZ,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_account_users_confirm_token
+  ON account_users (confirm_token_hash) WHERE confirm_token_hash IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS account_sessions (
+  id         BIGSERIAL PRIMARY KEY,
+  account_id BIGINT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_account_sessions_expiry ON account_sessions (expires_at);

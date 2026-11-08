@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#10160F">
+  <title>Acceso a la demo | N0Loss</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Principal">
+      <a href="/" class="logo" aria-label="N0Loss, inicio">
+        <span class="logo-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </span>
+        <span class="logo-word"><span class="n0">N0</span>Loss</span>
+      </a>
+      <div class="nav-links" id="nav-menu">
+        <a href="/cuenta?next=/demo">Demo</a>
+        <a href="/como-funciona">Cómo funciona</a>
+        <a href="/seguridad">Seguridad</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-sm" href="/#demo">Vista previa</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main">
+    <section class="sec page-sec confirm-sec" id="account-page">
+      <div class="confirm-card account-card">
+        <div class="eyebrow">Demo de N0Loss</div>
+        <h1>Tu cuenta</h1>
+        <p class="lead account-intro">Crea una cuenta para la demo o accede a la que ya tienes. La demo no mueve fondos y no permite depósitos.</p>
+
+        <div id="account-confirmation" hidden>
+          <h2>Confirma tu email</h2>
+          <p class="lead">Pulsa para verificar tu dirección y activar la cuenta.</p>
+          <button class="btn btn-lg" type="button" id="account-confirm-btn">Confirmar email</button>
+        </div>
+
+        <div id="account-authenticated" hidden>
+          <p class="lead" id="account-welcome"></p>
+          <a class="btn btn-lg" href="/demo">Ir a la demo</a>
+          <button class="btn-ghost account-logout" type="button" id="account-logout">Cerrar sesión</button>
+        </div>
+
+        <div id="account-access">
+          <div class="account-tabs" role="tablist" aria-label="Acceso a tu cuenta">
+            <button class="btn account-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="account-register-form" data-account-mode="register">Crear cuenta</button>
+            <button class="btn-ghost account-tab" type="button" role="tab" aria-selected="false" aria-controls="account-login-form" data-account-mode="login">Iniciar sesión</button>
+          </div>
+
+          <form id="account-register-form" class="account-form" novalidate>
+            <label for="account-register-email">Email</label>
+            <input class="inp-light" id="account-register-email" type="email" name="email" autocomplete="email" required>
+            <label for="account-register-password">Contraseña</label>
+            <input class="inp-light" id="account-register-password" type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+            <p class="micro account-hint">Usa al menos 12 caracteres y confirma tu email para activar la cuenta. Si ya estaba confirmado en la lista de espera, el código es opcional; si no, necesitas un código de referido válido.</p>
+            <label for="account-invite">Código de referido <span>(opcional para emails ya confirmados)</span></label>
+            <input class="inp-light" id="account-invite" type="text" name="invite" maxlength="12" autocomplete="off" autocapitalize="characters">
+            <label class="account-consent">
+              <input type="checkbox" name="privacyAccepted" required>
+              <span>He leído y acepto la <a href="/#modal-privacy">política de privacidad</a> para gestionar mi cuenta.</span>
+            </label>
+            <button class="btn btn-lg" type="submit">Crear cuenta</button>
+          </form>
+
+          <form id="account-login-form" class="account-form" hidden novalidate>
+            <label for="account-login-email">Email</label>
+            <input class="inp-light" id="account-login-email" type="email" name="email" autocomplete="email" required>
+            <label for="account-login-password">Contraseña</label>
+            <input class="inp-light" id="account-login-password" type="password" name="password" autocomplete="current-password" required>
+            <button class="btn btn-lg" type="submit">Iniciar sesión</button>
+          </form>
+        </div>
+
+        <p class="micro account-status" id="account-status" role="status" aria-live="polite" hidden></p>
+        <p class="micro confirm-help">¿Problemas? Escríbenos a <a href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="/" class="logo footer-logo"><span><span class="n0">N0</span>Loss</span></a>
+    <div class="flinks">
+      <a class="link-button" href="/seguridad">Seguridad</a>
+      <a class="link-button" href="https://www.linkedin.com/company/n0-loss/home/?viewAsMember=true" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+    <p class="footer-copy">© 2026 N0Loss. La demo es ilustrativa; no se aceptan depósitos reales.</p>
+  </footer>
+</body>
+</html>

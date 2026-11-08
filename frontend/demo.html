@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#10160F">
+  <title>Demo privada | N0Loss</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/script.js"></script>
+  <script defer src="/demo.js"></script>
+</head>
+<body class="product-demo-page">
+  <header class="site-header">
+    <nav class="nav" aria-label="Principal">
+      <a href="/" class="logo" aria-label="N0Loss, inicio">
+        <span class="logo-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </span>
+        <span class="logo-word"><span class="n0">N0</span>Loss</span>
+      </a>
+      <div class="nav-links" id="nav-menu">
+        <a href="#demo-overview" data-demo-tab="overview">Mi simulación</a>
+        <a href="#demo-league" data-demo-tab="league">Liga</a>
+        <a href="#demo-emblems" data-demo-tab="emblems">Emblemas</a>
+        <a href="#demo-referrals" data-demo-tab="referrals">Invitaciones</a>
+      </div>
+      <div class="nav-actions">
+        <span class="demo-user-email" id="demo-user-email"></span>
+        <button class="btn btn-sm" type="button" id="demo-logout">Salir</button>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="demo-app" id="demo-app" hidden>
+    <div class="demo-app-inner">
+      <div class="demo-banner">
+        <strong>Entorno de simulación</strong>
+        <span>No se mueve dinero. Los saldos, rendimientos, clasificaciones y canjes son hipotéticos.</span>
+      </div>
+
+      <section class="demo-onboarding demo-panel" id="demo-onboarding" hidden>
+        <div class="eyebrow">Onboarding · <span id="onboarding-step-label">Paso 1 de 3</span></div>
+        <h1 id="onboarding-title">Prepara tu simulación</h1>
+        <p class="demo-lead" id="onboarding-description">Explora el recorrido de N0Loss con cifras hipotéticas que puedes cambiar.</p>
+        <div class="onboarding-progress" aria-hidden="true"><span id="onboarding-progress-fill"></span></div>
+
+        <div class="onboarding-step" data-onboarding-step="0">
+          <h2>1. Elige un punto de partida</h2>
+          <p>Introduce un saldo inicial y una aportación mensual de ejemplo. No son datos de tu cuenta bancaria y no se envían al servidor.</p>
+          <div class="demo-form-grid">
+            <label>Saldo inicial simulado (€)
+              <input class="inp-light" type="number" id="setup-balance" min="0" max="1000" step="10" value="250">
+            </label>
+            <label>Aportación mensual simulada (€)
+              <input class="inp-light" type="number" id="setup-contribution" min="0" max="1000" step="10" value="50">
+            </label>
+            <label>Objetivo de ahorro (€)
+              <input class="inp-light" type="number" id="setup-goal" min="50" max="10000" step="50" value="1000">
+            </label>
+          </div>
+        </div>
+
+        <div class="onboarding-step" data-onboarding-step="1" hidden>
+          <h2>2. Ajusta los supuestos</h2>
+          <p>El rendimiento es un supuesto para la simulación, no una rentabilidad observada ni garantizada. La participación en ligas es voluntaria.</p>
+          <div class="demo-form-grid">
+            <label>Rendimiento anual supuesto (%)
+              <input class="inp-light" type="number" id="setup-apr" min="0" max="20" step="0.1" value="4.5">
+            </label>
+            <label>Meses a simular
+              <input class="inp-light" type="number" id="setup-months" min="3" max="36" step="1" value="12">
+            </label>
+            <label class="demo-checkbox">
+              <input type="checkbox" id="setup-participation" checked>
+              <span>Quiero simular mi participación voluntaria en la liga inicial</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="onboarding-step" data-onboarding-step="2" hidden>
+          <h2>3. Revisa antes de entrar</h2>
+          <p>La simulación mostrará aportaciones hipotéticas, generación y distribución estimadas, interés compuesto, puntuación, un cierre de liga de ejemplo, retiradas y emblemas.</p>
+          <div class="demo-summary" id="onboarding-summary"></div>
+          <p class="demo-small">La demo aplica supuestos de diseño publicados: 95% destinado hipotéticamente a estrategia, reparto 60/30/10 de lo generado, liga inicial con tope propuesto de 1.000 € y clasificación del 20%. Nada de esto está activo como servicio financiero.</p>
+        </div>
+
+        <div class="onboarding-actions">
+          <button class="btn-ghost" type="button" id="onboarding-back" disabled>← Atrás</button>
+          <button class="btn" type="button" id="onboarding-next">Continuar →</button>
+        </div>
+        <p class="demo-status" id="onboarding-status" role="status" hidden></p>
+      </section>
+
+      <section id="demo-dashboard" hidden>
+        <div class="demo-page-head">
+          <div>
+            <div class="eyebrow">Tu espacio · demo privada</div>
+            <h1>Tu recorrido de ahorro</h1>
+            <p class="demo-lead">Avanza meses, observa el efecto de reinvertir lo generado y prueba cómo podrían interactuar las ligas y los emblemas.</p>
+          </div>
+          <button class="btn-ghost" type="button" id="demo-reset">Reiniciar onboarding</button>
+        </div>
+
+        <nav class="demo-tabs" aria-label="Secciones de la demo">
+          <button class="demo-tab is-active" type="button" data-demo-tab="overview">Resumen</button>
+          <button class="demo-tab" type="button" data-demo-tab="league">Liga y clasificación</button>
+          <button class="demo-tab" type="button" data-demo-tab="emblems">Emblemas y catálogo</button>
+          <button class="demo-tab" type="button" data-demo-tab="referrals">Invitaciones</button>
+        </nav>
+
+        <section class="demo-tab-panel" id="demo-overview" data-demo-panel="overview">
+          <div class="demo-kpis">
+            <article class="demo-kpi"><span>Saldo simulado</span><strong id="demo-balance">—</strong><small>incluye aportaciones y tu parte hipotética</small></article>
+            <article class="demo-kpi"><span>Tu parte de lo generado</span><strong id="demo-user-yield">—</strong><small id="demo-gross-yield">Generación bruta: —</small></article>
+            <article class="demo-kpi"><span>Meses simulados</span><strong id="demo-month">0</strong><small id="demo-streak">Racha: 0 meses</small></article>
+            <article class="demo-kpi"><span>Emblemas de ejemplo</span><strong id="demo-emblem-count">0</strong><small>no son dinero ni beneficios disponibles</small></article>
+          </div>
+
+          <div class="demo-content-grid">
+            <article class="demo-panel demo-main-card">
+              <div class="demo-card-head">
+                <div><div class="eyebrow">Ciclo mensual simulado</div><h2 id="demo-cycle-title">Mes 1</h2></div>
+                <span class="demo-pill">Liga inicial · tope propuesto 1.000 €</span>
+              </div>
+              <p id="demo-cycle-description">Cada avance añade tu aportación hipotética y calcula un supuesto de generación.</p>
+              <div class="demo-chart" id="demo-chart" aria-label="Evolución mensual simulada"></div>
+              <div class="demo-actions">
+                <button class="btn" type="button" id="demo-advance">Simular siguiente mes</button>
+                <button class="btn-ghost" type="button" id="demo-close-cycle" disabled>Simular cierre de liga</button>
+              </div>
+              <p class="demo-status" id="demo-cycle-status" role="status" aria-live="polite"></p>
+            </article>
+            <article class="demo-panel">
+              <div class="eyebrow">Interés compuesto</div>
+              <h2>El saldo crece en la simulación</h2>
+              <p id="demo-compound-summary">Avanza meses para ver cómo se acumulan aportaciones y la parte hipotética reinvertida.</p>
+              <div class="demo-split-list">
+                <div><span>Parte hipotética para ti (60%)</span><strong id="demo-split-user">—</strong></div>
+                <div><span>Bolsa de ligas (30%)</span><strong id="demo-split-pool">—</strong></div>
+                <div><span>Operación (10%)</span><strong id="demo-split-ops">—</strong></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="demo-panel demo-withdrawal">
+            <div>
+              <div class="eyebrow">Salida · solo simulación</div>
+              <h2>Prueba una retirada hipotética</h2>
+              <p>Una retirada normal reinicia la constancia propuesta. La retirada de emergencia del 25% se muestra como excepción de diseño; no hay retiros reales disponibles.</p>
+            </div>
+            <div class="demo-actions">
+              <button class="btn-ghost" type="button" id="demo-withdraw-100">Simular retirada de 100 €</button>
+              <button class="btn-ghost" type="button" id="demo-withdraw-emergency">Simular emergencia (25%)</button>
+            </div>
+          </article>
+          <article class="demo-panel">
+            <div class="eyebrow">Actividad de ejemplo</div>
+            <h2>Movimientos simulados</h2>
+            <div class="demo-ledger-wrap"><table class="demo-ledger"><thead><tr><th>Mes</th><th>Movimiento</th><th>Importe</th><th>Saldo</th></tr></thead><tbody id="demo-ledger"></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="demo-tab-panel" id="demo-league" data-demo-panel="league" hidden>
+          <div class="demo-panel">
+            <div class="eyebrow">Liga inicial · escenario hipotético</div>
+            <h2>Tu puntuación de ejemplo</h2>
+            <p>La fórmula propuesta combina constancia (50%), ahorro nuevo frente al historial (35%) y racha (15%). La simulación no compara tu cuenta con participantes reales.</p>
+            <div class="demo-score-grid">
+              <div><span>Constancia · 50%</span><strong id="score-consistency">—</strong></div>
+              <div><span>Ahorro nuevo · 35%</span><strong id="score-saving">—</strong></div>
+              <div><span>Racha · 15%</span><strong id="score-streak">—</strong></div>
+              <div class="demo-score-total"><span>Puntuación ajustada</span><strong id="score-total">—</strong></div>
+            </div>
+            <p class="demo-small" id="demo-cooldown-note">El cooldown solo afecta a la puntuación competitiva, no al importe estimado.</p>
+          </div>
+          <div class="demo-content-grid">
+            <article class="demo-panel">
+              <div class="eyebrow">Estimador ilustrativo</div>
+              <h2>Prueba distintas posiciones</h2>
+              <div class="demo-form-grid">
+                <label>Participantes supuestos
+                  <input class="inp-light" type="number" id="league-users" min="1" max="100000" step="1" value="600">
+                </label>
+                <label>Saldo medio supuesto (€)
+                  <input class="inp-light" type="number" id="league-average" min="50" max="1000" step="10" value="500">
+                </label>
+                <label>Tu posición de ejemplo
+                  <input class="inp-light" type="number" id="league-position" min="1" max="120" step="1" value="1">
+                </label>
+              </div>
+              <div class="demo-estimate">
+                <span>Clasificarían</span><strong id="league-winners">—</strong>
+                <span>Bolsa mensual supuesta</span><strong id="league-pool">—</strong>
+                <span>Asignación estimada para la posición</span><strong id="league-allocation">—</strong>
+                <span>Exceso a reserva (no redistribuido)</span><strong id="league-reserve">—</strong>
+              </div>
+              <p class="demo-small">El estimador usa una distribución lineal por puesto, 30% de la generación estimada y un límite individual igual al saldo medio. No incluye patrocinios ni modela la reserva real. La estimación no es un resultado ni está garantizada.</p>
+              <div class="demo-actions">
+                <button class="btn" type="button" id="demo-apply-allocation" disabled>Aplicar al saldo simulado</button>
+                <button class="btn-ghost" type="button" id="demo-join-league">Pausar participación</button>
+              </div>
+              <p class="demo-status" id="league-status" role="status" aria-live="polite"></p>
+            </article>
+            <article class="demo-panel">
+              <div class="eyebrow">Reglas de diseño</div>
+              <h2>Una liga en beta</h2>
+              <ul class="demo-rule-list">
+                <li>Tope propuesto: saldo medio de hasta 1.000 €.</li>
+                <li>Clasifica el 20% con mejor puntuación; se requiere al menos 50 € y tres meses de historial en este ejemplo.</li>
+                <li>Una asignación simulada reduce la puntuación un 70% el mes siguiente y un 40% el segundo; luego se restablece.</li>
+                <li>Antigüedad, TWAB y Pity no se calculan: faltan parámetros definitivos y no alteran las cifras de esta demo.</li>
+                <li>Las ligas 1 y 2 son una expansión futura de mainnet, no forman parte de esta simulación beta.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="demo-tab-panel" id="demo-emblems" data-demo-panel="emblems" hidden>
+          <div class="demo-panel">
+            <div class="eyebrow">Reconocimientos hipotéticos</div>
+            <h2>Emblemas por tus hitos</h2>
+            <p>Se desbloquean solo dentro de esta simulación. Los emblemas reales, los criterios definitivos y el catálogo comercial todavía no están disponibles.</p>
+            <div class="demo-badge-grid" id="demo-badges"></div>
+          </div>
+          <div class="demo-panel">
+            <div class="eyebrow">Catálogo ilustrativo · no canjeable</div>
+            <h2>Prueba un canje de ejemplo</h2>
+            <p>El catálogo y los valores son ficticios. El botón solo modifica el saldo de emblemas simulado; no concede descuentos ni beneficios reales.</p>
+            <div class="demo-catalog-card">
+              <div><span class="demo-pill">Ejemplo ficticio</span><h3>Descuento hipotético en una marca colaboradora</h3><p>El coste de emblemas y la oferta final están por definir.</p></div>
+              <div class="demo-catalog-action"><strong>5 emblemas</strong><button class="btn-ghost" type="button" id="demo-redeem">Simular canje</button></div>
+            </div>
+            <p class="demo-status" id="emblem-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="demo-tab-panel" id="demo-referrals" data-demo-panel="referrals" hidden>
+          <div class="demo-panel">
+            <div class="eyebrow">Invitaciones</div>
+            <h2>Comparte tu código</h2>
+            <p>Este código está ligado a tu email confirmado. Si alguien nuevo se registra en la demo, necesitará un código válido y confirmar su email. El ranking de referidos actual pertenece a la lista de espera y sus reglas de emblemas siguen sujetas a las condiciones publicadas.</p>
+            <div class="demo-referral-box">
+              <div><span>Tu código personal</span><strong id="demo-ref-code">Cargando…</strong></div>
+              <button class="btn" type="button" id="demo-copy-referral">Copiar enlace de invitación</button>
+            </div>
+            <p class="demo-small" id="demo-referral-status" role="status"></p>
+          </div>
+        </section>
+      </section>
+
+      <p class="demo-status demo-global-status" id="demo-auth-status" role="status" aria-live="polite">Comprobando tu sesión…</p>
+      <p class="demo-disclaimer">Demo privada en fase de diseño. No está conectada a una estrategia financiera, contratos de N0Loss, una bóveda, un mecanismo VRF ni una pasarela de pago. Todas las cifras y acciones son ejemplos hipotéticos; no constituyen una oferta, rentabilidad o derecho de cobro.</p>
+    </div>
+  </main>
+
+  <footer>
+    <a href="/" class="logo footer-logo"><span><span class="n0">N0</span>Loss</span></a>
+    <div class="flinks">
+      <a class="link-button" href="/seguridad">Seguridad y riesgos</a>
+      <a class="link-button" href="/bases">Reglas propuestas</a>
+      <a class="link-button" href="https://www.linkedin.com/company/n0-loss/home/?viewAsMember=true" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+    <p class="footer-copy">© 2026 N0Loss. Demo simulada; no se aceptan depósitos reales.</p>
+  </footer>
+</body>
+</html>

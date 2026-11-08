@@ -30,6 +30,9 @@ const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
   .map(o => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+const publicOrigin = (() => {
+  try { return new URL(process.env.PUBLIC_URL || 'https://n0loss.com').origin; } catch (_err) { return null; }
+})();
 
 function originMatches(origin, pattern) {
   if (pattern === origin) return true;
@@ -61,9 +64,38 @@ const corsOptions = {
   allowedHeaders: ['Content-Type'],
 };
 
+const isAllowedAccountOrigin = origin => {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  if (allowedOrigins.includes(cleanOrigin) || cleanOrigin === publicOrigin) return true;
+  if (publicOrigin) {
+    try {
+      const configured = new URL(publicOrigin);
+      const candidate = new URL(cleanOrigin);
+      const hostAliases = new Set([configured.hostname, `www.${configured.hostname}`, configured.hostname.replace(/^www\./, '')]);
+      if (candidate.protocol === configured.protocol && hostAliases.has(candidate.hostname)) return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+  return process.env.NODE_ENV !== 'production' &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanOrigin);
+};
+
+const accountCorsOptions = {
+  ...corsOptions,
+  credentials: true,
+  origin: (origin, callback) => {
+    if (!origin || isAllowedAccountOrigin(origin)) return callback(null, true);
+    console.warn(`[CORS] Origen rechazado para cuentas: ${origin}`);
+    return callback(new Error(`CORS: origen no permitido — ${origin}`));
+  },
+};
+
 app.use(helmet());
-app.use(cors(corsOptions));
-app.options('/*splat', cors(corsOptions));
+app.use((req, res, next) => {
+  const isAccountRoute = /^\/(?:api\/)?account\//.test(req.path);
+  cors(isAccountRoute ? accountCorsOptions : corsOptions)(req, res, next);
+});
 app.use(express.json({ limit: '10kb' }));
 
 const waitlistLimiter = rateLimit({
@@ -106,6 +138,22 @@ const confirmLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { ok: false, message: 'Demasiados intentos. Inténtalo en 15 minutos.' },
+});
+
+const accountRegisterLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Demasiados intentos de registro. Inténtalo más tarde.' },
+});
+
+const accountLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: 'Demasiados intentos de acceso. Inténtalo más tarde.' },
 });
 
 const globalLimiter = rateLimit({
@@ -268,6 +316,71 @@ async function ensurePublicAlias(id) {
 const CONFIRM_HOURS = 48;   // validez del enlace de confirmación
 const RESEND_MINUTES = 2;   // tiempo mínimo entre dos correos de confirmación al mismo email
 const AFFILIATE_CODE_COOLDOWN_MINUTES = 15;
+const ACCOUNT_SESSION_DAYS = 30;
+const ACCOUNT_COOKIE = 'n0loss_session';
+const scrypt = (password, salt) => new Promise((resolve, reject) => {
+  crypto.scrypt(password, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (err, key) => {
+    if (err) reject(err);
+    else resolve(key);
+  });
+});
+
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const derived = await scrypt(password, salt);
+  return `scrypt$${salt.toString('hex')}$${derived.toString('hex')}`;
+}
+
+async function passwordMatches(password, storedHash) {
+  const [algorithm, saltHex, hashHex] = String(storedHash || '').split('$');
+  if (algorithm !== 'scrypt' || !/^[a-f0-9]{32}$/.test(saltHex) || !/^[a-f0-9]{128}$/.test(hashHex)) {
+    return false;
+  }
+  const derived = await scrypt(password, Buffer.from(saltHex, 'hex'));
+  return crypto.timingSafeEqual(derived, Buffer.from(hashHex, 'hex'));
+}
+
+function getSessionToken(req) {
+  const cookie = (req.headers.cookie || '').split(';').map(part => part.trim())
+    .find(part => part.startsWith(`${ACCOUNT_COOKIE}=`));
+  return cookie ? cookie.slice(ACCOUNT_COOKIE.length + 1) : null;
+}
+
+function setSessionCookie(res, token) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${ACCOUNT_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ACCOUNT_SESSION_DAYS * 24 * 60 * 60}${secure}`);
+}
+
+function clearSessionCookie(res) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${ACCOUNT_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+}
+
+async function createAccountSession(accountId, res, connection = db) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  await connection.query('DELETE FROM account_sessions WHERE expires_at <= NOW()');
+  await connection.query(
+    `INSERT INTO account_sessions (account_id, token_hash, expires_at)
+     VALUES ($1, $2, NOW() + make_interval(days => $3))`,
+    [accountId, sha256(token), ACCOUNT_SESSION_DAYS]
+  );
+  setSessionCookie(res, token);
+}
+
+async function getAccountForSession(req) {
+  const token = getSessionToken(req);
+  if (!token || !/^[A-Za-z0-9_-]{40,50}$/.test(token)) return null;
+  const { rows } = await db.query(
+    `SELECT a.id, a.email, a.waitlist_id, w.ref_code
+     FROM account_sessions s
+     JOIN account_users a ON a.id = s.account_id
+     JOIN waitlist w ON w.id = a.waitlist_id
+     WHERE s.token_hash = $1 AND s.expires_at > NOW() AND a.email_confirmed_at IS NOT NULL
+     LIMIT 1`,
+    [sha256(token)]
+  );
+  return rows[0] || null;
+}
 
 const affiliateCodeValidation = [
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
@@ -326,6 +439,262 @@ router.post('/waitlist/affiliate-code', affiliateCodeLimiter, affiliateCodeValid
   } catch (err) {
     console.error('[POST /waitlist/affiliate-code]', err.message);
     return res.status(500).json({ ok: false, message: 'Error interno del servidor' });
+  }
+});
+
+const accountRegisterValidation = [
+  body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+  body('password').isString().isLength({ min: 12, max: 128 }).withMessage('La contraseña debe tener entre 12 y 128 caracteres.'),
+  body('invite').optional({ values: 'falsy' }).trim().toUpperCase().matches(REF_CODE_RE).withMessage('El código de referido no es válido.'),
+  body('privacyAccepted').isBoolean().custom(value => value === true).withMessage('Debes aceptar la política de privacidad para crear una cuenta.'),
+];
+
+router.post('/account/register', accountRegisterLimiter, accountRegisterValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, message: errors.array()[0].msg });
+  }
+
+  const email = req.body.email;
+  const invite = req.body.invite || null;
+  const token = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = sha256(token);
+  const passwordHash = await hashPassword(req.body.password);
+  let connection;
+  let accountId;
+
+  try {
+    connection = await db.connect();
+    await connection.query('BEGIN');
+
+    let { rows: waitlistRows } = await connection.query(
+      'SELECT id, confirmed_at, referred_by FROM waitlist WHERE email = $1 FOR UPDATE',
+      [email]
+    );
+    let waitlist = waitlistRows[0] || null;
+    let referralToApply = null;
+    const emailVerified = Boolean(waitlist?.confirmed_at);
+
+    if (!emailVerified && !invite) {
+      await connection.query('ROLLBACK');
+      return res.status(422).json({
+        ok: false,
+        message: 'Este email no está confirmado en la lista de espera. Necesitas un código de referido para registrarte.',
+      });
+    }
+
+    if (invite) {
+      const { rows: referrers } = await connection.query(
+        'SELECT id FROM waitlist WHERE ref_code = $1 AND confirmed_at IS NOT NULL LIMIT 1',
+        [invite]
+      );
+      if (!referrers.length || (waitlist && Number(referrers[0].id) === Number(waitlist.id))) {
+        await connection.query('ROLLBACK');
+        return res.status(422).json({ ok: false, message: 'El código de referido no es válido.' });
+      }
+
+      if (waitlist) {
+        referralToApply = invite;
+      } else {
+        const inserted = await connection.query(
+          `INSERT INTO waitlist (email, country, deposit_size, source, referred_by)
+           VALUES ($1, 'ND', 'ND', 'account_signup', $2)
+           RETURNING id, confirmed_at, referred_by`,
+          [email, invite]
+        );
+        waitlist = inserted.rows[0];
+      }
+    }
+
+    if (!waitlist) {
+      throw new Error('No se pudo asociar la cuenta a la lista de espera');
+    }
+
+    const { rows: accountRows } = await connection.query(
+      'SELECT id, email_confirmed_at, confirm_sent_at FROM account_users WHERE email = $1 FOR UPDATE',
+      [email]
+    );
+    const existingAccount = accountRows[0] || null;
+
+    if (existingAccount?.email_confirmed_at) {
+      await connection.query('ROLLBACK');
+      return res.status(409).json({ ok: false, message: 'Ya existe una cuenta con ese email. Inicia sesión.' });
+    }
+
+    if (!existingAccount && referralToApply) {
+      await connection.query(
+        'UPDATE waitlist SET referred_by = COALESCE(referred_by, $1) WHERE id = $2',
+        [referralToApply, waitlist.id]
+      );
+    }
+
+    if (existingAccount) {
+      accountId = existingAccount.id;
+      if (existingAccount.confirm_sent_at &&
+          new Date(existingAccount.confirm_sent_at).getTime() > Date.now() - RESEND_MINUTES * 60 * 1000) {
+        await connection.query('COMMIT');
+        return res.status(202).json({
+          ok: true,
+          pending: true,
+          message: 'Si el registro está pendiente, ya hemos enviado un enlace de confirmación. Revisa tu email y la carpeta de spam.',
+        });
+      }
+      await connection.query(
+        `UPDATE account_users
+         SET confirm_token_hash = $1, confirm_sent_at = NOW(), updated_at = NOW()
+         WHERE id = $2`,
+        [tokenHash, accountId]
+      );
+    } else {
+      const inserted = await connection.query(
+        `INSERT INTO account_users
+           (waitlist_id, email, password_hash, privacy_consent_at, email_confirmed_at, confirm_token_hash, confirm_sent_at)
+         VALUES ($1, $2, $3, NOW(), NULL, $4, NOW())
+         RETURNING id`,
+        [waitlist.id, email, passwordHash, tokenHash]
+      );
+      accountId = inserted.rows[0].id;
+    }
+
+    await connection.query('COMMIT');
+    try {
+      await mail.sendEmail({ to: email, ...mail.accountConfirmationEmail(token) });
+    } catch (err) {
+      await db.query('UPDATE account_users SET confirm_sent_at = NULL WHERE id = $1 AND confirm_token_hash = $2', [accountId, tokenHash]);
+      console.error('[POST /account/register] Error enviando la confirmación:', err.message);
+      return res.status(502).json({ ok: false, message: 'No se pudo enviar el correo de confirmación. Inténtalo de nuevo más tarde.' });
+    }
+    return res.status(202).json({
+      ok: true,
+      pending: true,
+      message: 'Te hemos enviado un enlace para confirmar tu email y activar la cuenta. Revisa también la carpeta de spam.',
+    });
+  } catch (err) {
+    if (connection) {
+      try { await connection.query('ROLLBACK'); } catch (rollbackErr) {
+        console.error('[POST /account/register] Error al cancelar la transacción:', rollbackErr.message);
+      }
+    }
+    if (err.code === '23505') {
+      return res.status(409).json({ ok: false, message: 'Ya existe una cuenta con ese email. Inicia sesión o confirma tu email.' });
+    }
+    console.error('[POST /account/register]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo crear la cuenta. Inténtalo de nuevo más tarde.' });
+  } finally {
+    connection?.release();
+  }
+});
+
+const accountLoginValidation = [
+  body('email').isEmail().normalizeEmail().withMessage('Email o contraseña incorrectos.'),
+  body('password').isString().isLength({ min: 1, max: 128 }).withMessage('Email o contraseña incorrectos.'),
+];
+
+router.post('/account/login', accountLoginLimiter, accountLoginValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, message: 'Email o contraseña incorrectos.' });
+  }
+
+  try {
+    const { rows } = await db.query(
+      'SELECT id, password_hash, email_confirmed_at FROM account_users WHERE email = $1 LIMIT 1',
+      [req.body.email]
+    );
+    if (!rows.length || !await passwordMatches(req.body.password, rows[0].password_hash)) {
+      return res.status(401).json({ ok: false, message: 'Email o contraseña incorrectos.' });
+    }
+    if (!rows[0].email_confirmed_at) {
+      return res.status(403).json({ ok: false, message: 'Confirma tu email desde el enlace que te enviamos antes de iniciar sesión.' });
+    }
+
+    await createAccountSession(rows[0].id, res);
+    return res.json({ ok: true, authenticated: true, message: 'Has iniciado sesión.' });
+  } catch (err) {
+    console.error('[POST /account/login]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo iniciar sesión. Inténtalo de nuevo más tarde.' });
+  }
+});
+
+const accountConfirmValidation = [
+  body('token').isString().trim().isLength({ min: 20, max: 100 }).withMessage('El enlace de confirmación no es válido.'),
+];
+
+router.post('/account/confirm', confirmLimiter, accountConfirmValidation, async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ ok: false, message: errors.array()[0].msg });
+  }
+
+  let connection;
+  try {
+    connection = await db.connect();
+    await connection.query('BEGIN');
+    const { rows } = await connection.query(
+      `UPDATE account_users
+       SET email_confirmed_at = NOW(), confirm_token_hash = NULL, confirm_sent_at = NULL, updated_at = NOW()
+       WHERE confirm_token_hash = $1
+         AND email_confirmed_at IS NULL
+         AND confirm_sent_at > NOW() - make_interval(hours => $2)
+       RETURNING id, waitlist_id, email`,
+      [sha256(req.body.token), CONFIRM_HOURS]
+    );
+    if (!rows.length) {
+      await connection.query('ROLLBACK');
+      return res.status(410).json({ ok: false, message: 'El enlace no es válido o ha caducado. Vuelve a registrarte para solicitar otro.' });
+    }
+
+    const account = rows[0];
+    await connection.query(
+      'UPDATE waitlist SET confirmed_at = COALESCE(confirmed_at, NOW()) WHERE id = $1',
+      [account.waitlist_id]
+    );
+    await connection.query('COMMIT');
+
+    const refCode = await ensureRefCode(account.waitlist_id);
+    await createAccountSession(account.id, res);
+    try {
+      await mail.sendEmail({ to: account.email, ...mail.accountWelcomeEmail(refCode) });
+    } catch (err) {
+      console.error('[POST /account/confirm] Error enviando la bienvenida:', err.message);
+    }
+    return res.json({ ok: true, authenticated: true, message: 'Email confirmado. Tu cuenta está activa.' });
+  } catch (err) {
+    if (connection) {
+      try { await connection.query('ROLLBACK'); } catch (rollbackErr) {
+        console.error('[POST /account/confirm] Error al cancelar la transacción:', rollbackErr.message);
+      }
+    }
+    console.error('[POST /account/confirm]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo confirmar el email. Inténtalo de nuevo más tarde.' });
+  } finally {
+    connection?.release();
+  }
+});
+
+router.get('/account/me', async (req, res) => {
+  try {
+    const account = await getAccountForSession(req);
+    if (!account) return res.json({ ok: true, authenticated: false, email: null, ref_code: null });
+    const refCode = account.ref_code || await ensureRefCode(account.waitlist_id);
+    return res.json({ ok: true, authenticated: true, email: account.email, ref_code: refCode });
+  } catch (err) {
+    console.error('[GET /account/me]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo consultar la sesión.' });
+  }
+});
+
+router.post('/account/logout', async (req, res) => {
+  const token = getSessionToken(req);
+  try {
+    if (token && /^[A-Za-z0-9_-]{40,50}$/.test(token)) {
+      await db.query('DELETE FROM account_sessions WHERE token_hash = $1', [sha256(token)]);
+    }
+    clearSessionCookie(res);
+    return res.json({ ok: true, authenticated: false });
+  } catch (err) {
+    console.error('[POST /account/logout]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo cerrar la sesión.' });
   }
 });
 

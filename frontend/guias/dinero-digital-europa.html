@@ -128,7 +128,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <!-- Medición de visitas sin cookies (Vercel Web Analytics) -->
+  <!-- Analítica sin cookies; la sesión de cuentas usa una cookie técnica esencial. -->
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -155,7 +155,7 @@
       </div>
 
       <div class="nav-actions">
-        <button class="btn btn-sm" type="button" data-scroll="#waitlist">Lista de espera</button>
+        <a class="btn btn-sm" href="/cuenta?next=/demo">Demo</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
@@ -396,9 +396,10 @@
         <p><em>La web es solo informativa. Presenta el proyecto N0Loss y permite apuntarte a la lista de espera. No se ofrece ni presta ningún servicio financiero, de inversión ni de criptoactivos a través de la web, y nada en ella constituye una oferta o invitación a contratar dichos servicios.</em></p>
 
         <h4>¿Qué datos recogemos?</h4>
-        <p>Solo los necesarios para operar la web y la lista de espera:</p>
+        <p>Solo los necesarios para operar la web, la lista de espera y el acceso a la demo:</p>
         <ul>
           <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones confirmadas por mes y los emblemas acumulados por cuenta. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
+          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Los emails previamente confirmados en la lista pueden crear una cuenta sin código; para el resto se exige un código de referido válido. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, meses y emblemas); estos datos no se envían a nuestros servidores.</li>
           <li><strong>Datos de uso:</strong> Vercel Web Analytics recibe vistas de página y puede registrar URL, referente, fecha/hora, ubicación aproximada, navegador, sistema operativo y tipo de dispositivo. Según la documentación de Vercel, las estadísticas son agregadas, no usan cookies y la identificación temporal de visitantes se descarta a las 24 horas. El navegador también guarda el código de invitación/origen en sessionStorage durante la sesión.</li>
           <li><strong>Formulario de patrocinadores:</strong> empresa, persona de contacto, email, país, tipo de colaboración y, si se facilitan, importe orientativo y mensaje. El formulario envía estos campos a nuestra API, que intenta guardar una copia en la base de datos y registra la dirección IP; además abre tu cliente de correo con un mensaje dirigido a contact@n0loss.com, que solo se envía si lo confirmas.</li>
           <li><strong>Vinculación de cuenta en la beta:</strong> existe una ruta de API que, si se utiliza con un email confirmado, guarda ese email, la dirección de smart account y, opcionalmente, la dirección owner. Actualmente no hay un formulario visible en la web para vincular estas direcciones.</li>
@@ -409,6 +410,7 @@
         <ul>
           <li><strong>Operar la web:</strong> tratamos datos de uso para poner la web a tu disposición y que funcione correctamente. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
           <li><strong>Gestionar la lista de espera:</strong> tratamos tu email para confirmar el alta y, una vez confirmada, enviarte comunicaciones sobre el proyecto y sus fases. Base: tu consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento.</li>
+          <li><strong>Crear y proteger cuentas de demo:</strong> usamos el email, la contraseña cifrada mediante hash y el estado de verificación para crear y permitir el acceso a la cuenta. Las sesiones usan un token aleatorio almacenado como hash y caducan a los 30 días. Base: tu consentimiento al crear la cuenta y nuestro interés legítimo en proteger el acceso (arts. 6.1.a y 6.1.f RGPD).</li>
           <li><strong>Gestionar invitaciones y emblemas:</strong> asociamos los códigos de invitación y contamos las confirmaciones por mes para calcular el ranking, asignar emblemas no canjeables y mantener el saldo acumulado de cada cuenta. El ranking publica solo el alias aleatorio y cifras de participación. Base: nuestro interés legítimo en gestionar la lista y el sistema de invitaciones (art. 6.1.f RGPD).</li>
           <li><strong>Enviar el código de afiliado solicitado:</strong> usamos el email confirmado para localizar la cuenta y enviarle su código y enlace de invitación. Registramos la fecha del último envío para limitar solicitudes repetidas. Base: nuestro interés legítimo en facilitar y proteger el sistema de invitaciones (art. 6.1.f RGPD).</li>
           <li><strong>Seguridad:</strong> tratamos datos de uso para detectar y prevenir actividad sospechosa, fraude y ataques. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
@@ -418,13 +420,13 @@
         <p>No vendemos tus datos, no los usamos para publicidad de terceros y no tomamos decisiones automatizadas, incluida la elaboración de perfiles, que produzcan efectos legales sobre ti.</p>
 
         <h4>¿Con quién compartimos tus datos?</h4>
-        <p>Compartimos los datos necesarios con Vercel, que aloja la web y presta Vercel Web Analytics; con Resend, que envía los correos de confirmación, recordatorio, bienvenida y los códigos de afiliado solicitados; y con el proveedor de la base de datos configurado para el servicio. También podemos compartir datos con autoridades públicas cuando la ley lo exija y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
+        <p>Compartimos los datos necesarios con Vercel, que aloja la web y presta Vercel Web Analytics; con Resend, que envía los correos de confirmación, activación de cuentas, recordatorio, bienvenida y los códigos de afiliado solicitados; y con el proveedor de la base de datos configurado para el servicio. También podemos compartir datos con autoridades públicas cuando la ley lo exija y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
 
         <h4>Transferencias internacionales</h4>
         <p>Algunos proveedores pueden tratar datos desde países fuera del Espacio Económico Europeo. La ubicación y las garantías aplicables dependen del proveedor y de la configuración del servicio. Puedes escribirnos a contact@n0loss.com para solicitar información sobre las transferencias aplicables a tus datos.</p>
 
         <h4>¿Cuánto tiempo conservamos tus datos?</h4>
-        <p>Los registros confirmados de la lista de espera se conservan hasta que retires tu consentimiento o cerremos la lista. Las altas sin confirmar que ya existían el 7 de noviembre de 2026 no se eliminan mediante esta tarea. Para las nuevas altas sin confirmar, una tarea diaria elimina los datos al superar los 30 días desde el último correo de confirmación; si no se pudo enviar ninguno, el plazo cuenta desde el alta. Las solicitudes de patrocinio no tienen un borrado automático configurado. Puedes pedir la supresión escribiendo a contact@n0loss.com. Los registros técnicos de Vercel y otros proveedores se conservan conforme a sus políticas.</p>
+        <p>Los registros confirmados de la lista de espera y las cuentas se conservan hasta que retires tu consentimiento o solicites su supresión. Las sesiones caducan a los 30 días y las vencidas se eliminan al crear una nueva sesión. Las altas sin confirmar que ya existían el 7 de noviembre de 2026 no se eliminan mediante esta tarea. Para las nuevas altas sin confirmar, una tarea diaria elimina los datos al superar los 30 días desde el último correo de confirmación; si no se pudo enviar ninguno, el plazo cuenta desde el alta. Las solicitudes de patrocinio no tienen un borrado automático configurado. Puedes pedir la supresión escribiendo a contact@n0loss.com. Los registros técnicos de Vercel y otros proveedores se conservan conforme a sus políticas.</p>
 
         <h4>¿Cómo protegemos tus datos?</h4>
         <p>Aplicamos medidas técnicas y organizativas adecuadas, incluida la conexión cifrada (HTTPS/TLS) y controles de acceso. Ninguna transmisión por internet es completamente segura, por lo que no podemos garantizar una seguridad absoluta.</p>
@@ -463,23 +465,23 @@
         <p>Esta política explica cómo la web de N0Loss (https://n0loss.com) usa cookies y tecnologías similares. Complementa nuestra Política de Privacidad y se ofrece conforme al artículo 22.2 de la Ley 34/2002 (LSSI), el RGPD y las directrices de la AEPD.</p>
 
         <h4>¿Qué son las cookies?</h4>
-        <p>Además de cookies, una web puede usar almacenamiento local (localStorage) o temporal de sesión (sessionStorage). Esta web no usa cookies propias para recordar tus elecciones: guarda en localStorage que has cerrado este aviso y utiliza sessionStorage para conservar temporalmente el origen y el código de invitación durante la sesión.</p>
+        <p>Además de cookies, una web puede usar almacenamiento local (localStorage) o temporal de sesión (sessionStorage). Guardamos en localStorage que has cerrado este aviso y los supuestos/resultados ficticios de la simulación, y usamos sessionStorage para conservar temporalmente el origen y el código de invitación. Si inicias sesión en la demo, usamos una cookie técnica propia, HttpOnly y SameSite, para mantener tu sesión; caduca a los 30 días y es necesaria para prestar el acceso solicitado.</p>
 
         <h4>¿Qué cookies usamos?</h4>
-        <p>La web no instala cookies propias de analítica, preferencias o publicidad. Para medir visitas carga <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Web Analytics</a>. Según la documentación del proveedor, no usa cookies, presenta estadísticas agregadas y descarta la identificación temporal de visitantes a las 24 horas.</p>
+        <p>La web no instala cookies propias de analítica, preferencias o publicidad. Solo al iniciar sesión puede instalar la cookie técnica de autenticación descrita aquí, con los atributos HttpOnly, SameSite y Secure en producción. Para medir visitas carga <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Web Analytics</a>. Según la documentación del proveedor, no usa cookies, presenta estadísticas agregadas y descarta la identificación temporal de visitantes a las 24 horas.</p>
 
         <table class="mtable">
           <thead><tr><th>Tipo</th><th>Descripción</th></tr></thead>
           <tbody>
-            <tr><td class="hl">Cookies propias</td><td>La web no utiliza actualmente cookies propias.</td></tr>
-            <tr><td>Almacenamiento del navegador</td><td>localStorage recuerda que cerraste este aviso; sessionStorage conserva temporalmente el origen y código de invitación durante la sesión.</td></tr>
+            <tr><td class="hl">Cookie técnica de sesión</td><td>Al iniciar sesión se usa n0loss_session, HttpOnly y SameSite, para autenticarte. Caduca a los 30 días; no se usa para analítica o publicidad.</td></tr>
+            <tr><td>Almacenamiento del navegador</td><td>localStorage recuerda que cerraste este aviso y conserva el progreso hipotético de la demo solo en tu dispositivo; sessionStorage conserva temporalmente el origen y código de invitación durante la sesión.</td></tr>
             <tr><td>Analítica</td><td>Vercel Web Analytics mide vistas y datos agregados de uso sin utilizar cookies, según la documentación del proveedor.</td></tr>
             <tr><td>Publicitarias (no usadas)</td><td>No usamos ni planeamos usar cookies publicitarias.</td></tr>
           </tbody>
         </table>
 
         <h4>¿Cómo puedes gestionar las cookies?</h4>
-        <p>El botón «Entendido» solo cierra este aviso y guarda esa elección en localStorage; no registra consentimiento para analítica ni publicidad. Puedes borrar el almacenamiento local y de sesión desde la configuración de tu navegador. Si desactivas sessionStorage, los códigos de invitación pueden no conservarse al navegar durante la sesión.</p>
+        <p>El botón «Entendido» solo cierra este aviso y guarda esa elección en localStorage; no registra consentimiento para analítica ni publicidad. Puedes borrar el almacenamiento local y de sesión desde la configuración de tu navegador; al borrar los datos de la demo perderás ese escenario local. Si bloqueas la cookie de autenticación, no podrás mantener iniciada tu sesión; si desactivas sessionStorage, los códigos de invitación pueden no conservarse al navegar durante la sesión.</p>
         <p>Instrucciones para los navegadores más comunes: Chrome (Ajustes → Privacidad y seguridad → Cookies de terceros / Configuración de sitios), Firefox (Ajustes → Privacidad y seguridad → Cookies y datos del sitio), Safari (Ajustes → Privacidad y seguridad), Edge (Ajustes → Cookies y permisos del sitio).</p>
 
         <h4>Datos personales recogidos mediante cookies</h4>
@@ -496,7 +498,7 @@
 
   <div class="cookie-banner" id="cookie-banner" aria-live="polite">
     <div class="cookie-content">
-      <p><strong>Información sobre cookies y almacenamiento:</strong> medimos visitas con Vercel Web Analytics sin cookies y usamos almacenamiento del navegador para recordar que cerraste este aviso y conservar temporalmente invitaciones. «Entendido» solo cierra el aviso. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
+      <p><strong>Información sobre cookies y almacenamiento:</strong> la analítica no usa cookies. Si inicias sesión, se utiliza una cookie técnica necesaria para mantener tu sesión; también usamos almacenamiento del navegador para este aviso, las invitaciones y el escenario hipotético de la demo. «Entendido» solo cierra el aviso. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
       <div class="cookie-actions">
         <button class="btn btn-sm" id="accept-cookies">Entendido</button>
       </div>
