@@ -1112,6 +1112,13 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .emblem-card h3 { margin-top: 12px; font-size: 18px; font-weight: 600; }
 .emblem-card p { margin-top: 8px; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
 .emblem-status { margin-top: 14px; font-size: 12px; font-weight: 600; color: var(--gold); }
+/* Catálogo de emblemas: cada SVG lleva su propio fondo, así que vale en claro y oscuro. */
+.emblem-levels { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.emblem-levels figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.emblem-levels img { width: 64px; height: 64px; display: block; }
+.emblem-levels figcaption { font-size: 11px; font-weight: 600; color: var(--ink-2); text-align: center; max-width: 72px; line-height: 1.25; }
+.emblem-kind { display: inline-block; margin-top: 14px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--gold-soft); color: var(--gold); }
+.emblem-rules { margin-top: 16px; }
 .referral-ranking-wrap { margin-top: 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
 .referral-ranking-table { width: 100%; min-width: 580px; border-collapse: collapse; text-align: left; }
 .referral-ranking-table th, .referral-ranking-table td { padding: 14px 18px; border-bottom: 1px solid var(--border-soft); font-size: 14px; }

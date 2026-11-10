@@ -114,3 +114,22 @@ CREATE TABLE IF NOT EXISTS account_sessions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_account_sessions_expiry ON account_sessions (expires_at);
+
+-- Direcciones Stellar (StrKey de 56 caracteres: G… cuenta, C… contrato).
+-- Antes se validaban como direcciones EVM de 42 caracteres.
+ALTER TABLE beta_accounts ALTER COLUMN smart_account TYPE VARCHAR(56);
+ALTER TABLE beta_accounts ALTER COLUMN owner TYPE VARCHAR(56);
+
+-- Reto de testnet: un registro por persona y día natural (hora peninsular)
+-- en el que cierra un periodo del reto. Solo se guarda la fecha.
+-- Una invitación cuenta cuando la persona invitada completa 7 días distintos:
+-- referral_qualified_at guarda cuándo llegó al séptimo.
+CREATE TABLE IF NOT EXISTS challenge_period_days (
+  account_id  BIGINT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
+  period_date DATE   NOT NULL,
+  closed_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (account_id, period_date)
+);
+ALTER TABLE account_users ADD COLUMN IF NOT EXISTS referral_qualified_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS idx_account_users_referral_qualified
+  ON account_users (waitlist_id) WHERE referral_qualified_at IS NOT NULL;

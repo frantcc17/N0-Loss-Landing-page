@@ -14,6 +14,8 @@ const { body, query, validationResult } = require('express-validator');
 
 const db = require('./db');
 const mail = require('./mail');
+const { isDisposableEmail } = require('./disposable-domains');
+const { isStellarAddress } = require('./stellar');
 
 const app    = express();
 const router = express.Router();
@@ -238,8 +240,14 @@ router.get('/waitlist/check', checkLimiter, checkValidation, async (req, res) =>
   }
 });
 
+const DISPOSABLE_EMAIL_MESSAGE = 'Usa un email permanente: no aceptamos direcciones temporales o desechables.';
+const notDisposable = value => {
+  if (isDisposableEmail(value)) throw new Error(DISPOSABLE_EMAIL_MESSAGE);
+  return true;
+};
+
 const waitlistValidation = [
-  body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+  body('email').isEmail().normalizeEmail().withMessage('Email inválido').bail().custom(notDisposable),
   // País y tramo son opcionales: los formularios de las guías solo piden el email.
   body('country').optional({ values: 'falsy' }).trim().isLength({ max: 100 }),
   body('size').optional({ values: 'falsy' }).trim().isLength({ max: 50 }),
@@ -255,6 +263,32 @@ function getClientIp(req) {
 }
 
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
+
+// ---------------------------------------------------------------------
+// INVITACIONES VÁLIDAS
+// Una invitación cuenta cuando la persona invitada (r) ha confirmado su email,
+// tiene cuenta y ha completado 7 días distintos del reto (referral_qualified_at).
+// No cuentan los autorreferidos probables: misma IP que quien invita (w) y
+// alta con menos de 24 h de diferencia.
+// ---------------------------------------------------------------------
+const REFERRAL_PERIODS_REQUIRED = 7;
+const SELF_REFERRAL_WINDOW_HOURS = 24;
+const NOT_SELF_REFERRAL_SQL = `NOT (r.ip_address IS NOT NULL AND r.ip_address = w.ip_address
+  AND r.created_at BETWEEN w.created_at - INTERVAL '${SELF_REFERRAL_WINDOW_HOURS} hours'
+                       AND w.created_at + INTERVAL '${SELF_REFERRAL_WINDOW_HOURS} hours')`;
+
+// ¿El código pertenece a alguien que se dio de alta desde esta IP hace menos de 24 h?
+async function isLikelySelfReferral(connection, code, ip) {
+  if (!code || !ip) return false;
+  const { rows } = await connection.query(
+    `SELECT 1 FROM waitlist
+     WHERE ref_code = $1 AND ip_address = $2::inet
+       AND created_at > NOW() - make_interval(hours => $3)
+     LIMIT 1`,
+    [code, ip, SELF_REFERRAL_WINDOW_HOURS]
+  );
+  return rows.length > 0;
+}
 
 // Códigos de invitación: 8 caracteres sin los que se confunden (0/O, 1/I).
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -443,7 +477,7 @@ router.post('/waitlist/affiliate-code', affiliateCodeLimiter, affiliateCodeValid
 });
 
 const accountRegisterValidation = [
-  body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
+  body('email').isEmail().normalizeEmail().withMessage('Email inválido').bail().custom(notDisposable),
   body('password').isString().isLength({ min: 12, max: 128 }).withMessage('La contraseña debe tener entre 12 y 128 caracteres.'),
   body('invite').optional({ values: 'falsy' }).trim().toUpperCase().matches(REF_CODE_RE).withMessage('El código de referido no es válido.'),
   body('privacyAccepted').isBoolean().custom(value => value === true).withMessage('Debes aceptar la política de privacidad para crear una cuenta.'),
@@ -457,6 +491,7 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
 
   const email = req.body.email;
   const invite = req.body.invite || null;
+  const ip = getClientIp(req);
   const token = crypto.randomBytes(32).toString('base64url');
   const tokenHash = sha256(token);
   const passwordHash = await hashPassword(req.body.password);
@@ -488,7 +523,8 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
         'SELECT id FROM waitlist WHERE ref_code = $1 AND confirmed_at IS NOT NULL LIMIT 1',
         [invite]
       );
-      if (!referrers.length || (waitlist && Number(referrers[0].id) === Number(waitlist.id))) {
+      if (!referrers.length || (waitlist && Number(referrers[0].id) === Number(waitlist.id)) ||
+          await isLikelySelfReferral(connection, invite, ip)) {
         await connection.query('ROLLBACK');
         return res.status(422).json({ ok: false, message: 'El código de referido no es válido.' });
       }
@@ -497,10 +533,10 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
         referralToApply = invite;
       } else {
         const inserted = await connection.query(
-          `INSERT INTO waitlist (email, country, deposit_size, source, referred_by)
-           VALUES ($1, 'ND', 'ND', 'account_signup', $2)
+          `INSERT INTO waitlist (email, country, deposit_size, source, referred_by, ip_address)
+           VALUES ($1, 'ND', 'ND', 'account_signup', $2, $3)
            RETURNING id, confirmed_at, referred_by`,
-          [email, invite]
+          [email, invite, ip]
         );
         waitlist = inserted.rows[0];
       }
@@ -677,10 +713,61 @@ router.get('/account/me', async (req, res) => {
     const account = await getAccountForSession(req);
     if (!account) return res.json({ ok: true, authenticated: false, email: null, ref_code: null });
     const refCode = account.ref_code || await ensureRefCode(account.waitlist_id);
-    return res.json({ ok: true, authenticated: true, email: account.email, ref_code: refCode });
+    const { rows } = await db.query(
+      'SELECT COUNT(*)::int AS days FROM challenge_period_days WHERE account_id = $1',
+      [account.id]
+    );
+    return res.json({
+      ok: true,
+      authenticated: true,
+      email: account.email,
+      ref_code: refCode,
+      challenge_days: rows[0].days,
+      challenge_days_required: REFERRAL_PERIODS_REQUIRED,
+    });
   } catch (err) {
     console.error('[GET /account/me]', err.message);
     return res.status(500).json({ ok: false, message: 'No se pudo consultar la sesión.' });
+  }
+});
+
+// ---------------------------------------------------------------------
+// RETO DE TESTNET: registra que la persona ha cerrado un periodo hoy.
+// Cuenta como máximo un periodo por día natural (hora peninsular), aunque la
+// demo local permita cerrar varios seguidos. Al llegar a 7 días distintos,
+// sus invitaciones pasan a contar para quien la invitó.
+// ---------------------------------------------------------------------
+router.post('/account/challenge/period', checkLimiter, async (req, res) => {
+  try {
+    const account = await getAccountForSession(req);
+    if (!account) return res.status(401).json({ ok: false, message: 'Inicia sesión para registrar tu día del reto.' });
+
+    await db.query(
+      `INSERT INTO challenge_period_days (account_id, period_date)
+       VALUES ($1, (NOW() AT TIME ZONE 'Europe/Madrid')::date)
+       ON CONFLICT (account_id, period_date) DO NOTHING`,
+      [account.id]
+    );
+    const { rows } = await db.query(
+      'SELECT COUNT(*)::int AS days FROM challenge_period_days WHERE account_id = $1',
+      [account.id]
+    );
+    const days = rows[0].days;
+    if (days >= REFERRAL_PERIODS_REQUIRED) {
+      await db.query(
+        'UPDATE account_users SET referral_qualified_at = COALESCE(referral_qualified_at, NOW()) WHERE id = $1',
+        [account.id]
+      );
+    }
+    return res.json({
+      ok: true,
+      challenge_days: days,
+      challenge_days_required: REFERRAL_PERIODS_REQUIRED,
+      qualified: days >= REFERRAL_PERIODS_REQUIRED,
+    });
+  } catch (err) {
+    console.error('[POST /account/challenge/period]', err.message);
+    return res.status(500).json({ ok: false, message: 'No se pudo registrar el día del reto.' });
   }
 });
 
@@ -712,11 +799,13 @@ router.post('/waitlist', waitlistLimiter, waitlistValidation, async (req, res) =
   }
 
   const { email, country, size, source } = req.body;
-  const invite = REF_CODE_RE.test(req.body.invite || '') ? req.body.invite : null;
   const ip = getClientIp(req);
   const token = crypto.randomBytes(32).toString('base64url');
 
   try {
+    // Un autorreferido probable se ignora en silencio: el alta sigue adelante sin invitación.
+    let invite = REF_CODE_RE.test(req.body.invite || '') ? req.body.invite : null;
+    if (invite && await isLikelySelfReferral(db, invite, ip)) invite = null;
     const { rows } = await db.query(
       `INSERT INTO waitlist (email, country, deposit_size, source, ip_address, confirm_token_hash, confirm_sent_at, referred_by)
        VALUES ($1, $2, $3, $4, $5, $6, NOW(), $8)
@@ -850,7 +939,7 @@ router.post('/waitlist/confirm', confirmLimiter, confirmValidation, async (req, 
 
 // ---------------------------------------------------------------------
 // INVITACIONES: posición en la cola de la beta
-// La cola se ordena por invitaciones confirmadas y, a igualdad, por fecha de
+// La cola se ordena por invitaciones válidas y, a igualdad, por fecha de
 // confirmación. Solo se devuelven cifras, nunca datos de otras personas.
 // ---------------------------------------------------------------------
 const referralValidation = [
@@ -868,7 +957,9 @@ router.get('/waitlist/referral', checkLimiter, referralValidation, async (req, r
       `WITH confirmed AS (
          SELECT w.id, w.ref_code, w.confirmed_at,
                 (SELECT COUNT(*) FROM waitlist r
-                  WHERE r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL) AS invited
+                  JOIN account_users ra ON ra.waitlist_id = r.id AND ra.referral_qualified_at IS NOT NULL
+                  WHERE r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL
+                    AND ${NOT_SELF_REFERRAL_SQL}) AS invited
          FROM waitlist w
          WHERE w.confirmed_at IS NOT NULL
        ),
@@ -905,11 +996,15 @@ router.get('/waitlist/referral-ranking', async (_req, res) => {
          FROM month_bounds b
          JOIN waitlist w
            ON w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
-         LEFT JOIN waitlist r
+         JOIN waitlist r
            ON r.referred_by = w.ref_code
           AND r.confirmed_at IS NOT NULL
-          AND r.confirmed_at >= (b.month_start AT TIME ZONE 'Europe/Madrid')
-          AND r.confirmed_at < ((b.month_start + INTERVAL '1 month') AT TIME ZONE 'Europe/Madrid')
+          AND ${NOT_SELF_REFERRAL_SQL}
+         -- Cuenta en el mes en que la persona invitada completa su séptimo día del reto.
+         JOIN account_users ra
+           ON ra.waitlist_id = r.id
+          AND ra.referral_qualified_at >= (b.month_start AT TIME ZONE 'Europe/Madrid')
+          AND ra.referral_qualified_at < ((b.month_start + INTERVAL '1 month') AT TIME ZONE 'Europe/Madrid')
          GROUP BY w.id, w.confirmed_at, w.created_at
          HAVING COUNT(r.id) > 0
        ),
@@ -967,11 +1062,15 @@ router.get('/cron/settle-referral-emblems', async (req, res) => {
          FROM month_bounds b
          JOIN waitlist w
            ON w.confirmed_at IS NOT NULL AND w.ref_code IS NOT NULL
-         LEFT JOIN waitlist r
+         JOIN waitlist r
            ON r.referred_by = w.ref_code
           AND r.confirmed_at IS NOT NULL
-          AND r.confirmed_at >= ((b.month_start - INTERVAL '1 month') AT TIME ZONE 'Europe/Madrid')
-          AND r.confirmed_at < (b.month_start AT TIME ZONE 'Europe/Madrid')
+          AND ${NOT_SELF_REFERRAL_SQL}
+         -- Cuenta en el mes en que la persona invitada completa su séptimo día del reto.
+         JOIN account_users ra
+           ON ra.waitlist_id = r.id
+          AND ra.referral_qualified_at >= ((b.month_start - INTERVAL '1 month') AT TIME ZONE 'Europe/Madrid')
+          AND ra.referral_qualified_at < (b.month_start AT TIME ZONE 'Europe/Madrid')
          GROUP BY w.id, w.confirmed_at, w.created_at
          HAVING COUNT(r.id) > 0
        ),
@@ -1100,8 +1199,12 @@ router.get('/cron/cleanup-waitlist', async (req, res) => {
 // ---------------------------------------------------------------------
 const linkValidation = [
   body('email').isEmail().normalizeEmail().withMessage('Email inválido'),
-  body('smartAccount').trim().matches(/^0x[a-fA-F0-9]{40}$/).withMessage('Dirección de smart account inválida'),
-  body('owner').optional({ nullable: true }).trim().matches(/^0x[a-fA-F0-9]{40}$/).withMessage('Dirección de owner inválida'),
+  // Smart account con passkey: dirección de contrato Stellar (C…, 56 caracteres).
+  body('smartAccount').trim().toUpperCase()
+    .custom(value => isStellarAddress(value, ['C'])).withMessage('Dirección de smart account inválida: debe ser una dirección de contrato Stellar (C…).'),
+  // Owner opcional: cuenta Stellar (G…) o contrato (C…).
+  body('owner').optional({ values: 'falsy' }).trim().toUpperCase()
+    .custom(value => isStellarAddress(value, ['G', 'C'])).withMessage('Dirección de owner inválida: debe ser una dirección Stellar (G… o C…).'),
 ];
 
 router.post('/beta/link-wallet', waitlistLimiter, linkValidation, async (req, res) => {
@@ -1126,7 +1229,7 @@ router.post('/beta/link-wallet', waitlistLimiter, linkValidation, async (req, re
        VALUES ($1, $2, $3)
        ON CONFLICT (smart_account) DO NOTHING
        RETURNING id`,
-      [email, smartAccount.toLowerCase(), owner ? owner.toLowerCase() : null]
+      [email, smartAccount, owner || null]
     );
 
     return res.status(201).json({ ok: true, linked: rows.length > 0 });

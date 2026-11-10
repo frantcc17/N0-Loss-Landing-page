@@ -112,14 +112,14 @@
     
         <div class="place-stats" hidden>
           <div class="place-stat"><span class="place-num" id="place-position">—</span><span class="place-label">tu posición en la cola</span></div>
-          <div class="place-stat"><span class="place-num" id="place-invited">—</span><span class="place-label">invitaciones confirmadas</span></div>
+          <div class="place-stat"><span class="place-num" id="place-invited">—</span><span class="place-label">invitaciones válidas</span></div>
           <div class="place-stat"><span class="place-num" id="place-emblems">—</span><span class="place-label">emblemas acumulados</span></div>
         </div>
         <p class="lead" id="place-msg">Cargando tu plaza…</p>
     
         <div class="share-box" data-share hidden>
           <p class="share-title">Adelanta tu plaza en la beta</p>
-          <p class="share-text">Cada persona que se apunte con tu enlace y confirme su email te adelanta en la cola.</p>
+          <p class="share-text">Cada persona que se registra con tu enlace, confirma su email y completa 7 días reales del reto de la demo te adelanta en la cola.</p>
           <div class="share-row">
             <input class="inp-light share-link" type="text" readonly aria-label="Tu enlace de invitación">
             <button class="btn share-copy" type="button">Copiar</button>
@@ -129,7 +129,7 @@
           </div>
         </div>
     
-        <p class="micro place-rules"><strong>Cómo se ordena la cola:</strong> la beta abre por invitación y por orden. Primero, quien más invitaciones confirmadas tiene; a igualdad, quien confirmó antes su email. Solo cuentan las personas que se apuntan con tu enlace y confirman su email. Podemos anular invitaciones fraudulentas, por ejemplo con emails desechables. Los emblemas se suman al saldo al cierre de cada mes; no son dinero y todavía no se pueden canjear.</p>
+        <p class="micro place-rules"><strong>Cómo se ordena la cola:</strong> la beta abre por invitación y por orden. Primero, quien más invitaciones válidas tiene; a igualdad, quien confirmó antes su email. Solo cuentan las personas que se registran con tu enlace, confirman su email y completan 7 días reales del reto (un día por fecha). No cuentan los emails desechables ni las cuentas creadas con tu propio código desde la misma conexión, y podemos anular otras invitaciones fraudulentas. Los emblemas se suman al saldo al cierre de cada mes; no son dinero y todavía no se pueden canjear.</p>
         <p class="micro confirm-help">¿Problemas? Escríbenos a <a href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
       </div>
     </section>
@@ -244,8 +244,8 @@
         <h4>¿Qué datos recogemos?</h4>
         <p>Solo los necesarios para operar la web, la lista de espera y el acceso a la demo:</p>
         <ul>
-          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones confirmadas por mes y los emblemas acumulados por cuenta. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
-          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Los emails previamente confirmados en la lista pueden crear una cuenta sin código; para el resto se exige un código de referido válido. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, meses y emblemas); estos datos no se envían a nuestros servidores.</li>
+          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones válidas por mes y los emblemas acumulados por cuenta. Para detectar autorreferidos comparamos la IP y la fecha de alta de quien invita y de la persona invitada. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
+          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Los emails previamente confirmados en la lista pueden crear una cuenta sin código; para el resto se exige un código de referido válido. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, días y emblemas); estos datos no se envían a nuestros servidores. Solo registramos en el servidor la fecha de cada día en que cierras un periodo del reto, sin importes, para validar invitaciones.</li>
           <li><strong>Datos de uso:</strong> Vercel Web Analytics recibe vistas de página y puede registrar URL, referente, fecha/hora, ubicación aproximada, navegador, sistema operativo y tipo de dispositivo. Según la documentación de Vercel, las estadísticas son agregadas, no usan cookies y la identificación temporal de visitantes se descarta a las 24 horas. El navegador también guarda el código de invitación/origen en sessionStorage durante la sesión.</li>
           <li><strong>Formulario de patrocinadores:</strong> empresa, persona de contacto, email, país, tipo de colaboración y, si se facilitan, importe orientativo y mensaje. El formulario envía estos campos a nuestra API, que intenta guardar una copia en la base de datos y registra la dirección IP; además abre tu cliente de correo con un mensaje dirigido a contact@n0loss.com, que solo se envía si lo confirmas.</li>
           <li><strong>Vinculación de cuenta en la beta:</strong> existe una ruta de API que, si se utiliza con un email confirmado, guarda ese email, la dirección de smart account y, opcionalmente, la dirección owner. Actualmente no hay un formulario visible en la web para vincular estas direcciones.</li>

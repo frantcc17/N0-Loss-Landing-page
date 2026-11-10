@@ -117,6 +117,25 @@
         <h2>Sin ligas activas</h2>
         <p>La próxima fase prevista es una demo de contratos básicos en Soroban Testnet para seguimiento y métricas, sin fondos reales. Una liga de prueba y cualquier beta dependerán de desarrollo, pruebas y revisión; no hay fecha ni apertura confirmada.</p>
       </div>
+      <h2 class="block-title" id="reto-testnet">Reto de testnet: 30 días, un mes por día</h2>
+      <p class="block-note">La demo prevista en Soroban Testnet sería un reto de 30 días con activos de prueba sin valor. Cada día equivaldría a un mes de las reglas: el periodo se cerraría cada noche y se publicaría el ranking del día. Cada día que entres recibirías una «nómina» de prueba de 100 nEUR y decidirías cuánto pasar a tu ahorro; si no entras, no la recibes y tu racha se corta. El reto todavía no está activo y su calendario puede cambiar.</p>
+      <div class="prize-calc-table-wrap">
+        <table class="prize-calc-table">
+          <thead><tr><th scope="col">Regla</th><th scope="col">Producto (por meses)</th><th scope="col">Reto de testnet (por días)</th></tr></thead>
+          <tbody>
+            <tr><td>Periodo de la liga</td><td>1 mes</td><td>1 día (cierre nocturno, hora peninsular)</td></tr>
+            <tr><td>Ventana de constancia</td><td>12 meses</td><td>12 días</td></tr>
+            <tr><td>Racha máxima que puntúa</td><td>24 meses</td><td>24 días</td></tr>
+            <tr><td>Clasificar desde</td><td>el tercer mes</td><td>el tercer día</td></tr>
+            <tr><td>Saldo medio para la liga</td><td>últimos 3 meses</td><td>últimos 3 días</td></tr>
+            <tr><td>Retirada de emergencia</td><td>1 al año, hasta el 25%</td><td>1 en todo el reto, hasta el 25%</td></tr>
+            <tr><td>Cambiar tu objetivo de ahorro</td><td>1 vez cada 7 meses</td><td>1 vez cada 7 días</td></tr>
+            <tr><td>Impugnación del ranking</td><td>7 días naturales</td><td>2 horas</td></tr>
+            <tr><td>Plazo para reclamar</td><td>90 días</td><td>hasta 3 días después del fin del reto</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
       <h2 class="block-title">Fase inicial: una liga hasta 1.000 €</h2>
       <div class="league-grid">
         <div class="league-card"><span class="chip chip-gold">Liga inicial</span><strong>Hasta 1.000 €</strong></div>
@@ -126,33 +145,121 @@
       <h2 class="block-title">Cómo se puntúa</h2>
       <div class="score-grid">
         <div class="score-card"><span class="score-weight">50%</span><h3>Constancia</h3><p>Meses seguidos sin retirada neta, en los últimos 12 meses. Si eres nuevo, se mide sobre los meses que llevas y puedes empezar a clasificar desde el tercer mes.</p></div>
-        <div class="score-card"><span class="score-weight">35%</span><h3>Ahorro nuevo</h3><p>Lo que ahorras en el mes frente a tu propio historial, con un objetivo mínimo de 30 €. Compites contra ti mismo, no contra quien tiene más.</p></div>
-        <div class="score-card"><span class="score-weight">15%</span><h3>Racha</h3><p>Meses seguidos ahorrando al menos 30 €, en una o varias aportaciones. Cuenta hasta 24 meses: cuanto más larga tu racha, más puntúas.</p></div>
+        <div class="score-card"><span class="score-weight">35%</span><h3>Ahorro nuevo</h3><p>Lo que ahorras en neto en el mes frente al objetivo que eliges tú, de al menos 30 €. Ahorrar por encima de tu objetivo nunca te penaliza: compites contra tu propio compromiso, no contra quien tiene más.</p></div>
+        <div class="score-card"><span class="score-weight">15%</span><h3>Racha</h3><p>Meses seguidos con un ahorro neto de al menos 30 €, en una o varias aportaciones. Cuenta hasta 24 meses: cuanto más larga tu racha, más puntúas.</p></div>
       </div>
+      <p class="block-note"><strong>Si llegas al tope:</strong> cuando tu saldo está a menos de 30 € del tope y no retiras en neto, el mes cuenta como cumplido: mantienes la racha y el ahorro nuevo al 100%. Ahorrar mucho nunca te saca de la clasificación.</p>
     
-      <h2 class="block-title">Insignias de ahorro: reconoce cada logro</h2>
-      <p class="block-note">Estamos diseñando una gamificación complementaria a las ligas: emblemas digitales para reconocer hábitos y metas de ahorro. En una próxima fase, la idea es que puedas canjearlos por beneficios en especie o descuentos, según las ofertas disponibles.</p>
+      <h2 class="block-title" id="emblemas">Emblemas: qué son y cómo se consiguen</h2>
+      <p class="block-note">Los emblemas reconocen tu hábito de ahorro. Todos parten del «0» de N0Loss. El anillo marca el nivel: se completa (Órbita y Ascenso), se divide en segmentos (A un paso y Enlace) o se llena de estrellas (Constelación). El símbolo central y el color indican la categoría. Un emblema con contorno gris es uno que aún no has conseguido. Los emblemas están en diseño y todavía no se conceden ni se pueden canjear.</p>
+    
+      <h3 class="block-title">Mensuales: se pueden ganar cada mes</h3>
       <div class="emblem-grid">
         <article class="emblem-card">
-          <span class="emblem-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v5c0 4.5-2.9 7.7-7 10-4.1-2.3-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <h3>Constancia</h3>
-          <p>Un emblema por mantener el hábito de ahorrar con regularidad.</p>
-          <p class="emblem-status">Ejemplo de insignia · en diseño</p>
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/orbita-75.svg" width="64" height="64" alt="" loading="lazy"><figcaption>75 %</figcaption></figure>
+            <figure><img src="/emblemas/orbita-100.svg" width="64" height="64" alt="" loading="lazy"><figcaption>100 %</figcaption></figure>
+          </div>
+          <h3>Órbita · constancia</h3>
+          <p>Cumple tu plan de ahorro del mes (tu objetivo neto) al 75 % o al 100 % sin que tu saldo baje de tu saldo medio. El anillo se completa según el nivel. Es la base de la Constelación.</p>
+          <span class="emblem-kind">Mensual</span>
         </article>
         <article class="emblem-card">
-          <span class="emblem-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5 10.5 15 16 9.5"/></svg></span>
-          <h3>Meta cumplida</h3>
-          <p>Un reconocimiento al alcanzar un objetivo personal de ahorro.</p>
-          <p class="emblem-status">Ejemplo de insignia · en diseño</p>
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/ascenso-10.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+10 %</figcaption></figure>
+            <figure><img src="/emblemas/ascenso-25.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+25 %</figcaption></figure>
+          </div>
+          <h3>Ascenso · mejora</h3>
+          <p>Ahorra en neto este mes al menos un 10 % o un 25 % más que tu mejor mes de los 3 anteriores, sin retiradas netas en esos meses ni en el actual. Premia que mejores frente a ti, no frente a otras personas, y no se puede provocar retirando antes para luego «mejorar».</p>
+          <span class="emblem-kind">Mensual</span>
         </article>
         <article class="emblem-card">
-          <span class="emblem-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-          <h3>Racha de ahorro</h3>
-          <p>Un emblema para celebrar la continuidad y el progreso a lo largo del tiempo.</p>
-          <p class="emblem-status">Ejemplo de insignia · en diseño</p>
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/a-un-paso-1.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Tercio 1</figcaption></figure>
+            <figure><img src="/emblemas/a-un-paso-2.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Tercio 2</figcaption></figure>
+            <figure><img src="/emblemas/a-un-paso-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Tercio 3</figcaption></figure>
+          </div>
+          <h3>A un paso · aspirante</h3>
+          <p>Para quienes quedan justo detrás de las personas que clasifican: es el único emblema que no recibe quien clasifica. Esa zona se divide en tres tercios y el nivel 3 es el más cercano a clasificar. El tamaño de la zona se publicará antes de activar el emblema.</p>
+          <span class="emblem-kind">Mensual</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/enlace-101.svg" width="64" height="64" alt="" loading="lazy"><figcaption>101.º o más</figcaption></figure>
+            <figure><img src="/emblemas/enlace-11-100.svg" width="64" height="64" alt="" loading="lazy"><figcaption>11.º–100.º</figcaption></figure>
+            <figure><img src="/emblemas/enlace-2-10.svg" width="64" height="64" alt="" loading="lazy"><figcaption>2.º–10.º</figcaption></figure>
+            <figure><img src="/emblemas/enlace-1.svg" width="64" height="64" alt="" loading="lazy"><figcaption>1.º</figcaption></figure>
+          </div>
+          <h3>Enlace · comunidad</h3>
+          <p>Según tu puesto en el ranking mensual de invitaciones válidas. Una invitación es válida cuando la persona se registra con tu código, confirma su email y completa 7 días reales del reto. Cuantos más segmentos tiene el anillo encendidos, mejor puesto.</p>
+          <span class="emblem-kind">Mensual</span>
         </article>
       </div>
-      <p class="block-note">Las insignias y su canje todavía no están disponibles ni forman parte de las reglas actuales de las ligas. Los criterios, el catálogo y las condiciones se definirán antes de su lanzamiento; las insignias no son dinero ni garantizan descuentos o beneficios.</p>
+    
+      <h3 class="block-title">Hitos: se consiguen una vez y son permanentes</h3>
+      <div class="emblem-grid">
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>3 meses</figcaption></figure>
+            <figure><img src="/emblemas/constelacion-6.svg" width="64" height="64" alt="" loading="lazy"><figcaption>6 meses</figcaption></figure>
+            <figure><img src="/emblemas/constelacion-12.svg" width="64" height="64" alt="" loading="lazy"><figcaption>12 meses</figcaption></figure>
+            <figure><img src="/emblemas/constelacion-24.svg" width="64" height="64" alt="" loading="lazy"><figcaption>24 meses</figcaption></figure>
+          </div>
+          <h3>Constelación · racha</h3>
+          <p>Meses seguidos con el plan cumplido a nivel Órbita. Cada estrella del anillo es un mes, hasta 24.</p>
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/constelacion-comodin-ejemplo.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Con comodín</figcaption></figure>
+          </div>
+          <p>Una estrella hueca marca un mes salvado con un comodín. Las reglas del comodín se publicarán antes de activarlo.</p>
+          <span class="emblem-kind">Hito</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/punto-de-partida.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Conseguido</figcaption></figure>
+            <figure><img src="/emblemas/punto-de-partida-bloqueado.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Pendiente</figcaption></figure>
+          </div>
+          <h3>Punto de partida</h3>
+          <p>Tu primer mes completo ahorrando. Marca el inicio de tu recorrido en N0Loss.</p>
+          <span class="emblem-kind">Hito</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/salto.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Liga 1</figcaption></figure>
+          </div>
+          <h3>Salto · progreso</h3>
+          <p>Sube de liga por primera vez. Hay un Salto por cada liga y su nombre aparece debajo del emblema. En testnet y beta hay una sola liga, así que se activaría con la expansión de mainnet.</p>
+          <span class="emblem-kind">Hito</span>
+        </article>
+      </div>
+    
+      <h3 class="block-title">Especiales</h3>
+      <div class="emblem-grid">
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/fundador.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Fundador</figcaption></figure>
+            <figure><img src="/emblemas/fundador-edicion-ejemplo.svg" width="96" height="96" style="width:96px;height:96px" alt="" loading="lazy"><figcaption>Con edición</figcaption></figure>
+          </div>
+          <h3>Fundador</h3>
+          <p>Para quienes participan en testnet o en la beta. Lleva un número de edición y la fase en la que entraste.</p>
+          <span class="emblem-kind">Especial</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/temporada-plantilla.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Plantilla</figcaption></figure>
+          </div>
+          <h3>Temporada</h3>
+          <p>Reservado para campañas con patrocinadores, por ejemplo un reto de ahorro de temporada. Cada campaña tendría su propio diseño y sus propias reglas, publicadas antes de empezar.</p>
+          <span class="emblem-kind">Especial</span>
+        </article>
+      </div>
+    
+      <ul class="rules-list emblem-rules">
+        <li><strong>Mensuales y hitos:</strong> los emblemas mensuales se pueden ganar cada mes y se suman a tu saldo de emblemas. Los hitos se consiguen una sola vez y son permanentes.</li>
+        <li><strong>Todos valen lo mismo:</strong> al canjear, un emblema vale lo mismo sea de la categoría que sea. En tu colección, cada uno conserva su categoría.</li>
+        <li><strong>Clasificar no te quita emblemas:</strong> Órbita y Ascenso los recibe todo el mundo que cumple sus condiciones, clasifique o no. Solo «A un paso» es exclusivo de quien no clasifica.</li>
+        <li><strong>En el reto de testnet</strong> cada día equivale a un mes: los emblemas mensuales se podrían ganar cada día.</li>
+        <li><strong>No son dinero:</strong> los emblemas son personales e intransferibles y nunca se podrían canjear por dinero. Un posible canje por beneficios en especie o descuentos, su catálogo y sus condiciones se definirán antes del lanzamiento; no hay nada garantizado.</li>
+      </ul>
       <h2 class="block-title">Estructura prevista al abrir la expansión de mainnet</h2>
       <p class="block-note">Se mantendría la liga inicial y se añadirían las ligas 1 y 2: tres ligas en total. El tope individual previsto subiría a 10.000 €, pero por ahora solo clasificarían participantes con saldo medio de hasta 6.000 €; el tramo superior a 6.000 € y hasta 10.000 € quedaría fuera de las ligas.</p>
       <div class="tier-grid">
@@ -160,8 +267,8 @@
         <div class="tier-card"><strong>Liga 1 · 1.000 € &lt; saldo medio ≤ 3.000 €</strong><span>Clasifica el <b>15%</b> con mejor puntuación.</span></div>
         <div class="tier-card"><strong>Liga 2 · 3.000 € &lt; saldo medio ≤ 6.000 €</strong><span>Clasifica el <b>10%</b> con mejor puntuación.</span></div>
       </div>
-      <p class="block-note">La propuesta asignaría una parte de la bolsa según la posición en el ranking, sin sorteo ni reparto igualitario. No hay bolsa activa ni asignaciones disponibles. Los porcentajes y el mecanismo de mainnet son una planificación futura y no garantizan importes.</p>
-      <p class="block-note"><strong>Desempate:</strong> prioriza a quien haya clasificado menos veces en los últimos 12 meses; si sigue el empate, quien tiene la racha más larga; y si aún sigue, quien lleva más tiempo ahorrando.</p>
+      <p class="block-note">La propuesta asignaría una parte de la bolsa según la posición en el ranking, sin sorteo; solo quienes empatan reparten a partes iguales. No hay bolsa activa ni asignaciones disponibles. Los porcentajes y el mecanismo de mainnet son una planificación futura y no garantizan importes.</p>
+      <p class="block-note"><strong>Empates:</strong> quienes empatan a puntuación se reparten a partes iguales el peso de los puestos que ocupan, sin sorteo. Si un empate cruza el corte de clasificación, entran todas las personas empatadas y comparten el peso de los puestos que quedaban dentro del corte. Así, quien cumple su objetivo cada mes recibe lo mismo que cualquier otra persona que también lo cumpla.</p>
     
       <h2 class="block-title" id="calculadora-premios">Estimador de distribución de la bolsa de la fase inicial</h2>
       <p class="block-note">Estima la bolsa mensual de la liga única a partir del número de participantes, su saldo medio y una rentabilidad anual supuesta. La distribución simulada es lineal y decreciente: la primera posición recibe cinco veces lo de la última, antes de aplicar el límite individual.</p>
@@ -201,13 +308,8 @@
             <h3 id="prize-position-title">Distribución estimada por posición</h3>
             <label for="prize-position">Tu posición en el ranking de clasificados</label>
             <input class="inp-light" type="number" id="prize-position" min="1" step="1" value="1" inputmode="numeric">
-            <label for="prize-cooldown">Cooldown tras tu última asignación</label>
-            <select class="inp-light" id="prize-cooldown">
-              <option value="0">Sin cooldown activo · sin reducción</option>
-              <option value="1">Primer mes después · puntuación −70%</option>
-              <option value="2">Segundo mes después · puntuación −40%</option>
-              <option value="3" selected>Tercer mes y siguientes · sin reducción</option>
-            </select>
+            <label for="prize-tied">Personas empatadas en tu puesto (contándote)</label>
+            <input class="inp-light" type="number" id="prize-tied" min="1" step="1" value="1" inputmode="numeric">
             <p class="prize-position-result" id="prize-position-result" role="status" aria-live="polite">—</p>
             <div class="prize-calc-table-wrap">
               <table class="prize-calc-table">
@@ -216,13 +318,14 @@
               </table>
             </div>
         </div>
-        <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el límite por persona, la reserva y el cooldown también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. El estimador no modela patrocinios ni la retención o el uso de la reserva. El redondeo a céntimos y el destino de posibles residuos tampoco están definidos; no existe una liquidación real.</p>
+        <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el reparto entre empatados, el límite por persona y la reserva también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. El estimador no modela patrocinios ni la retención o el uso de la reserva. El redondeo a céntimos y el destino de posibles residuos tampoco están definidos; no existe una liquidación real.</p>
       </div>
       <h2 class="block-title">Reglas clave</h2>
       <ul class="rules-list">
         <li><strong>La puntuación reconoce la antigüedad y el hábito:</strong> cuanto más tiempo llevas ahorrando con constancia, mejor posición puedes alcanzar.</li>
-        <li><strong>Cooldown propuesto tras una asignación:</strong> la puntuación competitiva se reduciría un 70% el primer mes y un 40% el segundo; desde el tercero no habría reducción. No afectaría al importe por posición. La regla no está implementada.</li>
-        <li><strong>Retirada de emergencia:</strong> el borrador contempla una excepción anual de hasta el 25%, pero no hay retiros disponibles ni una regla operativa.</li>
+        <li><strong>Sin cooldown:</strong> recibir una asignación no reduce tu puntuación de los meses siguientes. Si sigues cumpliendo, sigues clasificando. La regla no está implementada.</li>
+        <li><strong>Ahorro neto:</strong> la racha y el ahorro nuevo se calculan con lo que aportas menos lo que retiras en el mes. Ingresar y retirar la misma cantidad no suma.</li>
+        <li><strong>Retirada de emergencia:</strong> el borrador contempla una excepción anual de hasta el 25% que no rompe la constancia. Lo que vuelvas a ingresar después no cuenta como ahorro nuevo hasta recuperar el saldo que tenías antes de retirar. No hay retiros disponibles ni una regla operativa.</li>
         <li><strong>Participación:</strong> el modelo propone que las ligas sean voluntarias; no hay ligas ni reparto activos.</li>
         <li><strong>Límite de asignación y saldo mínimo:</strong> el borrador propone limitar asignaciones al saldo medio y exige definir una reserva. Los valores publicados no están fijados en contratos.</li>
         <li><strong>Verificación:</strong> el modelo contempla una persona por cuenta; no se realiza KYC ni hay proveedor operativo seleccionado.</li>
@@ -234,7 +337,7 @@
       <h2 class="block-title">Dudas frecuentes sobre las reglas</h2>
       <ul class="rules-list">
         <li><strong>¿Qué es una retirada neta?</strong> Que en un mes retiras más dinero del que ingresas. Si ingresas 50 € y retiras 20 €, no hay retirada neta. La retirada de emergencia (una al año, hasta el 25% de tu saldo) no cuenta.</li>
-        <li><strong>¿Cómo se mide mi ahorro nuevo si acabo de llegar?</strong> Con la mediana de lo que has ahorrado en los meses que llevas, y un objetivo mínimo de 30 € mientras no tengas historial.</li>
+        <li><strong>¿Cómo se mide mi ahorro nuevo?</strong> Frente al objetivo mensual que eliges al empezar, de al menos 30 €. Puedes cambiarlo como mucho una vez cada 7 meses y el cambio se aplica desde el mes siguiente. Si ahorras más que tu objetivo, tu ahorro nuevo cuenta al 100% y el listón no sube solo.</li>
         <li><strong>¿Cuándo se calcula el ranking?</strong> Al cierre de cada mes, con los movimientos del mes. Se publica una raíz de Merkle en la red, hay un plazo de impugnación y después cobras.</li>
       </ul>
     
@@ -389,8 +492,8 @@
         <h4>¿Qué datos recogemos?</h4>
         <p>Solo los necesarios para operar la web, la lista de espera y el acceso a la demo:</p>
         <ul>
-          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones confirmadas por mes y los emblemas acumulados por cuenta. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
-          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Los emails previamente confirmados en la lista pueden crear una cuenta sin código; para el resto se exige un código de referido válido. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, meses y emblemas); estos datos no se envían a nuestros servidores.</li>
+          <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones válidas por mes y los emblemas acumulados por cuenta. Para detectar autorreferidos comparamos la IP y la fecha de alta de quien invita y de la persona invitada. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
+          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Los emails previamente confirmados en la lista pueden crear una cuenta sin código; para el resto se exige un código de referido válido. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, días y emblemas); estos datos no se envían a nuestros servidores. Solo registramos en el servidor la fecha de cada día en que cierras un periodo del reto, sin importes, para validar invitaciones.</li>
           <li><strong>Datos de uso:</strong> Vercel Web Analytics recibe vistas de página y puede registrar URL, referente, fecha/hora, ubicación aproximada, navegador, sistema operativo y tipo de dispositivo. Según la documentación de Vercel, las estadísticas son agregadas, no usan cookies y la identificación temporal de visitantes se descarta a las 24 horas. El navegador también guarda el código de invitación/origen en sessionStorage durante la sesión.</li>
           <li><strong>Formulario de patrocinadores:</strong> empresa, persona de contacto, email, país, tipo de colaboración y, si se facilitan, importe orientativo y mensaje. El formulario envía estos campos a nuestra API, que intenta guardar una copia en la base de datos y registra la dirección IP; además abre tu cliente de correo con un mensaje dirigido a contact@n0loss.com, que solo se envía si lo confirmas.</li>
           <li><strong>Vinculación de cuenta en la beta:</strong> existe una ruta de API que, si se utiliza con un email confirmado, guarda ese email, la dirección de smart account y, opcionalmente, la dirección owner. Actualmente no hay un formulario visible en la web para vincular estas direcciones.</li>

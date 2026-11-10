@@ -229,7 +229,7 @@ function fillShare(box, code) {
   box.hidden = false;
 }
 
-// /mi-plaza?codigo=XXXX: posición en la cola e invitaciones confirmadas.
+// /mi-plaza?codigo=XXXX: posición en la cola e invitaciones válidas.
 async function initMyPlace() {
   const card = document.getElementById('place-card');
   if (!card) return;
@@ -292,7 +292,7 @@ async function initReferralRanking() {
       if (!result.entries.length) {
         rankings.forEach(({ list }) => {
           const emptyRow = document.createElement('tr');
-          emptyRow.innerHTML = '<td colspan="4">Aún no hay invitaciones confirmadas.</td>';
+          emptyRow.innerHTML = '<td colspan="4">Aún no hay invitaciones válidas este mes.</td>';
           list.replaceChildren(emptyRow);
         });
         return;
@@ -314,7 +314,7 @@ async function initReferralRanking() {
           });
           return row;
         }));
-        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones confirmadas este mes. Puestos y emblemas son provisionales hasta el cierre; se actualiza cada pocos minutos.`;
+        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones válidas este mes. Puestos y emblemas son provisionales hasta el cierre; se actualiza cada pocos minutos.`;
       });
     } catch (err) {
       console.error('[N0Loss] No se pudo cargar el ranking de referidos:', err);
@@ -713,6 +713,18 @@ function estimatedPrizeByPosition(pool, qualifiers, position, balanceCap) {
   return Math.min(pool * weight / totalWeight, balanceCap);
 }
 
+// Empates: las personas empatadas desde `position` se reparten a partes iguales
+// el peso de los puestos que ocupan. Los puestos fuera del corte pesan 0, así que
+// un empate que cruza el corte comparte solo el peso de los puestos que quedaban dentro.
+function estimatedTiedPrize(pool, qualifiers, position, tied, balanceCap) {
+  if (qualifiers < 1 || position < 1 || position > qualifiers || tied < 1) return 0;
+  let share = 0;
+  for (let rank = position; rank < position + tied; rank += 1) {
+    share += estimatedPrizeByPosition(pool, qualifiers, rank, Infinity);
+  }
+  return Math.min(share / tied, balanceCap);
+}
+
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
   document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
@@ -810,7 +822,7 @@ function initLeaguePrizeCalculator() {
   const totalBalance = document.getElementById('prize-total-balance');
   const totalPool = document.getElementById('prize-total-pool');
   const positionInput = document.getElementById('prize-position');
-  const cooldownInput = document.getElementById('prize-cooldown');
+  const tiedInput = document.getElementById('prize-tied');
   const positionResult = document.getElementById('prize-position-result');
   const positionExamples = document.getElementById('prize-position-examples');
   const labels = ['Liga única'];
@@ -892,11 +904,18 @@ function initLeaguePrizeCalculator() {
       position = Math.min(Math.max(Math.round(position) || 1, 1), league.winners);
       positionInput.value = String(position);
     }
-    const cooldownMonth = Number(cooldownInput.value);
-    const scoreFactor = cooldownMonth === 1 ? 0.3 : cooldownMonth === 2 ? 0.6 : 1;
-    const scoreReduction = 1 - scoreFactor;
-    const selectedAllocation = estimatedPrizeByPosition(league.pool, league.winners, position, league.average);
-    positionResult.textContent = `Puesto ${integer(position)} de ${integer(league.winners)} · asignación estimada: ${eur(selectedAllocation)}. El cooldown reduce la puntuación competitiva un ${integer(scoreReduction * 100)}%, no este importe.`;
+    let tied = Number(tiedInput.value);
+    if (!Number.isInteger(tied) || tied < 1 || tied > league.users) {
+      tied = Math.min(Math.max(Math.round(tied) || 1, 1), Math.max(league.users, 1));
+      tiedInput.value = String(tied);
+    }
+    tiedInput.max = String(Math.max(league.users, 1));
+    const selectedAllocation = estimatedTiedPrize(league.pool, league.winners, position, tied, league.average);
+    const lastRank = position + tied - 1;
+    const tieNote = tied === 1
+      ? 'Sin empate en tu puesto.'
+      : `Empate de ${integer(tied)} personas en los puestos ${integer(position)}–${integer(lastRank)}: se reparten a partes iguales su peso${lastRank > league.winners ? '; el empate cruza el corte, así que entran todas y comparten solo el peso de los puestos que quedaban dentro' : ''}.`;
+    positionResult.textContent = `Puesto ${integer(position)} de ${integer(league.winners)} · asignación estimada: ${eur(selectedAllocation)}. ${tieNote}`;
 
     const examplePositions = [...new Set([1, Math.ceil(league.winners / 2), league.winners])];
     positionExamples.replaceChildren(...examplePositions.map(rank => {
@@ -1155,8 +1174,12 @@ function initTour() {
   const eur = n => fmtEur(n, 2);
   const CAP = CFG.capBeta;
   const MONTH_RATE = 0.045 * CFG.investedRatio * CFG.userShare / 12;
-  const fresh = () => ({ month: 0, balance: 0, share: 0, streak: 0, amount: 50, history: [], contributions: [],
-    monthsWithoutNetWithdrawal: 0, emergencyUsed: false, monthsSinceAllocation: null, lastGain: 0, note: '' });
+  // goal: el objetivo propio (mínimo 30 €). lastNet: ahorro neto contado del último mes.
+  // withdrawn: retiradas normales pendientes de descontar del mes en curso.
+  // recoverTo: saldo previo a una retirada de emergencia; lo que se reingresa
+  // por debajo de ese saldo no cuenta como ahorro nuevo.
+  const fresh = () => ({ month: 0, balance: 0, share: 0, streak: 0, amount: 50, history: [], lastNet: 0, atCap: false,
+    withdrawn: 0, recoverTo: 0, monthsWithoutNetWithdrawal: 0, emergencyUsed: false, lastGain: 0, note: '' });
   let st = fresh();
   let step = 0;
 
@@ -1165,38 +1188,38 @@ function initTour() {
     return last.length ? last.reduce((a, b) => a + b, 0) / last.length : 0;
   };
   const league = () => (st.month ? CFG.leagues.find(l => avg3() <= l.max) || CFG.leagues[CFG.leagues.length - 1] : null);
-  const median = arr => {
-    if (!arr.length) return 0;
-    const s = [...arr].sort((a, b) => a - b);
-    return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-  };
+  const goal = () => Math.max(st.amount, 30);
   const score = () => {
     if (!st.month) return null;
     const C = Math.min(st.monthsWithoutNetWithdrawal / Math.min(st.month, 12), 1);
-    const prev = st.contributions.slice(-7, -1);
-    const target = Math.max(median(prev), 30);
-    const A = Math.min((st.contributions[st.contributions.length - 1] || 0) / target, 1);
+    const A = st.atCap ? 1 : Math.max(0, Math.min(st.lastNet / goal(), 1));
     const R = Math.min(st.streak, 24) / 24;
-    const baseTotal = 0.5 * C + 0.35 * A + 0.15 * R;
-    const cooldownFactor = st.monthsSinceAllocation === 1 ? 0.3
-      : st.monthsSinceAllocation === 2 ? 0.6 : 1;
-    return { C, A, R, baseTotal, cooldownFactor, total: baseTotal * cooldownFactor };
+    const total = 0.5 * C + 0.35 * A + 0.15 * R;
+    return { C, A, R, total };
   };
 
   function passMonth(amount) {
-    const room = Math.max(CAP - st.balance, 0);
+    const before = st.balance;
+    const room = Math.max(CAP - before, 0);
     const paid = Math.min(amount, room);
-    const gain = st.balance * MONTH_RATE;
+    let net = paid - st.withdrawn;
+    if (net > 0 && st.recoverTo > before) {
+      net = Math.max(0, before + paid - st.recoverTo);
+      if (before + paid >= st.recoverTo) st.recoverTo = 0;
+    }
+    const gain = before * MONTH_RATE;
     st.balance += gain + paid;
     st.share += gain;
     st.lastGain = gain;
     st.month += 1;
-    st.contributions.push(paid);
-    st.streak = paid >= 30 ? st.streak + 1 : 0;
-    st.monthsWithoutNetWithdrawal += 1;
+    // A tope: el mes cuenta como cumplido si no hay retirada neta.
+    st.atCap = st.balance >= CAP - 30 && paid - st.withdrawn >= 0;
+    st.lastNet = net;
+    st.streak = net >= 30 || st.atCap ? st.streak + 1 : 0;
+    if (paid - st.withdrawn >= 0) st.monthsWithoutNetWithdrawal += 1;
+    st.withdrawn = 0;
     st.history.push(st.balance);
-    if (st.monthsSinceAllocation !== null) st.monthsSinceAllocation = Math.min(st.monthsSinceAllocation + 1, 3);
-    st.note = paid < amount ? `Has llegado al tope de la beta (${fmtEur(CAP)}): solo se han aportado ${eur(paid)}.` : '';
+    st.note = paid < amount ? `Has llegado al tope de la beta (${fmtEur(CAP)}): solo se han aportado ${eur(paid)}. Estar a tope cuenta como mes cumplido, así que mantienes la racha.` : '';
   }
 
   const btn = (label, onClick, primary) => {
@@ -1246,16 +1269,13 @@ function initTour() {
     },
     {
       title: 'Puntuación propuesta',
-      desc: 'La fórmula de diseño combina constancia (50%), ahorro nuevo frente al ritmo propio (35%) y racha (15%). Todavía no se usa para clasificar usuarios.',
+      desc: 'La fórmula de diseño combina constancia (50%), ahorro nuevo frente a tu propio objetivo (35%) y racha (15%). En este ejemplo, tu objetivo es la aportación que elegiste. Todavía no se usa para clasificar usuarios.',
       actions: () => [passBtn()],
       panel: () => {
         const sc = score();
         if (!sc) return 'Aún no hay puntuación en este ejemplo: simula al menos un mes.';
         const pct = n => `${Math.round(n * 100)}%`;
-        const cooldownNote = sc.cooldownFactor < 1
-          ? `<br>Cooldown: reducción del <strong>${pct(1 - sc.cooldownFactor)}</strong> sobre la puntuación competitiva.`
-          : '';
-        return `Constancia <strong>${pct(sc.C)}</strong> · Ahorro nuevo <strong>${pct(sc.A)}</strong> · Racha <strong>${pct(sc.R)}</strong><br>Puntuación base: <strong>${sc.baseTotal.toFixed(2).replace('.', ',')}</strong> · puntuación competitiva: <strong>${sc.total.toFixed(2).replace('.', ',')}</strong> sobre 1.${cooldownNote}${st.amount < 30 ? ' Con menos de 30 € al mes no sumas racha.' : ''}`;
+        return `Constancia <strong>${pct(sc.C)}</strong> · Ahorro nuevo <strong>${pct(sc.A)}</strong> (objetivo ${fmtEur(goal())}) · Racha <strong>${pct(sc.R)}</strong><br>Puntuación: <strong>${sc.total.toFixed(2).replace('.', ',')}</strong> sobre 1.${st.atCap ? ' Estás a tope: el mes cuenta como cumplido.' : ''}${st.amount < 30 ? ' Con menos de 30 € netos al mes no sumas racha.' : ''}`;
       },
     },
     {
@@ -1268,17 +1288,16 @@ function initTour() {
     },
     {
       title: 'Clasificación',
-      desc: 'El diseño propone que el 20% con mejor puntuación de una liga clasifique. El cooldown propuesto afectaría a la puntuación, no al importe estimado. Estas reglas aún no están desplegadas.',
+      desc: 'El diseño propone que el 20% con mejor puntuación de una liga clasifique. Quienes empatan se reparten a partes iguales el peso de sus puestos, sin sorteo. Estas reglas aún no están desplegadas.',
       actions: () => [btn('Simular que recibes una asignación', () => {
         const l = league();
         if (st.month < 3 || st.balance < 50 || !l) {
           st.note = 'El ejemplo requiere al menos 3 meses y 50 € de saldo simulado para mostrar el supuesto de clasificación.';
           return;
         }
-        st.monthsSinceAllocation = 0;
-        st.note = 'Supuesto de asignación simulado. El cooldown propuesto reduciría la puntuación competitiva un 70% el mes siguiente y un 40% el segundo; desde el tercero no habría reducción. El importe se estimaría por posición. No es una asignación real y no se añade dinero a tu saldo.';
+        st.note = 'Supuesto de asignación simulado. Recibirla no reduce tu puntuación: si sigues cumpliendo tu objetivo, puedes volver a clasificar el mes siguiente. El importe se estimaría por posición. No es una asignación real y no se añade dinero a tu saldo.';
       }, true)],
-      panel: () => st.note || 'Pulsa para simular un supuesto de asignación. El cooldown modificaría la puntuación de los meses siguientes, no el importe estimado. No hay asignaciones reales.',
+      panel: () => st.note || 'Pulsa para simular un supuesto de asignación. Recibirla no penaliza tus meses siguientes. No hay asignaciones reales.',
     },
     {
       title: 'Retirada simulada',
@@ -1287,15 +1306,17 @@ function initTour() {
         btn('Simular retirada de 100 €', () => {
           const amt = Math.min(100, st.balance);
           st.balance -= amt;
+          st.withdrawn += amt;
           st.monthsWithoutNetWithdrawal = 0;
-          st.note = `En la simulación, retiraste ${eur(amt)}. Según la fórmula propuesta, esta retirada neta reiniciaría la constancia.`;
+          st.note = `En la simulación, retiraste ${eur(amt)}. Según la fórmula propuesta, esta retirada neta reiniciaría la constancia y se descontaría de tu ahorro neto del mes.`;
         }),
         btn('Simular retirada de emergencia (25%)', () => {
           if (st.emergencyUsed) { st.note = 'En esta simulación ya usaste la retirada de emergencia hipotética de este año.'; return; }
           const amt = st.balance * 0.25;
+          st.recoverTo = Math.max(st.recoverTo, st.balance);
           st.balance -= amt;
           st.emergencyUsed = true;
-          st.note = `En la simulación, la retirada hipotética es de ${eur(amt)}. El diseño propone que esta excepción no afecte a la constancia; la regla no está implementada.`;
+          st.note = `En la simulación, la retirada hipotética es de ${eur(amt)}. El diseño propone que esta excepción no afecte a la constancia, pero lo que reingreses no contará como ahorro nuevo hasta volver a ${eur(st.recoverTo)}. La regla no está implementada.`;
         }),
       ],
       panel: () => st.note || 'Simula estas retiradas hipotéticas para ver cómo afectarían al saldo y a la fórmula propuesta de constancia.',

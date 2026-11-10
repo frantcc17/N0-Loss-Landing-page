@@ -179,7 +179,7 @@ function welcomeEmail(code) {
   const invite = code ? `
       <div style="margin:24px 0;padding:18px 20px;background:#EEF5EF;border-radius:14px">
         <p style="margin:0 0 8px;font-weight:bold;color:#10160F">Adelanta tu plaza en la beta</p>
-        <p style="margin:0 0 10px">La beta tiene 1.000–2.000 plazas. Cada persona que se apunte con tu enlace y confirme su email te adelanta en la cola:</p>
+        <p style="margin:0 0 10px">La beta tiene 1.000–2.000 plazas. Cada persona que se registra con tu enlace, confirma su email y completa 7 días reales del reto de la demo te adelanta en la cola:</p>
         <p style="margin:0 0 10px"><a href="${esc(inviteLink(code))}" style="color:#2E6B45;font-weight:bold;word-break:break-all">${esc(inviteLink(code))}</a></p>
         <p style="margin:0;font-size:14px">Consulta tu posición cuando quieras: <a href="${esc(myPlaceLink(code))}" style="color:#2E6B45">tu plaza en la beta</a>.</p>
       </div>` : '';
@@ -202,7 +202,7 @@ Tu email está confirmado y ya estás en la lista de espera.
 
 Qué viene ahora: abriremos una beta por invitación, por fases, con un tope de ahorro de 1.000 € por persona. Te escribiremos en cuanto puedas acceder. Apuntarte no supone ningún compromiso ni garantiza una fecha de acceso.
 ${code ? `
-Adelanta tu plaza: cada persona que se apunte con tu enlace y confirme su email te adelanta en la cola de la beta.
+Adelanta tu plaza: cada persona que se registra con tu enlace, confirma su email y completa 7 días reales del reto de la demo te adelanta en la cola de la beta.
 Tu enlace: ${inviteLink(code)}
 Tu posición: ${myPlaceLink(code)}
 ` : ''}
@@ -226,13 +226,13 @@ function affiliateCodeEmail(code) {
       <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">Tu código de afiliado</h1>
       <p style="margin:0 0 14px">Este es el código vinculado a tu email confirmado en la lista de espera:</p>
       <p style="margin:0 0 14px;padding:16px;background:#EEF5EF;border-radius:12px;font-size:24px;font-weight:bold;letter-spacing:2px;color:#10160F">${esc(code)}</p>
-      <p style="margin:0 0 14px">También puedes compartir directamente este enlace. Las invitaciones cuentan cuando la persona confirma su email:</p>
+      <p style="margin:0 0 14px">También puedes compartir directamente este enlace. Las invitaciones cuentan cuando la persona se registra con tu código, confirma su email y completa 7 días reales del reto de la demo:</p>
       <p style="margin:0 0 14px"><a href="${esc(link)}" style="color:#2E6B45;word-break:break-all">${esc(link)}</a></p>
       <p style="margin:0;font-size:14px;color:#62665C">Actualmente, el código sirve para invitar a la lista de espera y ordenar la cola. No hay comisiones ni beneficios económicos definidos.</p>`,
   });
   const text = `Tu código de afiliado de N0Loss: ${code}
 
-Comparte este enlace para invitar a la lista de espera. Las invitaciones cuentan cuando la persona confirma su email:
+Comparte este enlace para invitar a N0Loss. Las invitaciones cuentan cuando la persona se registra con tu código, confirma su email y completa 7 días reales del reto de la demo:
 ${link}
 
 Actualmente, el código sirve para invitar a la lista de espera y ordenar la cola. No hay comisiones ni beneficios económicos definidos.
