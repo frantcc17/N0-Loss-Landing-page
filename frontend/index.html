@@ -121,55 +121,22 @@
 
     </section>
 
-    <!-- ══════════════════ DEMO INTERACTIVA ══════════════════
-         Simulación en el navegador (initTour), sin dinero real. -->
+    <!-- ══════════════════ EL RETO EN 3 PASOS ══════════════════
+         Resumen fijo del reto de testnet; la simulación vive solo en /demo. -->
     <section class="demo-section" id="demo" aria-labelledby="demo-title">
       <div class="demo-head">
-        <div class="eyebrow">Vista previa interactiva</div>
-        <h2 id="demo-title">Descubre el flujo de N0Loss</h2>
-        <p class="demo-sub">Simulación con datos de ejemplo y un supuesto hipotético del 4,5% anual. No es una rentabilidad observada ni se mueve dinero real.</p>
+        <div class="eyebrow">Reto de 30 días</div>
+        <h2 id="demo-title">Así funciona, en tres pasos</h2>
+        <p class="demo-sub">En la demo cada día equivale a un mes de ahorro. Usa activos de prueba sin valor: no se mueve dinero real.</p>
       </div>
-      <div class="tour" id="tour">
-        <ol class="tour-steps" aria-label="Pasos de la demo">
-          <li><button type="button" data-step="0"><span class="tour-num">1</span>Aportación</button></li>
-          <li><button type="button" data-step="1"><span class="tour-num">2</span>Estrategia</button></li>
-          <li><button type="button" data-step="2"><span class="tour-num">3</span>Reparto</button></li>
-          <li><button type="button" data-step="3"><span class="tour-num">4</span>Liga</button></li>
-          <li><button type="button" data-step="4"><span class="tour-num">5</span>Puntuación</button></li>
-          <li><button type="button" data-step="5"><span class="tour-num">6</span>Cierre</button></li>
-          <li><button type="button" data-step="6"><span class="tour-num">7</span>Clasificación</button></li>
-          <li><button type="button" data-step="7"><span class="tour-num">8</span>Retirada</button></li>
-        </ol>
-        <div class="tour-body">
-          <div class="tour-text">
-            <p class="tour-kicker">Paso <span id="tour-n">1</span> de 8</p>
-            <h3 id="tour-title">Aportación simulada</h3>
-            <p id="tour-desc" class="tour-desc"></p>
-            <div class="tour-actions" id="tour-actions"></div>
-            <div class="tour-nav">
-              <button class="btn-link" type="button" id="tour-prev">← Anterior</button>
-              <button class="btn" type="button" id="tour-next">Siguiente →</button>
-            </div>
-          </div>
-          <div class="tour-phone">
-            <div class="tour-screen" aria-live="polite">
-              <div class="ts-top"><span>Ahorro simulado</span><span class="chip chip-green">Simulación</span></div>
-              <div class="ts-balance" id="ts-balance">0,00 €</div>
-              <dl class="ts-stats">
-                <div><dt>Mes</dt><dd id="ts-month">0</dd></div>
-                <div><dt>Parte hipotética</dt><dd id="ts-share">0,00 €</dd></div>
-                <div><dt>Racha</dt><dd id="ts-streak">0 meses</dd></div>
-                <div><dt>Liga</dt><dd id="ts-league">—</dd></div>
-              </dl>
-              <div class="ts-panel" id="ts-panel"></div>
-            </div>
-            <button class="btn-link tour-reset" type="button" id="tour-reset">Reiniciar la simulación</button>
-          </div>
-        </div>
+      <div class="score-grid">
+        <div class="score-card"><span class="score-weight">1</span><h3>Cobras</h3><p>Cada día que entras recibes una nómina de prueba de 100 nEUR. Si no entras, no la cobras y tu racha se corta.</p></div>
+        <div class="score-card"><span class="score-weight">2</span><h3>Ahorras</h3><p>Decides cuánto pasar a tu ahorro. Tu objetivo lo eliges tú, desde 30 nEUR, y ahorrar más nunca te penaliza.</p></div>
+        <div class="score-card"><span class="score-weight">3</span><h3>Cumples y subes</h3><p>Si cumples sin retirar, sumas constancia, racha y emblemas, y entras en el reparto de la liga con quienes también cumplen.</p></div>
       </div>
       <div class="demo-account-cta">
-        <a class="btn btn-lg" href="/cuenta?next=/demo">Entrar en la demo completa</a>
-        <p class="micro">Tras iniciar sesión podrás completar el onboarding y explorar la simulación del producto. No se aceptan depósitos reales.</p>
+        <a class="btn btn-lg" href="/cuenta?next=/demo">Prueba el reto</a>
+        <p class="micro">Necesitas una cuenta con el email confirmado. <a href="/ligas">Ver las reglas de las ligas</a> · No se aceptan depósitos reales.</p>
       </div>
     </section>
 

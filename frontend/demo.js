@@ -25,11 +25,13 @@ const EMBLEM_GROUPS = [
   { group: 'ascenso', title: 'Ascenso', kind: 'Mensual', levels: ['ascenso-10', 'ascenso-25'],
     description: 'Ahorra en neto un 10 % o un 25 % más que tu mejor día de los 3 anteriores, sin retiradas netas en esos días ni hoy.' },
   { group: 'constelacion', title: 'Constelación', kind: 'Hito', levels: ['constelacion-3', 'constelacion-6', 'constelacion-12', 'constelacion-24'],
-    description: '3, 6, 12 o 24 días seguidos con el plan cumplido a nivel Órbita.' },
+    description: '3, 6, 12 o 24 días seguidos con el plan cumplido a nivel Órbita. Cada 6 días seguidos ganas un comodín que salva un día sin Órbita (si no retiras).' },
   { group: 'punto-de-partida', title: 'Punto de partida', kind: 'Hito', levels: ['punto-de-partida'],
     description: 'Tu primer día completo ahorrando al menos 30 nEUR netos.' },
   { group: 'fundador', title: 'Fundador', kind: 'Especial', levels: ['fundador'],
-    description: 'Por cerrar tu primer día del reto de testnet.' },
+    description: 'Por cerrar tu primer día del reto de testnet. Tu número de edición es el orden en que llegaste; se asigna una vez y no cambia.' },
+  { group: 'temporada', title: 'Temporada · Reto de testnet', kind: 'Especial', levels: ['temporada-reto-testnet'],
+    description: 'Termina el reto de 30 días cumpliendo tu objetivo al menos 20 días.' },
   { group: 'a-un-paso', title: 'A un paso', kind: 'Mensual', levels: ['a-un-paso-1', 'a-un-paso-2', 'a-un-paso-3'], demo: false,
     description: 'Para quien queda justo detrás de quienes clasifican; es el único emblema que no recibe quien clasifica. Necesita un ranking real: no se calcula en esta simulación.' },
   { group: 'enlace', title: 'Enlace', kind: 'Mensual', levels: ['enlace-101', 'enlace-11-100', 'enlace-2-10', 'enlace-1'], demo: false,
@@ -40,9 +42,10 @@ const EMBLEM_GROUPS = [
 const EMBLEM_NAMES = {
   'orbita-75': 'Órbita 75 %', 'orbita-100': 'Órbita 100 %', 'ascenso-10': 'Ascenso +10 %', 'ascenso-25': 'Ascenso +25 %',
   'constelacion-3': 'Constelación 3', 'constelacion-6': 'Constelación 6', 'constelacion-12': 'Constelación 12', 'constelacion-24': 'Constelación 24',
-  'punto-de-partida': 'Punto de partida', fundador: 'Fundador',
+  'punto-de-partida': 'Punto de partida', fundador: 'Fundador', 'temporada-reto-testnet': 'Temporada · Reto de testnet',
 };
-const HITOS = new Set(['constelacion-3', 'constelacion-6', 'constelacion-12', 'constelacion-24', 'punto-de-partida', 'fundador']);
+const HITOS = new Set(['constelacion-3', 'constelacion-6', 'constelacion-12', 'constelacion-24', 'punto-de-partida', 'fundador', 'temporada-reto-testnet']);
+const CHALLENGE_DAYS_TO_COMPLETE = 20;
 
 const fmt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const clamp = (value, min, max) => Math.min(Math.max(Number(value) || 0, min), max);
@@ -80,6 +83,8 @@ const freshDemoState = () => ({
   collection: {},
   nets: [],
   orbitaStreak: 0,
+  orbitaSinceWildcard: 0,
+  wildcards: 0,
   emblems: 0,
   redemptions: 0,
 });
@@ -111,6 +116,8 @@ function loadDemoState() {
       .map(([id, count]) => [id, clamp(count, 0, CHALLENGE_DAYS)]));
     state.nets = Array.isArray(state.nets) ? state.nets.slice(-CHALLENGE_DAYS).map(v => clamp(v, 0, CAP)) : [];
     state.orbitaStreak = clamp(state.orbitaStreak, 0, CHALLENGE_DAYS);
+    state.orbitaSinceWildcard = clamp(state.orbitaSinceWildcard, 0, 6);
+    state.wildcards = clamp(state.wildcards, 0, 1);
     delete state.badges;
     return state;
   } catch (err) {
@@ -314,8 +321,25 @@ function closeDay(skipped = false) {
     : null;
   s.nets.push(Math.max(counted, 0));
   s.nets = s.nets.slice(-CHALLENGE_DAYS);
-  // La Constelación cuenta el día cumplido a nivel Órbita aunque, por clasificar, no se reciba la Órbita.
-  s.orbitaStreak = orbitaLevel ? s.orbitaStreak + 1 : 0;
+  // Constelación: días seguidos a nivel Órbita. Cada 6 seguidos ganas 1 comodín
+  // (máximo 1 guardado). Un día sin Órbita y sin retirada neta lo gasta
+  // automáticamente: la racha sigue y ese día queda como estrella hueca.
+  let usedWildcard = false;
+  if (orbitaLevel) {
+    s.orbitaStreak += 1;
+    s.orbitaSinceWildcard += 1;
+    if (s.orbitaSinceWildcard >= 6) {
+      s.wildcards = 1;
+      s.orbitaSinceWildcard = 0;
+    }
+  } else if (s.wildcards > 0 && !netWithdrawal && s.orbitaStreak > 0) {
+    s.wildcards = 0;
+    s.orbitaStreak += 1;
+    usedWildcard = true;
+  } else {
+    s.orbitaStreak = 0;
+    s.orbitaSinceWildcard = 0;
+  }
 
   // Rendimiento simulado del "mes" (se reinvierte; puede superar el tope).
   const generated = s.balance * (s.apr / 100) * 0.95 / 12;
@@ -359,10 +383,16 @@ function closeDay(skipped = false) {
   if (ascensoLevel) earned.push(ascensoLevel);
   const awarded = earned.filter(awardEmblem);
   if (awarded.length) message += ` Emblemas de ejemplo: ${awarded.map(id => `«${EMBLEM_NAMES[id]}»`).join(', ')} (+${awarded.length}).`;
+  if (usedWildcard) message += ' Hoy no llegas a Órbita, pero usas tu comodín: tu Constelación sigue.';
 
   if (s.day >= CHALLENGE_DAYS) {
     s.finished = true;
     message += ` Reto terminado: has cumplido tu objetivo ${s.daysMet} de ${CHALLENGE_DAYS} días.`;
+    if (s.daysMet >= CHALLENGE_DAYS_TO_COMPLETE && awardEmblem('temporada-reto-testnet')) {
+      message += ' Consigues el emblema «Temporada · Reto de testnet» (+1).';
+    } else if (s.daysMet < CHALLENGE_DAYS_TO_COMPLETE) {
+      message += ` Para el emblema de Temporada hacían falta ${CHALLENGE_DAYS_TO_COMPLETE} días cumplidos.`;
+    }
   } else {
     s.day += 1;
     if (s.pendingGoal !== null) {
@@ -395,8 +425,10 @@ async function reportChallengeDay() {
     if (activeAccount) {
       activeAccount.challenge_days = result.challenge_days;
       activeAccount.challenge_days_required = result.challenge_days_required;
+      activeAccount.founder_edition = result.founder_edition;
     }
     renderChallengeDays();
+    renderBadges();
   } catch (err) {
     console.error('[N0Loss demo] No se pudo registrar el día del reto:', err);
   }
@@ -468,6 +500,31 @@ function renderEstimate() {
   byId('demo-join-league').textContent = demoState.participating ? 'Pausar participación' : 'Reanudar participación';
 }
 
+// Fundador con número de edición: se parte de la plantilla y se cambian la fase,
+// el número y el id del arco de texto. Se pinta como imagen (data URL), sin innerHTML.
+let founderTemplate = null;
+async function loadFounderTemplate() {
+  try {
+    const response = await fetch('/emblemas/fundador-edicion-ejemplo.svg');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    founderTemplate = await response.text();
+    renderBadges();
+  } catch (err) {
+    console.error('[N0Loss demo] No se pudo cargar el emblema Fundador con edición:', err);
+  }
+}
+
+function founderEditionUrl(edition) {
+  if (!founderTemplate || !Number.isInteger(edition) || edition < 1) return null;
+  const number = String(edition).padStart(4, '0');
+  const svg = founderTemplate
+    .split('fundador-arco-ejemplo').join('fundador-arco-demo')
+    .split('FUNDADOR · BETA').join('FUNDADOR · TESTNET')
+    .split('Nº 0042').join(`Nº ${number}`)
+    .split('Fundador BETA, edición 0042').join(`Fundador TESTNET, edición ${number}`);
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 // Una tarjeta por emblema: muestra el nivel más alto conseguido o la variante bloqueada.
 function renderBadges() {
   const collection = demoState.collection;
@@ -478,13 +535,16 @@ function renderBadges() {
     const card = document.createElement('article');
     card.className = `demo-badge-card${best ? ' is-unlocked' : ''}`;
     const img = document.createElement('img');
-    img.src = `/emblemas/${best || `${group.group}-bloqueado`}.svg`;
+    const editionUrl = group.group === 'fundador' && best ? founderEditionUrl(activeAccount?.founder_edition) : null;
+    img.src = editionUrl || `/emblemas/${best || `${group.group}-bloqueado`}.svg`;
     img.width = 56;
     img.height = 56;
     img.alt = '';
     img.loading = 'lazy';
     const title = document.createElement('strong');
-    title.textContent = best ? `${EMBLEM_NAMES[best]} · ${group.kind.toLowerCase()}` : `${group.title} · ${group.kind.toLowerCase()}`;
+    title.textContent = editionUrl
+      ? `Fundador · Testnet Nº ${String(activeAccount.founder_edition).padStart(4, '0')}`
+      : best ? `${EMBLEM_NAMES[best]} · ${group.kind.toLowerCase()}` : `${group.title} · ${group.kind.toLowerCase()}`;
     const description = document.createElement('span');
     description.textContent = group.description;
     const state = document.createElement('small');
@@ -788,8 +848,10 @@ async function initProductDemo() {
       ref_code: result.ref_code,
       challenge_days: result.challenge_days,
       challenge_days_required: result.challenge_days_required,
+      founder_edition: result.founder_edition,
     };
     renderApp();
+    loadFounderTemplate();
   } catch (err) {
     console.error('[N0Loss demo] No se pudo verificar el acceso:', err);
     setStatus(byId('demo-auth-status'), 'No pudimos verificar tu sesión. Comprueba tu conexión e inténtalo de nuevo o inicia sesión.', true);

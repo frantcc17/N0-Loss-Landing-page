@@ -130,7 +130,7 @@ add({ id: 'orbita-75', group: 'orbita', name: 'Órbita 75 %', family: 'constanci
 add({ id: 'orbita-100', group: 'orbita', name: 'Órbita 100 %', family: 'constancia', kind: 'mensual', when: 'Plan de ahorro del mes cumplido al 100 % sin bajar del saldo medio.', draw: l => ringArc(1, ...l), symbol: 'orbita' });
 add({ id: 'ascenso-10', group: 'ascenso', name: 'Ascenso +10 %', family: 'progreso', kind: 'mensual', when: 'Ahorro neto del mes al menos un 10 % por encima de tu mejor mes de los 3 anteriores, sin retiradas netas en esa ventana.', draw: l => ringArc(0.5, ...l), symbol: 'ascenso' });
 add({ id: 'ascenso-25', group: 'ascenso', name: 'Ascenso +25 %', family: 'progreso', kind: 'mensual', when: 'Ahorro neto del mes al menos un 25 % por encima de tu mejor mes de los 3 anteriores, sin retiradas netas en esa ventana.', draw: l => ringArc(1, ...l), symbol: 'ascenso' });
-[1, 2, 3].forEach(n => add({ id: `a-un-paso-${n}`, group: 'a-un-paso', name: `A un paso · ${n}`, family: 'aspirante', kind: 'mensual', when: `Quedar en el ${n === 3 ? 'tercio más cercano' : n === 2 ? 'tercio intermedio' : 'tercio más alejado'} de la zona justo detrás de quienes clasifican.`, draw: l => ringSegments(3, n, ...l), symbol: 'aUnPaso' }));
+[1, 2, 3].forEach(n => add({ id: `a-un-paso-${n}`, group: 'a-un-paso', name: `A un paso · ${n}`, family: 'aspirante', kind: 'mensual', when: `Quedar en el ${n === 3 ? 'tercio más cercano' : n === 2 ? 'tercio intermedio' : 'tercio más alejado'} de la zona justo detrás de quienes clasifican (tantos puestos como la mitad de quienes clasifican, en tercios).`, draw: l => ringSegments(3, n, ...l), symbol: 'aUnPaso' }));
 [
   ['enlace-101', 1, 'Puesto 101 o posterior'],
   ['enlace-11-100', 2, 'Puestos 11 a 100'],
@@ -138,12 +138,13 @@ add({ id: 'ascenso-25', group: 'ascenso', name: 'Ascenso +25 %', family: 'progre
   ['enlace-1', 4, 'Primer puesto'],
 ].forEach(([id, filled, pos]) => add({ id, group: 'enlace', name: `Enlace · ${pos.toLowerCase()}`, family: 'comunidad', kind: 'mensual', when: `${pos} del ranking mensual de invitaciones válidas.`, draw: l => ringSegments(4, filled, ...l), symbol: 'enlace' }));
 [3, 6, 12, 24].forEach(n => add({ id: `constelacion-${n}`, group: 'constelacion', name: `Constelación ${n}`, family: 'racha', kind: 'hito', when: `${n} meses seguidos con el plan cumplido (nivel Órbita).`, draw: l => ringStars(n, ...l), symbol: 'constelacion' }));
-add({ id: 'constelacion-comodin-ejemplo', group: 'constelacion', name: 'Constelación con comodín (ejemplo)', family: 'racha', kind: 'hito', example: true, noLocked: true, when: 'Ejemplo de patrón: racha de 12 meses con un mes salvado por comodín (estrella hueca).', draw: l => ringStars(12, ...l, [6]), symbol: 'constelacion' });
+add({ id: 'constelacion-comodin-ejemplo', group: 'constelacion', name: 'Constelación con comodín (ejemplo)', family: 'racha', kind: 'hito', example: true, noLocked: true, when: 'Ejemplo: racha de 12 meses con un mes salvado por comodín (estrella hueca). Se gana 1 comodín cada 6 meses seguidos a nivel Órbita (máximo 1 guardado); no salva meses con retirada neta.', draw: l => ringStars(12, ...l, [6]), symbol: 'constelacion' });
 add({ id: 'punto-de-partida', group: 'punto-de-partida', name: 'Punto de partida', family: 'constancia', kind: 'hito', when: 'Primer mes completo ahorrando.', draw: l => ringArc(1, ...l), symbol: 'puntoDePartida' });
 add({ id: 'salto', group: 'salto', name: 'Salto', family: 'progreso', kind: 'hito', when: 'Subir de liga por primera vez. Hay uno por liga y su nombre aparece debajo del emblema.', draw: l => ringArc(1, ...l), symbol: 'salto' });
-add({ id: 'fundador', group: 'fundador', name: 'Fundador', family: 'especial', kind: 'especial', when: 'Participar en testnet o en la beta. Lleva número de edición.', draw: l => doubleRing(...l), symbol: 'fundador' });
+add({ id: 'fundador', group: 'fundador', name: 'Fundador', family: 'especial', kind: 'especial', when: 'Cerrar tu primer periodo en testnet o en la beta. Número de edición por orden de llegada en cada fase, desde 0001; se asigna una vez y no se reutiliza.', draw: l => doubleRing(...l), symbol: 'fundador' });
 add({ id: 'fundador-edicion-ejemplo', group: 'fundador', name: 'Fundador · edición 0042 (ejemplo)', family: 'especial', kind: 'especial', example: true, noLocked: true, when: 'Ejemplo con número de edición. Úsalo a 96 px o más.', custom: () => fundadorEdicion('0042', 'BETA', '-ejemplo') });
 add({ id: 'temporada-plantilla', group: 'temporada', name: 'Temporada (plantilla)', family: 'especial', kind: 'especial', example: true, noLocked: true, when: 'Reservado para campañas con patrocinador.', custom: () => temporadaPlantilla() });
+add({ id: 'temporada-reto-testnet', group: 'temporada', name: 'Temporada · Reto de testnet', family: 'especial', kind: 'especial', when: 'Completar el reto de testnet de 30 días cumpliendo tu objetivo al menos 20 días.', custom: locked => temporadaReto(locked) });
 
 function doubleRing(color, locked) {
   if (locked) return ringArc(0, color, true);
@@ -174,8 +175,29 @@ function temporadaPlantilla() {
   return svg({ id: 'temporada', label: 'Temporada (plantilla de campaña)', body });
 }
 
+// Temporada del reto de testnet: 30 marcas en el anillo (una por día) y «30» en el centro.
+function temporadaReto(locked = false) {
+  const f = FAMILIES.especial;
+  const lk = LOCKED.dark;
+  const tone = locked ? lk.line : f.tone;
+  const tone2 = locked ? lk.line : f.tone2;
+  let ticks = '';
+  for (let i = 0; i < 30; i += 1) {
+    const [x1, y1] = pt(i * 12, R - 3);
+    const [x2, y2] = pt(i * 12, R + 3);
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${tone}" stroke-width="${locked ? 1.2 : 2.2}" stroke-linecap="round"${locked ? ' stroke-opacity="0.7"' : ''}/>`;
+  }
+  const number = locked
+    ? `<text x="48" y="54" text-anchor="middle" font-family="'Space Grotesk', Inter, sans-serif" font-size="22" font-weight="700" fill="none" stroke="${tone2}" stroke-width="1">30</text>`
+    : `<text x="48" y="54" text-anchor="middle" font-family="'Space Grotesk', Inter, sans-serif" font-size="22" font-weight="700" fill="${tone2}">30</text>`;
+  const body = (locked ? container(lk.bg, lk.border) : container(f.bg)) + ticks + number +
+    `<text x="48" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" font-weight="700" letter-spacing="1.4" fill="${tone}">TESTNET</text>`;
+  const label = locked ? 'Temporada · Reto de testnet (aún no conseguido)' : 'Temporada · Reto de testnet';
+  return svg({ id: 'temporada-reto', label, body });
+}
+
 function renderEmblem(e, { locked = false, palette = 'dark', size = 96 } = {}) {
-  if (e.custom) return e.custom();
+  if (e.custom) return e.custom(locked);
   const fam = FAMILIES[e.family];
   const lk = LOCKED[palette];
   const color = locked ? lk.line : fam.tone;

@@ -133,3 +133,11 @@ CREATE TABLE IF NOT EXISTS challenge_period_days (
 ALTER TABLE account_users ADD COLUMN IF NOT EXISTS referral_qualified_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idx_account_users_referral_qualified
   ON account_users (waitlist_id) WHERE referral_qualified_at IS NOT NULL;
+
+-- Emblema Fundador: número de edición por fase, en orden de llegada al primer
+-- día cerrado del reto. Se asigna una vez y nunca se reutiliza (la secuencia
+-- no retrocede aunque se borre una cuenta).
+CREATE SEQUENCE IF NOT EXISTS founder_testnet_edition_seq START 1;
+ALTER TABLE account_users ADD COLUMN IF NOT EXISTS founder_testnet_edition INTEGER;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_account_users_founder_testnet_edition
+  ON account_users (founder_testnet_edition) WHERE founder_testnet_edition IS NOT NULL;

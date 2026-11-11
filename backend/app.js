@@ -714,7 +714,8 @@ router.get('/account/me', async (req, res) => {
     if (!account) return res.json({ ok: true, authenticated: false, email: null, ref_code: null });
     const refCode = account.ref_code || await ensureRefCode(account.waitlist_id);
     const { rows } = await db.query(
-      'SELECT COUNT(*)::int AS days FROM challenge_period_days WHERE account_id = $1',
+      `SELECT (SELECT COUNT(*)::int FROM challenge_period_days WHERE account_id = $1) AS days,
+              (SELECT founder_testnet_edition FROM account_users WHERE id = $1) AS founder_edition`,
       [account.id]
     );
     return res.json({
@@ -724,6 +725,7 @@ router.get('/account/me', async (req, res) => {
       ref_code: refCode,
       challenge_days: rows[0].days,
       challenge_days_required: REFERRAL_PERIODS_REQUIRED,
+      founder_edition: rows[0].founder_edition,
     });
   } catch (err) {
     console.error('[GET /account/me]', err.message);
@@ -759,11 +761,23 @@ router.post('/account/challenge/period', checkLimiter, async (req, res) => {
         [account.id]
       );
     }
+    // Fundador: número de edición en orden de llegada al primer día cerrado.
+    // nextval solo se evalúa si la fila aún no tiene edición, así que no se gastan números.
+    await db.query(
+      `UPDATE account_users SET founder_testnet_edition = nextval('founder_testnet_edition_seq')
+       WHERE id = $1 AND founder_testnet_edition IS NULL`,
+      [account.id]
+    );
+    const { rows: founderRows } = await db.query(
+      'SELECT founder_testnet_edition AS edition FROM account_users WHERE id = $1',
+      [account.id]
+    );
     return res.json({
       ok: true,
       challenge_days: days,
       challenge_days_required: REFERRAL_PERIODS_REQUIRED,
       qualified: days >= REFERRAL_PERIODS_REQUIRED,
+      founder_edition: founderRows[0].edition,
     });
   } catch (err) {
     console.error('[POST /account/challenge/period]', err.message);

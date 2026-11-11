@@ -653,11 +653,10 @@ function initCollabForm() {
 }
 
 /* =======================================================
-   CALCULADORA DE AHORRO
-   Bloque principal: tu reparto (60% de lo que genera tu saldo).
-   Bloque secundario: la asignación estimada a tu posición en la liga,
-   el 30% de lo que genera el ahorro de todos y los patrocinadores.
-   Testnet y beta: clasifica el 20% con mejor puntuación de la liga única.
+   ESTIMADOR DE LA BOLSA DE LA LIGA (/ligas#calculadora-premios)
+   Es la única calculadora de la web: la bolsa es el 30% de lo que genera
+   el ahorro de todos. Testnet y beta: clasifica el 20% con mejor puntuación
+   de la liga única; los empatados se reparten el peso de sus puestos.
    ======================================================= */
 
 // Parámetros del modelo, en un único sitio.
@@ -671,26 +670,6 @@ const CFG = {
 
 const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
-
-// Cálculo puro, separado del DOM para poder probarlo.
-// S: tu ahorro (€), APR: lo que generan las bóvedas al año (0,045),
-// N: ahorradores en N0Loss, sponsorMonth: aportación mensual de patrocinadores (€).
-function computeSavings({ S, APR, N, sponsorMonth = 0 }) {
-  const avgAll     = CFG.leagues.reduce((sum, l) => sum + l.share * l.avg, 0); // saldo medio de la plataforma
-  const tvl        = N * avgAll;
-  const userYear   = S * APR * CFG.investedRatio * CFG.userShare;
-  const userMonth  = userYear / 12;
-  const effRate    = S > 0 ? userYear / S : 0;
-  const yieldPool  = tvl * APR * CFG.investedRatio / 12 * CFG.poolShare;
-  const poolMonth  = yieldPool + sponsorMonth;
-  const league     = CFG.leagues.find(l => S <= l.max) || CFG.leagues[CFG.leagues.length - 1];
-  const leagueShare = 1;
-  const leagueSponsor = sponsorMonth;
-  const leaguePool = yieldPool * leagueShare + leagueSponsor;
-  const nL = N;
-  const winners = nL ? Math.ceil(nL * CFG.betaWinnerShare) : 0;
-  return { avgAll, tvl, userYear, userMonth, effRate, yieldPool, poolMonth, league, leagueShare, leagueSponsor, leaguePool, nL, winners };
-}
 
 function computeLeaguePrizes({ APR, leagues }) {
   const totalUsers = leagues.reduce((sum, league) => sum + league.users, 0);
@@ -728,89 +707,6 @@ function estimatedTiedPrize(pool, qualifiers, position, tied, balanceCap) {
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
   document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
-}
-
-function initCalculator() {
-  const els = {
-    amount:    document.getElementById('calc-amount'),
-    amountNum: document.getElementById('calc-amount-num'),
-    apr:       document.getElementById('calc-apr'),
-    savers:    document.getElementById('calc-savers'),
-    sponsors:  document.getElementById('calc-sponsors'),
-  };
-  if (!els.amount) return;
-
-  els.amount.max = String(CFG.capBeta);
-  els.amountNum.max = String(CFG.capBeta);
-
-  const $ = id => document.getElementById(id);
-  const capMsg = $('calc-cap-msg');
-  const minMsg = $('calc-min-msg');
-  const fmtPct = (n, d = 2) => `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
-  const fmtInt = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
-
-  function compute() {
-    const S = parseFloat(els.amount.value) || 0;
-    const APR = (parseFloat(els.apr.value) || 0) / 100;
-    const N = parseFloat(els.savers.value) || 0;
-    const sponsorMonth = parseFloat(els.sponsors?.value) || 0;
-
-    const r = computeSavings({ S, APR, N, sponsorMonth });
-    const competes = S >= CFG.minBalance;
-    if (minMsg) minMsg.hidden = competes;
-
-    $('calc-apr-val').textContent = fmtPct(APR * 100, 1);
-    $('calc-savers-val').textContent = fmtInt(N);
-    if ($('calc-sponsors-val')) $('calc-sponsors-val').textContent = fmtEur(sponsorMonth);
-
-    // Bloque principal: tu reparto
-    $('calc-share-year').textContent = fmtEur(r.userYear, 2);
-    $('calc-share-month').textContent = fmtEur(r.userMonth, 2);
-    // Redondeo a 2 decimales hacia arriba en el medio (2,565% → 2,57%).
-    $('calc-effective').textContent = fmtPct(Math.round(r.effRate * 1e4 + 1e-6) / 100, 2);
-    $('calc-principal').textContent = fmtEur(S);
-
-    // Bloque secundario: tu liga
-    $('calc-league').textContent = `${r.league.name} (hasta ${fmtEur(r.league.max)})`;
-    $('calc-league-pool').textContent = fmtEur(r.leaguePool, 2);
-    $('calc-winners').textContent = competes ? `${fmtInt(r.winners)} de ${fmtInt(r.nL)} (20%)` : 'No clasifica: mínimo 50 €';
-
-    $('cb-pool').textContent = fmtEur(r.poolMonth, 2);
-    $('cb-league-share').textContent = `${fmtPct(r.leagueShare * 100, 1)} · ${fmtEur(r.yieldPool * r.leagueShare, 2)}`;
-    if ($('cb-sponsor')) $('cb-sponsor').textContent = fmtEur(r.leagueSponsor, 2);
-    $('cb-league-n').textContent = fmtInt(r.nL);
-    $('cb-winners').textContent = `${fmtInt(r.winners)} de ${fmtInt(r.nL)} (20%)`;
-    $('cb-cap').textContent = fmtEur(S);
-  }
-
-  function setAmount(raw, fromNumberField) {
-    let v = parseFloat(raw);
-    if (!Number.isFinite(v)) return;
-    const over = v > CFG.capBeta;
-    // El aviso se mantiene hasta que el usuario baja de nuevo por debajo del tope.
-    if (over) capMsg.hidden = false;
-    else if (v < CFG.capBeta) capMsg.hidden = true;
-    v = Math.min(Math.max(v, 10), CFG.capBeta);
-    els.amount.value = String(v);
-    if (!fromNumberField || over) els.amountNum.value = String(v);
-    compute();
-  }
-
-  els.amount.addEventListener('input', () => setAmount(els.amount.value, false));
-  els.amountNum.addEventListener('input', () => setAmount(els.amountNum.value, true));
-  els.amountNum.addEventListener('change', () => setAmount(els.amountNum.value, false));
-  [els.apr, els.savers, els.sponsors].forEach(input => input?.addEventListener('input', compute));
-  compute();
-
-  const toggle = $('calc-breakdown-toggle');
-  const breakdown = $('calc-breakdown');
-  if (toggle && breakdown) {
-    toggle.addEventListener('click', () => {
-      const isOpen = breakdown.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(isOpen));
-      toggle.firstChild.textContent = isOpen ? 'Ocultar cálculo ' : 'Ver cómo se calcula ';
-    });
-  }
 }
 
 function initLeaguePrizeCalculator() {
@@ -938,20 +834,6 @@ function initLeaguePrizeCalculator() {
 }
 
 /* =======================================================
-   TOOLTIPS DE PARÁMETRO ("ⓘ" junto a cada input)
-   ======================================================= */
-function initParamInfoToggles() {
-  document.querySelectorAll('.info-btn').forEach(button => {
-    const target = document.getElementById(button.dataset.infoTarget);
-    if (!target) return;
-    button.addEventListener('click', () => {
-      const isOpen = target.classList.toggle('open');
-      button.setAttribute('aria-expanded', String(isOpen));
-    });
-  });
-}
-
-/* =======================================================
    MOVIMIENTO
    Titulares que aparecen palabra a palabra, tarjetas que entran al
    hacer scroll y barra 60/30/10 que se rellena. Las animaciones son
@@ -1028,8 +910,7 @@ function initMotion() {
 }
 
 /* =======================================================
-   MENÚ DESPLEGABLE (☰), FORMULARIO DEL HERO, BARRA FIJA EN MÓVIL
-   Y RELLENO DE LOS SLIDERS
+   MENÚ DESPLEGABLE (☰), FORMULARIO DEL HERO Y BARRA FIJA EN MÓVIL
    ======================================================= */
 function initNavToggle() {
   const header = document.querySelector('.site-header');
@@ -1111,21 +992,6 @@ function initMobileCta() {
   update();
 }
 
-// Pinta en verde la parte recorrida de cada slider (Chrome/Safari no lo hacen solos).
-function initRangeFill() {
-  const ranges = [...document.querySelectorAll('input[type="range"]')];
-  if (!ranges.length) return;
-  const paint = input => {
-    const min = parseFloat(input.min) || 0;
-    const max = parseFloat(input.max) || 100;
-    const pct = ((parseFloat(input.value) - min) / (max - min)) * 100;
-    input.style.setProperty('--fill', `${Math.min(Math.max(pct, 0), 100)}%`);
-  };
-  ranges.forEach(paint);
-  // La calculadora también mueve los sliders desde el campo numérico.
-  document.addEventListener('input', () => ranges.forEach(paint));
-}
-
 /* =======================================================
    MENÚ Y ENLACES ANTIGUOS
    Patrocinadores, Seguridad y FAQ son páginas propias (/patrocinadores,
@@ -1162,303 +1028,6 @@ function initNavActive() {
 }
 
 /* =======================================================
-   DEMO INTERACTIVA (portada, #tour)
-   Simula un año en N0Loss con las reglas públicas: aportaciones, la parte
-   del ahorrador (60% de lo que genera al 4,5% con el 95% invertido), liga
-   por saldo medio de 3 meses, puntuación, asignación ilustrativa y retiradas.
-   ======================================================= */
-function initTour() {
-  const root = document.getElementById('tour');
-  if (!root) return;
-  const $ = id => document.getElementById(id);
-  const eur = n => fmtEur(n, 2);
-  const CAP = CFG.capBeta;
-  const MONTH_RATE = 0.045 * CFG.investedRatio * CFG.userShare / 12;
-  // goal: el objetivo propio (mínimo 30 €). lastNet: ahorro neto contado del último mes.
-  // withdrawn: retiradas normales pendientes de descontar del mes en curso.
-  // recoverTo: saldo previo a una retirada de emergencia; lo que se reingresa
-  // por debajo de ese saldo no cuenta como ahorro nuevo.
-  const fresh = () => ({ month: 0, balance: 0, share: 0, streak: 0, amount: 50, history: [], lastNet: 0, atCap: false,
-    withdrawn: 0, recoverTo: 0, monthsWithoutNetWithdrawal: 0, emergencyUsed: false, lastGain: 0, note: '' });
-  let st = fresh();
-  let step = 0;
-
-  const avg3 = () => {
-    const last = st.history.slice(-3);
-    return last.length ? last.reduce((a, b) => a + b, 0) / last.length : 0;
-  };
-  const league = () => (st.month ? CFG.leagues.find(l => avg3() <= l.max) || CFG.leagues[CFG.leagues.length - 1] : null);
-  const goal = () => Math.max(st.amount, 30);
-  const score = () => {
-    if (!st.month) return null;
-    const C = Math.min(st.monthsWithoutNetWithdrawal / Math.min(st.month, 12), 1);
-    const A = st.atCap ? 1 : Math.max(0, Math.min(st.lastNet / goal(), 1));
-    const R = Math.min(st.streak, 24) / 24;
-    const total = 0.5 * C + 0.35 * A + 0.15 * R;
-    return { C, A, R, total };
-  };
-
-  function passMonth(amount) {
-    const before = st.balance;
-    const room = Math.max(CAP - before, 0);
-    const paid = Math.min(amount, room);
-    let net = paid - st.withdrawn;
-    if (net > 0 && st.recoverTo > before) {
-      net = Math.max(0, before + paid - st.recoverTo);
-      if (before + paid >= st.recoverTo) st.recoverTo = 0;
-    }
-    const gain = before * MONTH_RATE;
-    st.balance += gain + paid;
-    st.share += gain;
-    st.lastGain = gain;
-    st.month += 1;
-    // A tope: el mes cuenta como cumplido si no hay retirada neta.
-    st.atCap = st.balance >= CAP - 30 && paid - st.withdrawn >= 0;
-    st.lastNet = net;
-    st.streak = net >= 30 || st.atCap ? st.streak + 1 : 0;
-    if (paid - st.withdrawn >= 0) st.monthsWithoutNetWithdrawal += 1;
-    st.withdrawn = 0;
-    st.history.push(st.balance);
-    st.note = paid < amount ? `Has llegado al tope de la beta (${fmtEur(CAP)}): solo se han aportado ${eur(paid)}. Estar a tope cuenta como mes cumplido, así que mantienes la racha.` : '';
-  }
-
-  const btn = (label, onClick, primary) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = primary ? 'btn' : 'btn-chip';
-    b.textContent = label;
-    b.addEventListener('click', () => { onClick(); render(); });
-    return b;
-  };
-  const passBtn = () => btn(`Simular ${fmtEur(st.amount)} de aportación y avanzar un mes`, () => passMonth(st.amount), true);
-
-  const STEPS = [
-    {
-      title: 'Aportación simulada',
-      desc: 'Esta simulación representa una aportación hipotética. No hay integración con MoneyGram ni cuenta financiera; elige una cantidad de ejemplo y avanza unos meses.',
-      actions: () => [
-        ...[30, 50, 100].map(a => { const b = btn(`${a} €/mes`, () => { st.amount = a; }); b.setAttribute('aria-pressed', String(st.amount === a)); return b; }),
-        passBtn(),
-      ],
-      panel: () => `Aportación elegida: <strong>${fmtEur(st.amount)} al mes</strong>.${st.month ? ` Llevas ${st.month} ${st.month === 1 ? 'mes' : 'meses'} ahorrando.` : ''}`,
-    },
-    {
-      title: 'Estrategia hipotética',
-      desc: 'El modelo contempla evaluar bóvedas de DeFindex. No hay una bóveda de N0Loss activa ni fondos invertidos; las cifras de esta pantalla son simuladas.',
-      actions: () => [passBtn()],
-      panel: () => st.balance
-        ? `<strong>${eur(st.balance * CFG.investedRatio)}</strong> asignados hipotéticamente a una estrategia (95%) y <strong>${eur(st.balance * (1 - CFG.investedRatio))}</strong> a una reserva supuesta (5%).`
-        : 'Aún no hay saldo simulado: vuelve al paso 1 y elige una aportación de ejemplo.',
-    },
-    {
-      title: 'Reparto propuesto',
-      desc: 'El modelo propone un reparto 60/30/10 sobre lo que se genere. No está implementado y no representa un rendimiento observado ni un pago garantizado.',
-      actions: () => [passBtn()],
-      panel: () => st.month
-        ? `El último mes tu parte fue de <strong>${eur(st.lastGain)}</strong>. En total llevas <strong>${eur(st.share)}</strong>.`
-        : 'La simulación mostrará una parte hipotética al avanzar meses.',
-    },
-    {
-      title: 'Liga hipotética',
-      desc: 'La propuesta contempla ligas agrupadas por saldo medio. No hay ligas activas ni usuarios compitiendo en este momento.',
-      actions: () => [passBtn()],
-      panel: () => {
-        const l = league();
-        return l ? `El saldo medio simulado es de <strong>${eur(avg3())}</strong>: en este ejemplo correspondería a <strong>${l.name}</strong> (hasta ${fmtEur(l.max)}).` : 'Este ejemplo necesita al menos un mes simulado para mostrar una liga hipotética.';
-      },
-    },
-    {
-      title: 'Puntuación propuesta',
-      desc: 'La fórmula de diseño combina constancia (50%), ahorro nuevo frente a tu propio objetivo (35%) y racha (15%). En este ejemplo, tu objetivo es la aportación que elegiste. Todavía no se usa para clasificar usuarios.',
-      actions: () => [passBtn()],
-      panel: () => {
-        const sc = score();
-        if (!sc) return 'Aún no hay puntuación en este ejemplo: simula al menos un mes.';
-        const pct = n => `${Math.round(n * 100)}%`;
-        return `Constancia <strong>${pct(sc.C)}</strong> · Ahorro nuevo <strong>${pct(sc.A)}</strong> (objetivo ${fmtEur(goal())}) · Racha <strong>${pct(sc.R)}</strong><br>Puntuación: <strong>${sc.total.toFixed(2).replace('.', ',')}</strong> sobre 1.${st.atCap ? ' Estás a tope: el mes cuenta como cumplido.' : ''}${st.amount < 30 ? ' Con menos de 30 € netos al mes no sumas racha.' : ''}`;
-      },
-    },
-    {
-      title: 'Cierre hipotético',
-      desc: 'La propuesta contempla publicar resultados verificables y un plazo de impugnación. No hay ranking, raíz de Merkle ni asignaciones de N0Loss desplegados.',
-      actions: () => [passBtn()],
-      panel: () => (st.month >= 3
-        ? 'Este ejemplo cumple el umbral propuesto de 3 meses; no es una clasificación real.'
-        : `En el ejemplo, el umbral propuesto se alcanzaría desde el tercer mes (te ${3 - st.month === 1 ? 'falta 1 mes' : `faltan ${3 - st.month} meses`}).`),
-    },
-    {
-      title: 'Clasificación',
-      desc: 'El diseño propone que el 20% con mejor puntuación de una liga clasifique. Quienes empatan se reparten a partes iguales el peso de sus puestos, sin sorteo. Estas reglas aún no están desplegadas.',
-      actions: () => [btn('Simular que recibes una asignación', () => {
-        const l = league();
-        if (st.month < 3 || st.balance < 50 || !l) {
-          st.note = 'El ejemplo requiere al menos 3 meses y 50 € de saldo simulado para mostrar el supuesto de clasificación.';
-          return;
-        }
-        st.note = 'Supuesto de asignación simulado. Recibirla no reduce tu puntuación: si sigues cumpliendo tu objetivo, puedes volver a clasificar el mes siguiente. El importe se estimaría por posición. No es una asignación real y no se añade dinero a tu saldo.';
-      }, true)],
-      panel: () => st.note || 'Pulsa para simular un supuesto de asignación. Recibirla no penaliza tus meses siguientes. No hay asignaciones reales.',
-    },
-    {
-      title: 'Retirada simulada',
-      desc: 'No hay retiros disponibles en N0Loss. Este paso solo simula cómo una retirada hipotética afectaría a la fórmula de constancia propuesta; los plazos y comisiones siguen por definir.',
-      actions: () => [
-        btn('Simular retirada de 100 €', () => {
-          const amt = Math.min(100, st.balance);
-          st.balance -= amt;
-          st.withdrawn += amt;
-          st.monthsWithoutNetWithdrawal = 0;
-          st.note = `En la simulación, retiraste ${eur(amt)}. Según la fórmula propuesta, esta retirada neta reiniciaría la constancia y se descontaría de tu ahorro neto del mes.`;
-        }),
-        btn('Simular retirada de emergencia (25%)', () => {
-          if (st.emergencyUsed) { st.note = 'En esta simulación ya usaste la retirada de emergencia hipotética de este año.'; return; }
-          const amt = st.balance * 0.25;
-          st.recoverTo = Math.max(st.recoverTo, st.balance);
-          st.balance -= amt;
-          st.emergencyUsed = true;
-          st.note = `En la simulación, la retirada hipotética es de ${eur(amt)}. El diseño propone que esta excepción no afecte a la constancia, pero lo que reingreses no contará como ahorro nuevo hasta volver a ${eur(st.recoverTo)}. La regla no está implementada.`;
-        }),
-      ],
-      panel: () => st.note || 'Simula estas retiradas hipotéticas para ver cómo afectarían al saldo y a la fórmula propuesta de constancia.',
-    },
-  ];
-
-  const tabs = [...root.querySelectorAll('[data-step]')];
-  function render() {
-    const def = STEPS[step];
-    $('tour-n').textContent = String(step + 1);
-    $('tour-title').textContent = def.title;
-    $('tour-desc').textContent = def.desc;
-    const actions = $('tour-actions');
-    actions.replaceChildren(...def.actions());
-    $('tour-prev').disabled = step === 0;
-    $('tour-next').textContent = step === STEPS.length - 1 ? 'Volver al inicio ↺' : 'Siguiente →';
-    tabs.forEach((t, i) => { t.classList.toggle('is-active', i === step); t.setAttribute('aria-current', i === step ? 'step' : 'false'); });
-
-    $('ts-balance').textContent = eur(st.balance);
-    $('ts-month').textContent = String(st.month);
-    $('ts-share').textContent = eur(st.share);
-    $('ts-streak').textContent = `${st.streak} ${st.streak === 1 ? 'mes' : 'meses'}`;
-    $('ts-league').textContent = league()?.name || '—';
-    const panel = def.panel();
-    $('ts-panel').innerHTML = st.note && step < 6 ? `${panel}<br><span class="ts-note">${st.note}</span>` : panel;
-    if (step < 6) st.note = '';
-  }
-
-  tabs.forEach((t, i) => t.addEventListener('click', () => { step = i; st.note = ''; render(); }));
-  $('tour-prev').addEventListener('click', () => { if (step > 0) { step -= 1; st.note = ''; render(); } });
-  $('tour-next').addEventListener('click', () => { step = step === STEPS.length - 1 ? 0 : step + 1; st.note = ''; render(); });
-  $('tour-reset').addEventListener('click', () => { st = fresh(); step = 0; render(); });
-  render();
-}
-
-/* =======================================================
-   PROGRESO DE AHORRO (calculadora, #progress)
-   Saldo mes a mes con una aportación fija, la parte del ahorrador según
-   el rendimiento elegido en la calculadora y el tope de la beta.
-   ======================================================= */
-function initProgress() {
-  const block = document.getElementById('progress');
-  if (!block) return;
-  const $ = id => document.getElementById(id);
-  const amountEl = $('pg-amount');
-  const goalEl = $('pg-goal');
-  const aprEl = document.getElementById('calc-apr');
-  const bars = $('pg-bars');
-  const tooltip = $('pg-tooltip');
-  const eur = n => fmtEur(n, n < 1000 ? 2 : 0);
-
-  function simulate(amount, apr, months) {
-    const rate = apr * CFG.investedRatio * CFG.userShare / 12;
-    let balance = 0;
-    let interest = 0;
-    const rows = [];
-    for (let m = 1; m <= months; m++) {
-      const gain = balance * rate;
-      balance = Math.min(balance + gain + amount, Math.max(CFG.capBeta, balance + gain));
-      interest += gain;
-      rows.push({ m, balance, interest });
-    }
-    return rows;
-  }
-
-  function render() {
-    const amount = parseFloat(amountEl.value) || 0;
-    const goal = parseFloat(goalEl.value) || 0;
-    const apr = (parseFloat(aprEl?.value) || 4.5) / 100;
-    $('pg-amount-val').textContent = fmtEur(amount);
-    $('pg-goal-val').textContent = fmtEur(goal);
-    block.querySelectorAll('.progress-scenarios button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.amount) === amount)));
-
-    const year = simulate(amount, apr, 12);
-    const long = simulate(amount, apr, 120);
-    const reach = long.find(r => r.balance >= goal);
-    $('pg-months').textContent = reach ? `${reach.m} ${reach.m === 1 ? 'mes' : 'meses'}` : 'Más de 10 años';
-    $('pg-balance12').textContent = eur(year[11].balance);
-    $('pg-interest12').textContent = eur(year[11].interest);
-    $('pg-streak').textContent = amount >= 30 ? '12 meses' : 'Sin racha (mínimo 30 €)';
-    const competes = year[11].balance >= CFG.minBalance;
-    $('pg-qualifiers').textContent = competes ? 'Clasifica aprox. el 20% de la liga' : 'No compite: mínimo 50 €';
-
-    // Barras: una serie, un color; la escala incluye siempre el objetivo.
-    const top = Math.max(goal, ...year.map(r => r.balance)) * 1.08;
-    bars.replaceChildren(...year.map(r => {
-      const bar = document.createElement('div');
-      bar.className = 'pg-bar';
-      bar.tabIndex = 0;
-      bar.style.setProperty('--h', `${(r.balance / top) * 100}%`);
-      const label = `Mes ${r.m}: saldo ${eur(r.balance)}, interés generado y reinvertido ${eur(r.interest)}`;
-      bar.setAttribute('aria-label', label);
-      bar.dataset.tip = label;
-      const fill = document.createElement('span');
-      fill.className = 'pg-bar-fill';
-      const month = document.createElement('span');
-      month.className = 'pg-bar-month';
-      month.textContent = String(r.m);
-      bar.append(fill, month);
-      if (r.m === 12) {
-        const value = document.createElement('span');
-        value.className = 'pg-bar-value';
-        value.textContent = fmtEur(r.balance);
-        bar.append(value);
-      }
-      return bar;
-    }));
-    const line = $('pg-goal-line');
-    line.style.setProperty('--y', `${(goal / top) * 100}%`);
-    $('pg-goal-label').textContent = `Objetivo ${fmtEur(goal)}`;
-
-    $('pg-tbody').replaceChildren(...year.map(r => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${r.m}</td><td>${eur(r.balance)}</td><td>${eur(r.interest)}</td>`;
-      return tr;
-    }));
-  }
-
-  // Tooltip por barra (ratón y teclado).
-  const show = bar => {
-    tooltip.textContent = bar.dataset.tip;
-    tooltip.hidden = false;
-    const plot = $('pg-plot').getBoundingClientRect();
-    const box = bar.getBoundingClientRect();
-    const x = Math.min(Math.max(box.left - plot.left + box.width / 2, 90), plot.width - 90);
-    tooltip.style.left = `${x}px`;
-  };
-  const hide = () => { tooltip.hidden = true; };
-  bars.addEventListener('mouseover', e => { const b = e.target.closest('.pg-bar'); if (b) show(b); });
-  bars.addEventListener('focusin', e => { const b = e.target.closest('.pg-bar'); if (b) show(b); });
-  bars.addEventListener('mouseleave', hide);
-  bars.addEventListener('focusout', hide);
-
-  block.querySelectorAll('.progress-scenarios button').forEach(b => b.addEventListener('click', () => {
-    amountEl.value = b.dataset.amount;
-    amountEl.dispatchEvent(new Event('input', { bubbles: true }));
-  }));
-  [amountEl, goalEl, aprEl].forEach(el => el?.addEventListener('input', render));
-  render();
-}
-
-/* =======================================================
    INIT
    ======================================================= */
 async function initPage() {
@@ -1484,12 +1053,7 @@ async function initPage() {
     initInlineWaitlist,
     initCollabForm,
     renderCap,
-    initCalculator,
     initLeaguePrizeCalculator,
-    initProgress,
-    initTour,
-    initRangeFill,
-    initParamInfoToggles,
     initMotion,
     initMobileCta,
     renderWaitlistCount,
