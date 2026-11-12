@@ -1,4 +1,4 @@
-// apply-schema.js — Aplica backend/schema.sql sobre DATABASE_URL.
+// apply-schema.js — Aplica apps/api/schema.sql sobre DATABASE_URL.
 // Uso: DATABASE_URL=... npm run db:schema
 'use strict';
 
@@ -15,7 +15,7 @@ async function main() {
   const client = new Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
-    const sql = fs.readFileSync(path.join(__dirname, '..', 'backend', 'schema.sql'), 'utf8');
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'apps', 'api', 'schema.sql'), 'utf8');
     await client.query(sql);
     console.log('[schema] Esquema aplicado correctamente');
   } finally {

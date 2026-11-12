@@ -1,0 +1,705 @@
+# N0Loss — Especificación de construcción de la demo para Claude Code
+
+Nov 12, 2026 · @fran
+
+Este documento basta para construir la demo de N0Loss con Claude Code: una simulación de 30 meses de ahorro en 30 días, con liga, eventos, métricas, grupo de control y dos contratos mínimos en Stellar testnet. Recoge los parámetros cerrados el 12 de noviembre de 2026; si algo aquí contradice otro documento, manda este.
+
+## Cómo usar este documento en Claude Code
+
+1. Exporta este documento a Markdown y guárdalo en la raíz del repositorio como `SPEC.md`.
+2. Copia el bloque siguiente como `CLAUDE.md` en la raíz. Claude Code lo lee en cada sesión.
+3. Pon el archivo de referencia de la simulación en `reference/sim_reference.py`. El motor de liga en TypeScript debe reproducir sus resultados.
+4. Trabaja por fases (sección de fases): una orden por fase, y no se pasa a la siguiente sin cumplir sus criterios de aceptación.
+
+```markdown
+# CLAUDE.md — N0Loss demo
+
+- La especificación completa está en SPEC.md. Si algo no está ahí, pregunta antes de inventarlo.
+- Idioma de la interfaz: español de España. Código, nombres y comentarios en inglés.
+- TypeScript estricto en todo el código de Node. Rust con soroban-sdk en contracts/.
+- Todo número de la liga sale de packages/league-engine y de config/params.v1.json. Nunca escribas un parámetro a mano en otro sitio.
+- El motor de liga es puro y determinista: mismas entradas y misma semilla dan el mismo resultado.
+- Importes como enteros en céntimos de nEUR (1 nEUR = 100) fuera de la cadena; en la cadena, 7 decimales.
+- Cada cambio lleva tests. No se da por terminada una tarea con tests en rojo.
+- No hay dinero real: nada de rampas, KYC ni mainnet en este repositorio.
+- Antes de tocar contratos, lee la sección de contratos de SPEC.md entera.
+```
+
+## Alcance
+
+| Dentro | Fuera, para los tramos del SCF |
+| --- | --- |
+| Web de la demo con acceso por email | Wallets con passkey y relayer de comisiones |
+| Nómina, objetivo, ahorro, retirada, imprevistos y eventos | Router de estrategias y adaptador de DeFindex |
+| Motor de liga, cohortes y participantes simulados | Governance con multifirma y timelock |
+| Emblemas, logros y reto de calendario | SponsorVault y patrocinadores reales |
+| Anuncios y patrocinador simulados | Modo pérdida con cola de retiradas en la cadena |
+| Grupo de control, eventos de métricas, encuestas y panel | EURC, KYC, rampas y mainnet |
+| Invitaciones válidas (ya existen en la web) | Auditoría externa |
+| Contratos DemoVault y LeaguePool en testnet, con cuentas custodiadas por el backend |  |
+| Página pública para recalcular cada reparto |  |
+
+## Stack y estructura del repositorio
+
+Se amplía el repositorio actual de la landing (Express y Postgres en Vercel) en un monorepo con pnpm. La web de la demo puede vivir dentro del frontend actual o como app aparte; lo que no cambia es que toda la lógica de liga está en un paquete puro.
+
+```text
+/
+├─ SPEC.md, CLAUDE.md
+├─ config/
+│  └─ params.v1.json          # parámetros versionados (sección de parámetros)
+├─ reference/
+│  └─ sim_reference.py        # simulación de referencia en Python
+├─ packages/
+│  ├─ league-engine/           # TypeScript puro: puntos, ranking, premios, emblemas, simulados
+│  ├─ merkle/                  # construcción del árbol y pruebas, compatible con el contrato
+│  └─ stellar-client/          # cuentas custodiadas, llamadas a DemoVault y LeaguePool
+├─ apps/
+│  ├─ api/                     # Express (existente): endpoints de la demo y del panel
+│  ├─ web/                     # web de la demo (PWA, móvil primero)
+│  └─ keeper/                  # cierre nocturno, ejecutado por cron
+├─ contracts/                  # workspace de Rust
+│  ├─ demo_vault/
+│  └─ league_pool/
+└─ db/migrations/              # SQL
+```
+
+| Pieza | Elección |
+| --- | --- |
+| Lenguaje | TypeScript estricto en Node 20 o superior |
+| Base de datos | Postgres, con migraciones SQL versionadas |
+| Aleatoriedad del motor | Generador con semilla, por ejemplo `seedrandom`; la semilla de cada cohorte se guarda |
+| Tests | Vitest en TypeScript; `cargo test` con el entorno de pruebas de soroban-sdk en contratos |
+| Stellar | `@stellar/stellar-sdk` en Node; Stellar CLI para compilar y desplegar |
+| Contratos | Rust con soroban-sdk y la librería de OpenZeppelin para Stellar |
+| Cron | Vercel Cron o un worker aparte. Ojo: Vercel Cron va en UTC y hay que convertir las 00:00 de Madrid según horario de invierno o verano |
+| Métricas | Tabla propia de eventos en Postgres; sin terceros, para simplificar la protección de datos |
+
+## Parámetros versionados
+
+Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la que arrancó y la usa hasta el final. Importes en céntimos de nEUR; porcentajes en puntos básicos (10.000 = 100%). Los valores son los cerrados el 12 de noviembre; los del bloque `antiAttack` vienen desactivados y sirven para probar los arreglos de la auditoría entre cohortes.
+
+```json
+{
+  "version": "v1",
+  "demo": {
+    "days": 30,
+    "firstSimulatedMonth": 1,
+    "timezone": "Europe/Madrid",
+    "closeHourLocal": 0,
+    "payrollCents": 10000,
+    "sessionExpiryDays": 30,
+    "participantsPerLeague": 1000,
+    "cohortCadence": "daily",
+    "controlShareBps": 5000
+  },
+  "yield": {
+    "annualBps": 450,
+    "investedBps": 9000,
+    "splitUserBps": 6000,
+    "splitPoolBps": 3000,
+    "splitTreasuryBps": 1000,
+    "minUserBps": 6000
+  },
+  "caps": {
+    "perAccountCents": 100000,
+    "vaultTotalCents": 75000000,
+    "minObjectiveCents": 3000,
+    "minBalanceForPrizeCents": 5000
+  },
+  "ads": {
+    "maxPerDay": 3,
+    "poolCentsPerDemoAd": 27,
+    "realValueCentsPerView": 1,
+    "poolShareBps": 9000
+  },
+  "sponsor": {
+    "enabled": true,
+    "name": "Patrocinador de prueba",
+    "monthlyCents": 50000,
+    "poolShareBps": 8500
+  },
+  "score": {
+    "constancyMax": 50,
+    "improvementMax": 30,
+    "streakMax": 20,
+    "streakCapMonths": 12,
+    "improvementLookbackMonths": 3,
+    "improvementZeroRatio": 0.5,
+    "improvementFullRatio": 1.5
+  },
+  "prizes": {
+    "cutBps": 2000,
+    "tiers": [
+      { "upToBps": 100, "weight": 5 },
+      { "upToBps": 500, "weight": 3 },
+      { "upToBps": 1000, "weight": 2 },
+      { "upToBps": 2000, "weight": 1 }
+    ],
+    "tieBreak": "earliest_completion",
+    "claimWindowDays": 7
+  },
+  "emblems": {
+    "perWinner": 20,
+    "split": { "aspirant": 0.40, "constancy": 0.35, "improvement": 0.15, "streak": 0.10 },
+    "capPerPersonCategoryShare": 0.40,
+    "improvementMinRatio": 1.1,
+    "streakMinMonths": 3,
+    "doubleDays": [3, 12, 21],
+    "calendarChallenge": 10,
+    "achievements": {
+      "firstMonth": 5, "streak3": 5, "streak6": 10, "streak12": 20,
+      "firstMaxImprovement": 5, "firstTier1": 10
+    }
+  },
+  "events": {
+    "shocks": [
+      { "day": 8, "type": "expense", "cents": -6000, "label": "Avería del coche" },
+      { "day": 15, "type": "bonus", "cents": 10000, "label": "Paga extra" },
+      { "day": 22, "type": "vault_loss", "bps": 500, "label": "La estrategia pierde un 5%" }
+    ],
+    "calendar": ["Cuesta de enero", "Rebajas", "Colchón de un mes", "Declaración de la renta", "Bodas y comuniones", "Verano", "Rebajas de verano", "Vacaciones", "Vuelta al cole", "Día Mundial del Ahorro", "Black Friday", "Navidad"]
+  },
+  "antiAttack": {
+    "tieBreakEqualSplit": false,
+    "objectiveFloorOfAvgBps": 0,
+    "improvementVsHighWater": false
+  }
+}
+```
+
+`tieBreak` admite `earliest_completion` (lo decidido) o `equal_split`. `objectiveFloorOfAvgBps` a 5000 impide fijar un objetivo por debajo del 50% de tu ahorro medio de 3 meses. `improvementVsHighWater` a `true` mide la mejora contra tu mejor media y solo cuenta el ahorro que supera tu saldo máximo anterior.
+
+## Mundo de la demo
+
+Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entra la nómina y se pagan los gastos, y el **Ahorro**, que son sus participaciones en DemoVault.
+
+### Reglas
+
+| Elemento | Regla |
+| --- | --- |
+| Cohorte | Una liga nueva cada día a las 00:00 de Madrid. Quien se registra ese día entra en ella y su día 1 dura hasta el primer cierre. Los participantes simulados completan hasta 1.000 |
+| Grupo | Al empezar, sorteo con semilla: 50% liga, 50% control. Se guarda y no cambia |
+| Día y mes | El día n de la cohorte es el mes n de la simulación; el día 1 es enero |
+| Nómina | 100 nEUR a la Cuenta, una vez por día, al pulsar «Cobrar nómina». Si no entra, no cobra y su racha se corta si no cumple |
+| Objetivo | Al empezar, mínimo 30 nEUR al mes. Puede subirlo cuando quiera; bajarlo solo vale desde el día siguiente |
+| Ahorro | Mover de la Cuenta al Ahorro. Tope de 1.000 nEUR en el Ahorro por persona. Se guarda la hora en que el ahorro neto del día alcanza el objetivo |
+| Retirada | Mover del Ahorro a la Cuenta, con motivo opcional. Resta del ahorro neto del día |
+| Anuncios | Hasta 3 al día. Cada anuncio completado suma 0,27 nEUR a la bolsa de su liga y no da puntos |
+| Patrocinador | Tarjeta fija del patrocinador de prueba en la liga; aporta 425 nEUR a la bolsa cada cierre |
+| Reto de calendario | Cada día muestra el reto del mes que representa. Se completa cumpliendo el objetivo sin retirar nada ese día |
+| Emblemas dobles | Días 3, 12 y 21 |
+| Imprevisto del día 8 | Gasto de 60 nEUR. Si la Cuenta no llega, el usuario elige cuánto sacar del Ahorro para cubrirlo |
+| Paga extra del día 15 | 100 nEUR más en la Cuenta |
+| Pérdida del día 22 | En el cierre de ese día, el DemoVault de la cohorte pierde un 5% y entra en modo pérdida hasta recuperar su máximo |
+| Premio | Se reclama en el resultado del día y llega a la Cuenta. Plazo de 7 días en la demo |
+| Fin | Tras el cierre del día 30, pantalla final con resumen y encuesta. La sesión caduca a los 30 días de inactividad |
+
+**Grupo de control.** Mismas pantallas y reglas de dinero, sin liga, ranking, premios, emblemas, logros ni reto. Su 30% del rendimiento va a una bolsa que no se reparte, para que su ahorro rinda lo mismo que el del grupo con liga.
+
+**Cambio respecto al documento de arquitectura.** Allí se proponían cohortes de lunes; aquí son diarias, para que nadie espere hasta una semana a empezar. Con pocos usuarios al día, cada liga tendrá sobre todo participantes simulados.
+
+## Motor de liga
+
+`packages/league-engine` expone una función pura que cierra un día-mes de una cohorte. No lee la base de datos ni la cadena: recibe el estado y devuelve el estado nuevo y los resultados. Debe reproducir `reference/sim_reference.py` con los mismos perfiles y la misma semilla, con una tolerancia de un céntimo.
+
+```ts
+export function closeMonth(input: {
+  params: Params;               // config/params.v1.json
+  cohort: { id: string; seed: string; day: number };
+  vault: { assetsCents: number; shares: number; highWaterPrice: number };
+  participants: ParticipantState[];   // reales y simulados, grupo liga
+  realActivity: Record<string, DayActivity>; // por participante real
+}): {
+  vault: VaultState;
+  participants: ParticipantState[];
+  results: MonthResult[];       // una fila por participante
+  pool: { yieldCents: number; adsCents: number; sponsorCents: number; totalCents: number };
+  treasuryCents: number;
+  merkleLeaves: { index: number; account: string; amountStroops: bigint }[];
+}
+```
+
+### Pasos del cierre, en este orden
+
+1. **Simulados.** Generar el movimiento del mes de cada participante simulado con el generador de la cohorte (sección de participantes simulados).
+2. **Rendimiento.** Bruto del mes = valor del Ahorro de todos al cierre anterior × 90% × 4,5% / 12.
+   - Si el valor de cuota está por debajo de la marca de agua, todo el bruto se queda en el Vault (modo pérdida) y no hay 30% ni 10%.
+   - Si no, el 60% se queda en el Vault, el 30% va a la bolsa y el 10% a la tesorería. Si el bruto cruza la marca de agua, solo se reparte la parte por encima.
+   - La marca de agua sube al nuevo valor de cuota cuando lo supera.
+3. **Pérdida guionizada.** El día 22, tras el rendimiento, el Vault pierde un 5% de sus activos. La marca de agua no baja.
+4. **Bolsa.** Bolsa = 30% del rendimiento + 27 céntimos por anuncio completado de los reales + anuncios de los simulados + 425 nEUR del patrocinador.
+5. **Cumplimiento.** Ahorro neto del mes N = ahorros − retiradas. Cumple si N ≥ objetivo, o si su Ahorro está en el tope y N ≥ 0.
+6. **Puntos.**
+   - Constancia = 50 × mín(N / objetivo, 1) si N > 0; 50 si está en el tope con N ≥ 0; si no, 0.
+   - Mejora: referencia = media de N de los 3 meses anteriores, o el objetivo si no hay historia o la media es ≤ 0. Cociente = N / referencia; si está en el tope con N ≥ 0 y no es su primer mes, cociente = 1. Puntos = 30 × recorte((cociente − 0,5) / 1, 0, 1).
+   - Racha = racha + 1 si cumple, 0 si no. Puntos = 20 × mín(racha, 12) / 12.
+   - Total = constancia + mejora + racha, sobre 100.
+7. **Elegibles.** Cumplen y tienen al menos 50 nEUR en el Ahorro tras el cierre.
+8. **Orden.** Elegibles por total descendente; a igualdad, quien cumplió antes en el día. Los simulados tienen una hora de cumplimiento generada.
+9. **Premiados.** Plazas = redondeo(20% de los participantes activos de la liga). Premiados = las primeras plazas del orden.
+10. **Niveles y premio.** Para el puesto k sobre N activos: k/N ≤ 1% peso 5; ≤ 5% peso 3; ≤ 10% peso 2; ≤ 20% peso 1. Premio = bolsa × peso / suma de pesos. Redondeo a céntimos hacia abajo; el resto pasa a la bolsa del día siguiente.
+11. **Emblemas para quien cumple sin cobrar.** E = premiados × 20, por 2 en días de emblemas dobles. Tope por persona y categoría = 40% de 20 (por 2 en días dobles).
+    - Aspirante, 40% de E: los siguientes elegibles tras el corte, tantos como premiados, con pesos lineales decrecientes.
+    - Constancia, 35% de E: a partes iguales entre todos los que cumplen y no cobran, con tope.
+    - Mejora, 15% de E: igual, entre los que cumplen sin cobrar con cociente ≥ 1,1.
+    - Racha, 10% de E: igual, entre los que cumplen sin cobrar con racha ≥ 3.
+    - Lo que el tope deja sin repartir no se emite.
+12. **Reto de calendario.** 10 emblemas a quien cumple sin retirar nada ese día.
+13. **Logros**, una sola vez cada uno: primer mes cumplido 5; racha de 3, 6 y 12 meses: 5, 10 y 20; primera mejora de 30 puntos 5; primera vez en el nivel 1: 10.
+14. **Hojas de Merkle.** Una por premiado real con cuenta en testnet: índice, cuenta e importe en stroops (1 céntimo = 100.000 stroops). Las simuladas no van a la cadena.
+
+Con `antiAttack.tieBreakEqualSplit`, los empatados se reparten a partes iguales el premio de los puestos que ocupan, también en el corte. Con `objectiveFloorOfAvgBps`, el objetivo efectivo es el mayor entre el elegido y ese porcentaje de la media de 3 meses. Con `improvementVsHighWater`, la referencia de la mejora es la mejor media de 3 meses alcanzada y N solo cuenta lo que lleve el Ahorro por encima de su máximo anterior.
+
+## Participantes simulados
+
+Rellenan cada liga hasta 1.000 con estos perfiles, en este reparto. Cada uno tiene su propio flujo aleatorio derivado de la semilla de la cohorte y de su índice, para que el resultado sea reproducible.
+
+| Perfil | Peso | Objetivo | Depósito inicial | Comportamiento mensual | Anuncios al día | Cumple temprano |
+| --- | --- | --- | --- | --- | --- | --- |
+| Constante | 30% | 50 | 100 | Ahorra el objetivo; un 3% de los meses, la mitad | 1,0 | 70% |
+| Mejorador | 10% | 40 | 100 | Objetivo × (1 + 0,10 por cada trimestre transcurrido) × aleatorio entre 1,00 y 1,15 | 1,0 | 60% |
+| Irregular | 25% | 50 | 100 | 70% el objetivo, 20% la mitad, 10% nada | 0,6 | 30% |
+| Frágil | 15% | 30 | 50 | Uno de cada 8 meses retira 120; si no, 80% el objetivo y 20% la mitad | 0,6 | 30% |
+| A tope | 10% | 30 | 1.000 | Ahorra el objetivo mientras quepa | 0,3 | 50% |
+| Llega tarde | 10% | 50 | 100 | Como Constante, pero entra en el mes 13 | 1,0 | 70% |
+
+Importes en nEUR. El depósito inicial es el movimiento de su primer mes. Los ingresos se recortan al tope de 1.000 y las retiradas al saldo disponible. «Cumple temprano» es la probabilidad de que su hora de cumplimiento caiga en las primeras 5 horas del día; si no, cae entre la hora 5 y la 24. Sus anuncios suman a la bolsa a razón de anuncios al día × 30 × 1 céntimo × 90% al mes.
+
+Los simulados aparecen en la liga con un alias generado y sin indicar que lo son, salvo en la página de verificación, donde se marcan. La web explica en «Cómo funciona» que la liga se completa con participantes simulados.
+
+## Modelo de datos
+
+Migración inicial en `db/migrations/001_demo.sql`. Se apoya en la tabla `users` que ya tiene la landing; si su clave primaria no es `uuid`, adaptar los tipos.
+
+```sql
+create table demo_profiles (
+  user_id uuid primary key references users(id),
+  experiment_group text not null check (experiment_group in ('league','control')),
+  cohort_id uuid not null,
+  objective_cents int not null check (objective_cents >= 3000),
+  objective_next_cents int,                -- bajadas: se aplican al día siguiente
+  stellar_account text,                    -- G..., custodiada por el backend
+  stellar_secret_enc bytea,                -- cifrada con clave de entorno
+  utm_source text, utm_campaign text, referred_by uuid,
+  consent_metrics boolean not null,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz
+);
+
+create table cohorts (
+  id uuid primary key,
+  seq serial unique,                       -- número de cohorte, para la época
+  start_date date not null unique,         -- día de Madrid
+  params_version text not null,
+  seed text not null,
+  vault_contract text,                     -- C..., un DemoVault por cohorte
+  current_day int not null default 1,
+  closed boolean not null default false
+);
+
+create table participants (
+  id uuid primary key,
+  cohort_id uuid not null references cohorts(id),
+  user_id uuid references users(id),       -- null si es simulado
+  sim_profile text,                        -- null si es real
+  sim_index int,
+  alias text not null,
+  group_name text not null default 'league',
+  joined_day int not null default 1,
+  objective_cents int not null,
+  shares numeric not null default 0,
+  streak int not null default 0,
+  net_history_cents int[] not null default '{}',
+  best_avg3_cents int not null default 0,
+  max_savings_cents int not null default 0,
+  achievements text[] not null default '{}'
+);
+
+create table cohort_vault_state (
+  cohort_id uuid not null references cohorts(id),
+  day int not null,
+  assets_cents bigint not null,
+  total_shares numeric not null,
+  high_water_price numeric not null,
+  loss_mode boolean not null,
+  primary key (cohort_id, day)
+);
+
+create table movements (
+  id uuid primary key,
+  participant_id uuid not null references participants(id),
+  day int not null,
+  kind text not null check (kind in ('payroll','deposit','withdrawal','expense','bonus','prize')),
+  cents int not null,
+  reason text,
+  occurred_at timestamptz not null default now(),
+  tx_hash text
+);
+
+create table month_results (
+  participant_id uuid not null references participants(id),
+  day int not null,
+  net_cents int not null,
+  complied boolean not null,
+  completion_at timestamptz,
+  pts_constancy numeric not null, pts_improvement numeric not null, pts_streak numeric not null,
+  pts_total numeric not null,
+  rank int, tier int, prize_cents int not null default 0,
+  emblems jsonb not null default '{}',     -- por origen
+  challenge_done boolean not null default false,
+  primary key (participant_id, day)
+);
+
+create table pools (
+  cohort_id uuid not null references cohorts(id),
+  day int not null,
+  yield_cents int not null, ads_cents int not null, sponsor_cents int not null,
+  carry_in_cents int not null, total_cents int not null,
+  treasury_cents int not null,
+  merkle_root text, epoch bigint, publish_tx text,
+  primary key (cohort_id, day)
+);
+
+create table claims (
+  participant_id uuid not null references participants(id),
+  day int not null,
+  amount_cents int not null,
+  leaf_index int not null,
+  proof text[] not null,
+  claimed_at timestamptz, tx_hash text,
+  primary key (participant_id, day)
+);
+
+create table ad_views (
+  id uuid primary key, participant_id uuid not null, day int not null,
+  ad_id text not null, completed boolean not null, at timestamptz not null default now()
+);
+
+create table survey_answers (
+  user_id uuid not null, day int not null, question text not null, answer text not null,
+  at timestamptz not null default now(), primary key (user_id, day, question)
+);
+
+create table product_events (
+  id bigserial primary key,
+  anon_id text not null,                   -- hash del user_id con sal
+  event text not null,
+  props jsonb not null default '{}',
+  group_name text, cohort_id uuid, day int,
+  at timestamptz not null default now()
+);
+
+create table close_runs (
+  cohort_id uuid not null, day int not null,
+  status text not null check (status in ('running','db_done','chain_done','failed')),
+  started_at timestamptz not null default now(), finished_at timestamptz, error text,
+  primary key (cohort_id, day)
+);
+```
+
+## API
+
+Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo comprueban que la sesión tiene perfil de demo y que la cohorte no está cerrando (si `close_runs` está en `running`, devuelven 409 y la web muestra «Cerrando el mes»). Cada ruta que cambia algo registra su evento de métricas.
+
+| Método y ruta | Qué hace | Reglas |
+| --- | --- | --- |
+| POST /demo/start | Crea el perfil, sortea el grupo, asigna la cohorte del día y crea la cuenta de testnet en segundo plano | Cuerpo: objetivo ≥ 30, consentimiento. Una vez por usuario |
+| GET /demo/state | Día, mes simulado, Cuenta, Ahorro (participaciones y valor), objetivo, neto del día, evento, anuncios restantes, posición provisional, emblemas y logros | En control no devuelve nada de liga |
+| POST /demo/payroll | Ingresa 100 nEUR en la Cuenta | Una vez por día |
+| POST /demo/deposit | Mueve de la Cuenta al Ahorro | Importe ≤ Cuenta; Ahorro final ≤ 1.000. Guarda la hora si alcanza el objetivo |
+| POST /demo/withdraw | Mueve del Ahorro a la Cuenta | Importe ≤ valor del Ahorro; motivo opcional |
+| PUT /demo/objective | Cambia el objetivo | Subida: inmediata. Bajada: desde el día siguiente. Mínimo 30 |
+| POST /demo/ads/:id/complete | Marca un anuncio completado | Máximo 3 al día; mínimo 15 segundos desde que se sirvió |
+| POST /demo/shock/resolve | Cubre el imprevisto del día 8 | Elige cuánto sale de la Cuenta y cuánto del Ahorro |
+| GET /demo/league | Ranking provisional del día: los 20 primeros, tu puesto y los 3 de arriba y abajo | Solo grupo liga. Alias, nunca emails |
+| GET /demo/results/:day | Resultado del cierre: puntos, puesto, nivel, premio, emblemas, logros, bolsa por fuentes | Solo días cerrados |
+| POST /demo/claims/:day | Reclama el premio en LeaguePool con la prueba guardada | Dentro de los 7 días; idempotente |
+| POST /demo/survey | Guarda respuestas | Solo en los días de encuesta |
+| POST /events | Lote de eventos de la web | Máximo 50 por llamada; lista blanca de nombres |
+| GET /verify/:cohort/:day | Público: parámetros, semilla, datos anonimizados del mes, hojas y raíz | Sin autenticación; sin datos personales |
+| GET /admin/metrics | Panel interno | Rol administrador |
+
+Las operaciones de dinero escriben primero en Postgres y encolan la transacción de testnet. Si la cadena falla, se reintenta; la demo no se bloquea por la red, y el panel muestra las transacciones pendientes.
+
+## Pantallas de la web
+
+Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada pantalla con dinero lleva el aviso fijo de riesgo (sección de textos). Lo marcado «solo liga» no existe para el grupo de control.
+
+| Pantalla | Contenido | Eventos |
+| --- | --- | --- |
+| Bienvenida | Qué es la demo, que es dinero de prueba, consentimiento de métricas, objetivo inicial, encuesta del día 1 | demo\_started, survey\_answered |
+| Hoy | Día y mes simulado, botón «Cobrar nómina», Cuenta y Ahorro, progreso hacia el objetivo, evento del día, acceso a ahorrar y retirar | session\_started, payroll\_claimed, event\_viewed |
+| Ahorrar y retirar | Importe con atajos (objetivo, todo), motivo de la retirada, aviso si se rompe la racha (solo liga) | deposit\_made, withdrawal\_made |
+| Liga (solo liga) | Puesto provisional, puntos por componente, distancia al corte, bolsa del mes por fuentes, tarjeta del patrocinador | league\_viewed, sponsor\_viewed, sponsor\_clicked |
+| Anuncio | Anuncio simulado de 15 segundos con contador; al terminar, «Has sumado 0,27 nEUR a la bolsa de tu liga» | ad\_completed |
+| Resultado del mes (solo liga) | Puntos, puesto, nivel, premio con botón «Reclamar», emblemas por origen, logros nuevos, reto | result\_viewed, prize\_claimed, emblem\_earned, achievement\_earned |
+| Emblemas (solo liga) | Saldo por categoría, logros conseguidos y pendientes; «no canjeables en la demo» | emblems\_viewed |
+| Imprevisto, día 8 | Explicación y elección de cómo pagarlo | shock\_resolved |
+| Pérdida, día 22 | Qué ha pasado, cuánto vale ahora tu Ahorro, qué es el modo pérdida; después, encuesta de 3 preguntas | loss\_viewed, survey\_answered |
+| Invitar | Enlace personal y estado de cada invitación | invite\_sent, invite\_valid |
+| Cómo funciona | Reglas, reparto 60/30/10, que la liga se completa con participantes simulados, enlace a la verificación | howto\_viewed |
+| Final, día 30 | Resumen: ahorrado, rendimiento, premios, emblemas; comparación con un fondo al 4,5%; encuesta final e intención de depósito real | demo\_finished, survey\_answered, beta\_intent |
+
+En el resultado y en la pantalla final, cada cifra de rendimiento dice «simulado». La comparación con el fondo usa la misma fórmula que el panel de simulación.
+
+## Cierre nocturno
+
+`apps/keeper` corre cada noche a las 00:00 de Madrid. Procesa cada cohorte abierta por separado; un fallo en una no detiene las demás. Es idempotente: si se relanza, retoma desde el último estado de `close_runs`.
+
+1. Marcar `close_runs` como `running` para (cohorte, día). Si ya está en `db_done`, saltar al paso 6; si en `chain_done`, no hacer nada.
+2. Cargar parámetros, estado del Vault de la cohorte, participantes y actividad real del día.
+3. Llamar a `closeMonth` del motor.
+4. En una sola transacción de Postgres: guardar resultados, bolsa, estado del Vault, nuevos estados de participantes y hojas de Merkle con sus pruebas.
+5. Marcar `db_done`. A partir de aquí la web ya muestra el resultado.
+6. En testnet, con la clave del keeper:
+   1. Transferir al DemoVault de la cohorte el rendimiento bruto del mes sobre los activos que tiene el contrato, en nEUR, y llamar a `report_yield`. El contrato envía el 30% a LeaguePool y el 10% a la tesorería.
+   2. El día 22, llamar a `simulate_loss(500)`.
+   3. Completar LeaguePool con `fund` hasta cubrir el total de las hojas reales de la época: anuncios, patrocinio y la parte de los simulados.
+   4. Publicar la raíz con `publish_root(epoch, root, total)`. La época es el número de la cohorte (`cohorts.seq`) × 100 + día.
+7. Marcar `chain_done` con los hashes. Si falla un paso de la cadena, marcar `failed`, avisar y reintentar en el siguiente pase, sin repetir lo que ya se hizo.
+8. Avanzar `current_day`. Tras el día 30, cerrar la cohorte.
+
+El keeper también extiende cada noche la vida de las entradas de almacenamiento de los contratos que usan las cohortes activas, para que no se archiven.
+
+## Contratos Soroban
+
+Workspace de Rust en `contracts/` con soroban-sdk y la librería de OpenZeppelin para Stellar ([documentación](https://docs.openzeppelin.com/stellar-contracts)): control de acceso para el administrador y el verificador de pruebas de Merkle. Si la versión estable de la librería incluye su módulo de bóveda, úsalo para la contabilidad de participaciones y añade encima los topes y el reparto; si no, impleméntala a mano con la interfaz de abajo. El repositorio es público desde el primer commit.
+
+### nEUR
+
+Activo clásico de testnet emitido por una cuenta emisora de N0Loss y desplegado como contrato de activo de Stellar (`stellar contract asset deploy`). Siete decimales. El backend acuña la nómina con la cuenta emisora. Sin código propio.
+
+### DemoVault
+
+Uno por cohorte, desplegado por el keeper desde el mismo wasm al crear la cohorte.
+
+```rust
+pub const MIN_USER_BPS: u32 = 6_000;      // suelo del ahorrador: constante, no configurable
+pub const PRICE_SCALE: i128 = 10_000_000;  // valor de cuota con 7 decimales
+
+#[contract]
+pub struct DemoVault;
+
+#[contractimpl]
+impl DemoVault {
+    pub fn __constructor(e: Env, admin: Address, asset: Address, league_pool: Address,
+        treasury: Address, pool_bps: u32, treasury_bps: u32,
+        cap_account: i128, cap_total: i128);
+
+    /// El usuario firma. Emite participaciones al valor de cuota actual (redondeo hacia abajo).
+    pub fn deposit(e: Env, from: Address, amount: i128) -> i128;
+    /// El usuario firma. Quema participaciones y devuelve activos (redondeo hacia abajo).
+    pub fn withdraw(e: Env, from: Address, shares: i128) -> i128;
+    /// Admin. Reparte la ganancia desde el último informe, solo por encima de la marca de agua.
+    /// Llama a LeaguePool.fund(vault, epoch, al_pool). Devuelve (a_vault, a_pool, a_tesoreria).
+    pub fn report_yield(e: Env, epoch: u64) -> (i128, i128, i128);
+    /// Admin, solo con la feature "demo". Saca bps de los activos a la tesorería.
+    pub fn simulate_loss(e: Env, bps: u32);
+    /// Admin. Falla si 10_000 - pool_bps - treasury_bps < MIN_USER_BPS.
+    pub fn set_split(e: Env, pool_bps: u32, treasury_bps: u32);
+
+    pub fn share_price(e: Env) -> i128;
+    pub fn shares_of(e: Env, account: Address) -> i128;
+    pub fn value_of(e: Env, account: Address) -> i128;
+    pub fn total_assets(e: Env) -> i128;
+    pub fn high_water_price(e: Env) -> i128;
+}
+```
+
+**report\_yield, paso a paso.** Saldo = saldo del contrato en nEUR. Ganancia = saldo − activos contabilizados. Si el valor de cuota con el saldo nuevo no supera la marca de agua, todo se queda y se contabiliza. Si la supera, lo repartible es la parte del saldo por encima de marca de agua × participaciones, sin pasar de la ganancia; se envían pool\_bps y treasury\_bps de lo repartible, se contabiliza el resto y la marca de agua sube al nuevo valor de cuota.
+
+**Reglas.** Valor del ahorro de la cuenta tras el depósito ≤ cap\_account; activos tras el depósito ≤ cap\_total. Contra el ataque del primer depositante, el keeper hace un depósito semilla de 1 nEUR al desplegar, cuyas participaciones no se retiran nunca. Lo que alguien transfiera directamente al contrato cuenta como rendimiento en el siguiente informe.
+
+**Eventos.** `deposit(from) → (amount, shares)`, `withdraw(from) → (shares, amount)`, `yield(epoch) → (gain, to_pool, to_treasury, hwm)`, `loss → (amount)`.
+
+### LeaguePool
+
+Uno para toda la demo. Cada época es un cierre de una cohorte y tiene su propia raíz.
+
+```rust
+#[contracttype]
+pub struct EpochInfo { pub root: Option<BytesN<32>>, pub total: i128, pub funded: i128,
+                       pub claimed: i128, pub expires_at: u64 }
+
+#[contractimpl]
+impl LeaguePool {
+    pub fn __constructor(e: Env, admin: Address, asset: Address);
+    /// from firma. Suma fondos a la época. La llama DemoVault con su 30% y el keeper con el resto.
+    pub fn fund(e: Env, from: Address, epoch: u64, amount: i128);
+    /// Admin. Una sola vez por época. Falla si funded < total.
+    pub fn publish_root(e: Env, epoch: u64, root: BytesN<32>, total: i128, expires_at: u64);
+    /// Cualquiera puede llamarla; el dinero va siempre a account.
+    pub fn claim(e: Env, epoch: u64, index: u32, account: Address, amount: i128,
+                 proof: Vec<BytesN<32>>);
+    /// Admin, tras expires_at. Pasa lo no reclamado a otra época.
+    pub fn sweep_expired(e: Env, epoch: u64, to_epoch: u64);
+
+    pub fn epoch_info(e: Env, epoch: u64) -> EpochInfo;
+    pub fn is_claimed(e: Env, epoch: u64, index: u32) -> bool;
+}
+```
+
+**Hoja y árbol.** Hoja = hash SHA-256 de la serialización XDR del struct `{ index: u32, account: Address, amount: i128 }`; pares ordenados al combinar. Verificación con el verificador de Merkle de OpenZeppelin. `packages/merkle` construye el árbol en TypeScript con exactamente la misma codificación; un test cruzado genera un árbol en TypeScript y lo verifica en el test de Rust. Tomar como referencia el ejemplo de airdrop por Merkle de la librería.
+
+### Tests obligatorios
+
+| Contrato | Test |
+| --- | --- |
+| DemoVault | Depósito y retirada devuelven lo mismo salvo redondeo, siempre a favor del contrato |
+| DemoVault | Rechaza superar 1.000 nEUR por cuenta y 750.000 nEUR en total |
+| DemoVault | Con una ganancia de 100, envía 30 a LeaguePool y 10 a la tesorería, y el valor de cuota sube por los 60 restantes |
+| DemoVault | set\_split rechaza cualquier reparto que deje al ahorrador por debajo del 60% |
+| DemoVault | Tras simulate\_loss(500), report\_yield no envía nada hasta recuperar la marca de agua, y al cruzarla solo reparte lo que queda por encima |
+| DemoVault | Solo el titular puede retirar; solo el admin puede informar y cambiar el reparto |
+| LeaguePool | Un premio válido se cobra una vez; el segundo intento falla |
+| LeaguePool | Prueba incorrecta, importe alterado o época caducada fallan |
+| LeaguePool | publish\_root falla si la época no está financiada; lo reclamado nunca supera el total |
+| Ambos | Árbol construido en TypeScript verificado en Rust |
+| Ambos | Las entradas persistentes extienden su vida al escribirse |
+
+### Despliegue en testnet
+
+Script `contracts/deploy.sh` con Stellar CLI: crear y fondear con friendbot las cuentas de admin, keeper, emisor y tesorería; emitir nEUR y desplegar su contrato de activo; desplegar LeaguePool; subir el wasm de DemoVault y guardar su hash para que el keeper despliegue uno por cohorte. Direcciones y claves en variables de entorno, nunca en el repositorio.
+
+## Métricas, experimento y encuestas
+
+Cada evento se guarda en `product_events` con identificador seudonimizado, grupo, cohorte y día. Los nombres permitidos son los de la tabla de pantallas más `invite_valid` y `beta_intent`; la API rechaza cualquier otro.
+
+### Indicadores del panel
+
+| Indicador | Cálculo | Umbral de éxito propuesto |
+| --- | --- | --- |
+| Retención D1, D7, D30 | Usuarios con `session_started` en el día n de su cohorte / usuarios que empezaron, por grupo | D30: liga 8 puntos o más por encima de control |
+| Días cumplidos | Media de días con objetivo cumplido por usuario activo, por grupo | Liga 10 puntos o más por encima de control |
+| Tasa de ahorro | Ahorro neto / nóminas cobradas, por grupo | Comparativa |
+| Embudo | Visita, lista de espera, inicio, primera nómina, primer ahorro, día 7, día 30, intención de beta; por canal y campaña | Lista a demo 25%; inicio a primer ahorro 60% |
+| Comprensión del riesgo | Aciertos en las 3 preguntas del día 22 | 80% o más aciertan las 3 |
+| Invitaciones | Invitaciones válidas por usuario activo | 0,3 o más |
+| Anuncios | Anuncios completados por usuario y día, solo grupo liga | 0,8 o más |
+| Patrocinio | Impresiones y clics de la tarjeta del patrocinador | Para la propuesta a patrocinadores |
+| Intención de depósito | Porcentaje que deja intención y mediana del importe | 30% y 300 € |
+| Concentración y empates | Parte de la bolsa que se lleva el 10% que más cobra; premiados que entran por desempate | Alertas de la auditoría: 40% y 20% |
+
+### Experimento
+
+Asignación 50/50 al empezar, con semilla guardada. Con unas 360 personas por grupo se detectan 10 puntos de diferencia en D30 sobre una base del 30% (potencia del 80%). El análisis compara por grupo y por cohorte; las variantes de `antiAttack` se comparan entre cohortes, nunca dentro de una misma liga.
+
+### Encuestas
+
+| Día | Preguntas |
+| --- | --- |
+| 1 | ¿Cuánto ahorras al mes hoy? (tramos) · ¿Para qué ahorras? (opciones) |
+| 22, tras la pérdida | ¿Quién custodia tu dinero en la demo? · ¿Está garantizado el rendimiento? · ¿Puedes perder parte de lo ahorrado? (cada una con respuesta correcta) |
+| 30 | ¿Recomendarías N0Loss? (0 a 10) · ¿Cuánto pondrías con dinero real? (tramos, incluido 0) · ¿Qué te hizo volver cada día? (texto) |
+
+## Textos obligatorios, privacidad y seguridad
+
+### Textos
+
+| Dónde | Texto |
+| --- | --- |
+| Cabecera de toda pantalla con dinero | Demo con dinero de prueba (nEUR) sin valor. No es un producto financiero ni acepta depósitos reales. |
+| Junto a todo rendimiento | Rendimiento simulado del 4,5% anual. En la realidad es variable y no está garantizado; puedes perder parte de lo ahorrado. |
+| Lema | N0Loss: no pierdas el hábito. |
+| Cómo funciona | La liga se completa con participantes simulados hasta 1.000. Tus movimientos se registran en Stellar testnet en una cuenta que gestiona N0Loss por ti. |
+| Premios y emblemas | Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo. |
+
+La interfaz habla de ahorro, constancia y recompensa; nunca de lotería, sorteo ni apuesta.
+
+### Privacidad
+
+- Consentimiento expreso de métricas en la bienvenida; sin él, la demo funciona y no se registran eventos.
+- `anon_id` es un hash del usuario con sal secreta; ningún email ni nombre en `product_events`, en la liga ni en la cadena.
+- Botón de borrar mis datos, que elimina perfil, eventos y respuestas, y deja los resultados anonimizados para no romper las raíces publicadas.
+- La página de verificación solo publica alias, importes y puntos.
+
+### Seguridad
+
+- Claves de testnet de los usuarios cifradas en reposo con una clave de entorno; claves de admin y keeper solo en el entorno del keeper.
+- Límite de peticiones con almacén compartido, no en memoria: en funciones sin servidor el contador en memoria apenas protege.
+- Orígenes CORS explícitos; nada de comodines del tipo `*.vercel.app`.
+- Las cuentas del equipo se marcan y no cobran premios.
+- Los endpoints de dinero son idempotentes con una clave por petición.
+
+## Fases de construcción
+
+Siete fases. Cada una tiene la orden que se pega en Claude Code y lo que debe cumplirse antes de pasar a la siguiente. Las fases 1 a 4 dan una demo medible sin contratos; la 5 y la 6 añaden la cadena.
+
+### Fase 0 · Repositorio
+
+```text
+Lee SPEC.md y CLAUDE.md. Convierte el repositorio en un monorepo pnpm con la estructura de la sección "Stack y estructura del repositorio", sin romper la landing actual. Añade config/params.v1.json tal cual aparece en SPEC.md, Vitest, ESLint, tsconfig estricto y un workflow de CI que ejecute lint y tests en cada PR. No escribas lógica de negocio todavía.
+```
+
+- La landing sigue desplegando igual. CI en verde con un test vacío por paquete.
+
+### Fase 1 · Motor de liga
+
+```text
+Implementa packages/league-engine según las secciones "Motor de liga" y "Participantes simulados" de SPEC.md. Funciones puras, sin E/S, generador aleatorio con semilla. Porta la lógica de reference/sim_reference.py y escribe tests dorados: con la misma semilla y los mismos perfiles, 24 meses de una liga de 1.000 deben dar los mismos premios y emblemas por perfil que la referencia, con un céntimo de tolerancia, sin patrocinio y sin la pérdida del día 22, como indica la cabecera de la referencia. Añade tests unitarios de cada paso del cierre, de la marca de agua y de las tres opciones de antiAttack.
+```
+
+- Tests dorados en verde. Cobertura del paquete del 90% o más.
+
+### Fase 2 · Base de datos, API y cierre en modo base de datos
+
+```text
+Crea la migración de la sección "Modelo de datos" y los endpoints de la sección "API" en apps/api, salvo /demo/claims. Implementa apps/keeper con los pasos 1 a 5 y 8 de "Cierre nocturno" (sin cadena), idempotente y con close_runs. Todo importe en céntimos. Añade tests de integración con una base de datos de prueba que simulen 30 días de una cohorte con 3 usuarios reales.
+```
+
+- Un script crea una cohorte, simula 30 días y deja resultados coherentes con el motor. Relanzar el cierre no duplica nada.
+
+### Fase 3 · Web
+
+```text
+Construye las pantallas de la sección "Pantallas de la web" en apps/web, móvil primero, con los textos obligatorios de SPEC.md. Grupo control sin nada de liga. Registra cada evento de la columna Eventos a través de POST /events. Usa datos reales de la API, nunca valores escritos a mano.
+```
+
+- Un usuario de cada grupo completa los 30 días en un entorno de pruebas con el reloj acelerado. Todos los textos obligatorios están en su sitio.
+
+### Fase 4 · Métricas y panel
+
+```text
+Implementa el consentimiento, la seudonimización, las encuestas y el panel /admin/metrics con los indicadores de la sección de métricas, separados por grupo, cohorte y canal, y con los umbrales en verde o rojo. Añade la exportación CSV de product_events y el borrado de datos de un usuario.
+```
+
+- El panel muestra el embudo y la retención de una cohorte de prueba. **Aquí se puede abrir la demo a la lista de espera.**
+
+### Fase 5 · Contratos
+
+```text
+Implementa contracts/demo_vault y contracts/league_pool según la sección "Contratos Soroban", con soroban-sdk y la librería de OpenZeppelin para Stellar. Escribe todos los tests de la tabla de tests obligatorios. Implementa packages/merkle con la misma codificación de hojas y un test cruzado TypeScript-Rust. Escribe contracts/deploy.sh para testnet. No toques apps/ en esta fase.
+```
+
+- `cargo test` en verde con todos los tests obligatorios. Contratos desplegados en testnet y direcciones en el README.
+
+### Fase 6 · Conexión con testnet
+
+```text
+Implementa packages/stellar-client y conecta: cuenta custodiada al empezar la demo, nómina acuñando nEUR, depósitos y retiradas contra el DemoVault de la cohorte, el paso 6 del cierre nocturno y POST /demo/claims. La cadena va detrás de Postgres con cola y reintentos; si falla, la demo sigue. Añade /verify/:cohort/:day y una página pública que recalcule la raíz en el navegador.
+```
+
+- Un ciclo completo grabado en testnet: depósito, cierre, cobro del premio y retirada, con los hashes visibles en un explorador. La página de verificación recalcula la misma raíz que la publicada.
+
+### Fase 7 · Puesta a punto
+
+```text
+Revisa SPEC.md sección por sección contra el código y lista lo que falte. Corrige CORS, límite de peticiones con almacén compartido, idempotencia de endpoints de dinero y extensión de vida de las entradas de los contratos. Escribe el README con cómo desplegar y cómo verificar un reparto.
+```
+
+- La lista de faltas está vacía o aceptada por escrito.
+
+## Supuestos y decisiones pendientes
+
+| Tema | Supuesto en esta especificación | Quién decide |
+| --- | --- | --- |
+| Cohortes | Diarias, no de lunes | Fundador |
+| Participantes simulados | Se anuncian en «Cómo funciona», no junto a cada alias | Fundador |
+| Dinero sin ahorrar | Se queda en la Cuenta. Como no hay gasto de vida, ahorrar no cuesta renunciar a nada y la tasa de ahorro de la demo dice poco; la retención y la diferencia con control sí son informativas | Fundador |
+| Arreglos antiataque | Desactivados por defecto; se activan por cohorte para compararlos | Fundador, con datos |
+| Web de la demo | Dentro del repositorio actual; puede ir dentro del frontend existente o como app aparte | Socio técnico |
+| Módulo de bóveda de OpenZeppelin | Se usa si está en la versión estable; si no, contabilidad propia con la misma interfaz | Socio técnico |
+| Valor del anuncio en la demo | 27 céntimos por anuncio, como un mes viendo uno al día | Cerrado |
+
+Fuentes de esta especificación: el [registro de decisiones](https://claude.ai/artifact/CFNrDHAdEafm6rmNH7Vb5A), la [arquitectura](https://claude.ai/artifact/BC29Q8Wms9exwmVkRUZxVn), la [auditoría](https://claude.ai/artifact/QzgFZ96dHT7KiVS3tVkc5z) y el [panel de simulación](https://claude.ai/artifact/Pv462kDug6Ssip1PjR2t7M).
