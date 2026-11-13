@@ -38,5 +38,15 @@ Con Stellar CLI hace lo mismo `./deploy.sh`; las claves quedan en el almacén de
 ### Direcciones en testnet
 
 <!-- testnet-addresses:start -->
-Pendiente del primer despliegue.
+Desplegado el 2026-11-13.
+
+| | Dirección |
+| --- | --- |
+| nEUR (contrato de activo, `nEUR`) | [`CALNH6WHR23KLVBM5BZE4ANWGYZ75TEPOAJ5X765K6V5B6QGHMA3FCOX`](https://stellar.expert/explorer/testnet/contract/CALNH6WHR23KLVBM5BZE4ANWGYZ75TEPOAJ5X765K6V5B6QGHMA3FCOX) |
+| LeaguePool | [`CCX3QROAG3O5ASP3TFZO6RKSQF2BZWZJMROEVN4S3HUUV7ITNVBPTSVH`](https://stellar.expert/explorer/testnet/contract/CCX3QROAG3O5ASP3TFZO6RKSQF2BZWZJMROEVN4S3HUUV7ITNVBPTSVH) |
+| Hash del wasm de DemoVault | `d89051bf7837ab5408e7cf624af4e972d110d165a0a170646a926ba5b30b821d` |
+| Emisor de nEUR | [`GB4VRTOEGZ3UUAFCTUNHAFPUPORMRIZGMWCA477A6YERIPASLTC2K5R2`](https://stellar.expert/explorer/testnet/account/GB4VRTOEGZ3UUAFCTUNHAFPUPORMRIZGMWCA477A6YERIPASLTC2K5R2) |
+| Tesorería | [`GBMXTMDHWESG7PR7FR76PN5MCPRF6GN7TI7YTGRDRR55MWY444DR3WQP`](https://stellar.expert/explorer/testnet/account/GBMXTMDHWESG7PR7FR76PN5MCPRF6GN7TI7YTGRDRR55MWY444DR3WQP) |
+| Admin | [`GBIBLRN7W3T4FDLFMSQ3RYZD63WAQN4MF7T6BQTHWIU6GYG5YMX2IEVP`](https://stellar.expert/explorer/testnet/account/GBIBLRN7W3T4FDLFMSQ3RYZD63WAQN4MF7T6BQTHWIU6GYG5YMX2IEVP) |
+| Keeper | [`GAJIZ64LLKLRFB7QTUICPEDYKHINNEX4KBF3M4NJN5KS2GMFDUODVK5P`](https://stellar.expert/explorer/testnet/account/GAJIZ64LLKLRFB7QTUICPEDYKHINNEX4KBF3M4NJN5KS2GMFDUODVK5P) |
 <!-- testnet-addresses:end -->
