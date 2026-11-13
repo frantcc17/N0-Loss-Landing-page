@@ -1,0 +1,58 @@
+// Mandatory texts (SPEC.md, "Textos obligatorios"). Numbers come from the API rules,
+// never written by hand. The interface talks about saving, consistency and reward;
+// never about lottery, draws or bets.
+
+import { num, pct } from './dom.js';
+import type { Rules } from './api.js';
+
+/** Header of every screen with money. */
+export const MONEY_HEADER = 'Demo con dinero de prueba (nEUR) sin valor. No es un producto financiero ni acepta depósitos reales.';
+
+/** Next to every yield figure. */
+export const yieldNotice = (rules: Rules): string =>
+  `Rendimiento simulado del ${pct(rules.annualYieldBps).replace(' %', '%')} anual. En la realidad es variable y no está garantizado; puedes perder parte de lo ahorrado.`;
+
+export const SLOGAN = 'N0Loss: no pierdas el hábito.';
+
+/** "Cómo funciona". */
+export const howItWorksNotice = (rules: Rules): string =>
+  `La liga se completa con participantes simulados hasta ${num(rules.participantsPerLeague, 0)}. Tus movimientos se registran en Stellar testnet en una cuenta que gestiona N0Loss por ti.`;
+
+/** Prizes and emblems. */
+export const PRIZES_NOTICE = 'Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo.';
+
+export const EMBLEM_LABELS: Record<string, string> = {
+  aspirant: 'Aspirante',
+  constancy: 'Constancia',
+  improvement: 'Mejora',
+  streak: 'Racha',
+  challenge: 'Reto de calendario',
+  achievements: 'Logros',
+};
+
+export const ACHIEVEMENT_LABELS: Record<string, string> = {
+  firstMonth: 'Primer mes cumplido',
+  streak3: 'Racha de 3 meses',
+  streak6: 'Racha de 6 meses',
+  streak12: 'Racha de 12 meses',
+  firstMaxImprovement: 'Primera mejora máxima',
+  firstTier1: 'Primera vez en el nivel 1',
+};
+
+/** Survey questions and options (SPEC.md, "Encuestas"); the stored value is the option key. */
+export const SURVEYS: Record<number, { id: string; label: string; options?: [string, string][]; text?: boolean }[]> = {
+  1: [
+    { id: 'monthly_savings', label: '¿Cuánto ahorras al mes hoy?', options: [['0', 'Nada'], ['1-50', 'Hasta 50 €'], ['51-100', 'De 51 a 100 €'], ['101-300', 'De 101 a 300 €'], ['300+', 'Más de 300 €']] },
+    { id: 'saving_purpose', label: '¿Para qué ahorras?', options: [['emergency', 'Un colchón para imprevistos'], ['goal', 'Un objetivo concreto'], ['retirement', 'La jubilación'], ['none', 'Ahora mismo no ahorro'], ['other', 'Otra cosa']] },
+  ],
+  22: [
+    { id: 'custody', label: '¿Quién custodia tu dinero en la demo?', options: [['n0loss', 'N0Loss, en una cuenta de prueba que gestiona por mí'], ['me', 'Yo, en mi propia wallet'], ['bank', 'Mi banco']] },
+    { id: 'yield_guaranteed', label: '¿Está garantizado el rendimiento?', options: [['yes', 'Sí'], ['no', 'No']] },
+    { id: 'can_lose_savings', label: '¿Puedes perder parte de lo ahorrado?', options: [['yes', 'Sí'], ['no', 'No']] },
+  ],
+  30: [
+    { id: 'recommend_nps', label: '¿Recomendarías N0Loss? (0 = nada, 10 = seguro)', options: Array.from({ length: 11 }, (_, i): [string, string] => [String(i), String(i)]) },
+    { id: 'real_deposit_band', label: '¿Cuánto pondrías con dinero real?', options: [['0', 'Nada'], ['1-100', 'Hasta 100 €'], ['101-300', 'De 101 a 300 €'], ['301-1000', 'De 301 a 1.000 €'], ['1000+', 'Más de 1.000 €']] },
+    { id: 'why_return', label: '¿Qué te hizo volver cada día?', text: true },
+  ],
+};

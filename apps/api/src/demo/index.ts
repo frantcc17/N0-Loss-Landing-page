@@ -1,8 +1,8 @@
 // Demo module of the API: data layer, operations and Express routes (SPEC.md, phase 2).
 // Not mounted in the deployed landing function yet; that is decided in phase 3.
 
-export { applyMigrations, pgDb, pgliteDb } from './db.js';
-export type { Db, Row } from './db.js';
+export { MIGRATIONS, applyMigrations, pgDb, pgliteDb } from './db.js';
+export type { Db, Migration, Row } from './db.js';
 export { CURRENT_PARAMS_VERSION, loadParams } from './params.js';
 export { createDemoRouter } from './router.js';
 export type { DemoRouterOptions, SessionUser } from './router.js';

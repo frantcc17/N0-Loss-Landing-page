@@ -132,7 +132,9 @@ describe('demo routes', () => {
     expect(res.json.sponsor).toMatchObject({ name: 'Patrocinador de prueba' });
     expect(JSON.stringify(res.json)).not.toContain('@example.com');
     const state = await call('GET', '/demo/state', league);
-    expect(state.json).toMatchObject({ day: 1, payrollClaimed: true, adsRemaining: 0, calendarChallenge: 'Cuesta de enero' });
+    expect(state.json).toMatchObject({ day: 1, payrollClaimed: true, adsRemaining: 0, calendarChallenge: 'Cuesta de enero', cohortSeq: 1 });
+    expect(state.json.rules).toMatchObject({ annualYieldBps: 450, payrollCents: 10000, capCents: 100000, maxAdsPerDay: 3, adSeconds: 15, participantsPerLeague: 1000 });
+    expect(state.json.pendingSurveys).toEqual([1]);
   });
 
   it('only covers the day-8 expense on day 8, once, from Cuenta and Ahorro', async () => {
@@ -179,5 +181,15 @@ describe('demo routes', () => {
     const res = await call('GET', '/admin/metrics', control);
     expect(res.status).toBe(200);
     expect(res.json).toHaveProperty('cohorts');
+  });
+});
+
+describe('DEMO_ENABLED switch', () => {
+  it('refuses new participants when the demo is not open', async () => {
+    const { startDemo, DemoError } = await import('../src/demo/service.js');
+    const userId = await account('closed@example.com');
+    await expect(startDemo({ db, now: () => now, eventSalt: 's', adminEmails: [], startEnabled: false }, userId, { objectiveCents: 3000, consentMetrics: true }))
+      .rejects.toMatchObject({ status: 403, code: 'demo_closed' });
+    expect(DemoError).toBeDefined();
   });
 });

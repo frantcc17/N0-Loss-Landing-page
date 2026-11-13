@@ -7,3 +7,4 @@ coverage/
 dist/
 target/
 .pnpm-store/
+frontend/reto/

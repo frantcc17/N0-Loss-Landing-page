@@ -50,6 +50,8 @@ export interface DemoDeps {
   adminEmails: readonly string[];
   /** Seed generator for new cohorts; tests inject a fixed one. */
   newSeed?: () => string;
+  /** New participants can start only when true (DEMO_ENABLED). Defaults to true. */
+  startEnabled?: boolean;
 }
 
 export interface DemoContext {
@@ -100,6 +102,7 @@ export function assignGroup(seed: string, userId: number, params: Params): Group
 export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'utmSource' | 'utmCampaign', unknown>>;
 
 export async function startDemo(deps: DemoDeps, userId: number, input: StartInput): Promise<{ group: Group; cohortId: string; day: number }> {
+  if (deps.startEnabled === false) throw new DemoError(403, 'demo_closed', 'La demo todavía no está abierta.');
   const params = loadParams(CURRENT_PARAMS_VERSION);
   if (!isPositiveCents(input.objectiveCents) || input.objectiveCents < params.caps.minObjectiveCents) {
     throw new DemoError(422, 'objective', `El objetivo mínimo es de ${params.caps.minObjectiveCents / 100} nEUR al mes.`);
@@ -330,7 +333,35 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
   const { net, withdrew } = await netOnDay(deps.db, profile.participantId, day);
   const payroll = await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'payroll'", [profile.participantId, day]);
   const shock = params.events.shocks.find(s => s.day === day) ?? null;
+  const answered = await deps.db.query<{ day: number }>('select distinct day from survey_answers where user_id = $1', [userId]);
+  const answeredDays = new Set(answered.map(r => Number(r.day)));
+  const lossDay = params.events.shocks.find(s => s.type === 'vault_loss')?.day ?? 0;
+  // Day 1 at the start, the loss survey once the loss day is closed, the last one when the demo ends.
+  const surveyOpen = (d: number): boolean => (d === 1 ? true : d === lossDay ? day > lossDay || cohort.closed : d === params.demo.days ? cohort.closed : d <= day);
+  const pendingSurveys = Object.keys(SURVEY_QUESTIONS).map(Number).filter(d => surveyOpen(d) && !answeredDays.has(d));
   const state: Record<string, unknown> = {
+    cohortSeq: cohort.seq,
+    rules: {
+      days: params.demo.days,
+      payrollCents: params.demo.payrollCents,
+      annualYieldBps: params.yield.annualBps,
+      investedBps: params.yield.investedBps,
+      split: { userBps: params.yield.splitUserBps, poolBps: params.yield.splitPoolBps, treasuryBps: params.yield.splitTreasuryBps },
+      capCents: params.caps.perAccountCents,
+      minObjectiveCents: params.caps.minObjectiveCents,
+      minBalanceForPrizeCents: params.caps.minBalanceForPrizeCents,
+      maxAdsPerDay: params.ads.maxPerDay,
+      adPoolCents: params.ads.poolCentsPerDemoAd,
+      adSeconds: AD_MIN_SECONDS,
+      participantsPerLeague: params.demo.participantsPerLeague,
+      claimWindowDays: params.prizes.claimWindowDays,
+      cutBps: params.prizes.cutBps,
+      calendarChallengeEmblems: params.emblems.calendarChallenge,
+      doubleEmblemDays: params.emblems.doubleDays,
+      shocks: params.events.shocks,
+    },
+    pendingSurveys,
+    surveyQuestions: SURVEY_QUESTIONS,
     day,
     simulatedMonth: day,
     calendarChallenge: params.events.calendar[(day - 1) % params.events.calendar.length] ?? null,
@@ -345,6 +376,9 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     withdrewToday: withdrew,
     payrollClaimed: payroll.length > 0,
     event: shock ? { type: shock.type, label: shock.label, cents: shock.cents ?? null, bps: shock.bps ?? null } : null,
+    eventResolved: shock?.type === 'expense'
+      ? (await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'expense'", [profile.participantId, day])).length > 0
+      : false,
   };
   if (profile.group === 'league') {
     const done = await completedAdsToday(deps.db, profile.participantId, day);

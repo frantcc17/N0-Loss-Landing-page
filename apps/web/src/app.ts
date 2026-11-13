@@ -1,0 +1,629 @@
+// Demo web app (SPEC.md, "Pantallas de la web"): picks the screen from the API state and
+// renders it. Every figure comes from the API; the control group never sees the league.
+
+import { ApiError } from './api.js';
+import type { Api, DayResult, DemoState, LeagueRow, LeagueView, Rules } from './api.js';
+import { h, nEUR, num, parseNEUR, pct } from './dom.js';
+import type { EventQueue } from './events.js';
+import {
+  ACHIEVEMENT_LABELS, EMBLEM_LABELS, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, howItWorksNotice, yieldNotice,
+} from './texts.js';
+
+export interface AppDeps {
+  api: Api;
+  events: EventQueue;
+  /** Waits `ms` milliseconds (tests replace it to run the 30 days quickly). */
+  wait: (ms: number) => Promise<void>;
+  storage: Pick<Storage, 'getItem' | 'setItem'> | null;
+  /** Origin of the site, for the personal invitation link. */
+  origin: string;
+  /** Login page that returns to the demo afterwards. */
+  loginUrl: string;
+  /** UTM parameters of the visit, stored when the demo starts. */
+  utm?: { source?: string; campaign?: string };
+}
+
+type Tab = 'today' | 'league' | 'emblems' | 'invite' | 'howto';
+
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const BPS = 10_000;
+
+export class DemoApp {
+  private state: DemoState | null = null;
+  private tab: Tab = 'today';
+  private notice: { text: string; error: boolean } | null = null;
+  private readonly seen = new Set<string>();
+  private sessionTracked = false;
+  private inflight = 0;
+
+  constructor(private readonly root: HTMLElement, private readonly deps: AppDeps) {}
+
+  /** Marks the root as busy while operations run (data-busy), so tests and styles can follow them. */
+  private async busy<T>(work: () => Promise<T>): Promise<T> {
+    this.inflight += 1;
+    this.root.dataset.busy = 'true';
+    try {
+      return await work();
+    } finally {
+      this.inflight -= 1;
+      if (this.inflight === 0) this.root.dataset.busy = 'false';
+    }
+  }
+
+  /** Loads the state and shows the right screen. */
+  refresh(): Promise<void> {
+    return this.busy(() => this.load());
+  }
+
+  private async load(): Promise<void> {
+    try {
+      this.state = await this.deps.api.state();
+    } catch (err) {
+      this.state = null;
+      if (err instanceof ApiError && err.status === 401) return this.show(this.loginScreen());
+      if (err instanceof ApiError && err.code === 'no_demo') return this.show(this.welcomeScreen());
+      if (err instanceof ApiError && err.code === 'closing') return this.show(this.closingScreen());
+      return this.show(this.errorScreen(err));
+    }
+    const s = this.state;
+    if (!this.sessionTracked) {
+      this.sessionTracked = true;
+      this.deps.events.track('session_started', { day: s.day });
+    }
+    const lossDay = s.rules.shocks.find(x => x.type === 'vault_loss')?.day ?? 0;
+    if (s.pendingSurveys.includes(1)) return this.show(this.surveyScreen(1));
+    if (s.pendingSurveys.includes(lossDay)) return this.show(await this.lossScreen(lossDay));
+    if (s.finished) return this.show(await this.finalScreen());
+    const lastClosed = s.day - 1;
+    if (s.group === 'league' && lastClosed >= 1 && !this.wasSeen(`result-${lastClosed}`)) return this.show(await this.resultScreen(lastClosed));
+    return this.show(await this.mainScreen());
+  }
+
+  // ------------------------------------------------------------------ plumbing
+
+  private show(screen: HTMLElement): void {
+    this.root.replaceChildren(screen);
+  }
+
+  private key(name: string): string {
+    return `n0loss-reto:${this.state?.cohortSeq ?? 0}:${name}`;
+  }
+
+  private wasSeen(name: string): boolean {
+    return this.seen.has(this.key(name)) || this.deps.storage?.getItem(this.key(name)) === '1';
+  }
+
+  private markSeen(name: string): void {
+    this.seen.add(this.key(name));
+    try {
+      this.deps.storage?.setItem(this.key(name), '1');
+    } catch {
+      // Private mode or blocked storage: the in-memory set is enough for this visit.
+    }
+  }
+
+  /** Runs an operation, shows its message and reloads the state. */
+  private act(operation: () => Promise<string | null>): Promise<void> {
+    return this.busy(() => this.runOperation(operation));
+  }
+
+  private async runOperation(operation: () => Promise<string | null>): Promise<void> {
+    try {
+      const message = await operation();
+      this.notice = message ? { text: message, error: false } : null;
+    } catch (err) {
+      this.notice = { text: err instanceof ApiError ? err.message : 'No se ha podido completar la operación. Inténtalo de nuevo.', error: true };
+    }
+    await this.deps.events.flush();
+    await this.load();
+  }
+
+  private frame(screenId: string, withMoney: boolean, ...content: (Node | null | false)[]): HTMLElement {
+    const notice = this.notice;
+    this.notice = null;
+    return h('main', { class: 'reto', 'data-screen': screenId },
+      withMoney ? h('p', { class: 'money-header', role: 'note' }, MONEY_HEADER) : null,
+      notice ? h('p', { class: notice.error ? 'notice notice-error' : 'notice', role: 'status' }, notice.text) : null,
+      ...content.filter((c): c is Node => Boolean(c)),
+      h('p', { class: 'slogan' }, SLOGAN),
+    );
+  }
+
+  private button(label: string, action: string, onClick: () => void, kind: 'primary' | 'secondary' = 'primary', disabled = false): HTMLButtonElement {
+    return h('button', { type: 'button', class: `btn btn-${kind}`, 'data-action': action, disabled, onclick: () => onClick() }, label);
+  }
+
+  private monthLabel(day: number): string {
+    return MONTHS[(day - 1) % MONTHS.length] ?? '';
+  }
+
+  // ------------------------------------------------------------------ simple screens
+
+  private loginScreen(): HTMLElement {
+    return this.frame('login', false,
+      h('h1', {}, 'El reto de 30 días'),
+      h('p', {}, 'Inicia sesión con tu cuenta de N0Loss para empezar o seguir con el reto.'),
+      h('a', { class: 'btn btn-primary', href: this.deps.loginUrl, 'data-action': 'login' }, 'Iniciar sesión'),
+    );
+  }
+
+  private closingScreen(): HTMLElement {
+    return this.frame('closing', false,
+      h('h1', {}, 'Cerrando el mes'),
+      h('p', {}, 'Estamos calculando los resultados del día. Vuelve en unos minutos.'),
+      this.button('Volver a intentarlo', 'retry', () => void this.refresh()),
+    );
+  }
+
+  private errorScreen(err: unknown): HTMLElement {
+    return this.frame('error', false,
+      h('h1', {}, 'No hemos podido cargar la demo'),
+      h('p', {}, err instanceof ApiError ? err.message : 'Comprueba tu conexión e inténtalo de nuevo.'),
+      this.button('Volver a intentarlo', 'retry', () => void this.refresh()),
+    );
+  }
+
+  private welcomeScreen(): HTMLElement {
+    const objective = h('input', { type: 'text', inputmode: 'decimal', name: 'objective', value: '30', 'aria-describedby': 'objective-help' });
+    const consent = h('input', { type: 'checkbox', name: 'consent' });
+    return this.frame('welcome', true,
+      h('h1', {}, 'El reto de 30 días'),
+      h('p', {}, 'Cada día real es un mes de ahorro. Cobras una nómina de prueba, decides cuánto ahorrar y ves cómo crece tu hábito durante 30 meses simulados.'),
+      h('p', {}, 'Usamos dinero de prueba (nEUR): no tiene valor y no puedes perder dinero real.'),
+      h('label', { class: 'field' }, 'Tu objetivo de ahorro al mes (nEUR)', objective),
+      h('p', { id: 'objective-help', class: 'help' }, 'Puedes subirlo cuando quieras. Si lo bajas, el cambio cuenta desde el día siguiente.'),
+      h('label', { class: 'check' }, consent, ' Acepto que se registren métricas de uso anónimas para mejorar N0Loss. La demo funciona igual si no lo aceptas.'),
+      this.button('Empezar el reto', 'start', () => {
+        const cents = parseNEUR(objective.value);
+        if (cents === null) {
+          this.notice = { text: 'Escribe un objetivo válido, por ejemplo 30.', error: true };
+          void this.refresh();
+          return;
+        }
+        void this.act(async () => {
+          await this.deps.api.start(cents, consent.checked, this.deps.utm);
+          return '¡Empieza el reto! Hoy es tu mes de enero.';
+        });
+      }),
+    );
+  }
+
+  private surveyScreen(day: number): HTMLElement {
+    const questions = SURVEYS[day] ?? [];
+    const fields = new Map<string, HTMLSelectElement | HTMLTextAreaElement>();
+    const items = questions.map(q => {
+      const control = q.text
+        ? h('textarea', { name: q.id, rows: 3 })
+        : h('select', { name: q.id }, h('option', { value: '' }, 'Elige una respuesta'), ...(q.options ?? []).map(([value, label]) => h('option', { value }, label)));
+      fields.set(q.id, control);
+      return h('label', { class: 'field' }, q.label, control);
+    });
+    return this.frame(`survey-${day}`, false,
+      h('h1', {}, day === 1 ? 'Antes de empezar' : 'Una pregunta rápida'),
+      h('p', {}, 'Tus respuestas nos ayudan a mejorar N0Loss.'),
+      ...items,
+      this.button('Enviar respuestas', 'survey-submit', () => {
+        const answers: Record<string, string> = {};
+        for (const [id, control] of fields) if (control.value.trim()) answers[id] = control.value.trim();
+        if (Object.keys(answers).length === 0) {
+          this.notice = { text: 'Responde al menos una pregunta.', error: true };
+          void this.refresh();
+          return;
+        }
+        void this.act(async () => {
+          await this.deps.api.survey(day, answers);
+          return 'Gracias por tus respuestas.';
+        });
+      }),
+    );
+  }
+
+  private async lossScreen(lossDay: number): Promise<HTMLElement> {
+    const s = this.requireState();
+    const [before, after] = await Promise.all([this.deps.api.results(lossDay - 1), this.deps.api.results(lossDay)]);
+    this.deps.events.track('loss_viewed', { day: lossDay });
+    const lossBps = s.rules.shocks.find(x => x.type === 'vault_loss')?.bps ?? 0;
+    return this.frame('loss', true,
+      h('h1', {}, 'La estrategia ha perdido valor'),
+      h('p', {}, `Al cierre del día ${lossDay}, la estrategia donde está el Ahorro de tu grupo ha perdido un ${pct(lossBps)} de su valor. Es una pérdida simulada para que veas cómo funciona el riesgo.`),
+      h('dl', { class: 'figures' },
+        h('dt', {}, 'Tu Ahorro antes'), h('dd', {}, nEUR(Math.floor(before.savingsCents))),
+        h('dt', {}, 'Tu Ahorro ahora'), h('dd', {}, nEUR(Math.floor(after.savingsCents))),
+      ),
+      h('p', {}, 'El Ahorro entra en modo pérdida: todo lo que se genere se queda en el Ahorro hasta recuperar el valor máximo anterior. Mientras tanto no se reparte nada a la bolsa de la liga ni a N0Loss.'),
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+      this.surveyScreen(lossDay),
+    );
+  }
+
+  private requireState(): DemoState {
+    if (!this.state) throw new Error('State not loaded');
+    return this.state;
+  }
+
+  // ------------------------------------------------------------------ result of the month (league)
+
+  private async resultScreen(day: number): Promise<HTMLElement> {
+    const s = this.requireState();
+    const r = await this.deps.api.results(day);
+    const emblems = Object.entries(r.emblems ?? {}).filter(([, v]) => Number(v) > 0);
+    const total = emblems.reduce((sum, [, v]) => sum + Number(v), 0);
+    if (total > 0) this.deps.events.track('emblem_earned', { day, emblems: Math.round(total * 100) / 100 });
+    for (const a of r.achievements ?? []) this.deps.events.track('achievement_earned', { day, achievement: a });
+    return this.frame('result', true,
+      h('h1', {}, `Resultado de ${this.monthLabel(day)} (día ${day})`),
+      h('p', {}, r.complied ? 'Cumpliste tu objetivo.' : 'Este mes no llegaste a tu objetivo.'),
+      r.points ? h('dl', { class: 'figures' },
+        h('dt', {}, 'Constancia'), h('dd', {}, num(r.points.constancy)),
+        h('dt', {}, 'Mejora'), h('dd', {}, num(r.points.improvement)),
+        h('dt', {}, 'Racha'), h('dd', {}, num(r.points.streak)),
+        h('dt', {}, 'Total'), h('dd', {}, `${num(r.points.total)} de 100`),
+        h('dt', {}, 'Puesto'), h('dd', {}, r.rank ? `${r.rank}` : 'Sin clasificar'),
+        h('dt', {}, 'Nivel'), h('dd', {}, r.tier ? `${r.tier}` : '—'),
+      ) : null,
+      (r.prizeCents ?? 0) > 0 ? h('section', { class: 'card prize' },
+        h('h2', {}, `Premio: ${nEUR(r.prizeCents ?? 0)}`),
+        this.button('Reclamar', 'claim', () => undefined, 'primary', true),
+        h('p', { class: 'help' }, `El cobro en Stellar testnet se activa en una próxima fase. Tendrás ${s.rules.claimWindowDays} días para reclamarlo.`),
+      ) : null,
+      emblems.length ? h('section', { class: 'card' },
+        h('h2', {}, 'Emblemas del mes'),
+        h('ul', {}, ...emblems.map(([k, v]) => h('li', {}, `${EMBLEM_LABELS[k] ?? k}: ${num(Number(v))}`))),
+      ) : null,
+      (r.achievements ?? []).length ? h('section', { class: 'card' },
+        h('h2', {}, 'Logros nuevos'),
+        h('ul', {}, ...(r.achievements ?? []).map(a => h('li', {}, ACHIEVEMENT_LABELS[a] ?? a))),
+      ) : null,
+      r.challengeDone ? h('p', {}, 'Has completado el reto de calendario del mes.') : null,
+      r.pool ? h('p', { class: 'help' }, `Bolsa del mes: ${nEUR(r.pool.totalCents)} (rendimiento ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null,
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+      h('p', { class: 'help' }, PRIZES_NOTICE),
+      this.button('Continuar', 'result-continue', () => {
+        this.markSeen(`result-${day}`);
+        void this.refresh();
+      }),
+    );
+  }
+
+  // ------------------------------------------------------------------ final (day 30)
+
+  private async finalScreen(): Promise<HTMLElement> {
+    const s = this.requireState();
+    const results: DayResult[] = [];
+    for (let d = 1; d <= s.rules.days; d += 1) results.push(await this.deps.api.results(d));
+    if (!this.wasSeen('finished')) {
+      this.markSeen('finished');
+      this.deps.events.track('demo_finished', { group: s.group });
+    }
+    const contributed = results.reduce((sum, r) => sum + r.netCents, 0);
+    const savings = Math.floor(results[results.length - 1]?.savingsCents ?? s.savings.valueCents);
+    const prizes = results.reduce((sum, r) => sum + (r.prizeCents ?? 0), 0);
+    const emblems = results.reduce((sum, r) => sum + Object.values(r.emblems ?? {}).reduce((a, v) => a + Number(v), 0), 0);
+    const fund = fundValue(results.map(r => r.netCents), s.rules);
+    const complied = results.filter(r => r.complied).length;
+    return this.frame('final', true,
+      h('h1', {}, '¡Has terminado el reto!'),
+      h('p', {}, `Has cumplido tu objetivo ${complied} de ${s.rules.days} meses.`),
+      h('dl', { class: 'figures' },
+        h('dt', {}, 'Ahorrado (neto)'), h('dd', {}, nEUR(contributed)),
+        h('dt', {}, 'Tu Ahorro final'), h('dd', {}, nEUR(savings)),
+        h('dt', {}, 'Rendimiento simulado'), h('dd', {}, nEUR(savings - contributed)),
+        s.group === 'league' ? h('dt', {}, 'Premios') : null, s.group === 'league' ? h('dd', {}, nEUR(prizes)) : null,
+        s.group === 'league' ? h('dt', {}, 'Emblemas') : null, s.group === 'league' ? h('dd', {}, num(emblems)) : null,
+      ),
+      h('section', { class: 'card' },
+        h('h2', {}, `Comparado con un fondo al ${pct(s.rules.annualYieldBps).replace(' %', '%')}`),
+        h('p', {}, `Con los mismos ingresos y retiradas, un fondo que rinde un ${pct(s.rules.annualYieldBps).replace(' %', '%')} anual sin comisiones valdría ${nEUR(Math.floor(fund))} (simulado). En N0Loss, tu Ahorro vale ${nEUR(savings)}${s.group === 'league' ? ` y has ganado ${nEUR(prizes)} en premios` : ''} (simulado).`),
+      ),
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+      s.group === 'league' ? h('p', { class: 'help' }, PRIZES_NOTICE) : null,
+      s.pendingSurveys.includes(s.rules.days) ? this.surveyScreen(s.rules.days) : null,
+      h('section', { class: 'card' },
+        h('h2', {}, '¿Probarías N0Loss con dinero real?'),
+        h('p', {}, 'Si abrimos la beta con dinero real, ¿quieres que te avisemos?'),
+        this.button('Sí, avisadme', 'beta-intent', () => {
+          this.deps.events.track('beta_intent', { intent: true });
+          void this.act(async () => 'Te avisaremos cuando abramos la beta.');
+        }),
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------ main screen with tabs
+
+  private async mainScreen(): Promise<HTMLElement> {
+    const s = this.requireState();
+    const tabs: [Tab, string][] = s.group === 'league'
+      ? [['today', 'Hoy'], ['league', 'Liga'], ['emblems', 'Emblemas'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']]
+      : [['today', 'Hoy'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']];
+    if (!tabs.some(([t]) => t === this.tab)) this.tab = 'today';
+    const nav = h('nav', { class: 'tabs', 'aria-label': 'Secciones' }, ...tabs.map(([t, label]) =>
+      h('button', { type: 'button', class: t === this.tab ? 'tab active' : 'tab', 'data-tab': t, 'aria-current': t === this.tab ? 'page' : undefined, onclick: () => {
+        this.tab = t;
+        void this.refresh();
+      } }, label)));
+    const content = this.tab === 'league' ? await this.leagueTab()
+      : this.tab === 'emblems' ? this.emblemsTab()
+        : this.tab === 'invite' ? await this.inviteTab()
+          : this.tab === 'howto' ? this.howtoTab()
+            : this.todayTab();
+    // Every tab shows amounts in nEUR, so all of them carry the money header.
+    return this.frame(this.tab, true, nav, content);
+  }
+
+  private todayTab(): HTMLElement {
+    const s = this.requireState();
+    const r = s.rules;
+    const league = s.group === 'league';
+    const progress = Math.max(0, Math.min(1, s.netTodayCents / s.objectiveCents));
+    const amount = h('input', { type: 'text', inputmode: 'decimal', name: 'amount', 'aria-label': 'Importe en nEUR' });
+    const reason = h('input', { type: 'text', name: 'reason', maxlength: 200, 'aria-label': 'Motivo de la retirada (opcional)' });
+    const objective = h('input', { type: 'text', inputmode: 'decimal', name: 'new-objective', value: num(s.objectiveCents / 100, 2), 'aria-label': 'Nuevo objetivo en nEUR' });
+    const room = Math.max(0, Math.min(s.accountCents, r.capCents - s.savings.valueCents));
+    const toGoal = Math.max(0, s.objectiveCents - s.netTodayCents);
+    const readAmount = (): number | null => {
+      const cents = parseNEUR(amount.value);
+      if (cents === null || cents <= 0) {
+        this.notice = { text: 'Escribe un importe válido, por ejemplo 30.', error: true };
+        void this.refresh();
+        return null;
+      }
+      return cents;
+    };
+    if (s.event && !this.wasSeen(`event-${s.day}`)) {
+      this.markSeen(`event-${s.day}`);
+      this.deps.events.track('event_viewed', { day: s.day, type: s.event.type });
+    }
+    return h('div', { class: 'today' },
+      h('h1', {}, `Día ${s.day} de ${r.days} · ${this.monthLabel(s.day)}`),
+      league && s.calendarChallenge ? h('p', { class: 'challenge' },
+        `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
+        r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
+      s.payrollClaimed
+        ? h('p', { class: 'help' }, 'Nómina de hoy cobrada.')
+        : this.button(`Cobrar nómina (${nEUR(r.payrollCents)})`, 'payroll', () => void this.act(async () => {
+          const res = await this.deps.api.payroll();
+          return res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.';
+        })),
+      h('dl', { class: 'figures balances' },
+        h('dt', {}, 'Cuenta'), h('dd', { 'data-figure': 'account' }, nEUR(s.accountCents)),
+        h('dt', {}, 'Ahorro'), h('dd', { 'data-figure': 'savings' }, nEUR(s.savings.valueCents)),
+      ),
+      h('p', { class: 'yield-notice' }, yieldNotice(r)),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Tu objetivo de este mes'),
+        h('p', {}, `${nEUR(s.netTodayCents)} de ${nEUR(s.objectiveCents)}`),
+        h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
+          h('span', { style: `width:${Math.round(progress * 100)}%` })),
+        s.netTodayCents >= s.objectiveCents ? h('p', { class: 'ok' }, '¡Objetivo cumplido!') : null,
+        s.objectiveNextCents !== null ? h('p', { class: 'help' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
+      ),
+      s.event ? this.eventCard(s) : null,
+      h('section', { class: 'card' },
+        h('h2', {}, 'Ahorrar o retirar'),
+        h('label', { class: 'field' }, 'Importe (nEUR)', amount),
+        h('div', { class: 'shortcuts' },
+          toGoal > 0 ? this.button(`Mi objetivo (${nEUR(Math.min(toGoal, room))})`, 'fill-goal', () => { amount.value = num(Math.min(toGoal, room) / 100, 2); }, 'secondary') : null,
+          room > 0 ? this.button(`Todo (${nEUR(room)})`, 'fill-all', () => { amount.value = num(room / 100, 2); }, 'secondary') : null,
+        ),
+        this.button('Ahorrar', 'deposit', () => {
+          const cents = readAmount();
+          if (cents !== null) void this.act(async () => {
+            const res = await this.deps.api.deposit(cents);
+            return res.objectiveReached ? `Has ahorrado ${nEUR(cents)}. ¡Objetivo cumplido!` : `Has ahorrado ${nEUR(cents)}.`;
+          });
+        }),
+        h('label', { class: 'field' }, 'Motivo de la retirada (opcional)', reason),
+        league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
+        this.button('Retirar', 'withdraw', () => {
+          const cents = readAmount();
+          if (cents !== null) void this.act(async () => {
+            await this.deps.api.withdraw(cents, reason.value);
+            return `Has retirado ${nEUR(cents)} a tu Cuenta.`;
+          });
+        }, 'secondary'),
+      ),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Cambiar el objetivo'),
+        h('label', { class: 'field' }, 'Nuevo objetivo al mes (nEUR)', objective),
+        h('p', { class: 'help' }, `Mínimo ${nEUR(r.minObjectiveCents)}. Subirlo cuenta desde hoy; bajarlo, desde mañana.`),
+        this.button('Guardar objetivo', 'objective', () => {
+          const cents = parseNEUR(objective.value);
+          if (cents === null) {
+            this.notice = { text: 'Escribe un objetivo válido.', error: true };
+            void this.refresh();
+            return;
+          }
+          void this.act(async () => {
+            const res = await this.deps.api.objective(cents);
+            return res.objectiveNextCents !== null ? `Tu objetivo bajará a ${nEUR(res.objectiveNextCents)} desde mañana.` : `Tu objetivo es ahora ${nEUR(res.objectiveCents)}.`;
+          });
+        }, 'secondary'),
+      ),
+      league ? h('section', { class: 'card' },
+        h('h2', {}, 'Anuncios'),
+        h('p', {}, `Cada anuncio que ves suma ${nEUR(r.adPoolCents)} a la bolsa de tu liga. No da puntos.`),
+        (s.adsRemaining ?? 0) > 0
+          ? this.button(`Ver un anuncio (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
+          : h('p', { class: 'help' }, 'Ya has visto los anuncios de hoy.'),
+      ) : null,
+    );
+  }
+
+  private eventCard(s: DemoState): HTMLElement | null {
+    const e = s.event;
+    if (!e) return null;
+    if (e.type === 'bonus') {
+      return h('section', { class: 'card event' }, h('h2', {}, e.label), h('p', {}, `Hoy cobras ${nEUR(e.cents ?? 0)} más con la nómina.`));
+    }
+    if (e.type === 'vault_loss') {
+      return h('section', { class: 'card event' }, h('h2', {}, 'Aviso'), h('p', {}, 'Esta noche, al cierre del mes, verás cómo se comporta tu Ahorro ante una pérdida de la estrategia.'));
+    }
+    const cost = -(e.cents ?? 0);
+    if (s.eventResolved) {
+      return h('section', { class: 'card event' }, h('h2', {}, `Imprevisto: ${e.label}`), h('p', {}, 'Ya has pagado el imprevisto de hoy.'));
+    }
+    const fromSavings = h('input', { type: 'text', inputmode: 'decimal', name: 'from-savings', value: num(Math.max(0, cost - s.accountCents) / 100, 2), 'aria-label': 'Cuánto sacas del Ahorro (nEUR)' });
+    return h('section', { class: 'card event', 'data-event': 'expense' },
+      h('h2', {}, `Imprevisto: ${e.label}`),
+      h('p', {}, `Tienes que pagar ${nEUR(cost)}. Sale de tu Cuenta; si no llega, elige cuánto sacar del Ahorro.`),
+      h('label', { class: 'field' }, 'Del Ahorro (nEUR)', fromSavings),
+      this.button('Pagar el imprevisto', 'shock', () => {
+        const cents = parseNEUR(fromSavings.value);
+        if (cents === null) {
+          this.notice = { text: 'Escribe un importe válido (puede ser 0).', error: true };
+          void this.refresh();
+          return;
+        }
+        void this.act(async () => {
+          await this.deps.api.resolveShock(cents);
+          return 'Imprevisto pagado.';
+        });
+      }),
+    );
+  }
+
+  private watchAd(): Promise<void> {
+    return this.busy(() => this.playAd());
+  }
+
+  private async playAd(): Promise<void> {
+    const s = this.requireState();
+    const adId = `ad-${s.day}-${(s.rules.maxAdsPerDay - (s.adsRemaining ?? 0)) + 1}`;
+    try {
+      await this.deps.api.adStart(adId);
+    } catch (err) {
+      return this.act(async () => {
+        throw err;
+      });
+    }
+    const counter = h('strong', { 'data-figure': 'countdown' }, String(s.rules.adSeconds));
+    this.show(this.frame('ad', false,
+      h('h1', {}, 'Anuncio simulado'),
+      h('div', { class: 'ad-box' }, h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'), h('p', {}, 'Termina en ', counter, ' segundos.')),
+    ));
+    for (let left = s.rules.adSeconds; left > 0; left -= 1) {
+      counter.textContent = String(left);
+      await this.deps.wait(1000);
+    }
+    await this.act(async () => {
+      const res = await this.deps.api.adComplete(adId);
+      return `Has sumado ${nEUR(res.poolCents)} a la bolsa de tu liga.`;
+    });
+  }
+
+  private async leagueTab(): Promise<HTMLElement> {
+    const s = this.requireState();
+    const view: LeagueView = await this.deps.api.league();
+    if (view.sponsor) this.deps.events.track('sponsor_viewed');
+    const row = (r: LeagueRow) => h('tr', { class: r.you ? 'you' : undefined }, h('td', {}, r.rank ?? '—'), h('td', {}, r.you ? `${r.alias} (tú)` : r.alias), h('td', {}, num(r.pointsTotal)));
+    const table = (rows: LeagueRow[], caption: string) => h('table', { class: 'ranking' }, h('caption', {}, caption),
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Puesto'), h('th', { scope: 'col' }, 'Alias'), h('th', { scope: 'col' }, 'Puntos'))),
+      h('tbody', {}, ...rows.map(row)));
+    const you = view.you;
+    return h('div', { class: 'league' },
+      h('h1', {}, 'Tu liga'),
+      h('p', { class: 'help' }, 'Clasificación provisional de hoy: cambia hasta el cierre del mes.'),
+      you ? h('section', { class: 'card' },
+        h('h2', {}, you.rank ? `Vas en el puesto ${you.rank}` : you.complied ? 'Cumples, pero aún no puedes clasificar' : 'Todavía no cumples tu objetivo de hoy'),
+        h('dl', { class: 'figures' },
+          h('dt', {}, 'Constancia'), h('dd', {}, num(you.points.constancy)),
+          h('dt', {}, 'Mejora'), h('dd', {}, num(you.points.improvement)),
+          h('dt', {}, 'Racha'), h('dd', {}, num(you.points.streak)),
+          h('dt', {}, 'Total'), h('dd', {}, `${num(you.points.total)} de 100`),
+        ),
+        you.distanceToCut !== null && !you.prizeCents ? h('p', {}, `Te faltan ${num(you.distanceToCut)} puntos para entrar en los premios.`) : null,
+        you.prizeCents > 0 ? h('p', {}, `Premio provisional: ${nEUR(you.prizeCents)}.`) : null,
+        !you.eligible && you.complied ? h('p', { class: 'help' }, `Para cobrar necesitas al menos ${nEUR(s.rules.minBalanceForPrizeCents)} en el Ahorro.`) : null,
+      ) : null,
+      h('section', { class: 'card' },
+        h('h2', {}, `Bolsa del mes: ${nEUR(view.pool.totalCents)}`),
+        h('ul', {},
+          h('li', {}, `Rendimiento (${pct(s.rules.split.poolBps)} de lo generado): ${nEUR(view.pool.yieldCents)}`),
+          h('li', {}, `Anuncios: ${nEUR(view.pool.adsCents)}`),
+          h('li', {}, `Patrocinio: ${nEUR(view.pool.sponsorCents)}`),
+          view.pool.carryInCents ? h('li', {}, `Resto del mes anterior: ${nEUR(view.pool.carryInCents)}`) : null,
+        ),
+      ),
+      view.sponsor ? h('section', { class: 'card sponsor' },
+        h('h2', {}, view.sponsor.name),
+        h('p', {}, 'Patrocina la bolsa de tu liga cada mes.'),
+        this.button('Conocer al patrocinador', 'sponsor', () => {
+          this.deps.events.track('sponsor_clicked');
+          void this.act(async () => 'Gracias por tu interés. El patrocinador es de prueba en esta demo.');
+        }, 'secondary'),
+      ) : null,
+      table(view.top, 'Los 20 primeros'),
+      view.neighbours.length ? table(view.neighbours, 'A tu alrededor') : null,
+      h('p', { class: 'help' }, PRIZES_NOTICE),
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+    );
+  }
+
+  private emblemsTab(): HTMLElement {
+    const s = this.requireState();
+    this.deps.events.track('emblems_viewed');
+    const totals = s.emblems ?? {};
+    const earned = new Set(s.achievements ?? []);
+    return h('div', { class: 'emblems' },
+      h('h1', {}, 'Tus emblemas'),
+      h('p', { class: 'help' }, 'No canjeables en la demo.'),
+      h('dl', { class: 'figures' }, ...Object.entries(EMBLEM_LABELS).flatMap(([k, label]) => [h('dt', {}, label), h('dd', {}, num(Number(totals[k as keyof typeof totals] ?? 0)))])),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Logros'),
+        h('ul', { class: 'achievements' }, ...Object.entries(ACHIEVEMENT_LABELS).map(([id, label]) =>
+          h('li', { class: earned.has(id) ? 'earned' : 'pending' }, `${label}: ${earned.has(id) ? 'conseguido' : 'pendiente'}`))),
+      ),
+      h('p', { class: 'help' }, PRIZES_NOTICE),
+    );
+  }
+
+  private async inviteTab(): Promise<HTMLElement> {
+    const account = await this.deps.api.account().catch(() => null);
+    const code = account?.ref_code ?? null;
+    const link = code ? `${this.deps.origin}/?invita=${encodeURIComponent(code)}` : null;
+    const valid = code ? await this.deps.api.referral(code).then(r => r.invited).catch(() => null) : null;
+    return h('div', { class: 'invite' },
+      h('h1', {}, 'Invita a alguien'),
+      h('p', {}, `Una invitación cuenta cuando la persona se registra con tu enlace, confirma su email y completa ${account?.challenge_days_required ?? 'varios'} días reales del reto.`),
+      link ? h('p', { class: 'link', 'data-figure': 'invite-link' }, link) : h('p', { class: 'help' }, 'No hemos podido cargar tu enlace.'),
+      link ? this.button('Copiar enlace', 'invite-copy', () => {
+        this.deps.events.track('invite_sent');
+        void navigator.clipboard?.writeText(link).catch(() => undefined);
+        void this.act(async () => 'Enlace copiado.');
+      }) : null,
+      valid !== null ? h('p', {}, `Invitaciones válidas: ${valid}.`) : null,
+    );
+  }
+
+  private howtoTab(): HTMLElement {
+    const s = this.requireState();
+    const r = s.rules;
+    this.deps.events.track('howto_viewed');
+    const verifyDay = s.day - 1;
+    return h('div', { class: 'howto' },
+      h('h1', {}, 'Cómo funciona'),
+      h('ol', {},
+        h('li', {}, `Cada día real es un mes. Al entrar cobras una nómina de prueba de ${nEUR(r.payrollCents)} en tu Cuenta.`),
+        h('li', {}, `Pasas a tu Ahorro lo que quieras, hasta ${nEUR(r.capCents)}. Tu objetivo mínimo es de ${nEUR(r.minObjectiveCents)} al mes.`),
+        h('li', {}, `Lo que genera el Ahorro se reparte así: ${pct(r.split.userBps)} para ti, ${pct(r.split.poolBps)} para la bolsa de la liga y ${pct(r.split.treasuryBps)} para N0Loss.`),
+        s.group === 'league' ? h('li', {}, `En la liga sumas puntos por constancia, mejora y racha. Cada mes cobra el mejor ${pct(r.cutBps)}, según su puesto.`) : null,
+      ),
+      h('p', {}, howItWorksNotice(r)),
+      h('p', { class: 'yield-notice' }, yieldNotice(r)),
+      s.group === 'league' ? h('p', { class: 'help' }, PRIZES_NOTICE) : null,
+      verifyDay >= 1 ? h('p', {}, 'Puedes comprobar cada reparto: ',
+        h('a', { href: `/api/verify/${s.cohortSeq}/${verifyDay}`, 'data-action': 'verify' }, `datos del cierre del día ${verifyDay}`), '.') : null,
+    );
+  }
+}
+
+/**
+ * Value of a fund with the same daily movements, at the annual rate of the rules with
+ * monthly compounding (one month per day): the yield on the previous balance, then the
+ * day's movement, as in the league engine and the reference simulation.
+ */
+export function fundValue(netByDay: number[], rules: Rules): number {
+  const monthly = rules.annualYieldBps / BPS / 12;
+  return netByDay.reduce((value, net) => value * (1 + monthly) + net, 0);
+}

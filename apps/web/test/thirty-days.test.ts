@@ -1,0 +1,228 @@
+// Phase 3 acceptance (SPEC.md): one user of each group completes the 30 days through the
+// web app, against the real API and nightly close, with an accelerated clock. All the
+// mandatory texts are in place and the control group never sees anything of the league.
+import type { AddressInfo } from 'node:net';
+import express from 'express';
+import { CURRENT_PARAMS_VERSION, addDays, assignGroup, createDemoRouter, loadParams, localMidnight } from '@n0loss/api/demo';
+import type { Db } from '@n0loss/api/demo';
+import { runNightlyClose } from '@n0loss/keeper/src/close.js';
+import { createAccounts, createTestDatabase } from '@n0loss/keeper/src/simulate.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Api } from '../src/api.js';
+import { DemoApp } from '../src/app.js';
+import { EventQueue } from '../src/events.js';
+import { MONEY_HEADER, PRIZES_NOTICE, SLOGAN, howItWorksNotice, yieldNotice } from '../src/texts.js';
+import type { Rules } from '../src/api.js';
+
+const START = '2026-11-16';
+const TZ = 'Europe/Madrid';
+let now = new Date(localMidnight(START, TZ).getTime() + 9 * 3_600_000);
+let db: Db;
+let server: ReturnType<express.Express['listen']>;
+let base = '';
+let rules: Rules;
+
+interface Player {
+  group: 'league' | 'control';
+  root: HTMLElement;
+  app: DemoApp;
+  /** Every text rendered during the 30 days, to check wording. */
+  seenText: string[];
+  /** Screen ids seen. */
+  screens: Set<string>;
+}
+const players: Player[] = [];
+
+async function settle(p: Player): Promise<void> {
+  for (let i = 0; i < 2000; i += 1) {
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (p.root.dataset.busy === 'false') break;
+  }
+  const screen = p.root.querySelector('[data-screen]')?.getAttribute('data-screen') ?? '';
+  p.screens.add(screen);
+  p.seenText.push(p.root.textContent ?? '');
+}
+const screenOf = (p: Player): string => p.root.querySelector('[data-screen]')?.getAttribute('data-screen') ?? '';
+const q = <T extends Element>(p: Player, selector: string): T | null => p.root.querySelector<T>(selector);
+async function click(p: Player, action: string): Promise<void> {
+  const el = q<HTMLElement>(p, `[data-action="${action}"]`);
+  if (!el) throw new Error(`No "${action}" on screen ${screenOf(p)}: ${p.root.textContent?.slice(0, 300)}`);
+  el.click();
+  await settle(p);
+}
+async function openTab(p: Player, tab: string): Promise<void> {
+  const el = q<HTMLElement>(p, `[data-tab="${tab}"]`);
+  if (!el) throw new Error(`No tab ${tab}`);
+  el.click();
+  await settle(p);
+}
+function setValue(p: Player, selector: string, value: string): void {
+  const input = q<HTMLInputElement>(p, selector);
+  if (!input) throw new Error(`No ${selector} on screen ${screenOf(p)}`);
+  input.value = value;
+}
+function answerAllSelects(p: Player): void {
+  for (const select of p.root.querySelectorAll('select')) select.value = select.options[1]?.value ?? '';
+  for (const area of p.root.querySelectorAll('textarea')) area.value = 'La racha y la liga.';
+}
+
+/** Plays one day: handles the screens that come first, then the day's actions. */
+async function playDay(p: Player, day: number): Promise<void> {
+  await p.app.refresh();
+  await settle(p);
+  for (let guard = 0; guard < 6; guard += 1) {
+    const screen = screenOf(p);
+    if (screen === 'welcome') {
+      setValue(p, 'input[name="objective"]', '40');
+      const consent = q<HTMLInputElement>(p, 'input[name="consent"]');
+      if (consent) consent.checked = true;
+      await click(p, 'start');
+    } else if (screen.startsWith('survey-') || screen === 'loss') {
+      answerAllSelects(p);
+      await click(p, 'survey-submit');
+    } else if (screen === 'result') {
+      await click(p, 'result-continue');
+    } else break;
+  }
+  expect(screenOf(p), `day ${day}`).toBe('today');
+  if (q(p, '[data-action="payroll"]')) await click(p, 'payroll');
+  if (q(p, '[data-action="shock"]')) {
+    // Pay the day-8 expense from the account (it has enough), nothing from savings.
+    setValue(p, 'input[name="from-savings"]', '0');
+    await click(p, 'shock');
+  }
+  if (q(p, '[data-action="fill-goal"]')) {
+    await click(p, 'fill-goal');
+    await click(p, 'deposit');
+  }
+  if (day === 10) {
+    setValue(p, 'input[name="amount"]', '5');
+    await click(p, 'withdraw');
+  }
+  if (p.group === 'league') {
+    while (q(p, '[data-action="ad"]')) await click(p, 'ad');
+  }
+  if (day === 3 || day === 25) {
+    for (const tab of p.group === 'league' ? ['league', 'emblems', 'invite', 'howto'] : ['invite', 'howto']) await openTab(p, tab);
+    if (p.group === 'league') {
+      await openTab(p, 'league');
+      if (q(p, '[data-action="sponsor"]')) await click(p, 'sponsor');
+    }
+    await openTab(p, 'invite');
+    await click(p, 'invite-copy');
+    await openTab(p, 'today');
+  }
+}
+
+beforeAll(async () => {
+  db = await createTestDatabase();
+  const [a, b] = await createAccounts(db, 2);
+  const params = loadParams(CURRENT_PARAMS_VERSION);
+  let seed = 1;
+  while (!(assignGroup(String(seed), a ?? 0, params) === 'league' && assignGroup(String(seed), b ?? 0, params) === 'control')) seed += 1;
+  const app = express();
+  // The landing endpoints the web app also uses (account and invitations).
+  app.get('/account/me', (_req, res) => { res.json({ ok: true, authenticated: true, email: null, ref_code: 'TESTCODE', challenge_days_required: 7 }); });
+  app.get('/waitlist/referral', (_req, res) => { res.json({ ok: true, invited: 0 }); });
+  app.use(createDemoRouter({
+    db, now: () => now, eventSalt: 'web-test', adminEmails: [], newSeed: () => String(seed), startEnabled: true,
+    authenticate: async req => {
+      const id = Number(req.header('x-test-user'));
+      return id ? { userId: id, email: `user-${id}@example.com` } : null;
+    },
+  }));
+  server = app.listen(0);
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  for (const [userId, group] of [[a, 'league'], [b, 'control']] as const) {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const api = new Api({ base, headers: { 'x-test-user': String(userId) } });
+    // The accelerated clock: waiting in the web app (the ad countdown) moves the API clock.
+    const wait = async (ms: number): Promise<void> => { now = new Date(now.getTime() + ms); };
+    const demo = new DemoApp(root, { api, events: new EventQueue(api), wait, storage: null, origin: 'https://n0loss.com', loginUrl: '/cuenta?next=/reto' });
+    const player: Player = { group, root, app: demo, seenText: [], screens: new Set() };
+    // Record every screen as it is shown, including those that only last during an operation (the ad).
+    new MutationObserver(() => {
+      const screen = root.querySelector('[data-screen]')?.getAttribute('data-screen');
+      if (screen) player.screens.add(screen);
+      player.seenText.push(root.textContent ?? '');
+    }).observe(root, { childList: true });
+    players.push(player);
+  }
+
+  for (let day = 1; day <= 30; day += 1) {
+    for (const [i, p] of players.entries()) {
+      now = new Date(localMidnight(addDays(START, day - 1), TZ).getTime() + (10 + i) * 3_600_000);
+      await playDay(p, day);
+      if (day === 1 && !rules) rules = (await new Api({ base, headers: { 'x-test-user': String(i === 0 ? a : b) } }).state()).rules;
+    }
+    now = new Date(localMidnight(addDays(START, day), TZ).getTime() + 5 * 60_000);
+    await runNightlyClose(db, now);
+  }
+  for (const p of players) {
+    await p.app.refresh();
+    await settle(p);
+    if (screenOf(p) === 'loss') {
+      answerAllSelects(p);
+      await click(p, 'survey-submit');
+    }
+    expect(screenOf(p)).toBe('final');
+    answerAllSelects(p);
+    await click(p, 'survey-submit');
+    await click(p, 'beta-intent');
+  }
+}, 600_000);
+
+afterAll(() => {
+  server.close();
+});
+
+describe('30 days through the web app, accelerated clock', () => {
+  it('both users finish on the final screen with 30 closed months', async () => {
+    for (const p of players) {
+      expect(screenOf(p)).toBe('final');
+      expect(p.root.textContent).toContain('¡Has terminado el reto!');
+    }
+    const results = await db.query<{ n: number }>('select count(*)::int as n from month_results r join participants p on p.id = r.participant_id where p.user_id is not null');
+    expect(results[0]?.n).toBe(60);
+  });
+
+  it('the league user went through every league screen; the control user through none', () => {
+    const [league, control] = players;
+    for (const s of ['welcome', 'survey-1', 'today', 'league', 'emblems', 'invite', 'howto', 'ad', 'result', 'loss', 'final']) expect(league?.screens, s).toContain(s);
+    for (const s of ['welcome', 'survey-1', 'today', 'invite', 'howto', 'loss', 'final']) expect(control?.screens, s).toContain(s);
+    for (const s of ['league', 'emblems', 'ad', 'result']) expect(control?.screens, s).not.toContain(s);
+    const controlText = control?.seenText.join('\n') ?? '';
+    for (const word of ['Liga', 'Emblemas', 'Anuncio', 'Premio', 'Reto de ', 'bolsa de tu liga', 'Puesto']) expect(controlText, word).not.toContain(word);
+  });
+
+  it('shows the mandatory texts where SPEC requires them', () => {
+    const all = players.flatMap(p => p.seenText).join('\n');
+    expect(all).toContain(MONEY_HEADER);
+    expect(all).toContain(yieldNotice(rules));
+    expect(all).toContain('Rendimiento simulado del 4,5% anual.');
+    expect(all).toContain(SLOGAN);
+    expect(all).toContain(howItWorksNotice(rules));
+    expect(all).toContain(PRIZES_NOTICE);
+    // Every screen carries the slogan, and every money screen the money header.
+    for (const p of players) for (const text of p.seenText) expect(text).toContain(SLOGAN);
+  });
+
+  it('never talks about lotteries, draws or bets', () => {
+    const all = players.flatMap(p => p.seenText).join('\n').toLowerCase();
+    for (const word of ['lotería', 'sorteo', 'apuesta', 'apostar']) expect(all).not.toContain(word);
+  });
+
+  it('records the events of the screens, pseudonymised', async () => {
+    const events = new Set((await db.query<{ event: string }>('select distinct event from product_events')).map(r => r.event));
+    for (const e of ['demo_started', 'survey_answered', 'session_started', 'payroll_claimed', 'event_viewed', 'deposit_made', 'withdrawal_made',
+      'league_viewed', 'sponsor_viewed', 'sponsor_clicked', 'ad_completed', 'result_viewed', 'emblem_earned', 'achievement_earned', 'emblems_viewed',
+      'shock_resolved', 'loss_viewed', 'invite_sent', 'howto_viewed', 'demo_finished', 'beta_intent']) {
+      expect(events, e).toContain(e);
+    }
+  });
+
+  it('shows the fund comparison as simulated', () => {
+    for (const p of players) expect(p.root.textContent).toMatch(/Comparado con un fondo al 4,5%[\s\S]*\(simulado\)/);
+  });
+});

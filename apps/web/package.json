@@ -2,11 +2,22 @@
   "name": "@n0loss/web",
   "version": "0.0.0",
   "private": true,
-  "description": "Demo web app (mobile-first PWA).",
+  "description": "Demo web app (mobile-first), published at /reto by Vite.",
   "type": "module",
-  "main": "./src/index.ts",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.2.17",
+    "@n0loss/api": "workspace:^",
+    "@n0loss/keeper": "workspace:^",
+    "@types/express": "5.0.0",
+    "express": "5.2.1",
+    "jsdom": "25.0.1",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
   }
 }
