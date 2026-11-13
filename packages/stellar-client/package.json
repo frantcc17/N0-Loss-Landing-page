@@ -1,0 +1,12 @@
+{
+  "name": "@n0loss/stellar-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Custodial testnet accounts and calls to DemoVault and LeaguePool.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

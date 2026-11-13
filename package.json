@@ -6,10 +6,13 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node backend/server.js",
-    "dev": "node --watch backend/server.js",
+    "start": "node apps/api/server.js",
+    "dev": "node --watch apps/api/server.js",
     "db:schema": "node scripts/apply-schema.js",
-    "build:pages": "node scripts/build-pages.js"
+    "build:pages": "node scripts/build-pages.js",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -19,5 +22,15 @@
     "express-validator": "^7.0.0",
     "helmet": "^7.0.0",
     "pg": "^8.0.0"
+  },
+  "packageManager": "pnpm@9.15.4",
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "@types/node": "20.17.10",
+    "@vitest/coverage-v8": "2.1.8",
+    "eslint": "9.17.0",
+    "typescript": "5.6.3",
+    "typescript-eslint": "8.18.2",
+    "vitest": "2.1.8"
   }
 }

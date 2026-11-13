@@ -1,0 +1,12 @@
+{
+  "name": "@n0loss/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Demo web app (mobile-first PWA).",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
