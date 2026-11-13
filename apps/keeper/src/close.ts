@@ -77,12 +77,15 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
       ];
       await tx.query(
         `update participants t set shares = x.shares, streak = x.streak, best_avg3_cents = x.best_avg3, max_savings_cents = x.max_savings,
-                achievements = x.achievements,
+                achievements = x.achievements, complied_history = x.complied_history,
+                streak_grace_quarter = x.streak_grace_quarter, comeback_quarter = x.comeback_quarter,
                 net_history_cents = case when x.net is null then t.net_history_cents else array_append(t.net_history_cents, x.net) end
-           from jsonb_to_recordset($1::jsonb) as x(id uuid, shares numeric, streak int, best_avg3 numeric, max_savings numeric, achievements text[], net int)
+           from jsonb_to_recordset($1::jsonb) as x(id uuid, shares numeric, streak int, best_avg3 numeric, max_savings numeric, achievements text[], net int,
+                complied_history boolean[], streak_grace_quarter int, comeback_quarter int)
           where t.id = x.id`,
         [JSON.stringify(states.map(({ p, net }) => ({
           id: p.id, shares: p.shares, streak: p.streak, best_avg3: p.bestAvg3Cents, max_savings: p.maxSavingsCents, achievements: p.achievements, net,
+          complied_history: p.compliedHistory ?? [], streak_grace_quarter: p.streakGraceQuarter ?? null, comeback_quarter: p.comebackQuarter ?? null,
         })))],
       );
 

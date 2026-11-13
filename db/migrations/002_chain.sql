@@ -1,5 +1,11 @@
 -- params v2 (SPEC.md, "Cadena del tope" and the anti-attack experiment).
 
+-- Habit protection (params v2): compliance history, and the quarters in which the streak grace
+-- and the comeback emblems were used.
+alter table participants add column complied_history boolean[] not null default '{}';
+alter table participants add column streak_grace_quarter int;
+alter table participants add column comeback_quarter int;
+
 -- Variant of the anti-attack experiment the cohort was created with (even cohorts: fixes on).
 alter table cohorts add column anti_attack boolean not null default false;
 

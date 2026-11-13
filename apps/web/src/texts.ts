@@ -28,6 +28,7 @@ export const EMBLEM_LABELS: Record<string, string> = {
   streak: 'Racha',
   challenge: 'Reto de calendario',
   achievements: 'Logros',
+  comeback: 'Regreso',
 };
 
 export const ACHIEVEMENT_LABELS: Record<string, string> = {

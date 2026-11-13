@@ -170,10 +170,19 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
 
 `tieBreak` admite `earliest_completion` (lo decidido) o `equal_split`. `objectiveFloorOfAvgBps` a 5000 impide fijar un objetivo por debajo del 50% de tu ahorro medio de 3 meses. `improvementVsHighWater` a `true` mide la mejora contra tu mejor media y solo cuenta el ahorro que supera tu saldo máximo anterior.
 
-**params v2** (`config/params.v2.json`) es v1 con la versión `v2`, el bloque `chain` de la cadena del tope y el reparto del experimento en `antiAttack`. Las cohortes nuevas usan v2; las que empezaron con v1 terminan con v1, y v1 sigue siendo la base del test contra `reference/sim_reference.py`.
+**params v2** (`config/params.v2.json`) es v1 con la versión `v2` y los cambios de este bloque, que se mezclan campo a campo sobre v1: reparto a partes iguales en los empates, racha flexible, mejora por hábito, emblemas de regreso, la cadena del tope y el experimento en `antiAttack`. Las cohortes nuevas usan v2; las que empezaron con v1 terminan con v1, y v1 sigue siendo la base del test contra `reference/sim_reference.py`.
 
 ```json
 {
+  "prizes": { "tieBreak": "equal_split" },
+  "score": { "streakGracePerQuarter": 1, "habitImprovement": true },
+  "emblems": { "comeback": 5 },
+  "antiAttack": {
+    "tieBreakEqualSplit": false,
+    "objectiveFloorOfAvgBps": 5000,
+    "improvementVsHighWater": true,
+    "assignment": "alternate_by_cohort"
+  },
   "chain": {
     "enabled": true,
     "size": 12,
@@ -181,18 +190,13 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
     "minMonths": 2,
     "sponsorShare": "per_capita",
     "unchosenTurn": "latest_free",
-    "achievements": { "chainTurn": 10, "chainComplete": 20 }
-  },
-  "antiAttack": {
-    "tieBreakEqualSplit": true,
-    "objectiveFloorOfAvgBps": 5000,
-    "improvementVsHighWater": true,
-    "assignment": "alternate_by_cohort"
+    "achievements": { "chainTurn": 10, "chainComplete": 20 },
+    "floor": "league_complier_average"
   }
 }
 ```
 
-Con `assignment` a `alternate_by_cohort`, los valores de `antiAttack` se aplican a las cohortes pares; las impares usan los de v1 (todo desactivado).
+Con `assignment` a `alternate_by_cohort`, los valores de `antiAttack` se aplican a las cohortes pares; las impares usan los de v1 (todo desactivado). El reparto a partes iguales en los empates no forma parte del experimento: va en `prizes.tieBreak` y se aplica a todas las cohortes v2.
 
 ## Mundo de la demo
 
@@ -236,6 +240,8 @@ Con las reglas v1, quien tiene el Ahorro en el tope cumple sin entrar y puntúa 
 | Cobro | Al cierre del mes de su turno, el titular cobra el bote si ese día entró (cobró la nómina) y no retiró nada, es decir, si sigue en la cadena. La pérdida del día 22 no le saca de la cadena aunque su Ahorro baje del tope. Se reclama igual que un premio de la liga, por Merkle |
 | Turno fallido | Si el titular no cumple ese día, o ya salió de la cadena, el bote pasa al mes siguiente. El bote que quede tras el último mes pasa a la bolsa general del día siguiente |
 | Salida | Retirar cualquier importe saca de la cadena desde ese cierre y devuelve a la liga general. Quien sale sin haber cobrado pierde su turno; lo que aportó se queda en la cadena. Quien sale tras cobrar no devuelve nada; su Ahorro deja de aportar al bote |
+| Volver | Quien sale de una cadena no vuelve a la cola hasta que esa cadena termine. Después, para volver necesita un ingreso ese día que le deje en el tope; seguir en el tope sin ingresar no basta. Mientras tanto juega en la liga, pero no cumple por estar en el tope: tiene que ahorrar su objetivo como los demás. Así no se puede cobrar el primer turno, salir y sacar ventaja |
+| Suelo del bote | Cuando el titular cobra, el bote vale al menos el premio medio de un cumplidor de la liga ese día (lo repartido entre los que cumplen) por el número de miembros de la cadena. Lo que falte sale de la parte del patrocinador que va a la tesorería (el 15%), hasta agotarla; nunca de la bolsa de la liga |
 | Puntos y emblemas | Los miembros de una cadena no puntúan, no entran en el orden de la liga ni en el reparto de emblemas de la liga. Logros, una sola vez cada uno: cobrar tu turno 10 emblemas; terminar una cadena sin salir 20 |
 | Rendimiento propio | El 60% de su rendimiento sigue subiendo su Ahorro como el de todos |
 
@@ -243,7 +249,20 @@ Las cadenas se guardan como las deja el motor tras cada cierre (`cohort_chain_st
 
 El grupo de control no tiene cadenas. Las cadenas no necesitan cambios en los contratos: el bote sale del 30% que DemoVault ya envía a LeaguePool y los cobros son hojas más en la raíz de Merkle del cierre.
 
-**Experimento de los arreglos antiataque.** Con params v2, las cohortes de número par se crean con los tres arreglos del bloque `antiAttack` activados y las impares sin ellos. La variante se guarda en la cohorte y el panel de métricas compara ambas. La cadena del tope está activa en todas las cohortes v2.
+**Experimento de los arreglos antiataque.** Con params v2, las cohortes de número par se crean con el suelo del objetivo y la mejora contra tu máximo (`antiAttack`) activados y las impares sin ellos. La variante se guarda en la cohorte y el panel de métricas compara ambas. La cadena del tope, el reparto a partes iguales en los empates y la protección del hábito están activos en todas las cohortes v2.
+
+### Protección del hábito (params v2)
+
+Para no castigar a quien está construyendo el hábito y falla de vez en cuando:
+
+| Elemento | Regla |
+| --- | --- |
+| Empates | Los empatados se reparten a partes iguales el premio de los puestos que ocupan, también en el corte. La hora de cumplimiento solo ordena la tabla; no da dinero |
+| Racha flexible | El primer mes sin cumplir de cada trimestre simulado (meses 1 a 3, 4 a 6…) congela la racha: no suma, pero no vuelve a 0. El segundo fallo del mismo trimestre la rompe |
+| Emblemas de regreso | 5 emblemas al cumplir después de que la racha se rompiera, como mucho una vez por trimestre. Salen aparte del reparto de emblemas de la liga |
+| Mejora por hábito | Desde el sexto mes de liga, si cumples este mes y cumpliste el anterior, el cociente de mejora es el mayor entre el de importes y el de hábito: meses cumplidos en los 3 últimos (este incluido) entre los cumplidos en los 3 anteriores (mínimo 1). Volver a cumplir dos meses seguidos tras una mala racha da puntos de mejora aunque el importe no crezca; alternar meses no los da |
+
+**Semilla.** Al crear la cohorte se publica el hash SHA-256 de su semilla; la semilla solo se publica en `/verify` cuando la cohorte ha terminado. Así nadie puede calcular durante la demo lo que harán los participantes simulados, y al final cualquiera puede comprobar que la semilla coincide con el hash y repetir todos los cierres.
 
 ## Motor de liga
 
@@ -464,7 +483,7 @@ Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo c
 | POST /demo/claims/:day | Reclama el premio en LeaguePool con la prueba guardada | Dentro de los 7 días; idempotente |
 | POST /demo/survey | Guarda respuestas | Solo en los días de encuesta |
 | POST /events | Lote de eventos de la web | Máximo 50 por llamada; lista blanca de nombres |
-| GET /verify/:cohort/:day | Público: parámetros, semilla, datos anonimizados del mes, hojas y raíz | Sin autenticación; sin datos personales |
+| GET /verify/:cohort/:day | Público: parámetros, hash de la semilla (la semilla, cuando la cohorte ha terminado), datos anonimizados del mes, hojas y raíz | Sin autenticación; sin datos personales |
 | GET /admin/metrics | Panel interno | Rol administrador |
 
 Las operaciones de dinero escriben primero en Postgres y encolan la transacción de testnet. Si la cadena falla, se reintenta; la demo no se bloquea por la red, y el panel muestra las transacciones pendientes.

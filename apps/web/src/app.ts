@@ -670,6 +670,8 @@ export class DemoApp {
         h('li', {}, `Pasas a tu Ahorro lo que quieras, hasta ${nEUR(r.capCents)}. Tu objetivo mínimo es de ${nEUR(r.minObjectiveCents)} al mes.`),
         h('li', {}, `Lo que genera el Ahorro se reparte así: ${pct(r.split.userBps)} para ti, ${pct(r.split.poolBps)} para la bolsa de la liga y ${pct(r.split.treasuryBps)} para N0Loss.`),
         s.group === 'league' ? h('li', {}, `En la liga sumas puntos por constancia, mejora y racha. Cada mes cobra el mejor ${pct(r.cutBps)}, según su puesto.`) : null,
+        s.group === 'league' ? h('li', {}, 'Un mes sin cumplir por trimestre no rompe tu racha: solo la congela. Y si se rompe, volver a cumplir te da emblemas de regreso.') : null,
+        s.group === 'league' ? h('li', {}, 'Si empatas a puntos con otras personas, os repartís a partes iguales el premio de los puestos que ocupáis: no importa a qué hora cumpliste.') : null,
         s.group === 'league' && r.chain ? h('li', {}, chainNotice(r.chain)) : null,
       ),
       h('p', {}, howItWorksNotice(r)),

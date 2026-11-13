@@ -70,21 +70,25 @@ const at = (r: Run, day: number): CloseMonthOutput => {
 };
 
 describe('params v2', () => {
-  it('is v1 plus the chain and the anti-attack experiment, as SPEC.md describes', () => {
-    const v1: unknown = JSON.parse(readFileSync(`${root}config/params.v1.json`, 'utf8'));
-    const v2 = JSON.parse(v2Text) as Record<string, unknown>;
+  it('is v1 merged with the block of SPEC.md, field by field', () => {
+    type Json = Record<string, unknown>;
+    const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+    const merge = (base: Json, over: Json): Json => {
+      const out: Json = { ...base };
+      for (const [k, v] of Object.entries(over)) out[k] = isObject(v) && isObject(base[k]) ? merge(base[k], v) : v;
+      return out;
+    };
+    const v1 = JSON.parse(readFileSync(`${root}config/params.v1.json`, 'utf8')) as Json;
     const spec = readFileSync(`${root}SPEC.md`, 'utf8');
     const block = /\*\*params v2\*\*[\s\S]*?```json\r?\n([\s\S]*?)```/.exec(spec);
-    const fromSpec = JSON.parse(block?.[1] ?? '{}') as Record<string, unknown>;
-    expect(v2['chain']).toEqual(fromSpec['chain']);
-    expect(v2['antiAttack']).toEqual(fromSpec['antiAttack']);
-    expect({ ...v2, version: 'v1', chain: undefined, antiAttack: (v1 as Record<string, unknown>)['antiAttack'] }).toEqual({ ...(v1 as object), chain: undefined });
+    const fromSpec = JSON.parse(block?.[1] ?? '{}') as Json;
+    expect(JSON.parse(v2Text)).toEqual(merge({ ...v1, version: 'v2' }, fromSpec));
   });
 
   it('applies the anti-attack fixes to even cohorts only', () => {
     const p = loadV2();
-    expect(paramsForCohort(p, 2)).toMatchObject({ antiAttack: true, params: { antiAttack: { tieBreakEqualSplit: true, objectiveFloorOfAvgBps: 5000, improvementVsHighWater: true } } });
-    expect(paramsForCohort(p, 3)).toMatchObject({ antiAttack: false, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false } } });
+    expect(paramsForCohort(p, 2)).toMatchObject({ antiAttack: true, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 5000, improvementVsHighWater: true }, prizes: { tieBreak: 'equal_split' } } });
+    expect(paramsForCohort(p, 3)).toMatchObject({ antiAttack: false, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false }, prizes: { tieBreak: 'equal_split' } } });
     const v1 = structuredClone(p);
     delete v1.antiAttack.assignment;
     v1.antiAttack.tieBreakEqualSplit = false;
@@ -161,7 +165,7 @@ describe('a v2 season of simulated participants', () => {
     const chainId = at(season, 1).chains[0]?.id;
     const payouts = season.outs.flatMap(o => o.chainPayouts.filter(p => p.chainId === chainId));
     expect(payouts.map(p => p.month)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
-    expect(payouts.every(p => p.paidCents === p.potCents && p.potCents > 0)).toBe(true);
+    expect(payouts.every(p => p.paidCents === p.potCents + p.topUpCents && p.potCents > 0)).toBe(true);
     expect(new Set(payouts.map(p => p.holderId)).size).toBe(12);
     const finished = at(season, 13).chains.find(c => c.id === chainId);
     expect(finished?.finished).toBe(true);
@@ -178,9 +182,10 @@ describe('a v2 season of simulated participants', () => {
       allocated += p.chainsCents;
     }
     const paid = season.outs.reduce((sum, o) => sum + o.chainPayouts.reduce((s, x) => s + x.paidCents, 0), 0);
+    const topUps = season.outs.reduce((sum, o) => sum + o.chainPayouts.reduce((s, x) => s + x.topUpCents, 0), 0);
     const leftover = season.outs.reduce((sum, o) => sum + o.pool.chainLeftoverCents, 0);
     const pending = season.outs.at(-1)?.chains.reduce((sum, c) => sum + c.carryCents, 0) ?? 0;
-    expect(paid + leftover + pending).toBe(allocated);
+    expect(paid + leftover + pending).toBe(allocated + topUps);
   });
 
   it('forms shorter chains near the end and none in the last two days', () => {

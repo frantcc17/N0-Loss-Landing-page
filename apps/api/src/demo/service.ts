@@ -538,7 +538,11 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
     [cohort.id, day],
   );
   return {
-    cohort: { seq: cohort.seq, startDate: cohort.startDate, seed: cohort.seed, paramsVersion: cohort.paramsVersion },
+    // The seed is revealed when the cohort ends; until then only its hash, so nobody can predict the simulated participants.
+    cohort: {
+      seq: cohort.seq, startDate: cohort.startDate, paramsVersion: cohort.paramsVersion, antiAttack: cohort.antiAttack,
+      seedSha256: createHash('sha256').update(cohort.seed).digest('hex'), seed: cohort.closed ? cohort.seed : null,
+    },
     params: cohortParams(cohort),
     day,
     pool: pool ? {

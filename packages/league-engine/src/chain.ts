@@ -45,6 +45,8 @@ export interface ChainPayout {
   paidCents: number;
   /** What passes to the next month (or to the league pool after the last month). */
   carryCents: number;
+  /** v2: added from the sponsor's treasury share to reach the floor (included in paidCents). */
+  topUpCents: number;
 }
 
 export type ChainParams = NonNullable<Params['chain']>;
@@ -59,6 +61,23 @@ export const byArrival = (a: Arrival, b: Arrival): number => a.day - b.day || a.
 export function chainMonthsAt(params: Params & { chain: ChainParams }, day: number): number | null {
   const months = Math.min(params.chain.months, params.demo.days - day);
   return months >= params.chain.minMonths ? months : null;
+}
+
+/**
+ * Who may not join the queue: those who left a chain that has not finished yet. Those who left
+ * any chain before need a deposit that day to come back (`needDeposit`).
+ */
+export function chainReentry(chains: readonly ChainState[]): { blocked: Set<string>; needDeposit: Set<string> } {
+  const blocked = new Set<string>();
+  const needDeposit = new Set<string>();
+  for (const c of chains) {
+    for (const m of c.members) {
+      if (!m.left) continue;
+      needDeposit.add(m.participantId);
+      if (!c.finished) blocked.add(m.participantId);
+    }
+  }
+  return { blocked, needDeposit };
 }
 
 /** Ids of members still in an unfinished chain. */

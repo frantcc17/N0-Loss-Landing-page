@@ -168,6 +168,9 @@ function toParticipant(r: Row, stellarAccount: string | null): ParticipantRow {
     bestAvg3Cents: num(r.best_avg3_cents),
     maxSavingsCents: num(r.max_savings_cents),
     achievements: (r.achievements as string[] | null ?? []) as ParticipantState['achievements'],
+    compliedHistory: (r.complied_history as boolean[] | null | undefined ?? []).map(Boolean),
+    streakGraceQuarter: r.streak_grace_quarter === null || r.streak_grace_quarter === undefined ? null : num(r.streak_grace_quarter),
+    comebackQuarter: r.comeback_quarter === null || r.comeback_quarter === undefined ? null : num(r.comeback_quarter),
     alias: String(r.alias),
     userId: r.user_id === null ? null : num(r.user_id),
   };

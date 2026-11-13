@@ -64,6 +64,10 @@ export interface Params {
     improvementLookbackMonths: number;
     improvementZeroRatio: number;
     improvementFullRatio: number;
+    /** v2: failed months per simulated quarter (months 1-3, 4-6...) that freeze the streak instead of breaking it. */
+    streakGracePerQuarter?: number;
+    /** v2: from month 6, improvement also measures months complied in the last 3 against the 3 before. */
+    habitImprovement?: boolean;
   };
   prizes: {
     cutBps: number;
@@ -79,6 +83,8 @@ export interface Params {
     streakMinMonths: number;
     doubleDays: number[];
     calendarChallenge: number;
+    /** v2: emblems for complying again after the streak broke, at most once per simulated quarter. */
+    comeback?: number;
     achievements: {
       firstMonth: number;
       streak3: number;
@@ -108,6 +114,11 @@ export interface Params {
     sponsorShare: 'per_capita';
     unchosenTurn: 'latest_free';
     achievements: { chainTurn: number; chainComplete: number };
+    /**
+     * Floor of the pot when it is collected: the league's average prize per complier that day
+     * times the chain's members, topped up from the sponsor's treasury share.
+     */
+    floor?: 'league_complier_average';
   };
 }
 

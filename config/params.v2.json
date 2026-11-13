@@ -44,7 +44,9 @@
     "streakCapMonths": 12,
     "improvementLookbackMonths": 3,
     "improvementZeroRatio": 0.5,
-    "improvementFullRatio": 1.5
+    "improvementFullRatio": 1.5,
+    "streakGracePerQuarter": 1,
+    "habitImprovement": true
   },
   "prizes": {
     "cutBps": 2000,
@@ -66,7 +68,7 @@
         "weight": 1
       }
     ],
-    "tieBreak": "earliest_completion",
+    "tieBreak": "equal_split",
     "claimWindowDays": 7
   },
   "emblems": {
@@ -93,7 +95,8 @@
       "streak12": 20,
       "firstMaxImprovement": 5,
       "firstTier1": 10
-    }
+    },
+    "comeback": 5
   },
   "events": {
     "shocks": [
@@ -132,7 +135,7 @@
     ]
   },
   "antiAttack": {
-    "tieBreakEqualSplit": true,
+    "tieBreakEqualSplit": false,
     "objectiveFloorOfAvgBps": 5000,
     "improvementVsHighWater": true,
     "assignment": "alternate_by_cohort"
@@ -147,6 +150,7 @@
     "achievements": {
       "chainTurn": 10,
       "chainComplete": 20
-    }
+    },
+    "floor": "league_complier_average"
   }
 }
