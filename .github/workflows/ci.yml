@@ -32,3 +32,28 @@ jobs:
         run: pnpm build && test -f apps/api/dist/demo.cjs && test -f frontend/reto/index.html
       - name: Landing API loads with the demo mounted
         run: node -e "const app = require('./api/index.js'); if (typeof app !== 'function') process.exit(1)" 2>&1 | tee load.log && ! grep -q 'dist/demo.cjs no existe' load.log
+
+  contracts:
+    name: Soroban contracts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts
+      - run: cargo clippy --locked --all-targets
+      # Every mandatory test of SPEC.md, including the TypeScript-Rust Merkle cross test.
+      - run: cargo test --locked
+      - name: Release wasm, as deployed to testnet
+        run: cargo build --locked --release --target wasm32v1-none && ls -l target/wasm32v1-none/release/*.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contracts-wasm
+          path: contracts/target/wasm32v1-none/release/*.wasm
