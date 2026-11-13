@@ -62,9 +62,22 @@ export function roundHalfEven(value: number): number {
   return floor % 2 === 0 ? floor : floor + 1;
 }
 
-/** Number of simulated participants of each profile for a league of `total`. */
+/**
+ * Number of simulated participants of each profile for `total` places, always adding up
+ * to `total` (largest remainder; ties go to the earlier profile). For 1,000 it gives the
+ * reference's exact split.
+ */
 export function profileCounts(total: number): { profile: ProfileDefinition; count: number }[] {
-  return PROFILES.map(profile => ({ profile, count: roundHalfEven(total * profile.weight) }));
+  const exact = PROFILES.map(profile => total * profile.weight);
+  const counts = exact.map(x => Math.floor(x + 1e-9));
+  let missing = total - counts.reduce((sum, c) => sum + c, 0);
+  const order = exact.map((x, i) => ({ i, rest: x - Math.floor(x + 1e-9) })).sort((a, b) => b.rest - a.rest || a.i - b.i);
+  for (const { i } of order) {
+    if (missing <= 0) break;
+    counts[i] = (counts[i] ?? 0) + 1;
+    missing -= 1;
+  }
+  return PROFILES.map((profile, i) => ({ profile, count: counts[i] ?? 0 }));
 }
 
 /**

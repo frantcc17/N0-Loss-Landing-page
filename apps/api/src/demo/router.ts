@@ -1,0 +1,75 @@
+// Express routes of the demo (SPEC.md, "API"), except POST /demo/claims (phase 6).
+// Sessions come from the landing's login through the injected `authenticate`.
+
+import express from 'express';
+import type { NextFunction, Request, Response, Router } from 'express';
+import {
+  DemoError, answerSurvey, changeObjective, claimPayroll, completeAd, getAdminMetrics, getLeague, getResults, getState,
+  getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
+} from './service.js';
+import type { DemoDeps } from './service.js';
+
+export interface SessionUser {
+  userId: number;
+  email: string;
+}
+
+export interface DemoRouterOptions extends DemoDeps {
+  /** Returns the logged-in user of the request (the landing's session cookie), or null. */
+  authenticate: (req: Request) => Promise<SessionUser | null>;
+}
+
+type Handler = (req: Request, user: SessionUser) => Promise<unknown>;
+
+const body = (req: Request): Record<string, unknown> => (typeof req.body === 'object' && req.body !== null ? (req.body as Record<string, unknown>) : {});
+const param = (req: Request, name: string): string => String(req.params[name] ?? '');
+
+export function createDemoRouter(options: DemoRouterOptions): Router {
+  const router = express.Router();
+  router.use(express.json({ limit: '32kb' }));
+
+  const authed = (handler: Handler) => async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const user = await options.authenticate(req);
+      if (!user) {
+        res.status(401).json({ ok: false, code: 'unauthenticated', message: 'Inicia sesión para usar la demo.' });
+        return;
+      }
+      res.json({ ok: true, ...(await handler(req, user) as object) });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  router.post('/demo/start', authed((req, u) => startDemo(options, u.userId, body(req))));
+  router.get('/demo/state', authed((_req, u) => getState(options, u.userId)));
+  router.post('/demo/payroll', authed((_req, u) => claimPayroll(options, u.userId)));
+  router.post('/demo/deposit', authed((req, u) => makeDeposit(options, u.userId, body(req).amountCents)));
+  router.post('/demo/withdraw', authed((req, u) => makeWithdrawal(options, u.userId, body(req).amountCents, body(req).reason)));
+  router.put('/demo/objective', authed((req, u) => changeObjective(options, u.userId, body(req).objectiveCents)));
+  router.post('/demo/ads/:id/start', authed((req, u) => startAd(options, u.userId, param(req, 'id'))));
+  router.post('/demo/ads/:id/complete', authed((req, u) => completeAd(options, u.userId, param(req, 'id'))));
+  router.post('/demo/shock/resolve', authed((req, u) => resolveShock(options, u.userId, body(req).fromSavingsCents)));
+  router.get('/demo/league', authed((_req, u) => getLeague(options, u.userId)));
+  router.get('/demo/results/:day', authed((req, u) => getResults(options, u.userId, Number(param(req, 'day')))));
+  router.post('/demo/survey', authed((req, u) => answerSurvey(options, u.userId, body(req).day, body(req).answers)));
+  router.post('/events', authed((req, u) => recordClientEvents(options, u.userId, body(req).events)));
+  router.get('/admin/metrics', authed((_req, u) => getAdminMetrics(options, u.email)));
+
+  router.get('/verify/:cohort/:day', async (req, res, next) => {
+    try {
+      res.json({ ok: true, ...(await getVerification(options, param(req, 'cohort'), Number(param(req, 'day')))) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof DemoError) {
+      res.status(err.status).json({ ok: false, code: err.code, message: err.message });
+      return;
+    }
+    next(err);
+  });
+  return router;
+}

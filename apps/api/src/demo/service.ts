@@ -1,0 +1,472 @@
+// Demo operations behind the API routes (SPEC.md, "API"). Every amount is in cents.
+// Money operations only write to Postgres here; the chain comes in phase 6.
+
+import { createHash, randomBytes } from 'node:crypto';
+import { Pcg64, closeMonth, parseSeed } from '@n0loss/league-engine';
+import type { MonthResult, Params } from '@n0loss/league-engine';
+import type { Db } from './db.js';
+import { loadParams, CURRENT_PARAMS_VERSION } from './params.js';
+import {
+  accountBalance, aliasFromNumber, buildCloseInputs, getCohort, getCohortBySeq, getDemoProfile, getOrCreateCohort,
+  isClosing, netOnDay, newSeed, savingsNow,
+} from './store.js';
+import type { Cohort, DemoProfile, Group } from './store.js';
+import { localDate } from './time.js';
+
+const BPS = 10_000;
+/** Simulated ads last 15 seconds (SPEC.md, "Pantallas de la web" and the ads route). */
+export const AD_MIN_SECONDS = 15;
+const MAX_EVENTS_PER_CALL = 50;
+const TOP_RANKING = 20;
+const NEIGHBOURS = 3;
+
+/** Event names accepted by POST /events (SPEC.md, "Métricas"). */
+export const ALLOWED_EVENTS = new Set([
+  'demo_started', 'survey_answered', 'session_started', 'payroll_claimed', 'event_viewed', 'deposit_made', 'withdrawal_made',
+  'league_viewed', 'sponsor_viewed', 'sponsor_clicked', 'ad_completed', 'result_viewed', 'prize_claimed', 'emblem_earned',
+  'achievement_earned', 'emblems_viewed', 'shock_resolved', 'loss_viewed', 'invite_sent', 'invite_valid', 'howto_viewed',
+  'demo_finished', 'beta_intent',
+]);
+
+/** Survey questions per day (SPEC.md, "Encuestas"). */
+export const SURVEY_QUESTIONS: Readonly<Record<number, readonly string[]>> = {
+  1: ['monthly_savings', 'saving_purpose'],
+  22: ['custody', 'yield_guaranteed', 'can_lose_savings'],
+  30: ['recommend_nps', 'real_deposit_band', 'why_return'],
+};
+
+export class DemoError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message);
+  }
+}
+
+export interface DemoDeps {
+  db: Db;
+  now: () => Date;
+  /** Salt for the pseudonymous id of metric events (anon_id). */
+  eventSalt: string;
+  /** Emails allowed to read /admin/metrics (ADMIN_EMAILS). */
+  adminEmails: readonly string[];
+  /** Seed generator for new cohorts; tests inject a fixed one. */
+  newSeed?: () => string;
+}
+
+export interface DemoContext {
+  profile: DemoProfile;
+  cohort: Cohort;
+  params: Params;
+}
+
+const isPositiveCents = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
+
+export function anonId(salt: string, userId: number): string {
+  return createHash('sha256').update(`${salt}:${userId}`).digest('hex');
+}
+
+/** Records a metric event if the user consented (SPEC.md, "Privacidad"). */
+export async function recordEvent(deps: DemoDeps, ctx: DemoContext, event: string, props: Record<string, unknown> = {}, day = ctx.cohort.currentDay): Promise<void> {
+  if (!ctx.profile.consentMetrics || !ALLOWED_EVENTS.has(event)) return;
+  await deps.db.query(
+    'insert into product_events (anon_id, event, props, group_name, cohort_id, day, at) values ($1, $2, $3, $4, $5, $6, $7)',
+    [anonId(deps.eventSalt, ctx.profile.userId), event, JSON.stringify(props), ctx.profile.group, ctx.cohort.id, day, deps.now()],
+  );
+}
+
+/** Loads the demo context of a user; with `forWrite`, refuses while the cohort is closing. */
+export async function demoContext(deps: DemoDeps, userId: number, forWrite = false): Promise<DemoContext> {
+  const profile = await getDemoProfile(deps.db, userId);
+  if (!profile) throw new DemoError(404, 'no_demo', 'Todavía no has empezado la demo.');
+  const cohort = await getCohort(deps.db, profile.cohortId);
+  if (!cohort) throw new DemoError(500, 'cohort_missing', 'No encontramos tu liga.');
+  if (await isClosing(deps.db, cohort)) throw new DemoError(409, 'closing', 'Cerrando el mes. Vuelve a intentarlo en unos minutos.');
+  if (forWrite && cohort.closed) throw new DemoError(409, 'finished', 'La demo ha terminado.');
+  return { profile, cohort, params: loadParams(cohort.paramsVersion) };
+}
+
+function requireLeague(ctx: DemoContext): void {
+  if (ctx.profile.group !== 'league') throw new DemoError(403, 'control_group', 'Esta sección no está disponible en tu versión de la demo.');
+}
+
+// ---------------------------------------------------------------- start
+
+/** Seeded 50/50 draw (SPEC.md, "Grupo"): reproducible from the cohort seed and the user id. */
+export function assignGroup(seed: string, userId: number, params: Params): Group {
+  const draw = new Pcg64(parseSeed(seed), [1, userId]).random();
+  return draw < params.demo.controlShareBps / BPS ? 'control' : 'league';
+}
+
+/** Body of POST /demo/start; fields are validated in startDemo. */
+export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'utmSource' | 'utmCampaign', unknown>>;
+
+export async function startDemo(deps: DemoDeps, userId: number, input: StartInput): Promise<{ group: Group; cohortId: string; day: number }> {
+  const params = loadParams(CURRENT_PARAMS_VERSION);
+  if (!isPositiveCents(input.objectiveCents) || input.objectiveCents < params.caps.minObjectiveCents) {
+    throw new DemoError(422, 'objective', `El objetivo mínimo es de ${params.caps.minObjectiveCents / 100} nEUR al mes.`);
+  }
+  if (typeof input.consentMetrics !== 'boolean') throw new DemoError(422, 'consent', 'Indica si aceptas las métricas de uso.');
+  if (await getDemoProfile(deps.db, userId)) throw new DemoError(409, 'already_started', 'Ya has empezado la demo.');
+  const now = deps.now();
+  const cohort = await getOrCreateCohort(deps.db, localDate(now, params.demo.timezone), CURRENT_PARAMS_VERSION, deps.newSeed ?? newSeed);
+  const group = assignGroup(cohort.seed, userId, params);
+  const alias = aliasFromNumber(randomBytes(4).readUInt32BE(0));
+  const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
+  await deps.db.transaction(async tx => {
+    await tx.query(
+      `insert into demo_profiles (user_id, experiment_group, cohort_id, objective_cents, utm_source, utm_campaign, consent_metrics, started_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [userId, group, cohort.id, input.objectiveCents, text(input.utmSource), text(input.utmCampaign), input.consentMetrics, now],
+    );
+    await tx.query(
+      'insert into participants (cohort_id, user_id, alias, group_name, joined_day, objective_cents) values ($1, $2, $3, $4, $5, $6)',
+      [cohort.id, userId, alias, group, cohort.currentDay, input.objectiveCents],
+    );
+  });
+  const ctx = await demoContext(deps, userId);
+  await recordEvent(deps, ctx, 'demo_started', { objectiveCents: input.objectiveCents });
+  return { group, cohortId: cohort.id, day: cohort.currentDay };
+}
+
+// ---------------------------------------------------------------- money
+
+async function insertMovement(db: Db, participantId: string, day: number, kind: string, cents: number, at: Date, reason: string | null = null): Promise<void> {
+  await db.query('insert into movements (participant_id, day, kind, cents, reason, occurred_at) values ($1, $2, $3, $4, $5, $6)', [participantId, day, kind, cents, reason, at]);
+}
+
+export async function claimPayroll(deps: DemoDeps, userId: number): Promise<{ accountCents: number; bonusCents: number }> {
+  const ctx = await demoContext(deps, userId, true);
+  const { profile, cohort, params } = ctx;
+  const day = cohort.currentDay;
+  const bonus = params.events.shocks.find(s => s.type === 'bonus' && s.day === day)?.cents ?? 0;
+  const now = deps.now();
+  try {
+    await deps.db.transaction(async tx => {
+      await insertMovement(tx, profile.participantId, day, 'payroll', params.demo.payrollCents, now);
+      // The day-15 extra pay arrives with that day's payroll.
+      if (bonus > 0) await insertMovement(tx, profile.participantId, day, 'bonus', bonus, now);
+    });
+  } catch (err) {
+    if (isUniqueViolation(err)) throw new DemoError(409, 'payroll_claimed', 'Ya has cobrado la nómina de hoy.');
+    throw err;
+  }
+  await recordEvent(deps, ctx, 'payroll_claimed', { bonusCents: bonus });
+  return { accountCents: await accountBalance(deps.db, profile.participantId), bonusCents: bonus };
+}
+
+export async function makeDeposit(deps: DemoDeps, userId: number, amount: unknown): Promise<{ accountCents: number; savingsCents: number; netTodayCents: number; objectiveReached: boolean }> {
+  if (!isPositiveCents(amount)) throw new DemoError(422, 'amount', 'Indica un importe válido.');
+  const ctx = await demoContext(deps, userId, true);
+  const { profile, cohort, params } = ctx;
+  if (amount > await accountBalance(deps.db, profile.participantId)) throw new DemoError(422, 'insufficient_account', 'No tienes suficiente saldo en la Cuenta.');
+  const savings = await savingsNow(deps.db, cohort, profile.group, profile.participantId);
+  if (savings.valueCents + amount > params.caps.perAccountCents) {
+    throw new DemoError(422, 'cap', `El Ahorro no puede superar ${params.caps.perAccountCents / 100} nEUR.`);
+  }
+  await insertMovement(deps.db, profile.participantId, cohort.currentDay, 'deposit', amount, deps.now());
+  const { net } = await netOnDay(deps.db, profile.participantId, cohort.currentDay);
+  await recordEvent(deps, ctx, 'deposit_made', { amountCents: amount });
+  return {
+    accountCents: await accountBalance(deps.db, profile.participantId),
+    savingsCents: savings.valueCents + amount,
+    netTodayCents: net,
+    objectiveReached: net >= profile.objectiveCents,
+  };
+}
+
+export async function makeWithdrawal(deps: DemoDeps, userId: number, amount: unknown, reason: unknown): Promise<{ accountCents: number; savingsCents: number; netTodayCents: number }> {
+  if (!isPositiveCents(amount)) throw new DemoError(422, 'amount', 'Indica un importe válido.');
+  const ctx = await demoContext(deps, userId, true);
+  const { profile, cohort } = ctx;
+  const savings = await savingsNow(deps.db, cohort, profile.group, profile.participantId);
+  if (amount > savings.valueCents) throw new DemoError(422, 'insufficient_savings', 'No tienes tanto en el Ahorro.');
+  const why = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 200) : null;
+  await insertMovement(deps.db, profile.participantId, cohort.currentDay, 'withdrawal', amount, deps.now(), why);
+  await recordEvent(deps, ctx, 'withdrawal_made', { amountCents: amount, withReason: why !== null });
+  const { net } = await netOnDay(deps.db, profile.participantId, cohort.currentDay);
+  return { accountCents: await accountBalance(deps.db, profile.participantId), savingsCents: savings.valueCents - amount, netTodayCents: net };
+}
+
+export async function changeObjective(deps: DemoDeps, userId: number, objective: unknown): Promise<{ objectiveCents: number; objectiveNextCents: number | null }> {
+  const ctx = await demoContext(deps, userId, true);
+  const { profile, params } = ctx;
+  if (!isPositiveCents(objective) || objective < params.caps.minObjectiveCents) {
+    throw new DemoError(422, 'objective', `El objetivo mínimo es de ${params.caps.minObjectiveCents / 100} nEUR al mes.`);
+  }
+  if (objective >= profile.objectiveCents) {
+    // Increases (and confirming the current objective) apply now and cancel a pending decrease.
+    await deps.db.transaction(async tx => {
+      await tx.query('update demo_profiles set objective_cents = $2, objective_next_cents = null where user_id = $1', [userId, objective]);
+      await tx.query('update participants set objective_cents = $2 where id = $1', [profile.participantId, objective]);
+    });
+    return { objectiveCents: objective, objectiveNextCents: null };
+  }
+  await deps.db.query('update demo_profiles set objective_next_cents = $2 where user_id = $1', [userId, objective]);
+  return { objectiveCents: profile.objectiveCents, objectiveNextCents: objective };
+}
+
+export async function resolveShock(deps: DemoDeps, userId: number, fromSavings: unknown): Promise<{ accountCents: number; savingsCents: number }> {
+  const ctx = await demoContext(deps, userId, true);
+  const { profile, cohort, params } = ctx;
+  const shock = params.events.shocks.find(s => s.type === 'expense' && s.day === cohort.currentDay);
+  if (!shock?.cents) throw new DemoError(409, 'no_shock', 'Hoy no hay ningún imprevisto.');
+  const cost = -shock.cents;
+  const paid = await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'expense'", [profile.participantId, cohort.currentDay]);
+  if (paid.length > 0) throw new DemoError(409, 'shock_resolved', 'Ya has cubierto el imprevisto de hoy.');
+  const takeFromSavings = fromSavings === undefined ? 0 : fromSavings;
+  if (typeof takeFromSavings !== 'number' || !Number.isInteger(takeFromSavings) || takeFromSavings < 0 || takeFromSavings > cost) {
+    throw new DemoError(422, 'amount', 'Indica cuánto quieres sacar del Ahorro.');
+  }
+  const account = await accountBalance(deps.db, profile.participantId);
+  const savings = await savingsNow(deps.db, cohort, profile.group, profile.participantId);
+  if (takeFromSavings > savings.valueCents) throw new DemoError(422, 'insufficient_savings', 'No tienes tanto en el Ahorro.');
+  if (account + takeFromSavings < cost) throw new DemoError(422, 'insufficient_account', 'Con eso no cubres el gasto: saca más del Ahorro.');
+  const now = deps.now();
+  try {
+    await deps.db.transaction(async tx => {
+      if (takeFromSavings > 0) await insertMovement(tx, profile.participantId, cohort.currentDay, 'withdrawal', takeFromSavings, now, shock.label);
+      await insertMovement(tx, profile.participantId, cohort.currentDay, 'expense', cost, now, shock.label);
+    });
+  } catch (err) {
+    if (isUniqueViolation(err)) throw new DemoError(409, 'shock_resolved', 'Ya has cubierto el imprevisto de hoy.');
+    throw err;
+  }
+  await recordEvent(deps, ctx, 'shock_resolved', { fromSavingsCents: takeFromSavings });
+  return { accountCents: await accountBalance(deps.db, profile.participantId), savingsCents: savings.valueCents - takeFromSavings };
+}
+
+// ---------------------------------------------------------------- ads
+
+async function completedAdsToday(db: Db, participantId: string, day: number): Promise<number> {
+  const rows = await db.query<{ n: number }>('select count(*)::int as n from ad_views where participant_id = $1 and day = $2 and completed', [participantId, day]);
+  return Number(rows[0]?.n ?? 0);
+}
+
+export async function startAd(deps: DemoDeps, userId: number, adId: string): Promise<{ viewId: string; minSeconds: number }> {
+  const ctx = await demoContext(deps, userId, true);
+  requireLeague(ctx);
+  if (await completedAdsToday(deps.db, ctx.profile.participantId, ctx.cohort.currentDay) >= ctx.params.ads.maxPerDay) {
+    throw new DemoError(409, 'ads_limit', 'Ya has visto los anuncios de hoy.');
+  }
+  const rows = await deps.db.query<{ id: string }>(
+    'insert into ad_views (participant_id, day, ad_id, at) values ($1, $2, $3, $4) returning id',
+    [ctx.profile.participantId, ctx.cohort.currentDay, adId.slice(0, 64), deps.now()],
+  );
+  return { viewId: String(rows[0]?.id), minSeconds: AD_MIN_SECONDS };
+}
+
+export async function completeAd(deps: DemoDeps, userId: number, adId: string): Promise<{ adsRemaining: number; poolCents: number }> {
+  const ctx = await demoContext(deps, userId, true);
+  requireLeague(ctx);
+  const { profile, cohort, params } = ctx;
+  const done = await completedAdsToday(deps.db, profile.participantId, cohort.currentDay);
+  if (done >= params.ads.maxPerDay) throw new DemoError(409, 'ads_limit', 'Ya has visto los anuncios de hoy.');
+  const views = await deps.db.query<{ id: string; at: unknown }>(
+    `select id, at from ad_views where participant_id = $1 and day = $2 and ad_id = $3 and not completed order by at desc limit 1`,
+    [profile.participantId, cohort.currentDay, adId.slice(0, 64)],
+  );
+  const view = views[0];
+  if (!view) throw new DemoError(409, 'ad_not_started', 'Este anuncio no se ha mostrado.');
+  const now = deps.now();
+  if (now.getTime() - new Date(String(view.at)).getTime() < AD_MIN_SECONDS * 1000) {
+    throw new DemoError(409, 'ad_too_short', 'El anuncio todavía no ha terminado.');
+  }
+  await deps.db.query('update ad_views set completed = true, completed_at = $2 where id = $1', [view.id, now]);
+  await recordEvent(deps, ctx, 'ad_completed', { adId });
+  return { adsRemaining: params.ads.maxPerDay - done - 1, poolCents: params.ads.poolCentsPerDemoAd };
+}
+
+// ---------------------------------------------------------------- surveys and events
+
+export async function answerSurvey(deps: DemoDeps, userId: number, day: unknown, answers: unknown): Promise<{ saved: number }> {
+  const ctx = await demoContext(deps, userId);
+  const questions = typeof day === 'number' ? SURVEY_QUESTIONS[day] : undefined;
+  if (!questions || typeof day !== 'number') throw new DemoError(422, 'survey_day', 'No hay encuesta ese día.');
+  if (day > ctx.cohort.currentDay) throw new DemoError(409, 'survey_not_open', 'Esa encuesta todavía no está disponible.');
+  if (typeof answers !== 'object' || answers === null) throw new DemoError(422, 'answers', 'Faltan las respuestas.');
+  const entries = Object.entries(answers).filter(([q, a]) => questions.includes(q) && typeof a === 'string' && a.trim());
+  if (entries.length === 0) throw new DemoError(422, 'answers', 'Faltan las respuestas.');
+  const now = deps.now();
+  for (const [question, answer] of entries) {
+    await deps.db.query(
+      `insert into survey_answers (user_id, day, question, answer, at) values ($1, $2, $3, $4, $5)
+       on conflict (user_id, day, question) do update set answer = excluded.answer, at = excluded.at`,
+      [userId, day, question, String(answer).trim().slice(0, 1000), now],
+    );
+  }
+  await recordEvent(deps, ctx, 'survey_answered', { surveyDay: day, questions: entries.length });
+  return { saved: entries.length };
+}
+
+export async function recordClientEvents(deps: DemoDeps, userId: number, events: unknown): Promise<{ accepted: number; rejected: number }> {
+  if (!Array.isArray(events)) throw new DemoError(422, 'events', 'Se esperaba una lista de eventos.');
+  if (events.length > MAX_EVENTS_PER_CALL) throw new DemoError(413, 'too_many_events', `Como máximo ${MAX_EVENTS_PER_CALL} eventos por llamada.`);
+  const ctx = await demoContext(deps, userId);
+  let accepted = 0;
+  for (const e of events as unknown[]) {
+    const item = (typeof e === 'object' && e !== null ? e : {}) as { event?: unknown; props?: unknown };
+    if (typeof item.event !== 'string' || !ALLOWED_EVENTS.has(item.event)) continue;
+    const props = typeof item.props === 'object' && item.props !== null ? (item.props as Record<string, unknown>) : {};
+    await recordEvent(deps, ctx, item.event, props);
+    if (ctx.profile.consentMetrics) accepted += 1;
+  }
+  return { accepted, rejected: events.length - accepted };
+}
+
+// ---------------------------------------------------------------- reads
+
+/** Runs today's close without saving it: the provisional ranking (league group only). */
+async function previewLeague(deps: DemoDeps, cohort: Cohort): Promise<{ results: MonthResult[]; aliases: Map<string, string>; pool: ReturnType<typeof closeMonth>['pool'] }> {
+  const inputs = await buildCloseInputs(deps.db, cohort, cohort.currentDay);
+  const out = closeMonth(inputs.league);
+  const aliases = new Map([...inputs.meta].map(([id, m]) => [id, m.alias]));
+  return { results: out.results, aliases, pool: out.pool };
+}
+
+export async function getState(deps: DemoDeps, userId: number): Promise<Record<string, unknown>> {
+  const ctx = await demoContext(deps, userId);
+  const { profile, cohort, params } = ctx;
+  const day = cohort.currentDay;
+  const savings = await savingsNow(deps.db, cohort, profile.group, profile.participantId);
+  const { net, withdrew } = await netOnDay(deps.db, profile.participantId, day);
+  const payroll = await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'payroll'", [profile.participantId, day]);
+  const shock = params.events.shocks.find(s => s.day === day) ?? null;
+  const state: Record<string, unknown> = {
+    day,
+    simulatedMonth: day,
+    calendarChallenge: params.events.calendar[(day - 1) % params.events.calendar.length] ?? null,
+    finished: cohort.closed,
+    group: profile.group,
+    alias: profile.alias,
+    accountCents: await accountBalance(deps.db, profile.participantId),
+    savings: { shares: savings.shares, valueCents: savings.valueCents },
+    objectiveCents: profile.objectiveCents,
+    objectiveNextCents: profile.objectiveNextCents,
+    netTodayCents: net,
+    withdrewToday: withdrew,
+    payrollClaimed: payroll.length > 0,
+    event: shock ? { type: shock.type, label: shock.label, cents: shock.cents ?? null, bps: shock.bps ?? null } : null,
+  };
+  if (profile.group === 'league') {
+    const done = await completedAdsToday(deps.db, profile.participantId, day);
+    const preview = await previewLeague(deps, cohort);
+    const mine = preview.results.find(r => r.participantId === profile.participantId);
+    const totals = await deps.db.query<{ emblems: Record<string, number> }>('select emblems from month_results where participant_id = $1', [profile.participantId]);
+    const emblems: Record<string, number> = {};
+    for (const row of totals) for (const [k, v] of Object.entries(row.emblems ?? {})) emblems[k] = (emblems[k] ?? 0) + Number(v);
+    const achievements = await deps.db.query<{ achievements: string[] }>('select achievements from participants where id = $1', [profile.participantId]);
+    Object.assign(state, {
+      adsRemaining: Math.max(0, params.ads.maxPerDay - done),
+      provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied } : null,
+      emblems,
+      achievements: achievements[0]?.achievements ?? [],
+    });
+  }
+  return state;
+}
+
+export async function getLeague(deps: DemoDeps, userId: number): Promise<Record<string, unknown>> {
+  const ctx = await demoContext(deps, userId);
+  requireLeague(ctx);
+  const { profile, cohort, params } = ctx;
+  const preview = await previewLeague(deps, cohort);
+  const ranked = preview.results.filter(r => r.rank !== null).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+  const row = (r: MonthResult) => ({
+    rank: r.rank, alias: preview.aliases.get(r.participantId) ?? '', pointsTotal: r.ptsTotal, tier: r.tier, prizeCents: r.prizeCents, you: r.participantId === profile.participantId,
+  });
+  const mine = preview.results.find(r => r.participantId === profile.participantId) ?? null;
+  const myIndex = mine?.rank ? mine.rank - 1 : -1;
+  const lastWinner = [...ranked].reverse().find(r => r.winner) ?? null;
+  await recordEvent(deps, ctx, 'league_viewed');
+  return {
+    day: cohort.currentDay,
+    top: ranked.slice(0, TOP_RANKING).map(row),
+    neighbours: myIndex >= 0 ? ranked.slice(Math.max(0, myIndex - NEIGHBOURS), myIndex + NEIGHBOURS + 1).map(row) : [],
+    you: mine ? {
+      rank: mine.rank, complied: mine.complied, eligible: mine.rank !== null, tier: mine.tier, prizeCents: mine.prizeCents,
+      points: { constancy: mine.ptsConstancy, improvement: mine.ptsImprovement, streak: mine.ptsStreak, total: mine.ptsTotal },
+      distanceToCut: lastWinner ? Math.max(0, lastWinner.ptsTotal - mine.ptsTotal) : null,
+    } : null,
+    pool: preview.pool,
+    sponsor: params.sponsor.enabled ? { name: params.sponsor.name, monthlyCents: params.sponsor.monthlyCents } : null,
+  };
+}
+
+export async function getResults(deps: DemoDeps, userId: number, day: unknown): Promise<Record<string, unknown>> {
+  const ctx = await demoContext(deps, userId);
+  const { profile, cohort } = ctx;
+  const closedUpTo = cohort.closed ? cohort.currentDay : cohort.currentDay - 1;
+  if (typeof day !== 'number' || !Number.isInteger(day) || day < 1 || day > closedUpTo) throw new DemoError(404, 'not_closed', 'Ese día todavía no se ha cerrado.');
+  const rows = await deps.db.query('select * from month_results where participant_id = $1 and day = $2', [profile.participantId, day]);
+  const r = rows[0];
+  if (!r) throw new DemoError(404, 'no_result', 'No hay resultado para ese día.');
+  const base = { day, netCents: Number(r.net_cents), savingsCents: Number(r.savings_cents), complied: Boolean(r.complied) };
+  if (profile.group === 'control') return base;
+  const pool = (await deps.db.query("select * from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day]))[0];
+  const claim = (await deps.db.query('select amount_cents, claimed_at from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
+  await recordEvent(deps, ctx, 'result_viewed', { resultDay: day });
+  return {
+    ...base,
+    points: { constancy: Number(r.pts_constancy), improvement: Number(r.pts_improvement), streak: Number(r.pts_streak), total: Number(r.pts_total) },
+    rank: r.rank === null ? null : Number(r.rank),
+    tier: r.tier === null ? null : Number(r.tier),
+    prizeCents: Number(r.prize_cents),
+    claim: claim ? { amountCents: Number(claim.amount_cents), claimed: claim.claimed_at !== null } : null,
+    emblems: r.emblems,
+    achievements: r.achievements,
+    challengeDone: Boolean(r.challenge_done),
+    pool: pool ? { yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents), carryInCents: Number(pool.carry_in_cents), totalCents: Number(pool.total_cents) } : null,
+  };
+}
+
+/** Public verification data of a closed day: parameters, seed and anonymised results (SPEC.md). */
+export async function getVerification(deps: DemoDeps, cohortRef: string, day: unknown): Promise<Record<string, unknown>> {
+  const cohort = /^\d+$/.test(cohortRef) ? await getCohortBySeq(deps.db, Number(cohortRef)) : await getCohort(deps.db, cohortRef).catch(() => null);
+  if (!cohort) throw new DemoError(404, 'no_cohort', 'No existe esa liga.');
+  const closedUpTo = cohort.closed ? cohort.currentDay : cohort.currentDay - 1;
+  if (typeof day !== 'number' || !Number.isInteger(day) || day < 1 || day > closedUpTo) throw new DemoError(404, 'not_closed', 'Ese día todavía no se ha cerrado.');
+  const pool = (await deps.db.query("select * from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day]))[0];
+  const rows = await deps.db.query(
+    `select p.alias, p.sim_profile is not null as simulated, r.net_cents, r.savings_cents, r.complied, r.pts_constancy, r.pts_improvement,
+            r.pts_streak, r.pts_total, r.rank, r.tier, r.prize_cents, r.emblems
+       from month_results r join participants p on p.id = r.participant_id
+      where p.cohort_id = $1 and p.group_name = 'league' and r.day = $2
+      order by r.rank nulls last, p.alias`,
+    [cohort.id, day],
+  );
+  return {
+    cohort: { seq: cohort.seq, startDate: cohort.startDate, seed: cohort.seed, paramsVersion: cohort.paramsVersion },
+    params: loadParams(cohort.paramsVersion),
+    day,
+    pool: pool ? {
+      yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents),
+      carryInCents: Number(pool.carry_in_cents), totalCents: Number(pool.total_cents), distributedCents: Number(pool.distributed_cents),
+      carryOutCents: Number(pool.carry_out_cents), epoch: pool.epoch === null ? null : Number(pool.epoch), merkleRoot: pool.merkle_root ?? null,
+    } : null,
+    results: rows.map(r => ({
+      alias: r.alias, simulated: Boolean(r.simulated), netCents: Number(r.net_cents), savingsCents: Number(r.savings_cents), complied: Boolean(r.complied),
+      points: { constancy: Number(r.pts_constancy), improvement: Number(r.pts_improvement), streak: Number(r.pts_streak), total: Number(r.pts_total) },
+      rank: r.rank === null ? null : Number(r.rank), tier: r.tier === null ? null : Number(r.tier), prizeCents: Number(r.prize_cents), emblems: r.emblems,
+    })),
+  };
+}
+
+/** Internal panel data (phase 4 adds the full indicators). */
+export async function getAdminMetrics(deps: DemoDeps, email: string): Promise<Record<string, unknown>> {
+  if (!deps.adminEmails.map(e => e.toLowerCase()).includes(email.toLowerCase())) throw new DemoError(403, 'forbidden', 'No autorizado.');
+  const cohorts = await deps.db.query(
+    `select c.seq, c.start_date::text as start_date, c.current_day, c.closed, d.experiment_group as group_name,
+            count(distinct d.user_id)::int as users,
+            coalesce(avg(r.complied::int), 0)::float as complied_share
+       from cohorts c join demo_profiles d on d.cohort_id = c.id
+       left join participants p on p.cohort_id = c.id and p.user_id = d.user_id
+       left join month_results r on r.participant_id = p.id
+      group by c.seq, c.start_date, c.current_day, c.closed, d.experiment_group order by c.seq, d.experiment_group`,
+  );
+  const events = await deps.db.query('select event, count(*)::int as n from product_events group by event order by event');
+  const pendingRuns = await deps.db.query("select count(*)::int as n from close_runs where status in ('running','failed')");
+  return { cohorts, events, closeRunsPendingOrFailed: Number(pendingRuns[0]?.n ?? 0) };
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'code' in err && (err as { code: unknown }).code === '23505';
+}

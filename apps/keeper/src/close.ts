@@ -1,0 +1,186 @@
+// Nightly close (SPEC.md, "Cierre nocturno"), steps 1-5 and 8, without the chain.
+// Each (cohort, day) is closed in a single transaction, guarded by close_runs, so a
+// relaunch never duplicates anything: a day already in db_done or chain_done is skipped.
+
+import { closeControlMonth, closeMonth } from '@n0loss/league-engine';
+import type { MonthResult } from '@n0loss/league-engine';
+import { addDays, buildCloseInputs, daysBetween, dayStart, getCohort, loadParams, localDate, openCohorts } from '@n0loss/api/demo';
+import type { Cohort, Db } from '@n0loss/api/demo';
+
+export type CloseStatus = 'closed' | 'skipped';
+
+export interface CohortCloseReport {
+  cohortId: string;
+  closedDays: number[];
+  error?: string;
+}
+
+const EPOCH_DAYS = 100;
+
+/** Closes `day` of a cohort. Idempotent: returns 'skipped' if it was already closed. */
+export async function closeCohortDay(db: Db, cohortId: string, day: number, now: Date): Promise<CloseStatus> {
+  // 1. Mark the run as running (committed, so the API answers 409 meanwhile).
+  const previous = await db.query<{ status: string }>('select status from close_runs where cohort_id = $1 and day = $2', [cohortId, day]);
+  const status = previous[0]?.status;
+  if (status === 'db_done' || status === 'chain_done') return 'skipped';
+  await db.query(
+    `insert into close_runs (cohort_id, day, status, started_at) values ($1, $2, 'running', $3)
+     on conflict (cohort_id, day) do update set status = 'running', started_at = $3, error = null, finished_at = null`,
+    [cohortId, day, now],
+  );
+
+  try {
+    return await db.transaction(async tx => {
+      const locked = await tx.query<{ status: string }>('select status from close_runs where cohort_id = $1 and day = $2 for update', [cohortId, day]);
+      if (locked[0]?.status !== 'running') return 'skipped';
+      const cohort = await getCohort(tx, cohortId);
+      if (!cohort || cohort.closed || cohort.currentDay !== day) return 'skipped';
+
+      // 2-3. Load the state and run the engine.
+      const inputs = await buildCloseInputs(tx, cohort, day);
+      const league = closeMonth(inputs.league);
+      const control = closeControlMonth(inputs.control);
+      const params = inputs.params;
+
+      // 4. Persist everything in this transaction.
+      if (inputs.newSimulated.length > 0) {
+        await tx.query(
+          `insert into participants (id, cohort_id, sim_profile, sim_index, alias, group_name, joined_day, objective_cents)
+           select x.id, $1, x.sim_profile, x.sim_index, x.alias, 'league', x.joined_day, x.objective_cents
+             from jsonb_to_recordset($2::jsonb) as x(id uuid, sim_profile text, sim_index int, alias text, joined_day int, objective_cents int)`,
+          [cohort.id, JSON.stringify(inputs.newSimulated.map(p => ({
+            id: p.id, sim_profile: p.simProfile, sim_index: p.simIndex, alias: p.alias, joined_day: p.joinedDay, objective_cents: p.objectiveCents,
+          })))],
+        );
+      }
+
+      const activeLeague = new Set(league.results.map(r => r.participantId));
+      const activeControl = new Set(control.results.map(r => r.participantId));
+      const states = [
+        ...league.participants.map(p => ({ p, net: activeLeague.has(p.id) ? p.netHistoryCents[p.netHistoryCents.length - 1] ?? null : null })),
+        ...control.participants.map(p => ({ p, net: activeControl.has(p.id) ? p.netHistoryCents[p.netHistoryCents.length - 1] ?? null : null })),
+      ];
+      await tx.query(
+        `update participants t set shares = x.shares, streak = x.streak, best_avg3_cents = x.best_avg3, max_savings_cents = x.max_savings,
+                achievements = x.achievements,
+                net_history_cents = case when x.net is null then t.net_history_cents else array_append(t.net_history_cents, x.net) end
+           from jsonb_to_recordset($1::jsonb) as x(id uuid, shares numeric, streak int, best_avg3 numeric, max_savings numeric, achievements text[], net int)
+          where t.id = x.id`,
+        [JSON.stringify(states.map(({ p, net }) => ({
+          id: p.id, shares: p.shares, streak: p.streak, best_avg3: p.bestAvg3Cents, max_savings: p.maxSavingsCents, achievements: p.achievements, net,
+        })))],
+      );
+
+      const start = dayStart(cohort, day, params);
+      const completionAt = (r: MonthResult): string | null =>
+        r.completionHour === null ? null : new Date(start.getTime() + r.completionHour * 3_600_000).toISOString();
+      const resultRows = [
+        ...league.results.map(r => ({
+          participant_id: r.participantId, net_cents: r.netCents, savings_cents: r.savingsCents, complied: r.complied,
+          completion_at: completionAt(r), pts_constancy: r.ptsConstancy, pts_improvement: r.ptsImprovement, pts_streak: r.ptsStreak,
+          pts_total: r.ptsTotal, rank: r.rank, tier: r.tier, winner: r.winner, prize_cents: r.prizeCents, emblems: r.emblems,
+          achievements: r.newAchievements, challenge_done: r.challengeDone,
+        })),
+        ...control.results.map(r => ({
+          participant_id: r.participantId, net_cents: r.netCents, savings_cents: r.savingsCents, complied: r.complied,
+          completion_at: null, pts_constancy: 0, pts_improvement: 0, pts_streak: 0, pts_total: 0, rank: null, tier: null,
+          winner: false, prize_cents: 0, emblems: {}, achievements: [], challenge_done: false,
+        })),
+      ];
+      await tx.query(
+        `insert into month_results (participant_id, day, net_cents, savings_cents, complied, completion_at, pts_constancy, pts_improvement,
+                                    pts_streak, pts_total, rank, tier, winner, prize_cents, emblems, achievements, challenge_done)
+         select x.participant_id, $1, x.net_cents, x.savings_cents, x.complied, x.completion_at, x.pts_constancy, x.pts_improvement,
+                x.pts_streak, x.pts_total, x.rank, x.tier, x.winner, x.prize_cents, x.emblems, x.achievements, x.challenge_done
+           from jsonb_to_recordset($2::jsonb) as x(participant_id uuid, net_cents int, savings_cents numeric, complied boolean,
+                completion_at timestamptz, pts_constancy numeric, pts_improvement numeric, pts_streak numeric, pts_total numeric,
+                rank int, tier int, winner boolean, prize_cents int, emblems jsonb, achievements text[], challenge_done boolean)`,
+        [day, JSON.stringify(resultRows)],
+      );
+
+      const epoch = cohort.seq * EPOCH_DAYS + day;
+      await tx.query(
+        `insert into pools (cohort_id, group_name, day, yield_cents, ads_cents, sponsor_cents, carry_in_cents, total_cents,
+                            distributed_cents, carry_out_cents, treasury_cents, loss_cents, epoch)
+         values ($1, 'league', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12),
+                ($1, 'control', $2, $13, 0, 0, 0, $13, 0, $13, $14, $15, null)`,
+        [cohort.id, day, league.pool.yieldCents, league.pool.adsCents, league.pool.sponsorCents, league.pool.carryInCents,
+          league.pool.totalCents, league.pool.distributedCents, league.pool.carryOutCents, league.treasuryCents, league.lossCents, epoch,
+          control.unsharedPoolCents, control.treasuryCents, control.lossCents],
+      );
+      for (const [group, vault] of [['league', league.vault], ['control', control.vault]] as const) {
+        await tx.query(
+          `insert into cohort_vault_state (cohort_id, group_name, day, assets_cents, total_shares, high_water_price, loss_mode)
+           values ($1, $2, $3, $4, $5, $6, $7)`,
+          [cohort.id, group, day, vault.assetsCents, vault.shares, vault.highWaterPrice, vault.lossMode],
+        );
+      }
+
+      // Claims for real winners. Leaf indexes follow the Merkle leaves; proofs come in phase 5.
+      const leafIndex = new Map(league.merkleLeaves.map(l => [l.account, l.index]));
+      const claims = league.results
+        .filter(r => r.winner && r.prizeCents > 0 && inputs.meta.get(r.participantId)?.simulated === false)
+        .map((r, i) => {
+          const account = inputs.league.participants.find(p => p.id === r.participantId)?.stellarAccount ?? null;
+          return { participant_id: r.participantId, amount_cents: r.prizeCents, leaf_index: account ? (leafIndex.get(account) ?? i) : i };
+        });
+      if (claims.length > 0) {
+        await tx.query(
+          `insert into claims (participant_id, day, amount_cents, leaf_index)
+           select x.participant_id, $1, x.amount_cents, x.leaf_index from jsonb_to_recordset($2::jsonb) as x(participant_id uuid, amount_cents int, leaf_index int)`,
+          [day, JSON.stringify(claims)],
+        );
+      }
+
+      // 8. Objective decreases take effect from the next day; advance the day or close the cohort.
+      await tx.query(
+        `update participants p set objective_cents = d.objective_next_cents from demo_profiles d
+          where d.cohort_id = $1 and d.objective_next_cents is not null and p.cohort_id = d.cohort_id and p.user_id = d.user_id`,
+        [cohort.id],
+      );
+      await tx.query('update demo_profiles set objective_cents = objective_next_cents, objective_next_cents = null where cohort_id = $1 and objective_next_cents is not null', [cohort.id]);
+      const last = day >= params.demo.days;
+      await tx.query('update cohorts set current_day = $2, closed = $3 where id = $1', [cohort.id, last ? day : day + 1, last]);
+      if (last) await tx.query('update demo_profiles set finished_at = $2 where cohort_id = $1 and finished_at is null', [cohort.id, now]);
+
+      // 5. db_done: from here the web shows the result.
+      await tx.query("update close_runs set status = 'db_done', finished_at = $3 where cohort_id = $1 and day = $2", [cohort.id, day, now]);
+      return 'closed';
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    await db.query("update close_runs set status = 'failed', error = $3, finished_at = $4 where cohort_id = $1 and day = $2", [cohortId, day, message, now]);
+    throw err;
+  }
+}
+
+/** Is `day` of the cohort over at `now` (its local date has passed)? */
+export function isDayOver(cohort: Cohort, day: number, now: Date): boolean {
+  const timeZone = loadParams(cohort.paramsVersion).demo.timezone;
+  return daysBetween(addDays(cohort.startDate, day - 1), localDate(now, timeZone)) >= 1;
+}
+
+/**
+ * Closes every open cohort up to `now`, catching up on missed nights. A failure in
+ * one cohort does not stop the others.
+ */
+export async function runNightlyClose(db: Db, now: Date): Promise<CohortCloseReport[]> {
+  const reports: CohortCloseReport[] = [];
+  for (const initial of await openCohorts(db)) {
+    const report: CohortCloseReport = { cohortId: initial.id, closedDays: [] };
+    reports.push(report);
+    try {
+      let cohort: Cohort | null = initial;
+      while (cohort && !cohort.closed && isDayOver(cohort, cohort.currentDay, now)) {
+        const day = cohort.currentDay;
+        if ((await closeCohortDay(db, cohort.id, day, now)) === 'closed') report.closedDays.push(day);
+        const next: Cohort | null = await getCohort(db, cohort.id);
+        if (!next || next.currentDay === day) break;
+        cohort = next;
+      }
+    } catch (err) {
+      report.error = err instanceof Error ? err.message : String(err);
+    }
+  }
+  return reports;
+}

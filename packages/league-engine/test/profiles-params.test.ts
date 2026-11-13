@@ -31,6 +31,14 @@ describe('profiles', () => {
     expect(PROFILES.reduce((s, p) => s + p.weight, 0)).toBeCloseTo(1, 12);
   });
 
+  it('always fills exactly the requested places', () => {
+    for (const total of [0, 1, 7, 997, 998, 999, 1000]) {
+      expect(profileCounts(total).reduce((s, c) => s + c.count, 0)).toBe(total);
+    }
+    // 999 × weights = 299.7, 99.9, 249.75, 149.85, 99.9, 99.9: the five largest remainders get the missing places.
+    expect(profileCounts(999).map(c => c.count)).toEqual([299, 100, 250, 150, 100, 100]);
+  });
+
   it('rounds half to even like Python', () => {
     expect([0.5, 1.5, 2.5, 2.4, 2.6].map(roundHalfEven)).toEqual([0, 2, 2, 2, 3]);
   });
