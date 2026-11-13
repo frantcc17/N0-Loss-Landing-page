@@ -2,11 +2,11 @@
 // renders it. Every figure comes from the API; the control group never sees the league.
 
 import { ApiError } from './api.js';
-import type { Api, DayResult, DemoState, LeagueRow, LeagueView, Rules } from './api.js';
+import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Rules } from './api.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
 import {
-  ACHIEVEMENT_LABELS, EMBLEM_LABELS, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, howItWorksNotice, yieldNotice,
+  ACHIEVEMENT_LABELS, EMBLEM_LABELS, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
 } from './texts.js';
 
 export interface AppDeps {
@@ -261,6 +261,15 @@ export class DemoApp {
         h('dt', {}, 'Puesto'), h('dd', {}, r.rank ? `${r.rank}` : 'Sin clasificar'),
         h('dt', {}, 'Nivel'), h('dd', {}, r.tier ? `${r.tier}` : '—'),
       ) : null,
+      r.chain ? h('section', { class: 'card chain' },
+        h('h2', {}, `Cadena del tope · mes ${r.chain.month} de ${r.chain.months}`),
+        r.chain.payoutCents > 0
+          ? h('p', {}, `Era tu turno y has cobrado el bote: ${nEUR(r.chain.payoutCents)}.`)
+          : r.chain.left ? h('p', {}, 'Saliste de la cadena al retirar.')
+            : r.chain.turn === r.chain.month ? h('p', {}, 'Era tu turno, pero no lo cobraste: el bote pasa al mes siguiente.')
+              : h('p', {}, r.chain.turn !== null ? `Tu turno es el mes ${r.chain.turn}.` : 'Tu turno se asigna en el primer cierre de la cadena.'),
+        r.claim?.source === 'chain' ? this.button('Reclamar', 'claim', () => undefined, 'primary', true) : null,
+      ) : null,
       (r.prizeCents ?? 0) > 0 ? h('section', { class: 'card prize' },
         h('h2', {}, `Premio: ${nEUR(r.prizeCents ?? 0)}`),
         this.button('Reclamar', 'claim', () => undefined, 'primary', true),
@@ -390,6 +399,7 @@ export class DemoApp {
         h('dt', {}, 'Ahorro'), h('dd', { 'data-figure': 'savings' }, nEUR(s.savings.valueCents)),
       ),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
+      league ? this.chainCard(s) : null,
       h('section', { class: 'card' },
         h('h2', {}, 'Tu objetivo de este mes'),
         h('p', {}, `${nEUR(s.netTodayCents)} de ${nEUR(s.objectiveCents)}`),
@@ -414,7 +424,9 @@ export class DemoApp {
           });
         }),
         h('label', { class: 'field' }, 'Motivo de la retirada (opcional)', reason),
-        league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
+        s.chain?.status === 'member'
+          ? h('p', { class: 'help warn' }, 'Si retiras cualquier importe, sales de la cadena del tope y vuelves a la liga. Si aún no has cobrado tu turno, lo pierdes.')
+          : league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
         this.button('Retirar', 'withdraw', () => {
           const cents = readAmount();
           if (cents !== null) void this.act(async () => {
@@ -447,6 +459,53 @@ export class DemoApp {
           ? this.button(`Ver un anuncio (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
           : h('p', { class: 'help' }, 'Ya has visto los anuncios de hoy.'),
       ) : null,
+    );
+  }
+
+  /** The chain at the cap (params v2): waiting, choosing a turn, or this month's pot. */
+  private chainCard(s: DemoState): HTMLElement | null {
+    const c: ChainView | undefined = s.chain;
+    const rules = s.rules.chain;
+    if (!c || !rules || c.status === 'off' || c.status === 'none') return null;
+    if (!this.wasSeen(`chain-${s.day}`)) {
+      this.markSeen(`chain-${s.day}`);
+      this.deps.events.track('chain_viewed', { day: s.day, status: c.status });
+    }
+    if (c.status === 'queued') {
+      return h('section', { class: 'card chain' },
+        h('h2', {}, 'Cadena del tope'),
+        h('p', {}, `Tu Ahorro está en el tope. Esperas a que se forme tu cadena de ${rules.size}; mientras, no compites en la liga.`),
+        h('p', { class: 'help' }, chainNotice(rules)));
+    }
+    if (c.status !== 'member') return null;
+    const taken = new Set(c.takenTurns);
+    const turnButtons = c.choosing
+      ? h('div', { class: 'shortcuts turns', role: 'group', 'aria-label': 'Elige tu turno' }, ...Array.from({ length: c.months }, (_, i) => i + 1).map(t =>
+        this.button(c.chosenTurn === t ? `Mes ${t} (tu turno)` : `Mes ${t}`, `chain-turn-${t}`, () => void this.act(async () => {
+          await this.deps.api.chainTurn(t);
+          return `Has elegido cobrar en el mes ${t} de la cadena.`;
+        }), c.chosenTurn === t ? 'primary' : 'secondary', taken.has(t))))
+      : null;
+    return h('section', { class: 'card chain' },
+      h('h2', {}, `Cadena del tope · mes ${c.month} de ${c.months}`),
+      c.choosing
+        ? h('p', {}, `Elige el mes en que quieres cobrar el bote. Quien llegó antes al tope tiene preferencia; si no eliges, te toca el último turno libre. El mes 1 se cobra en el cierre de hoy.`)
+        : h('p', {}, c.turn !== null ? `Tu turno: mes ${c.turn}.` : 'Tu turno se asigna en el cierre de hoy.'),
+      turnButtons,
+      h('dl', { class: 'figures' },
+        h('dt', {}, 'Bote de este mes'), h('dd', { 'data-figure': 'chain-pot' }, nEUR(c.potTodayCents)),
+        h('dt', {}, 'Lo cobra'), h('dd', {}, c.youCollectToday ? 'Tú' : (c.holderToday ?? 'Se decide en el cierre')),
+      ),
+      c.youCollectToday ? h('p', { class: 'ok' }, s.payrollClaimed && !s.withdrewToday
+        ? 'Hoy es tu turno: cobras el bote en el cierre de esta noche.'
+        : 'Hoy es tu turno: cobra la nómina y no retires nada para cobrar el bote en el cierre.') : null,
+      h('table', { class: 'ranking chain-members' }, h('caption', {}, 'Miembros de tu cadena'),
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Alias'), h('th', { scope: 'col' }, 'Turno'), h('th', { scope: 'col' }, 'Estado'))),
+        h('tbody', {}, ...[...c.members].sort((a, b) => (a.turn ?? 99) - (b.turn ?? 99)).map(m => h('tr', { class: m.you ? 'you' : undefined },
+          h('td', {}, m.you ? `${m.alias ?? ''} (tú)` : (m.alias ?? '')),
+          h('td', {}, m.turn ?? '—'),
+          h('td', {}, m.left ? 'Salió' : m.paid ? 'Ya cobró' : 'Pendiente'))))),
+      h('p', { class: 'help' }, chainNotice(rules)),
     );
   }
 
@@ -521,10 +580,12 @@ export class DemoApp {
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Puesto'), h('th', { scope: 'col' }, 'Alias'), h('th', { scope: 'col' }, 'Puntos'))),
       h('tbody', {}, ...rows.map(row)));
     const you = view.you;
+    const outOfLeague = s.chain?.status === 'member' || s.chain?.status === 'queued';
     return h('div', { class: 'league' },
       h('h1', {}, 'Tu liga'),
       h('p', { class: 'help' }, 'Clasificación provisional de hoy: cambia hasta el cierre del mes.'),
-      you ? h('section', { class: 'card' },
+      outOfLeague ? h('p', { class: 'card' }, 'Tu Ahorro está en el tope: este mes juegas en la cadena del tope (pestaña Hoy), no en la liga.') : null,
+      you && !outOfLeague ? h('section', { class: 'card' },
         h('h2', {}, you.rank ? `Vas en el puesto ${you.rank}` : you.complied ? 'Cumples, pero aún no puedes clasificar' : 'Todavía no cumples tu objetivo de hoy'),
         h('dl', { class: 'figures' },
           h('dt', {}, 'Constancia'), h('dd', {}, num(you.points.constancy)),
@@ -543,6 +604,7 @@ export class DemoApp {
           h('li', {}, `Anuncios: ${nEUR(view.pool.adsCents)}`),
           h('li', {}, `Patrocinio: ${nEUR(view.pool.sponsorCents)}`),
           view.pool.carryInCents ? h('li', {}, `Resto del mes anterior: ${nEUR(view.pool.carryInCents)}`) : null,
+          view.pool.chainsCents ? h('li', {}, `A las cadenas del tope: −${nEUR(view.pool.chainsCents)}`) : null,
         ),
       ),
       view.sponsor ? h('section', { class: 'card sponsor' },
@@ -608,6 +670,7 @@ export class DemoApp {
         h('li', {}, `Pasas a tu Ahorro lo que quieras, hasta ${nEUR(r.capCents)}. Tu objetivo mínimo es de ${nEUR(r.minObjectiveCents)} al mes.`),
         h('li', {}, `Lo que genera el Ahorro se reparte así: ${pct(r.split.userBps)} para ti, ${pct(r.split.poolBps)} para la bolsa de la liga y ${pct(r.split.treasuryBps)} para N0Loss.`),
         s.group === 'league' ? h('li', {}, `En la liga sumas puntos por constancia, mejora y racha. Cada mes cobra el mejor ${pct(r.cutBps)}, según su puesto.`) : null,
+        s.group === 'league' && r.chain ? h('li', {}, chainNotice(r.chain)) : null,
       ),
       h('p', {}, howItWorksNotice(r)),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),

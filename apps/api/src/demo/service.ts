@@ -2,12 +2,12 @@
 // Money operations only write to Postgres here; the chain comes in phase 6.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { Pcg64, closeMonth, parseSeed } from '@n0loss/league-engine';
-import type { MonthResult, Params } from '@n0loss/league-engine';
+import { Pcg64, byArrival, chainEnabled, closeMonth, parseSeed } from '@n0loss/league-engine';
+import type { CloseMonthOutput, MonthResult, Params } from '@n0loss/league-engine';
 import type { Db } from './db.js';
 import { loadParams, CURRENT_PARAMS_VERSION } from './params.js';
 import {
-  accountBalance, aliasFromNumber, buildCloseInputs, getCohort, getCohortBySeq, getDemoProfile, getOrCreateCohort,
+  accountBalance, aliasFromNumber, buildCloseInputs, chainStateAt, cohortParams, getCohort, getCohortBySeq, getDemoProfile, getOrCreateCohort,
   isClosing, netOnDay, newSeed, savingsNow,
 } from './store.js';
 import type { Cohort, DemoProfile, Group } from './store.js';
@@ -27,7 +27,7 @@ export const ALLOWED_EVENTS = new Set([
   'demo_started', 'survey_answered', 'session_started', 'payroll_claimed', 'event_viewed', 'deposit_made', 'withdrawal_made',
   'league_viewed', 'sponsor_viewed', 'sponsor_clicked', 'ad_completed', 'result_viewed', 'prize_claimed', 'emblem_earned',
   'achievement_earned', 'emblems_viewed', 'shock_resolved', 'loss_viewed', 'invite_sent', 'invite_valid', 'howto_viewed',
-  'demo_finished', 'beta_intent',
+  'demo_finished', 'beta_intent', 'chain_turn_chosen', 'chain_viewed',
 ]);
 
 /** Survey questions per day (SPEC.md, "Encuestas"). */
@@ -85,7 +85,7 @@ export async function demoContext(deps: DemoDeps, userId: number, forWrite = fal
   if (!cohort) throw new DemoError(500, 'cohort_missing', 'No encontramos tu liga.');
   if (await isClosing(deps.db, cohort)) throw new DemoError(409, 'closing', 'Cerrando el mes. Vuelve a intentarlo en unos minutos.');
   if (forWrite && cohort.closed) throw new DemoError(409, 'finished', 'La demo ha terminado.');
-  return { profile, cohort, params: loadParams(cohort.paramsVersion) };
+  return { profile, cohort, params: cohortParams(cohort) };
 }
 
 function requireLeague(ctx: DemoContext): void {
@@ -320,11 +320,72 @@ export async function recordClientEvents(deps: DemoDeps, userId: number, events:
 // ---------------------------------------------------------------- reads
 
 /** Runs today's close without saving it: the provisional ranking (league group only). */
-async function previewLeague(deps: DemoDeps, cohort: Cohort): Promise<{ results: MonthResult[]; aliases: Map<string, string>; pool: ReturnType<typeof closeMonth>['pool'] }> {
+async function previewLeague(deps: DemoDeps, cohort: Cohort): Promise<{ results: MonthResult[]; aliases: Map<string, string>; pool: CloseMonthOutput['pool']; out: CloseMonthOutput }> {
   const inputs = await buildCloseInputs(deps.db, cohort, cohort.currentDay);
   const out = closeMonth(inputs.league);
   const aliases = new Map([...inputs.meta].map(([id, m]) => [id, m.alias]));
-  return { results: out.results, aliases, pool: out.pool };
+  return { results: out.results, aliases, pool: out.pool, out };
+}
+
+// ---------------------------------------------------------------- chain at the cap (params v2)
+
+/**
+ * The participant's chain as of the last close, with today's provisional pot. `choosing` is
+ * true on the first day of the chain, when real members pick their turn.
+ */
+async function chainView(deps: DemoDeps, ctx: DemoContext, preview: Awaited<ReturnType<typeof previewLeague>>): Promise<Record<string, unknown>> {
+  const { profile, cohort, params } = ctx;
+  if (!chainEnabled(params)) return { status: 'off' };
+  const me = profile.participantId;
+  const { chains, queue } = await chainStateAt(deps.db, cohort.id, cohort.currentDay - 1);
+  const chain = chains.find(c => !c.finished && c.members.some(m => m.participantId === me && !m.left));
+  if (!chain) return { status: queue.some(q => q.participantId === me) ? 'queued' : 'none' };
+  const month = cohort.currentDay - chain.formedDay;
+  const choices = await deps.db.query<{ participant_id: string; turn: number }>('select participant_id, turn from chain_turn_choices where chain_id = $1', [chain.id]);
+  const chosen = new Map(choices.map(c => [String(c.participant_id), Number(c.turn)]));
+  const mine = chain.members.find(m => m.participantId === me);
+  const today = preview.out.chainPayouts.find(p => p.chainId === chain.id);
+  const aliasOf = (id: string | null): string | null => (id === null ? null : (preview.aliases.get(id) ?? null));
+  return {
+    status: 'member',
+    chainId: chain.id,
+    months: chain.months,
+    month,
+    choosing: month === 1 && (mine?.turn ?? null) === null,
+    turn: mine?.turn ?? null,
+    chosenTurn: chosen.get(me) ?? null,
+    // Turns already chosen by members who arrived before you: they keep them.
+    takenTurns: chain.members.filter(m => m.participantId !== me && mine !== undefined && byArrival(m, mine) < 0 && chosen.has(m.participantId)).map(m => chosen.get(m.participantId)),
+    potTodayCents: today?.potCents ?? 0,
+    holderToday: aliasOf(today?.holderId ?? null),
+    youCollectToday: today?.holderId === me,
+    members: chain.members.map(m => ({ alias: aliasOf(m.participantId), turn: m.turn, paid: m.paid, left: m.left, you: m.participantId === me })),
+  };
+}
+
+export async function chooseChainTurn(deps: DemoDeps, userId: number, turn: unknown): Promise<{ chainId: string; turn: number }> {
+  const ctx = await demoContext(deps, userId, true);
+  requireLeague(ctx);
+  const { profile, cohort } = ctx;
+  const { chains } = await chainStateAt(deps.db, cohort.id, cohort.currentDay - 1);
+  const chain = chains.find(c => !c.finished && c.formedDay === cohort.currentDay - 1 && c.members.some(m => m.participantId === profile.participantId));
+  const mine = chain?.members.find(m => m.participantId === profile.participantId);
+  if (!chain || !mine) throw new DemoError(409, 'no_turn_choice', 'Hoy no puedes elegir turno en ninguna cadena.');
+  if (typeof turn !== 'number' || !Number.isInteger(turn) || turn < 1 || turn > chain.months) {
+    throw new DemoError(422, 'turn', `Elige un turno entre 1 y ${chain.months}.`);
+  }
+  const earlier = chain.members.filter(m => m.participantId !== mine.participantId && byArrival(m, mine) < 0).map(m => m.participantId);
+  if (earlier.length > 0) {
+    const taken = await deps.db.query('select 1 from chain_turn_choices where chain_id = $1 and turn = $2 and participant_id = any($3::uuid[])', [chain.id, turn, earlier]);
+    if (taken.length > 0) throw new DemoError(409, 'turn_taken', 'Ese turno ya lo ha elegido alguien que llegó antes al tope.');
+  }
+  await deps.db.query(
+    `insert into chain_turn_choices (participant_id, chain_id, turn, chosen_at) values ($1, $2, $3, $4)
+     on conflict (participant_id, chain_id) do update set turn = excluded.turn, chosen_at = excluded.chosen_at`,
+    [profile.participantId, chain.id, turn, deps.now()],
+  );
+  await recordEvent(deps, ctx, 'chain_turn_chosen', { turn, months: chain.months });
+  return { chainId: chain.id, turn };
 }
 
 export async function getState(deps: DemoDeps, userId: number): Promise<Record<string, unknown>> {
@@ -361,6 +422,7 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
       calendarChallengeEmblems: params.emblems.calendarChallenge,
       doubleEmblemDays: params.emblems.doubleDays,
       shocks: params.events.shocks,
+      chain: params.chain?.enabled ? { size: params.chain.size, months: params.chain.months, minMonths: params.chain.minMonths, achievements: params.chain.achievements } : null,
     },
     pendingSurveys,
     surveyQuestions: SURVEY_QUESTIONS,
@@ -392,9 +454,10 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     const achievements = await deps.db.query<{ achievements: string[] }>('select achievements from participants where id = $1', [profile.participantId]);
     Object.assign(state, {
       adsRemaining: Math.max(0, params.ads.maxPerDay - done),
-      provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied } : null,
+      provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied, inLeague: mine.inLeague } : null,
       emblems,
       achievements: achievements[0]?.achievements ?? [],
+      chain: await chainView(deps, ctx, preview),
     });
   }
   return state;
@@ -438,7 +501,7 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
   const base = { day, netCents: Number(r.net_cents), savingsCents: Number(r.savings_cents), complied: Boolean(r.complied) };
   if (profile.group === 'control') return base;
   const pool = (await deps.db.query("select * from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day]))[0];
-  const claim = (await deps.db.query('select amount_cents, claimed_at from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
+  const claim = (await deps.db.query('select amount_cents, claimed_at, source from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
   await recordEvent(deps, ctx, 'result_viewed', { resultDay: day });
   return {
     ...base,
@@ -446,11 +509,16 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
     rank: r.rank === null ? null : Number(r.rank),
     tier: r.tier === null ? null : Number(r.tier),
     prizeCents: Number(r.prize_cents),
-    claim: claim ? { amountCents: Number(claim.amount_cents), claimed: claim.claimed_at !== null } : null,
+    claim: claim ? { amountCents: Number(claim.amount_cents), claimed: claim.claimed_at !== null, source: String(claim.source ?? 'league') } : null,
+    inLeague: r.in_league !== false,
+    chain: r.chain ?? null,
     emblems: r.emblems,
     achievements: r.achievements,
     challengeDone: Boolean(r.challenge_done),
-    pool: pool ? { yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents), carryInCents: Number(pool.carry_in_cents), totalCents: Number(pool.total_cents) } : null,
+    pool: pool ? {
+      yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents), carryInCents: Number(pool.carry_in_cents),
+      totalCents: Number(pool.total_cents), chainsCents: Number(pool.chains_cents ?? 0),
+    } : null,
   };
 }
 
@@ -471,7 +539,7 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
   );
   return {
     cohort: { seq: cohort.seq, startDate: cohort.startDate, seed: cohort.seed, paramsVersion: cohort.paramsVersion },
-    params: loadParams(cohort.paramsVersion),
+    params: cohortParams(cohort),
     day,
     pool: pool ? {
       yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents),

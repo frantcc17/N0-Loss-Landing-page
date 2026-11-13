@@ -96,7 +96,33 @@ export interface Params {
     tieBreakEqualSplit: boolean;
     objectiveFloorOfAvgBps: number;
     improvementVsHighWater: boolean;
+    /** v2: "alternate_by_cohort" applies these values to even cohorts only. */
+    assignment?: 'all' | 'alternate_by_cohort';
   };
+  /** v2: the chain for participants at the cap ("Cadena del tope"). */
+  chain?: {
+    enabled: boolean;
+    size: number;
+    months: number;
+    minMonths: number;
+    sponsorShare: 'per_capita';
+    unchosenTurn: 'latest_free';
+    achievements: { chainTurn: number; chainComplete: number };
+  };
+}
+
+/** antiAttack with every fix off, as in v1. */
+export const ANTI_ATTACK_OFF = { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false } as const;
+
+/**
+ * Parameters a cohort plays with. With `assignment: "alternate_by_cohort"`, the
+ * anti-attack fixes apply to even cohort numbers and odd ones run without them.
+ */
+export function paramsForCohort(params: Params, cohortNumber: number): { params: Params; antiAttack: boolean } {
+  const anyFix = params.antiAttack.tieBreakEqualSplit || params.antiAttack.objectiveFloorOfAvgBps > 0 || params.antiAttack.improvementVsHighWater;
+  if (params.antiAttack.assignment !== 'alternate_by_cohort') return { params, antiAttack: anyFix };
+  if (cohortNumber % 2 === 0) return { params, antiAttack: anyFix };
+  return { params: { ...params, antiAttack: { ...ANTI_ATTACK_OFF, assignment: params.antiAttack.assignment } }, antiAttack: false };
 }
 
 const BPS = 10_000;
@@ -123,6 +149,12 @@ export function parseParams(raw: unknown): Params {
   const split = params.emblems.split;
   if (Math.abs(split.aspirant + split.constancy + split.improvement + split.streak - 1) > 1e-9) {
     throw new RangeError('Emblem split must add up to 1');
+  }
+  const chain = params.chain;
+  if (chain) {
+    if (!Number.isInteger(chain.minMonths) || chain.minMonths < 2) throw new RangeError('A chain needs at least 2 months');
+    if (chain.months !== chain.size) throw new RangeError('A chain has one month per member');
+    if (chain.months < chain.minMonths) throw new RangeError('Chain months must reach the minimum');
   }
   return params;
 }

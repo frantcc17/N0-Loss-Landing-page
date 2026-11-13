@@ -2,9 +2,11 @@
 // Used by the API (state, provisional ranking) and by the keeper (nightly close),
 // so the provisional ranking and the real close come from the same computation.
 
-import { randomBytes, randomUUID } from 'node:crypto';
-import { Pcg64, createSimulatedParticipants, parseSeed, sharePrice } from '@n0loss/league-engine';
-import type { CloseControlMonthInput, CloseMonthInput, DayActivity, Params, ParticipantState, ProfileId, VaultState } from '@n0loss/league-engine';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { Pcg64, createSimulatedParticipants, paramsForCohort, parseSeed, sharePrice } from '@n0loss/league-engine';
+import type {
+  ChainState, CloseControlMonthInput, CloseMonthInput, DayActivity, Params, ParticipantState, ProfileId, QueueEntry, VaultState,
+} from '@n0loss/league-engine';
 import type { Db, Row } from './db.js';
 import { loadParams } from './params.js';
 import { addDays, hoursSince, localMidnight } from './time.js';
@@ -19,6 +21,8 @@ export interface Cohort {
   seed: string;
   currentDay: number;
   closed: boolean;
+  /** Anti-attack experiment variant (params v2: even cohorts with the fixes). */
+  antiAttack: boolean;
 }
 
 export interface DemoProfile {
@@ -40,13 +44,29 @@ export interface ParticipantMeta {
 }
 
 const num = (v: unknown): number => (v === null || v === undefined ? 0 : Number(v));
-const COHORT_COLUMNS = 'id, seq, start_date::text as start_date, params_version, seed, current_day, closed';
+const COHORT_COLUMNS = 'id, seq, start_date::text as start_date, params_version, seed, current_day, closed, anti_attack';
 
 function toCohort(r: Row): Cohort {
   return {
     id: String(r.id), seq: num(r.seq), startDate: String(r.start_date), paramsVersion: String(r.params_version),
-    seed: String(r.seed), currentDay: num(r.current_day), closed: Boolean(r.closed),
+    seed: String(r.seed), currentDay: num(r.current_day), closed: Boolean(r.closed), antiAttack: Boolean(r.anti_attack),
   };
+}
+
+/** The parameters a cohort plays with: its version, with the anti-attack variant of its number. */
+export function cohortParams(cohort: Pick<Cohort, 'paramsVersion' | 'seq'>): Params {
+  return paramsForCohort(loadParams(cohort.paramsVersion), cohort.seq).params;
+}
+
+/** A stable UUID for a simulated participant created by a close (same cohort and index, same id). */
+export function simulatedUuid(seed: string, simIndex: number): string {
+  const h = createHash('sha256').update(`${seed}:sim:${simIndex}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/** Alias of a simulated participant created by a close, drawn from the cohort seed. */
+export function simulatedAlias(seed: string, simIndex: number): string {
+  return aliasFromNumber(Math.floor(new Pcg64(parseSeed(seed), [2, simIndex]).random() * 2 ** 32));
 }
 
 /** A new cohort seed: a random 128-bit non-negative integer as a decimal string. */
@@ -64,7 +84,14 @@ export async function getOrCreateCohort(db: Db, startDate: string, paramsVersion
   const rows = await db.query(`select ${COHORT_COLUMNS} from cohorts where start_date = $1`, [startDate]);
   const row = rows[0];
   if (!row) throw new Error(`Cohort for ${startDate} not found`);
-  return toCohort(row);
+  const cohort = toCohort(row);
+  // The experiment variant follows from the version and the cohort number; store it for the panel.
+  const antiAttack = paramsForCohort(loadParams(cohort.paramsVersion), cohort.seq).antiAttack;
+  if (antiAttack !== cohort.antiAttack) {
+    await db.query('update cohorts set anti_attack = $2 where id = $1', [cohort.id, antiAttack]);
+    cohort.antiAttack = antiAttack;
+  }
+  return cohort;
 }
 
 export async function getCohort(db: Db, id: string): Promise<Cohort | null> {
@@ -174,16 +201,21 @@ export async function dayActivity(db: Db, cohort: Cohort, group: Group, day: num
   const moves = await db.query(
     `select m.participant_id, m.kind, m.cents, m.occurred_at, p.objective_cents
        from movements m join participants p on p.id = m.participant_id
-      where p.cohort_id = $1 and p.group_name = $2 and m.day = $3 and m.kind in ('deposit','withdrawal')
+      where p.cohort_id = $1 and p.group_name = $2 and m.day = $3 and m.kind in ('deposit','withdrawal','payroll')
       order by m.occurred_at, m.id`,
     [cohort.id, group, day],
   );
   const activity: Record<string, DayActivity> = {};
+  const blank = (): DayActivity => ({ depositsCents: 0, withdrawalsCents: 0, completionHour: null, adsCompleted: 0, payrollCollected: false });
   const net = new Map<string, number>();
   for (const m of moves) {
     const id = String(m.participant_id);
-    const a = activity[id] ?? { depositsCents: 0, withdrawalsCents: 0, completionHour: null, adsCompleted: 0 };
+    const a = activity[id] ?? blank();
     activity[id] = a;
+    if (m.kind === 'payroll') {
+      a.payrollCollected = true;
+      continue;
+    }
     const cents = num(m.cents);
     if (m.kind === 'deposit') a.depositsCents += cents;
     else a.withdrawalsCents += cents;
@@ -201,11 +233,22 @@ export async function dayActivity(db: Db, cohort: Cohort, group: Group, day: num
   );
   for (const r of ads) {
     const id = String(r.participant_id);
-    const a = activity[id] ?? { depositsCents: 0, withdrawalsCents: 0, completionHour: null, adsCompleted: 0 };
+    const a = activity[id] ?? blank();
     a.adsCompleted = num(r.n);
     activity[id] = a;
   }
   return activity;
+}
+
+/** Chains and queue after the close of `day` (none before the first close). Hours saved as null are Infinity. */
+export async function chainStateAt(db: Db, cohortId: string, day: number): Promise<{ chains: ChainState[]; queue: QueueEntry[] }> {
+  const rows = await db.query('select chains, queue from cohort_chain_state where cohort_id = $1 and day <= $2 order by day desc limit 1', [cohortId, day]);
+  const r = rows[0];
+  if (!r) return { chains: [], queue: [] };
+  const hour = (h: unknown): number => (h === null || h === undefined ? Number.POSITIVE_INFINITY : Number(h));
+  const chains = (r.chains as ChainState[]).map(c => ({ ...c, members: c.members.map(m => ({ ...m, hour: hour(m.hour) })) }));
+  const queue = (r.queue as QueueEntry[]).map(q => ({ ...q, hour: hour(q.hour) }));
+  return { chains, queue };
 }
 
 export interface CloseInputs {
@@ -219,7 +262,7 @@ export interface CloseInputs {
 
 /** Everything the engine needs to close `day` of a cohort. Pure reads: safe for previews. */
 export async function buildCloseInputs(db: Db, cohort: Cohort, day: number): Promise<CloseInputs> {
-  const params = loadParams(cohort.paramsVersion);
+  const params = cohortParams(cohort);
   let league = await loadParticipants(db, cohort.id, 'league');
   const control = await loadParticipants(db, cohort.id, 'control');
   let newSimulated: ParticipantRow[] = [];
@@ -230,6 +273,19 @@ export async function buildCloseInputs(db: Db, cohort: Cohort, day: number): Pro
   const meta = new Map<string, ParticipantMeta>();
   for (const p of [...league, ...control]) meta.set(p.id, { alias: p.alias, userId: p.userId, simulated: p.simProfile !== null });
   const carry = await db.query("select carry_out_cents from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day - 1]);
+  const { chains, queue } = await chainStateAt(db, cohort.id, day - 1);
+  const realActivity = await dayActivity(db, cohort, 'league', day, params);
+  // Turns chosen in chains whose first month is today.
+  const starting = chains.filter(c => !c.finished && c.formedDay === day - 1).map(c => c.id);
+  if (starting.length > 0) {
+    const choices = await db.query('select participant_id, turn from chain_turn_choices where chain_id = any($1::text[])', [starting]);
+    for (const c of choices) {
+      const id = String(c.participant_id);
+      const a = realActivity[id] ?? { depositsCents: 0, withdrawalsCents: 0, completionHour: null, adsCompleted: 0, payrollCollected: false };
+      a.chainTurnChoice = num(c.turn);
+      realActivity[id] = a;
+    }
+  }
   const strip = (p: ParticipantRow): ParticipantState => {
     const state: Partial<ParticipantRow> = { ...p };
     delete state.alias;
@@ -243,8 +299,11 @@ export async function buildCloseInputs(db: Db, cohort: Cohort, day: number): Pro
       cohort: { id: cohort.id, seed: cohort.seed, day },
       vault: await vaultAt(db, cohort.id, 'league', day - 1),
       participants: league.map(strip),
-      realActivity: await dayActivity(db, cohort, 'league', day, params),
+      realActivity,
       carryInCents: num(carry[0]?.carry_out_cents),
+      chains,
+      chainQueue: queue,
+      simulatedId: simIndex => simulatedUuid(cohort.seed, simIndex),
     },
     control: {
       params,

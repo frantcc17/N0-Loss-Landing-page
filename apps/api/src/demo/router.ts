@@ -4,7 +4,7 @@
 import express from 'express';
 import type { NextFunction, Request, Response, Router } from 'express';
 import {
-  DemoError, answerSurvey, changeObjective, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
+  DemoError, answerSurvey, changeObjective, chooseChainTurn, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
@@ -51,6 +51,7 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
   router.post('/demo/ads/:id/complete', authed((req, u) => completeAd(options, u.userId, param(req, 'id'))));
   router.post('/demo/shock/resolve', authed((req, u) => resolveShock(options, u.userId, body(req).fromSavingsCents)));
   router.get('/demo/league', authed((_req, u) => getLeague(options, u.userId)));
+  router.post('/demo/chain/turn', authed((req, u) => chooseChainTurn(options, u.userId, body(req).turn)));
   router.get('/demo/results/:day', authed((req, u) => getResults(options, u.userId, Number(param(req, 'day')))));
   router.post('/demo/survey', authed((req, u) => answerSurvey(options, u.userId, body(req).day, body(req).answers)));
   router.post('/events', authed((req, u) => recordClientEvents(options, u.userId, body(req).events)));
