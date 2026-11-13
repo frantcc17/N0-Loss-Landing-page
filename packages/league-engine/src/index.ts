@@ -22,3 +22,5 @@ export { Pcg64, parseSeed, seedSequenceState } from './rng.js';
 export type { Rng } from './rng.js';
 export { INITIAL_PRICE, applyLoss, applyYield, deposit, emptyVault, grossMonthlyYieldCents, sharePrice, splitGain, withdraw } from './vault.js';
 export type { VaultState, YieldSplit } from './vault.js';
+export { closeControlMonth } from './control.js';
+export type { CloseControlMonthInput, CloseControlMonthOutput, ControlMonthResult } from './control.js';

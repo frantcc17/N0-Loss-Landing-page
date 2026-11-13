@@ -13,7 +13,7 @@ export default tseslint.config(
       'frontend/**',
       'content/**',
       'emblems/**',
-      'apps/api/**',
+      'apps/api/*.js',
       'api/**',
       'scripts/**',
       'contracts/**',
