@@ -122,7 +122,7 @@ impl LeaguePool {
         if amount <= 0 {
             panic_with_error!(&e, PoolError::InvalidAmount);
         }
-        asset(&e).transfer(&from, &e.current_contract_address(), &amount);
+        asset(&e).transfer(&from, e.current_contract_address(), &amount);
         let mut info = load_epoch(&e, epoch);
         info.funded += amount;
         save_epoch(&e, epoch, &info);

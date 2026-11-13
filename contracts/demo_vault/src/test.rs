@@ -14,6 +14,11 @@ const CAP_ACCOUNT: i128 = 1_000 * UNIT;
 const CAP_TOTAL: i128 = 750_000 * UNIT;
 const EPOCH: u64 = 101;
 
+/// Contract errors as the generated try_ functions report them.
+fn err(e: VaultError) -> soroban_sdk::Error {
+    e.into()
+}
+
 struct Setup<'a> {
     env: Env,
     vault: DemoVaultClient<'a>,
@@ -81,7 +86,7 @@ fn deposit_and_withdraw_return_the_same_except_rounding_in_favour_of_the_vault()
     s.vault.report_yield(&EPOCH);
     assert!(s.vault.share_price() > PRICE_SCALE);
     // Too little to buy a single share is rejected instead of taken.
-    assert_eq!(s.vault.try_deposit(&alice, &1), Err(Ok(VaultError::ZeroShares)));
+    assert_eq!(s.vault.try_deposit(&alice, &1), Err(Ok(err(VaultError::ZeroShares))));
     for amount in [7, 333_3333333, 999 * UNIT + 1] {
         let before = s.token.balance(&alice);
         let shares = s.vault.deposit(&alice, &amount);
@@ -101,9 +106,9 @@ fn rejects_more_than_1000_neur_per_account() {
     s.vault.deposit(&alice, &(600 * UNIT));
     s.vault.deposit(&alice, &(400 * UNIT));
     assert_eq!(s.vault.value_of(&alice), CAP_ACCOUNT);
-    assert_eq!(s.vault.try_deposit(&alice, &1), Err(Ok(VaultError::AccountCapExceeded)));
+    assert_eq!(s.vault.try_deposit(&alice, &1), Err(Ok(err(VaultError::AccountCapExceeded))));
     let bob = s.user(2_000 * UNIT);
-    assert_eq!(s.vault.try_deposit(&bob, &(CAP_ACCOUNT + 1)), Err(Ok(VaultError::AccountCapExceeded)));
+    assert_eq!(s.vault.try_deposit(&bob, &(CAP_ACCOUNT + 1)), Err(Ok(err(VaultError::AccountCapExceeded))));
     // After withdrawing, there is room again.
     s.vault.withdraw(&alice, &(100 * UNIT));
     s.vault.deposit(&alice, &(100 * UNIT));
@@ -121,8 +126,8 @@ fn rejects_more_than_750000_neur_in_total() {
     s.vault.deposit(&last, &(999 * UNIT));
     assert_eq!(s.vault.total_assets(), CAP_TOTAL);
     let late = s.user(CAP_ACCOUNT);
-    assert_eq!(s.vault.try_deposit(&late, &1), Err(Ok(VaultError::TotalCapExceeded)));
-    assert_eq!(s.vault.try_deposit(&last, &1), Err(Ok(VaultError::TotalCapExceeded)));
+    assert_eq!(s.vault.try_deposit(&late, &1), Err(Ok(err(VaultError::TotalCapExceeded))));
+    assert_eq!(s.vault.try_deposit(&last, &1), Err(Ok(err(VaultError::TotalCapExceeded))));
 }
 
 #[test]
@@ -157,7 +162,7 @@ fn a_gain_of_100_sends_30_to_the_pool_10_to_the_treasury_and_60_raise_the_share_
 fn set_split_rejects_any_split_that_leaves_the_saver_below_60_percent() {
     let s = setup();
     for (pool_bps, treasury_bps) in [(3_000, 1_001), (4_001, 0), (0, 4_001), (5_000, 5_000), (10_001, 0), (u32::MAX, 1), (u32::MAX, u32::MAX)] {
-        assert_eq!(s.vault.try_set_split(&pool_bps, &treasury_bps), Err(Ok(VaultError::InvalidSplit)), "{pool_bps}/{treasury_bps}");
+        assert_eq!(s.vault.try_set_split(&pool_bps, &treasury_bps), Err(Ok(err(VaultError::InvalidSplit))), "{pool_bps}/{treasury_bps}");
     }
     s.vault.set_split(&4_000, &0);
     s.vault.set_split(&0, &4_000);
@@ -207,8 +212,8 @@ fn after_a_loss_nothing_is_split_until_the_high_water_mark_is_recovered() {
 #[cfg(feature = "demo")]
 fn simulate_loss_validates_bps_and_is_admin_only() {
     let s = setup();
-    assert_eq!(s.vault.try_simulate_loss(&0), Err(Ok(VaultError::InvalidAmount)));
-    assert_eq!(s.vault.try_simulate_loss(&10_001), Err(Ok(VaultError::InvalidAmount)));
+    assert_eq!(s.vault.try_simulate_loss(&0), Err(Ok(err(VaultError::InvalidAmount))));
+    assert_eq!(s.vault.try_simulate_loss(&10_001), Err(Ok(err(VaultError::InvalidAmount))));
     let attacker = Address::generate(&s.env);
     s.env.mock_auths(&[MockAuth {
         address: &attacker,
@@ -253,11 +258,11 @@ fn only_the_holder_withdraws_and_only_the_admin_reports_and_changes_the_split() 
 fn rejects_invalid_amounts() {
     let s = setup();
     let alice = s.user(100 * UNIT);
-    assert_eq!(s.vault.try_deposit(&alice, &0), Err(Ok(VaultError::InvalidAmount)));
-    assert_eq!(s.vault.try_deposit(&alice, &-1), Err(Ok(VaultError::InvalidAmount)));
+    assert_eq!(s.vault.try_deposit(&alice, &0), Err(Ok(err(VaultError::InvalidAmount))));
+    assert_eq!(s.vault.try_deposit(&alice, &-1), Err(Ok(err(VaultError::InvalidAmount))));
     let shares = s.vault.deposit(&alice, &(10 * UNIT));
-    assert_eq!(s.vault.try_withdraw(&alice, &0), Err(Ok(VaultError::InsufficientShares)));
-    assert_eq!(s.vault.try_withdraw(&alice, &(shares + 1)), Err(Ok(VaultError::InsufficientShares)));
+    assert_eq!(s.vault.try_withdraw(&alice, &0), Err(Ok(err(VaultError::InsufficientShares))));
+    assert_eq!(s.vault.try_withdraw(&alice, &(shares + 1)), Err(Ok(err(VaultError::InsufficientShares))));
 }
 
 #[test]

@@ -191,7 +191,7 @@ impl DemoVault {
         if minted <= 0 {
             panic_with_error!(&e, VaultError::ZeroShares);
         }
-        token::Client::new(&e, &get_address(&e, &DataKey::Asset)).transfer(&from, &e.current_contract_address(), &amount);
+        token::Client::new(&e, &get_address(&e, &DataKey::Asset)).transfer(&from, e.current_contract_address(), &amount);
         set_shares(&e, &from, held + minted);
         e.storage().instance().set(&DataKey::TotalShares, &(total + minted));
         e.storage().instance().set(&DataKey::Assets, &(assets + amount));

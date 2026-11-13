@@ -14,6 +14,11 @@ const UNIT: i128 = 10_000_000; // 1 nEUR
 const EPOCH: u64 = 101; // cohort 1, day 1
 const EXPIRES: u64 = 1_000_000;
 
+/// Contract errors as the generated try_ functions report them.
+fn err(e: PoolError) -> soroban_sdk::Error {
+    e.into()
+}
+
 struct Setup<'a> {
     env: Env,
     pool: LeaguePoolClient<'a>,
@@ -48,7 +53,7 @@ fn two_prizes(env: &Env) -> (Leaf, Leaf, BytesN<32>) {
     (a, b, root)
 }
 
-fn claim(s: &Setup, epoch: u64, leaf: &Leaf, proof: Vec<BytesN<32>>) -> Result<(), PoolError> {
+fn claim(s: &Setup, epoch: u64, leaf: &Leaf, proof: Vec<BytesN<32>>) -> Result<(), soroban_sdk::Error> {
     match s.pool.try_claim(&epoch, &leaf.index, &leaf.account, &leaf.amount, &proof) {
         Ok(_) => Ok(()),
         Err(Ok(error)) => Err(error),
@@ -68,7 +73,7 @@ fn a_valid_prize_is_claimed_once_and_the_second_attempt_fails() {
     assert_eq!(s.token.balance(&a.account), 30 * UNIT);
     assert!(s.pool.is_claimed(&EPOCH, &0));
     assert!(!s.pool.is_claimed(&EPOCH, &1));
-    assert_eq!(claim(&s, EPOCH, &a, proof_a), Err(PoolError::AlreadyClaimed));
+    assert_eq!(claim(&s, EPOCH, &a, proof_a), Err(err(PoolError::AlreadyClaimed)));
     assert_eq!(s.token.balance(&a.account), 30 * UNIT);
     assert_eq!(s.pool.epoch_info(&EPOCH).claimed, 30 * UNIT);
 }
@@ -92,15 +97,15 @@ fn wrong_proof_altered_amount_wrong_account_or_expired_epoch_fail() {
     s.pool.publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES);
     let good = vec![&s.env, leaf_hash(&s.env, &b)];
 
-    assert_eq!(claim(&s, EPOCH, &a, vec![&s.env, BytesN::from_array(&s.env, &[7; 32])]), Err(PoolError::InvalidProof));
-    assert_eq!(claim(&s, EPOCH, &a, Vec::new(&s.env)), Err(PoolError::InvalidProof));
-    assert_eq!(claim(&s, EPOCH, &Leaf { amount: 31 * UNIT, ..a.clone() }, good.clone()), Err(PoolError::InvalidProof));
-    assert_eq!(claim(&s, EPOCH, &Leaf { account: Address::generate(&s.env), ..a.clone() }, good.clone()), Err(PoolError::InvalidProof));
-    assert_eq!(claim(&s, EPOCH, &Leaf { index: 1, ..a.clone() }, good.clone()), Err(PoolError::InvalidProof));
-    assert_eq!(claim(&s, EPOCH, &Leaf { amount: 0, ..a.clone() }, good.clone()), Err(PoolError::InvalidProof));
+    assert_eq!(claim(&s, EPOCH, &a, vec![&s.env, BytesN::from_array(&s.env, &[7; 32])]), Err(err(PoolError::InvalidProof)));
+    assert_eq!(claim(&s, EPOCH, &a, Vec::new(&s.env)), Err(err(PoolError::InvalidProof)));
+    assert_eq!(claim(&s, EPOCH, &Leaf { amount: 31 * UNIT, ..a.clone() }, good.clone()), Err(err(PoolError::InvalidProof)));
+    assert_eq!(claim(&s, EPOCH, &Leaf { account: Address::generate(&s.env), ..a.clone() }, good.clone()), Err(err(PoolError::InvalidProof)));
+    assert_eq!(claim(&s, EPOCH, &Leaf { index: 1, ..a.clone() }, good.clone()), Err(err(PoolError::InvalidProof)));
+    assert_eq!(claim(&s, EPOCH, &Leaf { amount: 0, ..a.clone() }, good.clone()), Err(err(PoolError::InvalidProof)));
 
     s.env.ledger().set_timestamp(EXPIRES + 1);
-    assert_eq!(claim(&s, EPOCH, &a, good), Err(PoolError::Expired));
+    assert_eq!(claim(&s, EPOCH, &a, good), Err(err(PoolError::Expired)));
     assert_eq!(s.token.balance(&a.account), 0);
 }
 
@@ -109,20 +114,20 @@ fn claims_need_a_published_root() {
     let s = setup();
     let (a, b, _) = two_prizes(&s.env);
     s.pool.fund(&s.funder, &EPOCH, &(100 * UNIT));
-    assert_eq!(claim(&s, EPOCH, &a, vec![&s.env, leaf_hash(&s.env, &b)]), Err(PoolError::NoRoot));
+    assert_eq!(claim(&s, EPOCH, &a, vec![&s.env, leaf_hash(&s.env, &b)]), Err(err(PoolError::NoRoot)));
 }
 
 #[test]
 fn publish_root_fails_if_the_epoch_is_not_funded_and_works_only_once() {
     let s = setup();
     let (_, _, root) = two_prizes(&s.env);
-    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES), Err(Ok(PoolError::NotFunded)));
+    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES), Err(Ok(err(PoolError::NotFunded))));
     s.pool.fund(&s.funder, &EPOCH, &(99 * UNIT));
-    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES), Err(Ok(PoolError::NotFunded)));
+    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES), Err(Ok(err(PoolError::NotFunded))));
     s.pool.fund(&s.funder, &EPOCH, &UNIT);
-    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &-1, &EXPIRES), Err(Ok(PoolError::InvalidAmount)));
+    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &-1, &EXPIRES), Err(Ok(err(PoolError::InvalidAmount))));
     s.pool.publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES);
-    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES), Err(Ok(PoolError::RootAlreadyPublished)));
+    assert_eq!(s.pool.try_publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES), Err(Ok(err(PoolError::RootAlreadyPublished))));
     let info = s.pool.epoch_info(&EPOCH);
     assert_eq!(info, EpochInfo { root: Some(root), total: 100 * UNIT, funded: 100 * UNIT, claimed: 0, expires_at: EXPIRES });
 }
@@ -135,14 +140,14 @@ fn what_is_claimed_never_exceeds_the_total() {
     s.pool.fund(&s.funder, &EPOCH, &(100 * UNIT));
     s.pool.publish_root(&EPOCH, &root, &(50 * UNIT), &EXPIRES);
     assert_eq!(claim(&s, EPOCH, &a, vec![&s.env, leaf_hash(&s.env, &b)]), Ok(()));
-    assert_eq!(claim(&s, EPOCH, &b, vec![&s.env, leaf_hash(&s.env, &a)]), Err(PoolError::ExceedsTotal));
+    assert_eq!(claim(&s, EPOCH, &b, vec![&s.env, leaf_hash(&s.env, &a)]), Err(err(PoolError::ExceedsTotal)));
     assert_eq!(s.pool.epoch_info(&EPOCH).claimed, 30 * UNIT);
 }
 
 #[test]
 fn fund_rejects_non_positive_amounts_and_needs_the_funder_signature() {
     let s = setup();
-    assert_eq!(s.pool.try_fund(&s.funder, &EPOCH, &0), Err(Ok(PoolError::InvalidAmount)));
+    assert_eq!(s.pool.try_fund(&s.funder, &EPOCH, &0), Err(Ok(err(PoolError::InvalidAmount))));
     s.pool.fund(&s.funder, &EPOCH, &(5 * UNIT));
     let auths = s.env.auths();
     assert_eq!(auths.len(), 1);
@@ -157,10 +162,10 @@ fn sweep_moves_the_unclaimed_rest_only_after_expiry() {
     let s = setup();
     let (a, b, root) = two_prizes(&s.env);
     s.pool.fund(&s.funder, &EPOCH, &(100 * UNIT));
-    assert_eq!(s.pool.try_sweep_expired(&EPOCH, &102), Err(Ok(PoolError::NotExpired)));
+    assert_eq!(s.pool.try_sweep_expired(&EPOCH, &102), Err(Ok(err(PoolError::NotExpired))));
     s.pool.publish_root(&EPOCH, &root, &(100 * UNIT), &EXPIRES);
     assert_eq!(claim(&s, EPOCH, &a, vec![&s.env, leaf_hash(&s.env, &b)]), Ok(()));
-    assert_eq!(s.pool.try_sweep_expired(&EPOCH, &102), Err(Ok(PoolError::NotExpired)));
+    assert_eq!(s.pool.try_sweep_expired(&EPOCH, &102), Err(Ok(err(PoolError::NotExpired))));
     s.env.ledger().set_timestamp(EXPIRES + 1);
     s.pool.sweep_expired(&EPOCH, &102);
     assert_eq!(s.pool.epoch_info(&EPOCH).funded, 30 * UNIT);
