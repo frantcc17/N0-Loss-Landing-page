@@ -9,6 +9,12 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('../../frontend/reto', import.meta.url)),
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        admin: fileURLToPath(new URL('./admin.html', import.meta.url)),
+      },
+    },
   },
   server: {
     // Local development: the landing API (node apps/api/server.js) on port 3000.

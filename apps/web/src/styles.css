@@ -88,3 +88,10 @@ body {
 .link { word-break: break-all; font-family: ui-monospace, monospace; font-size: 14px; background: var(--surface); border-radius: 10px; padding: 10px 12px; }
 .achievements li.earned { color: var(--green-dark); font-weight: 600; }
 .achievements li.pending { color: var(--ink-3); }
+
+.admin { max-width: 1100px; }
+.status { font-weight: 700; border-radius: 999px; padding: 2px 10px; font-size: 13px; white-space: nowrap; }
+.status-green { background: var(--green-soft); color: var(--green-dark); }
+.status-red { background: var(--bad-soft); color: var(--bad); }
+.status-na { background: var(--gold-soft); color: var(--gold); }
+.indicators td, .funnel td { text-align: left; }

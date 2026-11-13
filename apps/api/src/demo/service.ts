@@ -11,6 +11,8 @@ import {
   isClosing, netOnDay, newSeed, savingsNow,
 } from './store.js';
 import type { Cohort, DemoProfile, Group } from './store.js';
+import { computeMetrics, eventsCsv } from './metrics.js';
+import type { MetricsFilter } from './metrics.js';
 import { localDate } from './time.js';
 
 const BPS = 10_000;
@@ -484,21 +486,42 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
   };
 }
 
-/** Internal panel data (phase 4 adds the full indicators). */
-export async function getAdminMetrics(deps: DemoDeps, email: string): Promise<Record<string, unknown>> {
+function requireAdmin(deps: DemoDeps, email: string): void {
   if (!deps.adminEmails.map(e => e.toLowerCase()).includes(email.toLowerCase())) throw new DemoError(403, 'forbidden', 'No autorizado.');
-  const cohorts = await deps.db.query(
-    `select c.seq, c.start_date::text as start_date, c.current_day, c.closed, d.experiment_group as group_name,
-            count(distinct d.user_id)::int as users,
-            coalesce(avg(r.complied::int), 0)::float as complied_share
-       from cohorts c join demo_profiles d on d.cohort_id = c.id
-       left join participants p on p.cohort_id = c.id and p.user_id = d.user_id
-       left join month_results r on r.participant_id = p.id
-      group by c.seq, c.start_date, c.current_day, c.closed, d.experiment_group order by c.seq, d.experiment_group`,
-  );
-  const events = await deps.db.query('select event, count(*)::int as n from product_events group by event order by event');
+}
+
+/** Internal panel (SPEC.md, "Indicadores del panel"), filtered by cohort number and channel. */
+export async function getAdminMetrics(deps: DemoDeps, email: string, filter: { cohort?: unknown; channel?: unknown } = {}): Promise<Record<string, unknown>> {
+  requireAdmin(deps, email);
+  const parsed: MetricsFilter = {};
+  if (typeof filter.cohort === 'string' && /^\d+$/.test(filter.cohort)) parsed.cohort = Number(filter.cohort);
+  if (typeof filter.channel === 'string' && filter.channel.trim()) parsed.channel = filter.channel.trim().slice(0, 100);
+  const report = await computeMetrics(deps.db, deps.eventSalt, parsed);
   const pendingRuns = await deps.db.query("select count(*)::int as n from close_runs where status in ('running','failed')");
-  return { cohorts, events, closeRunsPendingOrFailed: Number(pendingRuns[0]?.n ?? 0) };
+  return { ...report, closeRunsPendingOrFailed: Number(pendingRuns[0]?.n ?? 0) };
+}
+
+/** product_events as CSV for analysis (SPEC.md, phase 4). */
+export async function exportEventsCsv(deps: DemoDeps, email: string): Promise<string> {
+  requireAdmin(deps, email);
+  return eventsCsv(deps.db);
+}
+
+/**
+ * "Borrar mis datos" (SPEC.md, "Privacidad"): removes the profile, the metric events and the
+ * survey answers. The league results stay, anonymised (no user link), so the published
+ * roots do not break. The user can start the demo again afterwards.
+ */
+export async function deleteMyData(deps: DemoDeps, userId: number): Promise<{ deleted: true }> {
+  const profile = await getDemoProfile(deps.db, userId);
+  if (!profile) throw new DemoError(404, 'no_demo', 'No tienes datos de la demo.');
+  await deps.db.transaction(async tx => {
+    await tx.query('delete from product_events where anon_id = $1', [anonId(deps.eventSalt, userId)]);
+    await tx.query('delete from survey_answers where user_id = $1', [userId]);
+    await tx.query('update participants set user_id = null where id = $1', [profile.participantId]);
+    await tx.query('delete from demo_profiles where user_id = $1', [userId]);
+  });
+  return { deleted: true };
 }
 
 function isUniqueViolation(err: unknown): boolean {

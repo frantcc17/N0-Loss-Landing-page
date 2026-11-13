@@ -135,6 +135,7 @@ export class Api {
   results = (day: number): Promise<DayResult> => this.request('GET', `/demo/results/${day}`);
   survey = (day: number, answers: Record<string, string>) => this.request<{ saved: number }>('POST', '/demo/survey', { day, answers });
   events = (events: { event: string; props?: Record<string, unknown> }[]) => this.request<{ accepted: number }>('POST', '/events', { events });
+  deleteData = () => this.request<{ deleted: true }>('POST', '/demo/delete-data');
   account = (): Promise<Account> => this.request('GET', '/account/me');
   referral = (code: string) => this.request<{ invited: number }>('GET', `/waitlist/referral?code=${encodeURIComponent(code)}`);
 }
