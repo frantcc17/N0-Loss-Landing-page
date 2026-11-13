@@ -1,0 +1,140 @@
+// Typed client of the demo API (SPEC.md, "API"). Amounts are integer cents.
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message);
+  }
+}
+
+export interface Shock {
+  day: number;
+  type: 'expense' | 'bonus' | 'vault_loss';
+  cents?: number;
+  bps?: number;
+  label: string;
+}
+
+export interface Rules {
+  days: number;
+  payrollCents: number;
+  annualYieldBps: number;
+  investedBps: number;
+  split: { userBps: number; poolBps: number; treasuryBps: number };
+  capCents: number;
+  minObjectiveCents: number;
+  minBalanceForPrizeCents: number;
+  maxAdsPerDay: number;
+  adPoolCents: number;
+  adSeconds: number;
+  participantsPerLeague: number;
+  claimWindowDays: number;
+  /** Share of active participants that win each month. */
+  cutBps: number;
+  calendarChallengeEmblems: number;
+  doubleEmblemDays: number[];
+  shocks: Shock[];
+}
+
+export type Group = 'league' | 'control';
+export type EmblemSource = 'aspirant' | 'constancy' | 'improvement' | 'streak' | 'challenge' | 'achievements';
+
+export interface DemoState {
+  cohortSeq: number;
+  rules: Rules;
+  pendingSurveys: number[];
+  surveyQuestions: Record<string, string[]>;
+  day: number;
+  simulatedMonth: number;
+  calendarChallenge: string | null;
+  finished: boolean;
+  group: Group;
+  alias: string;
+  accountCents: number;
+  savings: { shares: number; valueCents: number };
+  objectiveCents: number;
+  objectiveNextCents: number | null;
+  netTodayCents: number;
+  withdrewToday: boolean;
+  payrollClaimed: boolean;
+  event: { type: Shock['type']; label: string; cents: number | null; bps: number | null } | null;
+  /** True once the day's expense (day 8) has been paid. */
+  eventResolved: boolean;
+  // League group only.
+  adsRemaining?: number;
+  provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean } | null;
+  emblems?: Partial<Record<EmblemSource, number>>;
+  achievements?: string[];
+}
+
+export interface Points { constancy: number; improvement: number; streak: number; total: number }
+
+export interface LeagueRow { rank: number | null; alias: string; pointsTotal: number; tier: number | null; prizeCents: number; you: boolean }
+
+export interface LeagueView {
+  day: number;
+  top: LeagueRow[];
+  neighbours: LeagueRow[];
+  you: { rank: number | null; complied: boolean; eligible: boolean; tier: number | null; prizeCents: number; points: Points; distanceToCut: number | null } | null;
+  pool: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number };
+  sponsor: { name: string; monthlyCents: number } | null;
+}
+
+export interface DayResult {
+  day: number;
+  netCents: number;
+  savingsCents: number;
+  complied: boolean;
+  points?: Points;
+  rank?: number | null;
+  tier?: number | null;
+  prizeCents?: number;
+  claim?: { amountCents: number; claimed: boolean } | null;
+  emblems?: Partial<Record<EmblemSource, number>>;
+  achievements?: string[];
+  challengeDone?: boolean;
+  pool?: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number } | null;
+}
+
+export interface Account { authenticated: boolean; email: string | null; ref_code: string | null; challenge_days_required?: number }
+
+export interface ApiOptions {
+  /** API prefix, "/api" in production. */
+  base: string;
+  /** Extra headers (tests use them to authenticate). */
+  headers?: Record<string, string>;
+}
+
+export class Api {
+  constructor(private readonly options: ApiOptions) {}
+
+  private async request<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const res = await fetch(this.options.base + path, {
+      method,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...this.options.headers },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string };
+    if (!res.ok || json.ok === false) {
+      throw new ApiError(res.status, json.code ?? 'error', json.message ?? 'No se ha podido completar la operación. Inténtalo de nuevo.');
+    }
+    return json as T;
+  }
+
+  state = (): Promise<DemoState> => this.request('GET', '/demo/state');
+  start = (objectiveCents: number, consentMetrics: boolean, utm: { source?: string; campaign?: string } = {}) =>
+    this.request<{ group: Group; day: number }>('POST', '/demo/start', { objectiveCents, consentMetrics, utmSource: utm.source, utmCampaign: utm.campaign });
+  payroll = () => this.request<{ accountCents: number; bonusCents: number }>('POST', '/demo/payroll');
+  deposit = (amountCents: number) => this.request<{ accountCents: number; savingsCents: number; netTodayCents: number; objectiveReached: boolean }>('POST', '/demo/deposit', { amountCents });
+  withdraw = (amountCents: number, reason: string) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/withdraw', { amountCents, reason });
+  objective = (objectiveCents: number) => this.request<{ objectiveCents: number; objectiveNextCents: number | null }>('PUT', '/demo/objective', { objectiveCents });
+  adStart = (adId: string) => this.request<{ viewId: string; minSeconds: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/start`);
+  adComplete = (adId: string) => this.request<{ adsRemaining: number; poolCents: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/complete`);
+  resolveShock = (fromSavingsCents: number) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/shock/resolve', { fromSavingsCents });
+  league = (): Promise<LeagueView> => this.request('GET', '/demo/league');
+  results = (day: number): Promise<DayResult> => this.request('GET', `/demo/results/${day}`);
+  survey = (day: number, answers: Record<string, string>) => this.request<{ saved: number }>('POST', '/demo/survey', { day, answers });
+  events = (events: { event: string; props?: Record<string, unknown> }[]) => this.request<{ accepted: number }>('POST', '/events', { events });
+  account = (): Promise<Account> => this.request('GET', '/account/me');
+  referral = (code: string) => this.request<{ invited: number }>('GET', `/waitlist/referral?code=${encodeURIComponent(code)}`);
+}

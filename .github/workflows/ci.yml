@@ -28,5 +28,7 @@ jobs:
           git config core.autocrlf input
           pnpm build:pages
           git diff --exit-code -- frontend
-      - name: Landing API loads
-        run: node -e "const app = require('./api/index.js'); if (typeof app !== 'function') process.exit(1)"
+      - name: Demo build (API bundle and web app), as on Vercel
+        run: pnpm build && test -f apps/api/dist/demo.cjs && test -f frontend/reto/index.html
+      - name: Landing API loads with the demo mounted
+        run: node -e "const app = require('./api/index.js'); if (typeof app !== 'function') process.exit(1)" 2>&1 | tee load.log && ! grep -q 'dist/demo.cjs no existe' load.log

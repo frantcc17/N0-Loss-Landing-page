@@ -1309,6 +1309,26 @@ router.post('/investors', investorsLimiter, investorsValidation, async (req, res
   }
 });
 
+// ---------------------------------------------------------------------
+// DEMO DEL RETO (SPEC.md). Código TypeScript empaquetado en dist/demo.cjs por
+// scripts/build-demo-api.mjs durante el build de Vercel. Si el paquete no existe
+// (desarrollo local sin build), la landing funciona igual, sin rutas de la demo.
+// ---------------------------------------------------------------------
+try {
+  const { createDemoApp } = require('./dist/demo.cjs');
+  router.use(createDemoApp({
+    pool: db,
+    env: process.env,
+    authenticate: async req => {
+      const account = await getAccountForSession(req);
+      return account ? { userId: Number(account.id), email: account.email } : null;
+    },
+  }));
+} catch (err) {
+  if (err.code !== 'MODULE_NOT_FOUND' || !String(err.message).includes('demo.cjs')) throw err;
+  console.warn('[Demo] dist/demo.cjs no existe: ejecuta "pnpm build" para activar las rutas de la demo.');
+}
+
 // En Vercel las peticiones llegan como /api/...; en local se sirve
 // también sin prefijo para no romper llamadas antiguas.
 app.use('/api', router);

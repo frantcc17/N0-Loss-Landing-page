@@ -1,8 +1,9 @@
 // Minimal database interface shared by the API and the keeper, with adapters
 // for node-postgres (production) and PGlite (tests and local simulations).
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- the ?raw declaration must travel with this module to the packages that compile it
+/// <reference path="./assets.d.ts" />
+import migration001 from '../../../../db/migrations/001_demo.sql?raw';
 
 export type Row = Record<string, unknown>;
 
@@ -70,22 +71,29 @@ export function pgliteDb(pg: PgliteLike): Db {
   };
 }
 
-const MIGRATIONS_DIR = join(import.meta.dirname, '..', '..', '..', '..', 'db', 'migrations');
+export interface Migration {
+  name: string;
+  sql: string;
+}
 
-/** Applies the SQL files of db/migrations in name order, once each. */
-export async function applyMigrations(db: Db, dir: string = MIGRATIONS_DIR): Promise<string[]> {
+/**
+ * The SQL files of db/migrations, embedded at build time so the bundled API needs no file
+ * access. Add new files here too; a test checks that this list matches the folder.
+ */
+export const MIGRATIONS: readonly Migration[] = [{ name: '001_demo.sql', sql: migration001 }];
+
+/** Applies the migrations in name order, once each. */
+export async function applyMigrations(db: Db, migrations: readonly Migration[] = MIGRATIONS): Promise<string[]> {
   await db.query('create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())');
   const applied = new Set((await db.query<{ name: string }>('select name from schema_migrations')).map(r => r.name));
-  const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
   const newlyApplied: string[] = [];
-  for (const file of files) {
-    if (applied.has(file)) continue;
-    const sql = readFileSync(join(dir, file), 'utf8');
+  for (const { name, sql } of [...migrations].sort((a, b) => a.name.localeCompare(b.name))) {
+    if (applied.has(name)) continue;
     await db.transaction(async tx => {
       for (const statement of splitStatements(sql)) await tx.query(statement);
-      await tx.query('insert into schema_migrations (name) values ($1)', [file]);
+      await tx.query('insert into schema_migrations (name) values ($1)', [name]);
     });
-    newlyApplied.push(file);
+    newlyApplied.push(name);
   }
   return newlyApplied;
 }

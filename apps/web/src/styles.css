@@ -1,0 +1,90 @@
+/* Demo web app: mobile first, with the landing's colour tokens (frontend/styles.css). */
+:root {
+  --bg: #F2EEE5;
+  --surface: #FFFFFF;
+  --border: #E4DED1;
+  --ink: #10160F;
+  --ink-2: #4E5348;
+  --ink-3: #62665C;
+  --green: #2E6B45;
+  --green-dark: #1F4A30;
+  --green-soft: #DCE8DD;
+  --gold: #7E5A28;
+  --gold-soft: #F1E6D2;
+  --bad: #9A3B33;
+  --bad-soft: #F6E7E3;
+  --radius: 14px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.reto-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.reto-logo { font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; }
+.reto-logo .n0 { color: var(--green); }
+.reto-tag { font-size: 12px; font-weight: 600; color: var(--gold); background: var(--gold-soft); border-radius: 999px; padding: 2px 10px; }
+
+.reto { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+.reto h1 { font-size: 24px; line-height: 1.2; margin: 4px 0 0; }
+.reto h2 { font-size: 18px; margin: 0 0 6px; }
+.reto p { margin: 0; }
+
+.money-header { font-size: 13px; color: var(--gold); background: var(--gold-soft); border-radius: 10px; padding: 8px 12px; }
+.notice { background: var(--green-soft); color: var(--green-dark); border-radius: 10px; padding: 10px 12px; font-weight: 600; }
+.notice-error { background: var(--bad-soft); color: var(--bad); }
+.slogan { text-align: center; color: var(--ink-3); font-size: 13px; margin-top: 12px; }
+.help { color: var(--ink-3); font-size: 14px; }
+.warn { color: var(--bad); }
+.ok { color: var(--green); font-weight: 700; }
+.yield-notice { font-size: 13px; color: var(--ink-3); border-left: 3px solid var(--green); padding-left: 10px; }
+.challenge { background: var(--surface); border: 1px dashed var(--green); border-radius: var(--radius); padding: 10px 12px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; }
+.card.event { border-color: var(--gold); }
+.card.prize h2 { color: var(--green-dark); }
+
+.figures { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; }
+.figures dt { color: var(--ink-2); }
+.figures dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.balances dd { font-size: 20px; }
+
+.field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.field input, .field select, .field textarea {
+  font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); width: 100%;
+}
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.check input { margin-top: 4px; width: 18px; height: 18px; }
+
+.btn { font: inherit; font-weight: 700; border-radius: 999px; padding: 12px 18px; border: 1px solid transparent; cursor: pointer; text-align: center; text-decoration: none; display: inline-block; min-height: 44px; }
+.btn-primary { background: var(--green); color: #fff; }
+.btn-primary:hover { background: var(--green-dark); }
+.btn-secondary { background: var(--surface); color: var(--green-dark); border-color: var(--green); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible, .tab:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.tab { font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.bar { height: 10px; border-radius: 999px; background: var(--green-soft); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--green); }
+
+.ranking { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; font-size: 14px; }
+.ranking caption { text-align: left; font-weight: 700; padding: 6px 0; }
+.ranking th, .ranking td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.ranking td:last-child, .ranking th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.ranking tr.you td { background: var(--green-soft); font-weight: 700; }
+
+.ad-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 16px; text-align: center; display: grid; gap: 8px; }
+.link { word-break: break-all; font-family: ui-monospace, monospace; font-size: 14px; background: var(--surface); border-radius: 10px; padding: 10px 12px; }
+.achievements li.earned { color: var(--green-dark); font-weight: 600; }
+.achievements li.pending { color: var(--ink-3); }

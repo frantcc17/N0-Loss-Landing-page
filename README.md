@@ -8,9 +8,9 @@ Monorepo con pnpm: la landing de N0Loss y la demo del reto de 30 días que se co
 | --- | --- |
 | `frontend/`, `content/`, `scripts/` | Landing estática (ver abajo) |
 | `api/index.js` | Función serverless de Vercel; reenvía `/api/*` a `apps/api` |
-| `apps/api/` | API Express de la landing (JavaScript heredado en la raíz de la carpeta) y, en `src/demo/`, los endpoints de la demo en TypeScript, que aún no están conectados a la función de Vercel |
+| `apps/api/` | API Express de la landing (JavaScript heredado en la raíz de la carpeta) y, en `src/demo/`, los endpoints de la demo en TypeScript. `pnpm build` los empaqueta en `apps/api/dist/demo.cjs` y la landing los monta en `/api` |
 | `apps/keeper/` | Cierre nocturno de las cohortes y script de simulación de 30 días (`pnpm --filter @n0loss/keeper simulate`) |
-| `apps/web/` | Web de la demo (vacía hasta la fase 3) |
+| `apps/web/` | Web de la demo (Vite + TypeScript), publicada en `/reto` mientras `/demo` mantiene la página actual |
 | `packages/league-engine/` | Motor de liga puro y determinista (fase 1) |
 | `packages/merkle/`, `packages/stellar-client/` | Árbol de Merkle y cliente de testnet (fases 5 y 6) |
 | `config/params.v1.json` | Parámetros versionados de la liga; un test comprueba que coinciden con SPEC.md |
@@ -27,6 +27,8 @@ pnpm lint
 pnpm typecheck
 pnpm test
 ```
+
+`pnpm build` (lo que ejecuta Vercel) empaqueta la API de la demo y compila la web en `frontend/reto`. Variables de la demo: `DEMO_ENABLED`, `ADMIN_EMAILS`, `DEMO_EVENT_SALT` y `CRON_SECRET` (ver `.env.example`). El cierre nocturno corre como cron de Vercel a las 22:05 y 23:05 UTC, que cubren las 00:00 de Madrid en invierno y en verano.
 
 La CI (`.github/workflows/ci.yml`) ejecuta lint, tipos y tests en cada PR, y comprueba que la landing se regenera sin cambios y que la API carga.
 
