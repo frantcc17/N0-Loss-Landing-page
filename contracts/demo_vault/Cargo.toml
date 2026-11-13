@@ -1,0 +1,23 @@
+[package]
+name = "demo_vault"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+# Enables simulate_loss, used only by the demo (SPEC.md, "DemoVault").
+default = ["demo"]
+demo = []
+
+[dependencies]
+soroban-sdk = { workspace = true }
+stellar-access = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+league_pool = { path = "../league_pool" }
