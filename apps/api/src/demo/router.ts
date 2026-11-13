@@ -4,7 +4,7 @@
 import express from 'express';
 import type { NextFunction, Request, Response, Router } from 'express';
 import {
-  DemoError, answerSurvey, changeObjective, claimPayroll, completeAd, getAdminMetrics, getLeague, getResults, getState,
+  DemoError, answerSurvey, changeObjective, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
@@ -54,7 +54,23 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
   router.get('/demo/results/:day', authed((req, u) => getResults(options, u.userId, Number(param(req, 'day')))));
   router.post('/demo/survey', authed((req, u) => answerSurvey(options, u.userId, body(req).day, body(req).answers)));
   router.post('/events', authed((req, u) => recordClientEvents(options, u.userId, body(req).events)));
-  router.get('/admin/metrics', authed((_req, u) => getAdminMetrics(options, u.email)));
+  router.post('/demo/delete-data', authed((_req, u) => deleteMyData(options, u.userId)));
+  router.get('/admin/metrics', authed((req, u) => getAdminMetrics(options, u.email, { cohort: req.query.cohort, channel: req.query.channel })));
+  router.get('/admin/events.csv', async (req, res, next) => {
+    try {
+      const user = await options.authenticate(req);
+      if (!user) {
+        res.status(401).json({ ok: false, code: 'unauthenticated', message: 'Inicia sesión.' });
+        return;
+      }
+      const csv = await exportEventsCsv(options, user.email);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="product_events.csv"');
+      res.send(csv);
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.get('/verify/:cohort/:day', async (req, res, next) => {
     try {

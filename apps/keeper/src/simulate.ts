@@ -138,7 +138,7 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
         }
       }
       if (day === 1 || day === 22) {
-        const answers = day === 1 ? { monthly_savings: '50-100', saving_purpose: 'colchon' } : { custody: 'n0loss', yield_guaranteed: 'no', can_lose_savings: 'si' };
+        const answers = day === 1 ? { monthly_savings: '50-100', saving_purpose: 'colchon' } : { custody: 'n0loss', yield_guaranteed: 'no', can_lose_savings: 'yes' };
         await answerSurvey(deps, userId, day, answers);
       }
     }

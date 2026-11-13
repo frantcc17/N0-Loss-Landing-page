@@ -612,9 +612,27 @@ export class DemoApp {
       h('p', {}, howItWorksNotice(r)),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
       s.group === 'league' ? h('p', { class: 'help' }, PRIZES_NOTICE) : null,
+      this.deleteDataSection(),
       verifyDay >= 1 ? h('p', {}, 'Puedes comprobar cada reparto: ',
         h('a', { href: `/api/verify/${s.cohortSeq}/${verifyDay}`, 'data-action': 'verify' }, `datos del cierre del día ${verifyDay}`), '.') : null,
     );
+  }
+
+  /** 'Borrar mis datos' (SPEC.md, "Privacidad"), with a second confirmation. */
+  private deleteDataSection(): HTMLElement {
+    const section = h('section', { class: 'card' },
+      h('h2', {}, 'Tus datos'),
+      h('p', {}, 'Puedes borrar tu perfil de la demo, tus métricas de uso y tus respuestas. Tus resultados se quedan en la liga sin ningún dato tuyo, para no alterar los repartos ya publicados.'),
+    );
+    const confirm = h('div', { class: 'confirm', hidden: true },
+      h('p', { class: 'warn' }, 'Esta acción no se puede deshacer. Perderás tu progreso en el reto.'),
+      this.button('Sí, borrar mis datos', 'delete-confirm', () => void this.act(async () => {
+        await this.deps.api.deleteData();
+        return 'Hemos borrado tus datos de la demo.';
+      })),
+    );
+    section.append(this.button('Borrar mis datos', 'delete-data', () => { confirm.hidden = false; }, 'secondary'), confirm);
+    return section;
   }
 }
 

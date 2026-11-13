@@ -6,6 +6,7 @@ export type { Db, Migration, Row } from './db.js';
 export { CURRENT_PARAMS_VERSION, loadParams } from './params.js';
 export { createDemoRouter } from './router.js';
 export type { DemoRouterOptions, SessionUser } from './router.js';
+export * from './metrics.js';
 export * from './service.js';
 export * from './store.js';
 export { addDays, daysBetween, hoursSince, localDate, localMidnight } from './time.js';

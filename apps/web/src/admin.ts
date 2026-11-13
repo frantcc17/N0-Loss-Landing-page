@@ -1,0 +1,87 @@
+// Internal metrics panel (SPEC.md, "Indicadores del panel"): indicators by group with the
+// thresholds in green or red, filters by cohort and channel, the funnel by channel and
+// the CSV export of product_events. Only for the emails in ADMIN_EMAILS.
+
+import { ApiError } from './api.js';
+import { h, num } from './dom.js';
+
+export interface AdminIndicator {
+  id: string;
+  label: string;
+  values: Partial<Record<'league' | 'control' | 'all', number | null>>;
+  threshold: string;
+  status: 'green' | 'red' | 'na';
+}
+
+export interface AdminReport {
+  users: { league: number; control: number };
+  indicators: AdminIndicator[];
+  funnel: { confirmedWaitlist: number; visits: null; byChannel: { channel: string; campaign: string | null; started: number; firstPayroll: number; firstDeposit: number; day7: number; day30: number; betaIntent: number }[] };
+  cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean }[];
+  channels: string[];
+  closeRunsPendingOrFailed: number;
+}
+
+const PERCENT_INDICATORS = new Set(['retention_d1', 'retention_d7', 'retention_d30', 'complied_days', 'savings_rate', 'waitlist_to_demo', 'start_to_first_deposit', 'risk_understanding', 'deposit_intent_share', 'concentration', 'tie_entries']);
+const STATUS_LABEL = { green: 'En verde', red: 'En rojo', na: 'Sin datos' } as const;
+
+export function formatValue(id: string, value: number | null | undefined): string {
+  if (value === null || value === undefined) return '—';
+  if (PERCENT_INDICATORS.has(id)) return `${num(value * 100)} %`;
+  if (id === 'deposit_intent_median') return `${num(value, 0)} €`;
+  if (id === 'sponsor_views' || id === 'sponsor_clicks') return num(value, 0);
+  return num(value, 2);
+}
+
+export function renderReport(report: AdminReport, filter: { cohort: string; channel: string }, onFilter: (f: { cohort: string; channel: string }) => void): HTMLElement {
+  const cohort = h('select', { name: 'cohort', 'aria-label': 'Cohorte' }, h('option', { value: '' }, 'Todas las cohortes'),
+    ...report.cohorts.map(c => h('option', { value: String(c.seq), selected: String(c.seq) === filter.cohort }, `Cohorte ${c.seq} · ${c.startDate} · día ${c.currentDay}${c.closed ? ' (cerrada)' : ''}`)));
+  const channel = h('select', { name: 'channel', 'aria-label': 'Canal' }, h('option', { value: '' }, 'Todos los canales'),
+    ...report.channels.map(c => h('option', { value: c, selected: c === filter.channel }, c)));
+  const apply = () => onFilter({ cohort: cohort.value, channel: channel.value });
+  cohort.addEventListener('change', apply);
+  channel.addEventListener('change', apply);
+  return h('main', { class: 'reto admin', 'data-screen': 'admin' },
+    h('h1', {}, 'Panel de métricas de la demo'),
+    h('div', { class: 'shortcuts' }, cohort, channel),
+    h('p', { class: 'help' }, `Usuarios: ${report.users.league} en la liga y ${report.users.control} en control. Cierres pendientes o fallidos: ${report.closeRunsPendingOrFailed}.`),
+    h('table', { class: 'ranking indicators' },
+      h('thead', {}, h('tr', {}, ...['Indicador', 'Liga', 'Control', 'Total', 'Umbral', 'Estado'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, ...report.indicators.map(i => h('tr', { 'data-indicator': i.id },
+        h('td', {}, i.label),
+        h('td', {}, formatValue(i.id, i.values.league)),
+        h('td', {}, formatValue(i.id, i.values.control)),
+        h('td', {}, formatValue(i.id, i.values.all)),
+        h('td', {}, i.threshold),
+        h('td', {}, h('span', { class: `status status-${i.status}` }, STATUS_LABEL[i.status])),
+      ))),
+    ),
+    h('h2', {}, 'Embudo por canal y campaña'),
+    h('p', { class: 'help' }, `Lista de espera confirmada: ${report.funnel.confirmedWaitlist}. Las visitas están en Vercel Analytics.`),
+    h('table', { class: 'ranking funnel' },
+      h('thead', {}, h('tr', {}, ...['Canal', 'Campaña', 'Inicio', 'Primera nómina', 'Primer ahorro', 'Día 7', 'Día 30', 'Intención de beta'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, ...report.funnel.byChannel.map(r => h('tr', {},
+        h('td', {}, r.channel), h('td', {}, r.campaign ?? '—'), h('td', {}, r.started), h('td', {}, r.firstPayroll),
+        h('td', {}, r.firstDeposit), h('td', {}, r.day7), h('td', {}, r.day30), h('td', {}, r.betaIntent)))),
+    ),
+    h('p', {}, h('a', { class: 'btn btn-secondary', href: '/api/admin/events.csv', 'data-action': 'export-csv' }, 'Descargar product_events en CSV')),
+  );
+}
+
+/** Loads the report and renders it into `root`; reloads when the filters change. */
+export async function mountAdmin(root: HTMLElement, base = '/api', headers: Record<string, string> = {}, filter = { cohort: '', channel: '' }): Promise<void> {
+  const params = new URLSearchParams();
+  if (filter.cohort) params.set('cohort', filter.cohort);
+  if (filter.channel) params.set('channel', filter.channel);
+  const res = await fetch(`${base}/admin/metrics${params.size ? `?${params}` : ''}`, { credentials: 'include', headers });
+  const json = (await res.json().catch(() => ({}))) as AdminReport & { ok?: boolean; code?: string; message?: string };
+  if (!res.ok || json.ok === false) {
+    const err = new ApiError(res.status, json.code ?? 'error', json.message ?? 'No se ha podido cargar el panel.');
+    root.replaceChildren(h('main', { class: 'reto', 'data-screen': 'admin-error' },
+      h('h1', {}, 'Panel de métricas'),
+      h('p', {}, err.status === 401 ? 'Inicia sesión con una cuenta de administración.' : err.message),
+      err.status === 401 ? h('a', { class: 'btn btn-primary', href: '/cuenta?next=/reto/admin' }, 'Iniciar sesión') : null));
+    return;
+  }
+  root.replaceChildren(renderReport(json, filter, next => void mountAdmin(root, base, headers, next)));
+}
