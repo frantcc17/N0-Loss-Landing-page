@@ -22,18 +22,21 @@ La CI (job `contracts`) ejecuta ambos en cada PR y guarda los wasm como artefact
 
 ## Despliegue en testnet
 
+Con Node (recomendado en Windows, donde Stellar CLI y los binarios compilados pueden estar bloqueados):
+
 ```
-./deploy.sh
+gh run download <id-de-la-ejecución> -n contracts-wasm -D contracts/target/wasm32v1-none/release
+pnpm --filter @n0loss/stellar-client deploy:testnet
 ```
 
-Crea y fondea con friendbot las cuentas de admin, keeper, emisor y tesorería; emite nEUR y despliega su contrato de activo; despliega LeaguePool y sube el wasm de DemoVault para que el keeper despliegue uno por cohorte (con el depósito semilla de 1 nEUR). Las claves quedan en el almacén de Stellar CLI, fuera del repositorio; el script solo escribe direcciones públicas en `contracts/.env.testnet`, que git ignora.
+Los wasm salen del artefacto `contracts-wasm` de la CI. El script crea y fondea con friendbot las cuentas de admin, keeper, emisor y tesorería; emite nEUR y despliega su contrato de activo; da confianza a nEUR desde keeper y tesorería; despliega LeaguePool y sube el wasm de DemoVault para que el keeper despliegue uno por cohorte (con el depósito semilla de 1 nEUR).
+
+Las claves se leen de `ADMIN_SECRET`, `KEEPER_SECRET`, `ISSUER_SECRET` y `TREASURY_SECRET` si existen; si no, se crean y se guardan en `~/.n0loss/testnet.env` (o en `N0LOSS_SECRETS_FILE`), siempre fuera del repositorio. Dentro del repositorio solo se escriben direcciones públicas: `contracts/.env.testnet` (ignorado por git) y la tabla de abajo.
+
+Con Stellar CLI hace lo mismo `./deploy.sh`; las claves quedan en el almacén de la CLI.
 
 ### Direcciones en testnet
 
+<!-- testnet-addresses:start -->
 Pendiente del primer despliegue.
-
-| | Dirección |
-| --- | --- |
-| nEUR (contrato de activo) | — |
-| LeaguePool | — |
-| Hash del wasm de DemoVault | — |
+<!-- testnet-addresses:end -->

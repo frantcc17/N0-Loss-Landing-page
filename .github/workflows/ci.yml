@@ -51,8 +51,13 @@ jobs:
       - run: cargo clippy --locked --all-targets
       # Every mandatory test of SPEC.md, including the TypeScript-Rust Merkle cross test.
       - run: cargo test --locked
+      # soroban-sdk 28 only builds wasm through Stellar CLI (25.2 or later).
+      - name: Install Stellar CLI
+        run: |
+          curl -sSfL https://github.com/stellar/stellar-cli/releases/download/v28.1.0/stellar-cli-28.1.0-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$HOME/.cargo/bin" stellar
+          stellar --version
       - name: Release wasm, as deployed to testnet
-        run: cargo build --locked --release --target wasm32v1-none && ls -l target/wasm32v1-none/release/*.wasm
+        run: stellar contract build && ls -l target/wasm32v1-none/release/*.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: contracts-wasm
