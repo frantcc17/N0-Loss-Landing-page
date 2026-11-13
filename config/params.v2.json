@@ -138,7 +138,10 @@
     "tieBreakEqualSplit": false,
     "objectiveFloorOfAvgBps": 5000,
     "improvementVsHighWater": true,
-    "assignment": "alternate_by_cohort"
+    "assignment": "alternate_by_cohort",
+    "experiment": [
+      "objectiveFloorOfAvgBps"
+    ]
   },
   "chain": {
     "enabled": true,

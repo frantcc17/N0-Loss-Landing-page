@@ -66,7 +66,7 @@ export interface Params {
     improvementFullRatio: number;
     /** v2: failed months per simulated quarter (months 1-3, 4-6...) that freeze the streak instead of breaking it. */
     streakGracePerQuarter?: number;
-    /** v2: from month 6, improvement also measures months complied in the last 3 against the 3 before. */
+    /** v2: from month 6, after a bad spell, improvement also measures months complied in the last 3 against the spell. */
     habitImprovement?: boolean;
   };
   prizes: {
@@ -104,6 +104,8 @@ export interface Params {
     improvementVsHighWater: boolean;
     /** v2: "alternate_by_cohort" applies these values to even cohorts only. */
     assignment?: 'all' | 'alternate_by_cohort';
+    /** v2: with alternate_by_cohort, the fixes that odd cohorts run without; the rest apply to every cohort. */
+    experiment?: AntiAttackFix[];
   };
   /** v2: the chain for participants at the cap ("Cadena del tope"). */
   chain?: {
@@ -122,6 +124,8 @@ export interface Params {
   };
 }
 
+export type AntiAttackFix = 'tieBreakEqualSplit' | 'objectiveFloorOfAvgBps' | 'improvementVsHighWater';
+
 /** antiAttack with every fix off, as in v1. */
 export const ANTI_ATTACK_OFF = { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false } as const;
 
@@ -130,10 +134,15 @@ export const ANTI_ATTACK_OFF = { tieBreakEqualSplit: false, objectiveFloorOfAvgB
  * anti-attack fixes apply to even cohort numbers and odd ones run without them.
  */
 export function paramsForCohort(params: Params, cohortNumber: number): { params: Params; antiAttack: boolean } {
-  const anyFix = params.antiAttack.tieBreakEqualSplit || params.antiAttack.objectiveFloorOfAvgBps > 0 || params.antiAttack.improvementVsHighWater;
-  if (params.antiAttack.assignment !== 'alternate_by_cohort') return { params, antiAttack: anyFix };
-  if (cohortNumber % 2 === 0) return { params, antiAttack: anyFix };
-  return { params: { ...params, antiAttack: { ...ANTI_ATTACK_OFF, assignment: params.antiAttack.assignment } }, antiAttack: false };
+  const a = params.antiAttack;
+  const on = (fix: AntiAttackFix): boolean => (fix === 'objectiveFloorOfAvgBps' ? a.objectiveFloorOfAvgBps > 0 : a[fix]);
+  const fixes: AntiAttackFix[] = a.experiment ?? ['tieBreakEqualSplit', 'objectiveFloorOfAvgBps', 'improvementVsHighWater'];
+  const anyFix = fixes.some(on);
+  if (a.assignment !== 'alternate_by_cohort' || cohortNumber % 2 === 0) return { params, antiAttack: anyFix };
+  // Odd cohorts: the experiment's fixes off, as in v1; the others stay.
+  const off = { ...a };
+  for (const fix of fixes) Object.assign(off, { [fix]: ANTI_ATTACK_OFF[fix] });
+  return { params: { ...params, antiAttack: off }, antiAttack: false };
 }
 
 const BPS = 10_000;

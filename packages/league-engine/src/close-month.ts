@@ -411,13 +411,15 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
       reference = prevE.length > 0 && prevMean > 0 ? prevMean : objectiveE;
     }
     let ratio = atCapNoWithdrawal && day !== s.joinedDay ? 1 : improvementNetE / reference;
-    // v2: improvement of the habit. From the sixth month, months complied in the last 3 (this one
-    // included) against the 3 before; only when this month and the previous one are complied.
+    // v2: improvement of the habit. From the sixth month, after a bad spell (at most one month complied
+    // in the 3 before the last two), months complied in the last 3 (this one included) against that
+    // spell; only when this month and the previous one are complied. Failing now and then on purpose
+    // never leaves a bad spell behind, so it does not pay.
     const compliedBefore = s.compliedHistory ?? [];
     if (sc.habitImprovement && w.complied && compliedBefore.length >= 5 && compliedBefore[compliedBefore.length - 1] === true) {
       const recentComplied = compliedBefore.slice(-2).filter(Boolean).length + 1;
       const earlierComplied = compliedBefore.slice(-5, -2).filter(Boolean).length;
-      ratio = Math.max(ratio, recentComplied / Math.max(1, earlierComplied));
+      if (earlierComplied <= 1) ratio = Math.max(ratio, recentComplied / Math.max(1, earlierComplied));
     }
     const improvement = sc.improvementMax * clip((ratio - sc.improvementZeroRatio) / (sc.improvementFullRatio - sc.improvementZeroRatio), 0, 1);
 

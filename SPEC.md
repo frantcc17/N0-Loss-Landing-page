@@ -181,7 +181,8 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
     "tieBreakEqualSplit": false,
     "objectiveFloorOfAvgBps": 5000,
     "improvementVsHighWater": true,
-    "assignment": "alternate_by_cohort"
+    "assignment": "alternate_by_cohort",
+    "experiment": ["objectiveFloorOfAvgBps"]
   },
   "chain": {
     "enabled": true,
@@ -196,7 +197,7 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
 }
 ```
 
-Con `assignment` a `alternate_by_cohort`, los valores de `antiAttack` se aplican a las cohortes pares; las impares usan los de v1 (todo desactivado). El reparto a partes iguales en los empates no forma parte del experimento: va en `prizes.tieBreak` y se aplica a todas las cohortes v2.
+Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se aplican solo a las cohortes pares; las impares los llevan desactivados, como en v1. Los demás valores de `antiAttack` valen para todas las cohortes: en v2, la mejora contra tu máximo (`improvementVsHighWater`) está activa siempre, porque sin ella, con la racha flexible, fallar a propósito un día de cada cuatro cobraba seis veces más que cumplir siempre. El reparto a partes iguales en los empates tampoco forma parte del experimento: va en `prizes.tieBreak` y se aplica a todas las cohortes v2.
 
 ## Mundo de la demo
 
@@ -249,7 +250,7 @@ Las cadenas se guardan como las deja el motor tras cada cierre (`cohort_chain_st
 
 El grupo de control no tiene cadenas. Las cadenas no necesitan cambios en los contratos: el bote sale del 30% que DemoVault ya envía a LeaguePool y los cobros son hojas más en la raíz de Merkle del cierre.
 
-**Experimento de los arreglos antiataque.** Con params v2, las cohortes de número par se crean con el suelo del objetivo y la mejora contra tu máximo (`antiAttack`) activados y las impares sin ellos. La variante se guarda en la cohorte y el panel de métricas compara ambas. La cadena del tope, el reparto a partes iguales en los empates y la protección del hábito están activos en todas las cohortes v2.
+**Experimento de los arreglos antiataque.** Con params v2, las cohortes de número par se crean con el suelo del objetivo activado y las impares sin él. La variante se guarda en la cohorte y el panel de métricas compara ambas. La cadena del tope, el reparto a partes iguales en los empates, la mejora contra tu máximo y la protección del hábito están activos en todas las cohortes v2.
 
 ### Protección del hábito (params v2)
 
@@ -260,7 +261,7 @@ Para no castigar a quien está construyendo el hábito y falla de vez en cuando:
 | Empates | Los empatados se reparten a partes iguales el premio de los puestos que ocupan, también en el corte. La hora de cumplimiento solo ordena la tabla; no da dinero |
 | Racha flexible | El primer mes sin cumplir de cada trimestre simulado (meses 1 a 3, 4 a 6…) congela la racha: no suma, pero no vuelve a 0. El segundo fallo del mismo trimestre la rompe |
 | Emblemas de regreso | 5 emblemas al cumplir después de que la racha se rompiera, como mucho una vez por trimestre. Salen aparte del reparto de emblemas de la liga |
-| Mejora por hábito | Desde el sexto mes de liga, si cumples este mes y cumpliste el anterior, el cociente de mejora es el mayor entre el de importes y el de hábito: meses cumplidos en los 3 últimos (este incluido) entre los cumplidos en los 3 anteriores (mínimo 1). Volver a cumplir dos meses seguidos tras una mala racha da puntos de mejora aunque el importe no crezca; alternar meses no los da |
+| Mejora por hábito | Desde el sexto mes de liga, si cumples este mes y cumpliste el anterior, y en los 3 meses previos a esos dos cumpliste como mucho uno (una mala racha), el cociente de mejora es el mayor entre el de importes y el de hábito: meses cumplidos en los 3 últimos (este incluido) entre los cumplidos en la mala racha (mínimo 1). Volver a cumplir tras una mala racha da puntos de mejora aunque el importe no crezca; alternar meses o fallar uno de vez en cuando a propósito no los da |
 
 **Semilla.** Al crear la cohorte se publica el hash SHA-256 de su semilla; la semilla solo se publica en `/verify` cuando la cohorte ha terminado. Así nadie puede calcular durante la demo lo que harán los participantes simulados, y al final cualquiera puede comprobar que la semilla coincide con el hash y repetir todos los cierres.
 
@@ -763,7 +764,7 @@ Revisa SPEC.md sección por sección contra el código y lista lo que falte. Cor
 | Cohortes | Diarias, no de lunes | Fundador |
 | Participantes simulados | Se anuncian en «Cómo funciona», no junto a cada alias | Fundador |
 | Dinero sin ahorrar | Se queda en la Cuenta. Como no hay gasto de vida, ahorrar no cuesta renunciar a nada y la tasa de ahorro de la demo dice poco; la retención y la diferencia con control sí son informativas | Fundador |
-| Arreglos antiataque | Desactivados en v1; en v2, activos en las cohortes pares e inactivos en las impares para compararlos | Fundador, con datos |
+| Arreglos antiataque | Desactivados en v1. En v2, la mejora contra tu máximo y el reparto igual en empates valen para todas las cohortes; el suelo del objetivo, solo en las pares, para compararlo | Fundador, con datos |
 | Cadena del tope | Bote = su 30% + parte del patrocinador por número de miembros; turno elegido al entrar; grupos de 12 completados con simulados. Por confirmar: el reparto del patrocinador por cabeza, el último turno libre para quien no elige, las cadenas cortas al final de la demo, los logros de 10 y 20 emblemas y que quien sale tras cobrar no devuelva nada | Fundador |
 | Web de la demo | Dentro del repositorio actual; puede ir dentro del frontend existente o como app aparte | Socio técnico |
 | Módulo de bóveda de OpenZeppelin | Se usa si está en la versión estable; si no, contabilidad propia con la misma interfaz | Socio técnico |

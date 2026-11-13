@@ -88,7 +88,11 @@ describe('params v2', () => {
   it('applies the anti-attack fixes to even cohorts only', () => {
     const p = loadV2();
     expect(paramsForCohort(p, 2)).toMatchObject({ antiAttack: true, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 5000, improvementVsHighWater: true }, prizes: { tieBreak: 'equal_split' } } });
-    expect(paramsForCohort(p, 3)).toMatchObject({ antiAttack: false, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false }, prizes: { tieBreak: 'equal_split' } } });
+    // Only the experiment's fix (the objective floor) is off in odd cohorts; the improvement against the maximum stays.
+    expect(paramsForCohort(p, 3)).toMatchObject({ antiAttack: false, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: true }, prizes: { tieBreak: 'equal_split' } } });
+    const all = structuredClone(p);
+    delete all.antiAttack.experiment;
+    expect(paramsForCohort(all, 3).params.antiAttack).toMatchObject({ tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false });
     const v1 = structuredClone(p);
     delete v1.antiAttack.assignment;
     v1.antiAttack.tieBreakEqualSplit = false;

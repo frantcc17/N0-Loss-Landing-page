@@ -128,6 +128,14 @@ describe('habit improvement', () => {
     expect(stateOn(outs, 6, 'r1')?.compliedHistory).toEqual([true, false, false, true, true, true]);
   });
 
+  it('does not reward failing now and then on purpose: one month in four never leaves a bad spell', () => {
+    // Months 1-3 and 5-6 complied, month 4 failed: the 3 months before the last two hold 2 complied.
+    const periodic = new Map([[1, 3000], [2, 3000], [3, 3000], [4, 0], [5, 3000], [6, 3000]]);
+    const outs = run(params, ['r1', 'r2'], 6, day => ({ r1: act(periodic.get(day) ?? 0), r2: act(3000) }));
+    const amountOnly = run(quiet(p => { p.score.streakGracePerQuarter = 0; p.score.habitImprovement = false; }), ['r1', 'r2'], 6, day => ({ r1: act(periodic.get(day) ?? 0), r2: act(3000) }));
+    expect(result(outs, 6, 'r1').improvementRatio).toBe(result(amountOnly, 6, 'r1').improvementRatio);
+  });
+
   it('does not reward alternating months, nor the first five months', () => {
     const alternating = new Map([[1, 0], [2, 6000], [3, 0], [4, 6000], [5, 0], [6, 3000]]);
     const outs = run(params, ['r1', 'r2'], 6, day => ({ r1: act(alternating.get(day) ?? 0), r2: act(3000) }));
