@@ -1,5 +1,6 @@
 // Phase 2 acceptance (SPEC.md): a cohort with 3 real users simulated for 30 days gives
 // results coherent with the league engine, and relaunching the close duplicates nothing.
+import { createHash } from 'node:crypto';
 import { closeMonth } from '@n0loss/league-engine';
 import { accountBalance, buildCloseInputs, getCohort, getResults, getVerification } from '@n0loss/api/demo';
 import type { Db } from '@n0loss/api/demo';
@@ -132,7 +133,13 @@ describe('30 days of a cohort with 3 real users', () => {
     const verification = await getVerification(deps, String(cohort?.seq), 22);
     const rows = verification.results as { simulated: boolean }[];
     expect(rows.filter(r => !r.simulated)).toHaveLength(sim.users.filter(u => u.group === 'league').length);
-    expect(verification.cohort).toMatchObject({ seed: sim.seed });
+    const seedSha256 = createHash('sha256').update(sim.seed).digest('hex');
+    expect(verification.cohort).toMatchObject({ seed: sim.seed, seedSha256 });
+    // While the cohort is running only the hash is public.
+    await db.query('update cohorts set closed = false where id = $1', [sim.cohortId]);
+    const running = await getVerification(deps, String(cohort?.seq), 22);
+    await db.query('update cohorts set closed = true where id = $1', [sim.cohortId]);
+    expect(running.cohort).toMatchObject({ seed: null, seedSha256 });
     expect(JSON.stringify(verification)).not.toContain('@example.com');
   });
 

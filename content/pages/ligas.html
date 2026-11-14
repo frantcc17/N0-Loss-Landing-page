@@ -166,11 +166,15 @@
   <p class="block-note"><strong>Empates:</strong> quienes empatan a puntuación se reparten a partes iguales el peso de los puestos que ocupan, sin sorteo. Si un empate cruza el corte de clasificación, entran todas las personas empatadas y comparten el peso de los puestos que quedaban dentro del corte. Así, quien cumple su objetivo cada mes recibe lo mismo que cualquier otra persona que también lo cumpla.</p>
 
   <h2 class="block-title" id="calculadora-premios">Estimador de distribución de la bolsa de la fase inicial</h2>
-  <p class="block-note">Estima la bolsa mensual de la liga única a partir del número de participantes, su saldo medio y una rentabilidad anual supuesta. La distribución simulada es lineal y decreciente: la primera posición recibe cinco veces lo de la última, antes de aplicar el límite individual.</p>
+  <p class="block-note">Estima la bolsa mensual de la liga única a partir del número de participantes, su saldo medio, una rentabilidad anual supuesta y lo que aporten los patrocinadores cada mes. La distribución simulada es lineal y decreciente: la primera posición recibe cinco veces lo de la última, antes de aplicar el límite individual.</p>
   <div class="prize-calc" id="prize-calculator">
     <div class="prize-calc-rate">
       <label for="prize-apr">Rentabilidad anual estimada de las bóvedas (%)</label>
       <input class="inp-light" type="number" id="prize-apr" min="0" max="100" step="0.1" value="4.5" inputmode="decimal">
+    </div>
+    <div class="prize-calc-rate">
+      <label for="prize-sponsor">Aportación mensual de patrocinadores a la bolsa (€)</label>
+      <input class="inp-light" type="number" id="prize-sponsor" min="0" max="1000000" step="1" value="0" inputmode="decimal">
     </div>
     <div class="prize-calc-leagues">
       <fieldset class="prize-calc-league">
@@ -184,6 +188,8 @@
     <p class="prize-calc-error" id="prize-calculator-status" role="status" aria-live="polite" hidden></p>
     <div class="prize-calc-summary">
       <div><span>Saldo total simulado</span><strong id="prize-total-balance">—</strong></div>
+      <div><span>De lo que genera el ahorro (30%)</span><strong id="prize-yield-pool">—</strong></div>
+      <div><span>De patrocinadores</span><strong id="prize-sponsor-pool">—</strong></div>
       <div><span>Bolsa total mensual de la liga</span><strong id="prize-total-pool">—</strong></div>
     </div>
     <div class="prize-calc-table-wrap">
@@ -213,7 +219,7 @@
           </table>
         </div>
     </div>
-    <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el reparto entre empatados, el límite por persona y la reserva también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. El estimador no modela patrocinios ni la retención o el uso de la reserva. El redondeo a céntimos y el destino de posibles residuos tampoco están definidos; no existe una liquidación real.</p>
+    <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa supuestos del modelo (incluido un 95% invertido) que no están implementados. El diseño propone destinar el 30% de lo generado a la bolsa y clasificar aproximadamente al 20%. El reparto lineal, el reparto entre empatados, el límite por persona y la reserva también son parámetros propuestos; no hay contrato que los aplique ni liga en funcionamiento. La aportación de patrocinadores es un supuesto que eliges tú: se suma entera a la bolsa del mes y no hay patrocinadores comprometidos. El estimador no modela la retención ni el uso de la reserva. El redondeo a céntimos y el destino de posibles residuos tampoco están definidos; no existe una liquidación real.</p>
   </div>
   <h2 class="block-title">Reglas clave</h2>
   <ul class="rules-list">

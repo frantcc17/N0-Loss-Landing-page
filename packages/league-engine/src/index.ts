@@ -4,7 +4,10 @@
 export { closeMonth, createSimulatedParticipants, perParticipantRng, sharedRng, STROOPS_PER_CENT } from './close-month.js';
 export type {
   AchievementId,
+  ChainAchievementId,
+  ChainResult,
   CloseMonthInput,
+  LeagueAchievementId,
   CloseMonthOutput,
   DayActivity,
   EmblemsBySource,
@@ -14,7 +17,9 @@ export type {
   PoolBreakdown,
   RngProvider,
 } from './close-month.js';
-export { parseParams } from './params.js';
+export { ANTI_ATTACK_OFF, paramsForCohort, parseParams } from './params.js';
+export { activeChainMembers, assignTurns, byArrival, chainEnabled, chainMonthsAt, chainReentry, proportionalShares } from './chain.js';
+export type { Arrival, ChainMember, ChainParams, ChainPayout, ChainState, QueueEntry } from './chain.js';
 export type { Params, PrizeTier, Shock, TieBreak } from './params.js';
 export { DEFAULT_COMPLETION_WINDOW_HOURS, EARLY_WINDOW_HOURS, PROFILES, getProfile, intendedFlowCents, profileCounts, roundHalfEven } from './profiles.js';
 export type { ProfileDefinition, ProfileId } from './profiles.js';

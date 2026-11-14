@@ -17,9 +17,11 @@ export interface AdminReport {
   users: { league: number; control: number };
   indicators: AdminIndicator[];
   funnel: { confirmedWaitlist: number; visits: null; byChannel: { channel: string; campaign: string | null; started: number; firstPayroll: number; firstDeposit: number; day7: number; day30: number; betaIntent: number }[] };
-  cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean }[];
+  cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean; antiAttack?: boolean }[];
   channels: string[];
   closeRunsPendingOrFailed: number;
+  /** Anti-attack experiment (params v2): indicators of cohorts with and without the fixes. */
+  experiment?: { antiAttack: boolean; cohorts: number; users: number; indicators: AdminIndicator[] }[];
 }
 
 const PERCENT_INDICATORS = new Set(['retention_d1', 'retention_d7', 'retention_d30', 'complied_days', 'savings_rate', 'waitlist_to_demo', 'start_to_first_deposit', 'risk_understanding', 'deposit_intent_share', 'concentration', 'tie_entries']);
@@ -29,7 +31,8 @@ export function formatValue(id: string, value: number | null | undefined): strin
   if (value === null || value === undefined) return '—';
   if (PERCENT_INDICATORS.has(id)) return `${num(value * 100)} %`;
   if (id === 'deposit_intent_median') return `${num(value, 0)} €`;
-  if (id === 'sponsor_views' || id === 'sponsor_clicks') return num(value, 0);
+  if (id === 'sponsor_views' || id === 'sponsor_clicks' || id === 'chain_members') return num(value, 0);
+  if (id === 'chain_paid') return `${num(value / 100, 2)} nEUR`;
   return num(value, 2);
 }
 
@@ -56,6 +59,7 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
         h('td', {}, h('span', { class: `status status-${i.status}` }, STATUS_LABEL[i.status])),
       ))),
     ),
+    report.experiment ? experimentTable(report.experiment) : null,
     h('h2', {}, 'Embudo por canal y campaña'),
     h('p', { class: 'help' }, `Lista de espera confirmada: ${report.funnel.confirmedWaitlist}. Las visitas están en Vercel Analytics.`),
     h('table', { class: 'ranking funnel' },
@@ -65,6 +69,26 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
         h('td', {}, r.firstDeposit), h('td', {}, r.day7), h('td', {}, r.day30), h('td', {}, r.betaIntent)))),
     ),
     h('p', {}, h('a', { class: 'btn btn-secondary', href: '/api/admin/events.csv', 'data-action': 'export-csv' }, 'Descargar product_events en CSV')),
+  );
+}
+
+/** Cohorts with the anti-attack fixes (even) against those without them (odd), group by group. */
+function experimentTable(arms: NonNullable<AdminReport['experiment']>): HTMLElement {
+  const withFixes = arms.find(a => a.antiAttack);
+  const without = arms.find(a => !a.antiAttack);
+  const value = (arm: typeof withFixes, id: string, group: 'league' | 'control'): string => formatValue(id, arm?.indicators.find(i => i.id === id)?.values[group]);
+  return h('section', { class: 'experiment' },
+    h('h2', {}, 'Experimento de los arreglos antiataque'),
+    h('p', { class: 'help' }, `Cohortes pares con los arreglos: ${withFixes?.cohorts ?? 0} (${withFixes?.users ?? 0} usuarios). Impares sin ellos: ${without?.cohorts ?? 0} (${without?.users ?? 0} usuarios).`),
+    h('table', { class: 'ranking experiment-table' },
+      h('thead', {}, h('tr', {}, ...['Indicador', 'Liga con arreglos', 'Liga sin arreglos', 'Control con arreglos', 'Control sin arreglos'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, ...(withFixes?.indicators ?? without?.indicators ?? []).map(i => h('tr', { 'data-experiment': i.id },
+        h('td', {}, i.label),
+        h('td', {}, value(withFixes, i.id, 'league')),
+        h('td', {}, value(without, i.id, 'league')),
+        h('td', {}, value(withFixes, i.id, 'control')),
+        h('td', {}, value(without, i.id, 'control')),
+      )))),
   );
 }
 

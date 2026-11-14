@@ -170,6 +170,35 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
 
 `tieBreak` admite `earliest_completion` (lo decidido) o `equal_split`. `objectiveFloorOfAvgBps` a 5000 impide fijar un objetivo por debajo del 50% de tu ahorro medio de 3 meses. `improvementVsHighWater` a `true` mide la mejora contra tu mejor media y solo cuenta el ahorro que supera tu saldo máximo anterior.
 
+**params v2** (`config/params.v2.json`) es v1 con la versión `v2` y los cambios de este bloque, que se mezclan campo a campo sobre v1: reparto a partes iguales en los empates, racha flexible, mejora por hábito, emblemas de regreso, la cadena del tope y el experimento en `antiAttack`. Las cohortes nuevas usan v2; las que empezaron con v1 terminan con v1, y v1 sigue siendo la base del test contra `reference/sim_reference.py`.
+
+```json
+{
+  "prizes": { "tieBreak": "equal_split" },
+  "score": { "streakGracePerQuarter": 1, "habitImprovement": true },
+  "emblems": { "comeback": 5 },
+  "antiAttack": {
+    "tieBreakEqualSplit": false,
+    "objectiveFloorOfAvgBps": 5000,
+    "improvementVsHighWater": true,
+    "assignment": "alternate_by_cohort",
+    "experiment": ["objectiveFloorOfAvgBps"]
+  },
+  "chain": {
+    "enabled": true,
+    "size": 12,
+    "months": 12,
+    "minMonths": 2,
+    "sponsorShare": "per_capita",
+    "unchosenTurn": "latest_free",
+    "achievements": { "chainTurn": 10, "chainComplete": 20 },
+    "floor": "league_complier_average"
+  }
+}
+```
+
+Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se aplican solo a las cohortes pares; las impares los llevan desactivados, como en v1. Los demás valores de `antiAttack` valen para todas las cohortes: en v2, la mejora contra tu máximo (`improvementVsHighWater`) está activa siempre, porque sin ella, con la racha flexible, fallar a propósito un día de cada cuatro cobraba seis veces más que cumplir siempre. El reparto a partes iguales en los empates tampoco forma parte del experimento: va en `prizes.tieBreak` y se aplica a todas las cohortes v2.
+
 ## Mundo de la demo
 
 Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entra la nómina y se pagan los gastos, y el **Ahorro**, que son sus participaciones en DemoVault.
@@ -198,6 +227,45 @@ Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entr
 **Grupo de control.** Mismas pantallas y reglas de dinero, sin liga, ranking, premios, emblemas, logros ni reto. Su 30% del rendimiento va a una bolsa que no se reparte, para que su ahorro rinda lo mismo que el del grupo con liga.
 
 **Cambio respecto al documento de arquitectura.** Allí se proponían cohortes de lunes; aquí son diarias, para que nadie espere hasta una semana a empezar. Con pocos usuarios al día, cada liga tendrá sobre todo participantes simulados.
+
+### Cadena del tope (params v2)
+
+Con las reglas v1, quien tiene el Ahorro en el tope cumple sin entrar y puntúa igual que quien ahorra su objetivo, así que ocupa plazas de premio sin hacer lo que la liga promueve. En v2, quien llega al tope entra en una **cadena**: un grupo de 12 que funciona como una tanda. Cada mes el bote de la cadena va a un miembro distinto, según el turno que eligió al entrar, y en 12 meses cobran los 12. Además sigue en la liga con la **regla de mantenimiento**: cumple si entra y no retira, y no puntúa mejora, así que compite por detrás de quien todavía construye su ahorro.
+
+| Elemento | Regla |
+| --- | --- |
+| Entrada | Al cierre en que el Ahorro de un participante del grupo liga está en el tope, entra en la cola de cadenas por orden de llegada (hora en que alcanzó el tope). Con 12 en la cola se forma una cadena. Si en la cola hay algún participante real y no llegan a 12, se completa con participantes simulados nuevos del perfil «A tope», que depositan 1.000 nEUR ese día |
+| Duración | 12 meses, uno por turno. Las cadenas se forman mientras queden al menos 12 meses de demo; después, con tantos meses como queden, con un mínimo de 2. Quien llega al tope cuando ya no cabe una cadena de 2 se queda en la liga general con las reglas v1 |
+| Turno | Se elige al entrar, entre los libres, por orden de llegada. Los reales eligen durante el primer día de la cadena; quien no elige recibe el último turno libre. Los simulados reciben los turnos que queden, por sorteo con la semilla de la cohorte |
+| Bote del mes | El 30% del rendimiento del Ahorro de sus miembros (lo que en v1 iría a la bolsa) más su parte del patrocinador: la aportación del patrocinador × miembros activos de la cadena / (participantes activos de la liga + miembros activos de todas las cadenas). Los anuncios de los miembros siguen sumando a la bolsa general |
+| Cobro | Al cierre del mes de su turno, el titular cobra el bote si ese día entró (cobró la nómina) y no retiró nada, es decir, si sigue en la cadena. La pérdida del día 22 no le saca de la cadena aunque su Ahorro baje del tope. Se reclama igual que un premio de la liga, por Merkle |
+| Turno fallido | Si el titular no cumple ese día, o ya salió de la cadena, el bote pasa al mes siguiente. El bote que quede tras el último mes pasa a la bolsa general del día siguiente |
+| Salida | Retirar cualquier importe saca de la cadena desde ese cierre y devuelve a la liga general. Quien sale sin haber cobrado pierde su turno; lo que aportó se queda en la cadena. Quien sale tras cobrar no devuelve nada; su Ahorro deja de aportar al bote |
+| Volver | Quien sale de una cadena no vuelve a la cola hasta que esa cadena termine. Después, para volver necesita un ingreso ese día que le deje en el tope; seguir en el tope sin ingresar no basta. Mientras tanto juega en la liga, pero no cumple por estar en el tope: tiene que ahorrar su objetivo como los demás. Así no se puede cobrar el primer turno, salir y sacar ventaja |
+| Suelo del bote | Cuando el titular cobra, el bote vale al menos el premio medio de un cumplidor de la liga ese día (lo repartido entre los que cumplen) por el número de miembros de la cadena. Lo que falte sale de la parte del patrocinador que va a la tesorería (el 15%), hasta agotarla; nunca de la bolsa de la liga |
+| Regla de mantenimiento | Desde el día siguiente a entrar en la cola, y mientras siga en ella o en una cadena, juega la liga con esta regla: cumple si ese día entró (cobró la nómina), no retiró nada y su ahorro neto no es negativo. Constancia 50 si cumple; mejora siempre 0; racha, racha flexible, emblemas, reto de calendario y premios como cualquiera. Máximo 70 puntos: por detrás de quien ahorra su objetivo y mejora |
+| Logros de la cadena | Una sola vez cada uno: cobrar tu turno 10 emblemas; terminar una cadena sin salir 20 |
+| Cobros del mismo día | Si el mismo día gana premio de liga y cobra su turno, recibe una sola hoja de Merkle y una reclamación con la suma (`source = both`) |
+| Rendimiento propio | El 60% de su rendimiento sigue subiendo su Ahorro como el de todos |
+
+Las cadenas se guardan como las deja el motor tras cada cierre (`cohort_chain_state`), los turnos elegidos en `chain_turn_choices`, la situación de cada participante en `month_results` y los cobros en `claims` con `source = chain` (migración `002_chain.sql`). El panel de métricas cuenta los usuarios que han entrado en una cadena y lo cobrado.
+
+El grupo de control no tiene cadenas. Las cadenas no necesitan cambios en los contratos: el bote sale del 30% que DemoVault ya envía a LeaguePool y los cobros son hojas más en la raíz de Merkle del cierre.
+
+**Experimento de los arreglos antiataque.** Con params v2, las cohortes de número par se crean con el suelo del objetivo activado y las impares sin él. La variante se guarda en la cohorte y el panel de métricas compara ambas. La cadena del tope, el reparto a partes iguales en los empates, la mejora contra tu máximo y la protección del hábito están activos en todas las cohortes v2.
+
+### Protección del hábito (params v2)
+
+Para no castigar a quien está construyendo el hábito y falla de vez en cuando:
+
+| Elemento | Regla |
+| --- | --- |
+| Empates | Los empatados se reparten a partes iguales el premio de los puestos que ocupan, también en el corte. La hora de cumplimiento solo ordena la tabla; no da dinero |
+| Racha flexible | El primer mes sin cumplir de cada trimestre simulado (meses 1 a 3, 4 a 6…) congela la racha: no suma, pero no vuelve a 0. El segundo fallo del mismo trimestre la rompe |
+| Emblemas de regreso | 5 emblemas al cumplir después de que la racha se rompiera, como mucho una vez por trimestre. Salen aparte del reparto de emblemas de la liga |
+| Mejora por hábito | Desde el sexto mes de liga, si cumples este mes y cumpliste el anterior, y en los 3 meses previos a esos dos cumpliste como mucho uno (una mala racha), el cociente de mejora es el mayor entre el de importes y el de hábito: meses cumplidos en los 3 últimos (este incluido) entre los cumplidos en la mala racha (mínimo 1). Volver a cumplir tras una mala racha da puntos de mejora aunque el importe no crezca; alternar meses o fallar uno de vez en cuando a propósito no los da |
+
+**Semilla.** Al crear la cohorte se publica el hash SHA-256 de su semilla; la semilla solo se publica en `/verify` cuando la cohorte ha terminado. Así nadie puede calcular durante la demo lo que harán los participantes simulados, y al final cualquiera puede comprobar que la semilla coincide con el hash y repetir todos los cierres.
 
 ## Motor de liga
 
@@ -405,19 +473,20 @@ Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo c
 | Método y ruta | Qué hace | Reglas |
 | --- | --- | --- |
 | POST /demo/start | Crea el perfil, sortea el grupo, asigna la cohorte del día y crea la cuenta de testnet en segundo plano | Cuerpo: objetivo ≥ 30, consentimiento. Una vez por usuario |
-| GET /demo/state | Día, mes simulado, Cuenta, Ahorro (participaciones y valor), objetivo, neto del día, evento, anuncios restantes, posición provisional, emblemas y logros | En control no devuelve nada de liga |
+| GET /demo/state | Día, mes simulado, Cuenta, Ahorro (participaciones y valor), objetivo, neto del día, evento, anuncios restantes, posición provisional, emblemas, logros y, en v2, la cadena del tope (en cola, miembros, turnos, bote del mes) | En control no devuelve nada de liga |
 | POST /demo/payroll | Ingresa 100 nEUR en la Cuenta | Una vez por día |
 | POST /demo/deposit | Mueve de la Cuenta al Ahorro | Importe ≤ Cuenta; Ahorro final ≤ 1.000. Guarda la hora si alcanza el objetivo |
 | POST /demo/withdraw | Mueve del Ahorro a la Cuenta | Importe ≤ valor del Ahorro; motivo opcional |
 | PUT /demo/objective | Cambia el objetivo | Subida: inmediata. Bajada: desde el día siguiente. Mínimo 30 |
 | POST /demo/ads/:id/complete | Marca un anuncio completado | Máximo 3 al día; mínimo 15 segundos desde que se sirvió |
 | POST /demo/shock/resolve | Cubre el imprevisto del día 8 | Elige cuánto sale de la Cuenta y cuánto del Ahorro |
+| POST /demo/chain/turn | Elige el turno en la cadena del tope (v2) | Solo el primer día de la cadena; turno entre 1 y los meses de la cadena; si alguien que llegó antes al tope ya eligió ese turno, 409 |
 | GET /demo/league | Ranking provisional del día: los 20 primeros, tu puesto y los 3 de arriba y abajo | Solo grupo liga. Alias, nunca emails |
 | GET /demo/results/:day | Resultado del cierre: puntos, puesto, nivel, premio, emblemas, logros, bolsa por fuentes | Solo días cerrados |
 | POST /demo/claims/:day | Reclama el premio en LeaguePool con la prueba guardada | Dentro de los 7 días; idempotente |
 | POST /demo/survey | Guarda respuestas | Solo en los días de encuesta |
 | POST /events | Lote de eventos de la web | Máximo 50 por llamada; lista blanca de nombres |
-| GET /verify/:cohort/:day | Público: parámetros, semilla, datos anonimizados del mes, hojas y raíz | Sin autenticación; sin datos personales |
+| GET /verify/:cohort/:day | Público: parámetros, hash de la semilla (la semilla, cuando la cohorte ha terminado), datos anonimizados del mes, hojas y raíz | Sin autenticación; sin datos personales |
 | GET /admin/metrics | Panel interno | Rol administrador |
 
 Las operaciones de dinero escriben primero en Postgres y encolan la transacción de testnet. Si la cadena falla, se reintenta; la demo no se bloquea por la red, y el panel muestra las transacciones pendientes.
@@ -690,6 +759,18 @@ Revisa SPEC.md sección por sección contra el código y lista lo que falte. Cor
 
 - La lista de faltas está vacía o aceptada por escrito.
 
+## Hoja de ruta: cuentas en cascada (fuera de la demo)
+
+La liga premia el flujo (ahorrar cada mes), y en el tope ya no hay flujo. Además, el 30% del rendimiento que va a la bolsa crece con el saldo y el premio esperado no: con saldos grandes, la bolsa actúa como un impuesto y los grandes ahorradores tendrían motivos para irse (selección adversa). Para el producto se propone separar construir el hábito de mantener y hacer crecer el ahorro, con huchas en cascada y un reparto que deja más al ahorrador cuanto más alto es el tramo:
+
+| Hucha | Tramo | Ahorrador / bolsa / N0Loss | Juego |
+| --- | --- | --- | --- |
+| 1 · Colchón | Hasta 1.000 | 60 / 30 / 10 | Liga completa |
+| 2 · Objetivos | 1.000 a 5.000 | 75 / 15 / 10 | Metas con fecha e hitos |
+| 3 · Largo plazo | Más de 5.000 | 85 / 5 / 10 | Sin juego: rendimiento y antigüedad |
+
+Con 10.000, la aportación anual a la bolsa bajaría de unos 121 a unos 47 y el ahorrador pasaría de unos 243 a unos 318 (interés simple, 4,5% con el 90% invertido), y la diferencia crece con los años porque la parte del ahorrador se reinvierte cada mes. Cada hucha sería un DemoVault con su propio reparto; el contrato ya garantiza el mínimo del 60% para el ahorrador. Ideas que acompañan a la cascada: rendimiento por antigüedad (más parte para el ahorrador cuantos más meses sin retirar), rol de mentor para quien está en el tope y ventajas de patrocinadores. Se descartan los premios por sorteo proporcionales al saldo (son lotería) y los premios de liga proporcionales al saldo. Tramos y repartos: punto de partida, a decidir por el fundador.
+
 ## Supuestos y decisiones pendientes
 
 | Tema | Supuesto en esta especificación | Quién decide |
@@ -697,7 +778,8 @@ Revisa SPEC.md sección por sección contra el código y lista lo que falte. Cor
 | Cohortes | Diarias, no de lunes | Fundador |
 | Participantes simulados | Se anuncian en «Cómo funciona», no junto a cada alias | Fundador |
 | Dinero sin ahorrar | Se queda en la Cuenta. Como no hay gasto de vida, ahorrar no cuesta renunciar a nada y la tasa de ahorro de la demo dice poco; la retención y la diferencia con control sí son informativas | Fundador |
-| Arreglos antiataque | Desactivados por defecto; se activan por cohorte para compararlos | Fundador, con datos |
+| Arreglos antiataque | Desactivados en v1. En v2, la mejora contra tu máximo y el reparto igual en empates valen para todas las cohortes; el suelo del objetivo, solo en las pares, para compararlo | Fundador, con datos |
+| Cadena del tope | Bote = su 30% + parte del patrocinador por número de miembros; turno elegido al entrar; grupos de 12 completados con simulados. Por confirmar: el reparto del patrocinador por cabeza, el último turno libre para quien no elige, las cadenas cortas al final de la demo, los logros de 10 y 20 emblemas y que quien sale tras cobrar no devuelva nada | Fundador |
 | Web de la demo | Dentro del repositorio actual; puede ir dentro del frontend existente o como app aparte | Socio técnico |
 | Módulo de bóveda de OpenZeppelin | Se usa si está en la versión estable; si no, contabilidad propia con la misma interfaz | Socio técnico |
 | Valor del anuncio en la demo | 27 céntimos por anuncio, como un mes viendo uno al día | Cerrado |

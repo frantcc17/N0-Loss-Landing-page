@@ -1,0 +1,159 @@
+{
+  "version": "v2",
+  "demo": {
+    "days": 30,
+    "firstSimulatedMonth": 1,
+    "timezone": "Europe/Madrid",
+    "closeHourLocal": 0,
+    "payrollCents": 10000,
+    "sessionExpiryDays": 30,
+    "participantsPerLeague": 1000,
+    "cohortCadence": "daily",
+    "controlShareBps": 5000
+  },
+  "yield": {
+    "annualBps": 450,
+    "investedBps": 9000,
+    "splitUserBps": 6000,
+    "splitPoolBps": 3000,
+    "splitTreasuryBps": 1000,
+    "minUserBps": 6000
+  },
+  "caps": {
+    "perAccountCents": 100000,
+    "vaultTotalCents": 75000000,
+    "minObjectiveCents": 3000,
+    "minBalanceForPrizeCents": 5000
+  },
+  "ads": {
+    "maxPerDay": 3,
+    "poolCentsPerDemoAd": 27,
+    "realValueCentsPerView": 1,
+    "poolShareBps": 9000
+  },
+  "sponsor": {
+    "enabled": true,
+    "name": "Patrocinador de prueba",
+    "monthlyCents": 50000,
+    "poolShareBps": 8500
+  },
+  "score": {
+    "constancyMax": 50,
+    "improvementMax": 30,
+    "streakMax": 20,
+    "streakCapMonths": 12,
+    "improvementLookbackMonths": 3,
+    "improvementZeroRatio": 0.5,
+    "improvementFullRatio": 1.5,
+    "streakGracePerQuarter": 1,
+    "habitImprovement": true
+  },
+  "prizes": {
+    "cutBps": 2000,
+    "tiers": [
+      {
+        "upToBps": 100,
+        "weight": 5
+      },
+      {
+        "upToBps": 500,
+        "weight": 3
+      },
+      {
+        "upToBps": 1000,
+        "weight": 2
+      },
+      {
+        "upToBps": 2000,
+        "weight": 1
+      }
+    ],
+    "tieBreak": "equal_split",
+    "claimWindowDays": 7
+  },
+  "emblems": {
+    "perWinner": 20,
+    "split": {
+      "aspirant": 0.4,
+      "constancy": 0.35,
+      "improvement": 0.15,
+      "streak": 0.1
+    },
+    "capPerPersonCategoryShare": 0.4,
+    "improvementMinRatio": 1.1,
+    "streakMinMonths": 3,
+    "doubleDays": [
+      3,
+      12,
+      21
+    ],
+    "calendarChallenge": 10,
+    "achievements": {
+      "firstMonth": 5,
+      "streak3": 5,
+      "streak6": 10,
+      "streak12": 20,
+      "firstMaxImprovement": 5,
+      "firstTier1": 10
+    },
+    "comeback": 5
+  },
+  "events": {
+    "shocks": [
+      {
+        "day": 8,
+        "type": "expense",
+        "cents": -6000,
+        "label": "Avería del coche"
+      },
+      {
+        "day": 15,
+        "type": "bonus",
+        "cents": 10000,
+        "label": "Paga extra"
+      },
+      {
+        "day": 22,
+        "type": "vault_loss",
+        "bps": 500,
+        "label": "La estrategia pierde un 5%"
+      }
+    ],
+    "calendar": [
+      "Cuesta de enero",
+      "Rebajas",
+      "Colchón de un mes",
+      "Declaración de la renta",
+      "Bodas y comuniones",
+      "Verano",
+      "Rebajas de verano",
+      "Vacaciones",
+      "Vuelta al cole",
+      "Día Mundial del Ahorro",
+      "Black Friday",
+      "Navidad"
+    ]
+  },
+  "antiAttack": {
+    "tieBreakEqualSplit": false,
+    "objectiveFloorOfAvgBps": 5000,
+    "improvementVsHighWater": true,
+    "assignment": "alternate_by_cohort",
+    "experiment": [
+      "objectiveFloorOfAvgBps"
+    ]
+  },
+  "chain": {
+    "enabled": true,
+    "size": 12,
+    "months": 12,
+    "minMonths": 2,
+    "sponsorShare": "per_capita",
+    "unchosenTurn": "latest_free",
+    "achievements": {
+      "chainTurn": 10,
+      "chainComplete": 20
+    },
+    "floor": "league_complier_average"
+  }
+}

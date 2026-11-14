@@ -4,6 +4,7 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- the ?raw declaration must travel with this module to the packages that compile it
 /// <reference path="./assets.d.ts" />
 import migration001 from '../../../../db/migrations/001_demo.sql?raw';
+import migration002 from '../../../../db/migrations/002_chain.sql?raw';
 
 export type Row = Record<string, unknown>;
 
@@ -80,7 +81,10 @@ export interface Migration {
  * The SQL files of db/migrations, embedded at build time so the bundled API needs no file
  * access. Add new files here too; a test checks that this list matches the folder.
  */
-export const MIGRATIONS: readonly Migration[] = [{ name: '001_demo.sql', sql: migration001 }];
+export const MIGRATIONS: readonly Migration[] = [
+  { name: '001_demo.sql', sql: migration001 },
+  { name: '002_chain.sql', sql: migration002 },
+];
 
 /** Applies the migrations in name order, once each. */
 export async function applyMigrations(db: Db, migrations: readonly Migration[] = MIGRATIONS): Promise<string[]> {

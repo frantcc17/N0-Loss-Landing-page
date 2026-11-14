@@ -58,6 +58,10 @@ const sample: AdminReport = {
   cohorts: [{ seq: 1, startDate: '2026-11-16', currentDay: 3, closed: false }],
   channels: ['instagram'],
   closeRunsPendingOrFailed: 0,
+  experiment: [
+    { antiAttack: true, cohorts: 2, users: 6, indicators: [{ id: 'complied_days', label: 'Días cumplidos', values: { league: 0.7, control: 0.5 }, threshold: 'Comparativa', status: 'na' }] },
+    { antiAttack: false, cohorts: 3, users: 9, indicators: [{ id: 'complied_days', label: 'Días cumplidos', values: { league: 0.6, control: 0.5 }, threshold: 'Comparativa', status: 'na' }] },
+  ],
 };
 
 describe('metrics panel', () => {
@@ -67,6 +71,15 @@ describe('metrics panel', () => {
     expect(formatValue('sponsor_views', 12)).toBe('12');
     expect(formatValue('ads', 0.833)).toBe('0,83');
     expect(formatValue('ads', null)).toBe('—');
+    expect(formatValue('chain_members', 3)).toBe('3');
+    expect(formatValue('chain_paid', 1234)).toBe('12,34 nEUR');
+  });
+
+  it('compares the cohorts with and without the anti-attack fixes', () => {
+    const el = renderReport(sample, { cohort: '', channel: '' }, () => undefined);
+    expect(el.querySelector('.experiment')?.textContent).toContain('Cohortes pares con los arreglos: 2 (6 usuarios). Impares sin ellos: 3 (9 usuarios).');
+    const cells = [...(el.querySelector('[data-experiment="complied_days"]')?.querySelectorAll('td') ?? [])].map(td => td.textContent);
+    expect(cells).toEqual(['Días cumplidos', '70 %', '60 %', '50 %', '50 %']);
   });
 
   it('shows every indicator with its status and the funnel', () => {

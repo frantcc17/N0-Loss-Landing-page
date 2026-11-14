@@ -5,6 +5,8 @@
 // tests reproduce: yield on the previous close, scripted loss, movements,
 // compliance and points, pool, ranking, prizes, emblems, challenge, achievements.
 
+import { activeChainMembers, assignTurns, byArrival, chainEnabled, chainMonthsAt, chainReentry, proportionalShares } from './chain.js';
+import type { ChainPayout, ChainState, QueueEntry } from './chain.js';
 import type { Params } from './params.js';
 import { DEFAULT_COMPLETION_WINDOW_HOURS, EARLY_WINDOW_HOURS, getProfile, intendedFlowCents, profileCounts, roundHalfEven } from './profiles.js';
 import type { ProfileId } from './profiles.js';
@@ -24,7 +26,13 @@ const CAP_TOLERANCE_CENTS = 1;
 const EPSILON = 1e-9;
 const TIER_EPSILON = 1e-12;
 
-export type AchievementId = 'firstMonth' | 'streak3' | 'streak6' | 'streak12' | 'firstMaxImprovement' | 'firstTier1';
+export type LeagueAchievementId = 'firstMonth' | 'streak3' | 'streak6' | 'streak12' | 'firstMaxImprovement' | 'firstTier1';
+/** v2: achievements of the chain for participants at the cap. */
+export type ChainAchievementId = 'chainTurn' | 'chainComplete';
+export type AchievementId = LeagueAchievementId | ChainAchievementId;
+
+/** Random stream of the chain draws (turns of simulated members), apart from any participant's. */
+const CHAIN_STREAM_KEY = 1_000_000;
 
 export interface ParticipantState {
   id: string;
@@ -45,6 +53,12 @@ export interface ParticipantState {
   bestAvg3Cents: number;
   maxSavingsCents: number;
   achievements: AchievementId[];
+  /** v2: whether each league month was complied, oldest first (for the habit improvement). */
+  compliedHistory?: boolean[];
+  /** v2: simulated quarter in which the streak grace was used. */
+  streakGraceQuarter?: number | null;
+  /** v2: simulated quarter in which the comeback emblems were given. */
+  comebackQuarter?: number | null;
 }
 
 /** What a real participant did during the day (already applied to their Cuenta by the API). */
@@ -54,6 +68,21 @@ export interface DayActivity {
   /** Hours since the start of the day when the day's net saving reached the objective; null if it did not. */
   completionHour: number | null;
   adsCompleted: number;
+  /** v2: the participant collected the day's payroll (entered that day). */
+  payrollCollected?: boolean;
+  /** v2: turn chosen on the first day of their chain. */
+  chainTurnChoice?: number;
+}
+
+/** v2: the participant's place in a chain on this close. */
+export interface ChainResult {
+  chainId: string;
+  turn: number | null;
+  months: number;
+  /** Month of the chain closed today (1-based). */
+  month: number;
+  left: boolean;
+  payoutCents: number;
 }
 
 export interface EmblemsBySource {
@@ -63,6 +92,8 @@ export interface EmblemsBySource {
   streak: number;
   challenge: number;
   achievements: number;
+  /** v2: complying again after the streak broke. */
+  comeback: number;
 }
 
 export interface MonthResult {
@@ -87,6 +118,15 @@ export interface MonthResult {
   emblems: EmblemsBySource;
   newAchievements: AchievementId[];
   challengeDone: boolean;
+  /** Plays the league this month (always true in v2; kept for the stored results). */
+  inLeague: boolean;
+  /**
+   * v2: in a chain or waiting for one, so at the cap. Plays the league with the maintenance rule:
+   * complies by entering (payroll) without withdrawing, full constancy, no improvement points.
+   */
+  maintenance: boolean;
+  queued: boolean;
+  chain: ChainResult | null;
 }
 
 export interface PoolBreakdown {
@@ -96,8 +136,12 @@ export interface PoolBreakdown {
   carryInCents: number;
   totalCents: number;
   distributedCents: number;
-  /** Rounding remainder that passes to the next day's pool. */
+  /** Rounding remainder that passes to the next day's pool (plus what finished chains leave). */
   carryOutCents: number;
+  /** v2: yield and sponsor sent to the chains' pots instead of this pool. */
+  chainsCents: number;
+  /** v2: pot left by chains that finished today; included in carryOutCents. */
+  chainLeftoverCents: number;
 }
 
 export interface MerkleLeafInput {
@@ -124,6 +168,11 @@ export interface CloseMonthInput {
   rng?: RngProvider;
   /** Length of the completion window; 24 hours in the demo, 30 days in the reference. */
   completionWindowHours?: number;
+  /** v2: chains of the cohort and the queue to join one. */
+  chains?: ChainState[];
+  chainQueue?: QueueEntry[];
+  /** v2: id for a simulated participant created to complete a chain; defaults to "sim-<index>". */
+  simulatedId?: (simIndex: number) => string;
 }
 
 export interface CloseMonthOutput {
@@ -135,6 +184,10 @@ export interface CloseMonthOutput {
   /** Assets removed by the scripted loss (they go to the treasury on chain). */
   lossCents: number;
   merkleLeaves: MerkleLeafInput[];
+  /** v2: empty with v1 params. */
+  chains: ChainState[];
+  chainQueue: QueueEntry[];
+  chainPayouts: ChainPayout[];
 }
 
 /**
@@ -191,7 +244,9 @@ export function sharedRng(rng: Rng): RngProvider {
 
 const mean = (values: number[]): number => values.reduce((sum, v) => sum + v, 0) / values.length;
 const clip = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
-const emptyEmblems = (): EmblemsBySource => ({ aspirant: 0, constancy: 0, improvement: 0, streak: 0, challenge: 0, achievements: 0 });
+const emptyEmblems = (): EmblemsBySource => ({ aspirant: 0, constancy: 0, improvement: 0, streak: 0, challenge: 0, achievements: 0, comeback: 0 });
+/** Months 1-3 are quarter 0, 4-6 quarter 1, and so on. */
+const quarterOf = (day: number): number => Math.floor((day - 1) / 3);
 
 interface Working {
   state: ParticipantState;
@@ -212,6 +267,10 @@ interface Working {
   tier: number | null;
   winner: boolean;
   challengeDone: boolean;
+  inLeague: boolean;
+  maintenance: boolean;
+  chain: ChainResult | null;
+  chainPaidCents: number;
 }
 
 export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
@@ -255,7 +314,31 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     tier: null,
     winner: false,
     challengeDone: false,
+    inLeague: true,
+    maintenance: false,
+    chain: null,
+    chainPaidCents: 0,
   }));
+
+  // v2: members of a chain and those waiting for one play the league with the maintenance rule.
+  const chainOn = chainEnabled(params);
+  const chains: ChainState[] = chainOn ? structuredClone(input.chains ?? []) : [];
+  let queue: QueueEntry[] = chainOn ? (input.chainQueue ?? []).map(q => ({ ...q })) : [];
+  const startMembers = activeChainMembers(chains);
+  const startQueued = new Set(queue.map(q => q.participantId));
+  // v2: who left a chain does not comply just by being at the cap; they have to save their objective.
+  const leftAChain = chainReentry(chains).needDeposit;
+  for (const w of work) w.maintenance = startMembers.has(w.state.id) || startQueued.has(w.state.id);
+  // Each chain's pot gets the pool's 30% of the yield of its members' savings at the previous close.
+  const previousPrice = sharePrice(input.vault);
+  const previousShares = new Map(input.participants.map(p => [p.id, p.shares]));
+  const totalPreviousValue = input.participants.reduce((sum, p) => sum + p.shares * previousPrice, 0);
+  const chainMembersAtStart = chains.map(c => (c.finished ? [] : c.members.filter(m => !m.left).map(m => m.participantId)));
+  const chainYield = proportionalShares(
+    yielded.split.toPoolCents,
+    chainMembersAtStart.map(ids => ids.reduce((sum, id) => sum + (previousShares.get(id) ?? 0) * previousPrice, 0)),
+    totalPreviousValue,
+  );
 
   // 1. Movements: simulated (seeded draws, participant order) and real (from the day's activity).
   for (const w of work) {
@@ -310,13 +393,15 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     const recentAvgCents = recent.length > 0 ? mean(recent) : 0;
     const objectiveCents = Math.max(s.objectiveCents, (recentAvgCents * params.antiAttack.objectiveFloorOfAvgBps) / BPS);
     const net = w.netCents;
-    const atCapNoWithdrawal = w.atCap && net >= 0;
-    w.complied = net >= objectiveCents || atCapNoWithdrawal;
+    const atCapNoWithdrawal = w.atCap && net >= 0 && !leftAChain.has(s.id);
+    // v2 maintenance rule (at the cap, in a chain or its queue): entering without withdrawing complies.
+    const entered = s.simProfile !== null || input.realActivity[s.id]?.payrollCollected === true;
+    w.complied = w.maintenance ? entered && w.withdrawalsCents === 0 && net >= 0 : net >= objectiveCents || atCapNoWithdrawal;
 
     const netE = net / 100;
     const objectiveE = objectiveCents / 100;
     let constancy = net > 0 ? sc.constancyMax * Math.min(netE / objectiveE, 1) : 0;
-    if (atCapNoWithdrawal) constancy = sc.constancyMax;
+    if (atCapNoWithdrawal || w.maintenance) constancy = w.complied ? sc.constancyMax : 0;
 
     let reference: number;
     let improvementNetE = netE;
@@ -328,11 +413,37 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
       const prevMean = prevE.length > 0 ? mean(prevE) : 0;
       reference = prevE.length > 0 && prevMean > 0 ? prevMean : objectiveE;
     }
-    const ratio = atCapNoWithdrawal && day !== s.joinedDay ? 1 : improvementNetE / reference;
-    const improvement = sc.improvementMax * clip((ratio - sc.improvementZeroRatio) / (sc.improvementFullRatio - sc.improvementZeroRatio), 0, 1);
+    let ratio = atCapNoWithdrawal && day !== s.joinedDay ? 1 : improvementNetE / reference;
+    // v2: improvement of the habit. From the sixth month, after a bad spell (at most one month complied
+    // in the 3 before the last two), months complied in the last 3 (this one included) against that
+    // spell; only when this month and the previous one are complied. Failing now and then on purpose
+    // never leaves a bad spell behind, so it does not pay.
+    const compliedBefore = s.compliedHistory ?? [];
+    // At the cap there is nothing left to improve: maintenance scores no improvement.
+    if (w.maintenance) ratio = 0;
+    if (!w.maintenance && sc.habitImprovement && w.complied && compliedBefore.length >= 5 && compliedBefore[compliedBefore.length - 1] === true) {
+      const recentComplied = compliedBefore.slice(-2).filter(Boolean).length + 1;
+      const earlierComplied = compliedBefore.slice(-5, -2).filter(Boolean).length;
+      if (earlierComplied <= 1) ratio = Math.max(ratio, recentComplied / Math.max(1, earlierComplied));
+    }
+    const improvement = w.maintenance ? 0 : sc.improvementMax * clip((ratio - sc.improvementZeroRatio) / (sc.improvementFullRatio - sc.improvementZeroRatio), 0, 1);
 
     history.push(net);
-    s.streak = w.complied ? s.streak + 1 : 0;
+    const quarter = quarterOf(day);
+    const brokenBefore = s.streak === 0 && compliedBefore.length > 0;
+    if (w.complied) {
+      s.streak += 1;
+    } else if ((sc.streakGracePerQuarter ?? 0) > 0 && s.streak > 0 && s.streakGraceQuarter !== quarter) {
+      // v2: the first failed month of the quarter freezes the streak.
+      s.streakGraceQuarter = quarter;
+    } else {
+      s.streak = 0;
+    }
+    if (params.emblems.comeback && w.complied && brokenBefore && s.comebackQuarter !== quarter) {
+      s.comebackQuarter = quarter;
+      w.emblems.comeback += params.emblems.comeback;
+    }
+    if (sc.habitImprovement || sc.streakGracePerQuarter) s.compliedHistory = [...compliedBefore, w.complied];
     const streakPts = (sc.streakMax * Math.min(s.streak, sc.streakCapMonths)) / sc.streakCapMonths;
     w.ratio = ratio;
     w.pts = { constancy, improvement, streak: streakPts, total: constancy + improvement + streakPts };
@@ -361,8 +472,16 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     sponsorCents = Math.floor((params.sponsor.monthlyCents * params.sponsor.poolShareBps) / BPS);
     treasuryCents += params.sponsor.monthlyCents - sponsorCents;
   }
+  // v2: each chain takes its members' share of the sponsor, per head.
+  const leagueWork = activeWork.filter(w => w.inLeague);
+  const chainSponsor = proportionalShares(
+    sponsorCents,
+    chainMembersAtStart.map(ids => ids.length),
+    activeWork.filter(w => !w.maintenance).length + chainMembersAtStart.reduce((sum, ids) => sum + ids.length, 0),
+  );
+  const chainsCents = chainYield.reduce((a, b) => a + b, 0) + chainSponsor.reduce((a, b) => a + b, 0);
   const carryInCents = input.carryInCents ?? 0;
-  const poolTotal = yielded.split.toPoolCents + adsCents + sponsorCents + carryInCents;
+  const poolTotal = yielded.split.toPoolCents + adsCents + sponsorCents + carryInCents - chainsCents;
 
   // Completion times of simulated participants, drawn for all of them in three
   // passes (early flag, early time, late time), as the reference's vectorised draws.
@@ -375,7 +494,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
   });
 
   // 7-8. Eligible and ordered: points desc, earliest completion, then participant order.
-  const eligible = activeWork
+  const eligible = leagueWork
     .filter(w => w.complied && w.savingsCents >= params.caps.minBalanceForPrizeCents && !w.state.excludedFromPrizes)
     .sort((a, b) => b.pts.total - a.pts.total || a.hour - b.hour || a.index - b.index);
   eligible.forEach((w, i) => {
@@ -383,7 +502,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
   });
 
   // 9-10. Winners, tiers and prizes.
-  const nActive = activeWork.length;
+  const nActive = leagueWork.length;
   const slots = roundHalfEven((nActive * params.prizes.cutBps) / BPS);
   const positions = eligible.slice(0, slots);
   const weights = positions.map((_, k) => {
@@ -441,13 +560,13 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     const per = Math.min(budget / group.length, cap);
     for (const w of group) w.emblems[key] += per;
   };
-  const compliersWithoutPrize = activeWork.filter(w => w.complied && !w.winner);
+  const compliersWithoutPrize = leagueWork.filter(w => w.complied && !w.winner);
   spread(compliersWithoutPrize, emblemBudget * em.split.constancy, 'constancy');
   spread(compliersWithoutPrize.filter(w => w.ratio >= em.improvementMinRatio), emblemBudget * em.split.improvement, 'improvement');
   spread(compliersWithoutPrize.filter(w => w.state.streak >= em.streakMinMonths), emblemBudget * em.split.streak, 'streak');
 
   // 12. Calendar challenge: comply without withdrawing anything that day.
-  for (const w of activeWork) {
+  for (const w of leagueWork) {
     w.challengeDone = w.complied && w.withdrawalsCents === 0;
     if (w.challengeDone) w.emblems.challenge += em.calendarChallenge;
   }
@@ -458,9 +577,9 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     if (!condition || w.state.achievements.includes(id)) return;
     w.state.achievements.push(id);
     w.newAchievements.push(id);
-    w.emblems.achievements += em.achievements[id];
+    w.emblems.achievements += id === 'chainTurn' || id === 'chainComplete' ? (params.chain?.achievements[id] ?? 0) : em.achievements[id];
   };
-  for (const w of activeWork) {
+  for (const w of leagueWork) {
     award(w, 'firstMonth', w.complied);
     award(w, 'streak3', w.state.streak >= 3);
     award(w, 'streak6', w.state.streak >= 6);
@@ -470,15 +589,162 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     award(w, 'firstTier1', w.winner && k >= 0 && (weights[k]?.weight ?? 0) === topWeight && topWeight > 0);
   }
 
-  // 14. Merkle leaves: one per real winner with a testnet account.
-  const merkleLeaves: MerkleLeafInput[] = [];
-  for (const w of winners) {
-    if (w.state.simProfile === null && w.state.stellarAccount && w.prizeCents > 0) {
-      merkleLeaves.push({ index: merkleLeaves.length, account: w.state.stellarAccount, amountStroops: BigInt(w.prizeCents) * STROOPS_PER_CENT });
+  // v2: chains. Exits, turns on the first month, the month's pot, then new chains.
+  const chainPayouts: ChainPayout[] = [];
+  const chainPaid: Working[] = [];
+  const newWork: Working[] = [];
+  let chainLeftoverCents = 0;
+  if (chainOn) {
+    const byId = new Map(work.map(w => [w.state.id, w]));
+    const isReal = (id: string): boolean => byId.get(id)?.state.simProfile === null;
+    const choices: Record<string, number | undefined> = {};
+    for (const [id, activity] of Object.entries(input.realActivity)) choices[id] = activity.chainTurnChoice;
+    const chainRng = new Pcg64(parseSeed(cohort.seed), [day, CHAIN_STREAM_KEY]);
+    // v2 floor: a collected pot is worth, per member, at least the league's average prize per complier.
+    const leagueCompliers = leagueWork.filter(w => w.complied).length;
+    const perComplierCents = leagueCompliers > 0 ? distributedCents / leagueCompliers : 0;
+    let floorReserve = params.chain.floor === 'league_complier_average' && params.sponsor.enabled ? params.sponsor.monthlyCents - sponsorCents : 0;
+    chains.forEach((chain, ci) => {
+      if (chain.finished) return;
+      const month = day - chain.formedDay;
+      for (const m of chain.members) {
+        if (!m.left && (byId.get(m.participantId)?.withdrawalsCents ?? 0) > 0) m.left = true;
+      }
+      if (month === 1) assignTurns(chain, isReal, choices, chainRng);
+      const pot = chain.carryCents + (chainYield[ci] ?? 0) + (chainSponsor[ci] ?? 0);
+      const holder = chain.members.find(m => m.turn === month);
+      const hw = holder ? byId.get(holder.participantId) : undefined;
+      const entered = hw !== undefined && (hw.state.simProfile !== null || input.realActivity[hw.state.id]?.payrollCollected === true);
+      let paid = 0;
+      let topUp = 0;
+      if (holder !== undefined && hw !== undefined && !holder.left && entered && hw.withdrawalsCents === 0) {
+        const floor = Math.floor(perComplierCents * (chainMembersAtStart[ci]?.length ?? 0));
+        topUp = Math.min(Math.max(0, floor - pot), floorReserve);
+        floorReserve -= topUp;
+        treasuryCents -= topUp;
+        paid = pot + topUp;
+        holder.paid = true;
+        hw.chainPaidCents = paid;
+        chainPaid.push(hw);
+        award(hw, 'chainTurn', true);
+      }
+      chain.carryCents = pot + topUp - paid;
+      chainPayouts.push({ chainId: chain.id, month, holderId: holder?.participantId ?? null, potCents: pot, paidCents: paid, carryCents: chain.carryCents, topUpCents: topUp });
+      for (const m of chain.members) {
+        const w = byId.get(m.participantId);
+        if (w) w.chain = { chainId: chain.id, turn: m.turn, months: chain.months, month, left: m.left, payoutCents: m === holder ? paid : 0 };
+      }
+      if (month >= chain.months) {
+        chain.finished = true;
+        chainLeftoverCents += chain.carryCents;
+        chain.carryCents = 0;
+        for (const m of chain.members) {
+          const w = byId.get(m.participantId);
+          if (w && !m.left) award(w, 'chainComplete', true);
+        }
+      }
+    });
+
+    // Who reaches the cap joins the queue in arrival order; full queues form chains.
+    const months = chainMonthsAt(params, day);
+    if (months === null) {
+      queue = [];
+    } else {
+      const inChain = activeChainMembers(chains);
+      const queued = new Set(queue.map(q => q.participantId));
+      // Who left a chain waits until it ends, and then comes back only with a deposit that day.
+      const { blocked, needDeposit } = chainReentry(chains);
+      const arrivals = activeWork
+        .filter(w => w.atCap && w.withdrawalsCents === 0 && !inChain.has(w.state.id) && !queued.has(w.state.id))
+        .filter(w => !blocked.has(w.state.id) && (!needDeposit.has(w.state.id) || w.netCents > 0))
+        .map(w => ({ participantId: w.state.id, day, hour: w.hour, order: w.index }))
+        .sort(byArrival);
+      queue.push(...arrivals);
+      const form = (entries: QueueEntry[]): void => {
+        chains.push({
+          id: `${cohort.id}:c${chains.length + 1}`,
+          formedDay: day,
+          months,
+          members: entries.map(e => ({ ...e, turn: null, left: false, paid: false })),
+          carryCents: 0,
+          finished: false,
+        });
+        const chainId = chains[chains.length - 1]?.id ?? '';
+        for (const e of entries) {
+          const w = byId.get(e.participantId);
+          if (w) w.chain = { chainId, turn: null, months, month: 0, left: false, payoutCents: 0 };
+        }
+      };
+      while (queue.length >= months) form(queue.splice(0, months));
+      if (queue.some(q => isReal(q.participantId))) {
+        // Complete the chain with new simulated participants at the cap.
+        let nextSim = Math.max(-1, ...work.map(w => w.state.simIndex ?? -1)) + 1;
+        const atCapProfile = getProfile('atCap');
+        while (queue.length < months) {
+          const simIndex = nextSim;
+          nextSim += 1;
+          const minted = deposit(vault, capCents);
+          vault = minted.vault;
+          const state: ParticipantState = {
+            id: input.simulatedId?.(simIndex) ?? `sim-${simIndex}`,
+            simProfile: 'atCap',
+            simIndex,
+            stellarAccount: null,
+            excludedFromPrizes: false,
+            joinedDay: day,
+            objectiveCents: atCapProfile.objectiveCents,
+            shares: minted.shares,
+            streak: 0,
+            netHistoryCents: [capCents],
+            bestAvg3Cents: capCents,
+            maxSavingsCents: capCents,
+            achievements: [],
+          };
+          const w: Working = {
+            state,
+            index: work.length + newWork.length,
+            active: true,
+            netCents: capCents,
+            withdrawalsCents: 0,
+            savingsCents: minted.shares * sharePrice(vault),
+            atCap: true,
+            complied: false,
+            ratio: 0,
+            pts: { constancy: 0, improvement: 0, streak: 0, total: 0 },
+            hour: Number.POSITIVE_INFINITY,
+            emblems: emptyEmblems(),
+            newAchievements: [],
+            prizeCents: 0,
+            rank: null,
+            tier: null,
+            winner: false,
+            challengeDone: false,
+            inLeague: false,
+            maintenance: true,
+            chain: null,
+            chainPaidCents: 0,
+          };
+          newWork.push(w);
+          byId.set(state.id, w);
+          queue.push({ participantId: state.id, day, hour: Number.POSITIVE_INFINITY, order: w.index });
+        }
+        form(queue.splice(0, months));
+      }
     }
   }
 
-  const results: MonthResult[] = activeWork.map(w => ({
+  // 14. Merkle leaves: one per real participant with a testnet account who collects today: the league
+  // prize plus, in v2, the chain payout (a member in maintenance can win both on the same day).
+  const merkleLeaves: MerkleLeafInput[] = [];
+  for (const w of new Set([...winners, ...chainPaid])) {
+    const cents = w.prizeCents + w.chainPaidCents;
+    if (w.state.simProfile === null && w.state.stellarAccount && cents > 0) {
+      merkleLeaves.push({ index: merkleLeaves.length, account: w.state.stellarAccount, amountStroops: BigInt(cents) * STROOPS_PER_CENT });
+    }
+  }
+
+  const queuedAtEnd = new Set(queue.map(q => q.participantId));
+  const results: MonthResult[] = [...activeWork, ...newWork].map(w => ({
     participantId: w.state.id,
     day,
     netCents: w.netCents,
@@ -498,11 +764,15 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     emblems: w.emblems,
     newAchievements: w.newAchievements,
     challengeDone: w.challengeDone,
+    inLeague: w.inLeague,
+    maintenance: w.maintenance,
+    queued: queuedAtEnd.has(w.state.id),
+    chain: w.chain,
   }));
 
   return {
     vault,
-    participants: work.map(w => w.state),
+    participants: [...work, ...newWork].map(w => w.state),
     results,
     pool: {
       yieldCents: yielded.split.toPoolCents,
@@ -511,10 +781,15 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
       carryInCents,
       totalCents: poolTotal,
       distributedCents,
-      carryOutCents: poolTotal - distributedCents,
+      carryOutCents: poolTotal - distributedCents + chainLeftoverCents,
+      chainsCents,
+      chainLeftoverCents,
     },
     treasuryCents,
     lossCents,
     merkleLeaves,
+    chains,
+    chainQueue: queue,
+    chainPayouts,
   };
 }

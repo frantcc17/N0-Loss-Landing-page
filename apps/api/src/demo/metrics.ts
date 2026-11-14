@@ -15,7 +15,20 @@ export interface MetricsFilter {
   cohort?: number;
   /** utm_source of the start, or "(directo)" for none. */
   channel?: string;
+  /** Only cohorts of one variant of the anti-attack experiment (params v2). */
+  antiAttack?: boolean;
 }
+
+/** The anti-attack experiment (params v2): the same indicators for each variant. */
+export interface ExperimentArm {
+  antiAttack: boolean;
+  cohorts: number;
+  users: number;
+  indicators: Indicator[];
+}
+
+/** Indicators compared between the two variants of the experiment. */
+export const EXPERIMENT_INDICATORS = ['retention_d7', 'retention_d30', 'complied_days', 'savings_rate', 'concentration', 'tie_entries', 'chain_members', 'chain_paid'] as const;
 
 export interface Indicator {
   id: string;
@@ -42,8 +55,10 @@ export interface MetricsReport {
   users: Record<GroupName, number>;
   indicators: Indicator[];
   funnel: { confirmedWaitlist: number; visits: null; byChannel: FunnelRow[] };
-  cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean }[];
+  cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean; antiAttack: boolean }[];
   channels: string[];
+  /** Only in the unfiltered-by-variant report. */
+  experiment?: ExperimentArm[];
 }
 
 export const DIRECT_CHANNEL = '(directo)';
@@ -92,10 +107,10 @@ function median(values: number[]): number | null {
 }
 
 export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter = {}): Promise<MetricsReport> {
-  const cohorts = (await db.query<{ id: string; seq: number; start_date: string; current_day: number; closed: boolean }>(
-    'select id, seq, start_date::text as start_date, current_day, closed from cohorts order by seq',
-  )).map(c => ({ id: String(c.id), seq: Number(c.seq), startDate: String(c.start_date), currentDay: Number(c.current_day), closed: Boolean(c.closed) }));
-  const cohortIds = new Set(cohorts.filter(c => filter.cohort === undefined || c.seq === filter.cohort).map(c => c.id));
+  const cohorts = (await db.query<{ id: string; seq: number; start_date: string; current_day: number; closed: boolean; anti_attack: boolean }>(
+    'select id, seq, start_date::text as start_date, current_day, closed, anti_attack from cohorts order by seq',
+  )).map(c => ({ id: String(c.id), seq: Number(c.seq), startDate: String(c.start_date), currentDay: Number(c.current_day), closed: Boolean(c.closed), antiAttack: Boolean(c.anti_attack) }));
+  const cohortIds = new Set(cohorts.filter(c => (filter.cohort === undefined || c.seq === filter.cohort) && (filter.antiAttack === undefined || c.antiAttack === filter.antiAttack)).map(c => c.id));
 
   const allUsers = (await db.query<{ user_id: number; experiment_group: string; cohort_id: string; participant_id: string; consent_metrics: boolean; utm_source: string | null; utm_campaign: string | null }>(
     `select d.user_id, d.experiment_group, d.cohort_id, p.id as participant_id, d.consent_metrics, d.utm_source, d.utm_campaign
@@ -115,8 +130,8 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
   const events = participantIds.length ? await db.query<{ anon_id: string; event: string; day: number | null }>(
     'select anon_id, event, day from product_events where anon_id = any($1::text[])', [users.map(u => u.anon)],
   ) : [];
-  const results = participantIds.length ? await db.query<{ participant_id: string; day: number; complied: boolean; net_cents: number }>(
-    'select participant_id, day, complied, net_cents from month_results where participant_id = any($1::uuid[])', [participantIds],
+  const results = participantIds.length ? await db.query<{ participant_id: string; day: number; complied: boolean; net_cents: number; chain: { payoutCents?: number } | null }>(
+    'select participant_id, day, complied, net_cents, chain from month_results where participant_id = any($1::uuid[])', [participantIds],
   ) : [];
   const moves = participantIds.length ? await db.query<{ participant_id: string; kind: string; day: number; cents: number }>(
     "select participant_id, kind, day, cents from movements where participant_id = any($1::uuid[])", [participantIds],
@@ -223,6 +238,10 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
     users.filter(u => answersOf(u, 30).some(a => a.question === 'real_deposit_band')).length,
   ), medianEuros: median(users.map(u => answersOf(u, 30).find(a => a.question === 'real_deposit_band')?.answer).filter((b): b is string => b !== undefined && (DEPOSIT_BAND_EUROS[b] ?? 0) > 0).map(b => DEPOSIT_BAND_EUROS[b] ?? 0)) };
 
+  // Chain at the cap (params v2): real users who were in a chain, and what they collected.
+  const chainMembers = byGroup('league').filter(u => resultsOf(u).some(r => r.chain !== null)).length;
+  const chainPaid = byGroup('league').reduce((s, u) => s + resultsOf(u).reduce((t, r) => t + Number(r.chain?.payoutCents ?? 0), 0), 0);
+
   const indicators: Indicator[] = [
     { id: 'retention_d1', label: 'Retención D1', values: both(g => retention(g, 1)), threshold: 'Comparativa', status: 'na' },
     { id: 'retention_d7', label: 'Retención D7', values: both(g => retention(g, 7)), threshold: 'Comparativa', status: 'na' },
@@ -283,6 +302,8 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
       id: 'tie_entries', label: 'Premiados que entran por desempate', values: { league: tieShare },
       threshold: 'Alerta por encima del 20 %', status: statusOf(tieShare === null ? null : tieShare <= THRESHOLDS.tieEntryAlert),
     },
+    { id: 'chain_members', label: 'Usuarios que han entrado en una cadena del tope', values: { league: chainMembers }, threshold: 'Comparativa', status: 'na' },
+    { id: 'chain_paid', label: 'Cobrado en las cadenas del tope (usuarios reales)', values: { league: chainPaid }, threshold: 'Comparativa', status: 'na' },
   ];
 
   // Funnel by channel and campaign (visits come from Vercel Analytics, outside this database).
@@ -302,14 +323,27 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
     };
   }).sort((a, b) => b.started - a.started || a.channel.localeCompare(b.channel));
 
-  return {
+  const report: MetricsReport = {
     filter,
     users: { league: byGroup('league').length, control: byGroup('control').length },
     indicators,
     funnel: { confirmedWaitlist, visits: null, byChannel },
-    cohorts: cohorts.map(({ seq, startDate, currentDay, closed }) => ({ seq, startDate, currentDay, closed })),
+    cohorts: cohorts.map(({ seq, startDate, currentDay, closed, antiAttack }) => ({ seq, startDate, currentDay, closed, antiAttack })),
     channels,
   };
+  if (filter.antiAttack === undefined && filter.cohort === undefined) {
+    const ids = new Set<string>(EXPERIMENT_INDICATORS);
+    report.experiment = await Promise.all([true, false].map(async antiAttack => {
+      const arm = await computeMetrics(db, salt, { ...filter, antiAttack });
+      return {
+        antiAttack,
+        cohorts: cohorts.filter(c => c.antiAttack === antiAttack).length,
+        users: arm.users.league + arm.users.control,
+        indicators: arm.indicators.filter(i => ids.has(i.id)),
+      };
+    }));
+  }
+  return report;
 }
 
 /** product_events as CSV (pseudonymous: no user ids or emails). */

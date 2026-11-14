@@ -33,7 +33,29 @@ export interface Rules {
   calendarChallengeEmblems: number;
   doubleEmblemDays: number[];
   shocks: Shock[];
+  /** params v2: the chain for those at the cap; null when the cohort plays v1. */
+  chain?: { size: number; months: number; minMonths: number; achievements: { chainTurn: number; chainComplete: number } } | null;
 }
+
+/** Your place in the chain at the cap (params v2). */
+export type ChainView =
+  | { status: 'off' | 'none' | 'queued' }
+  | {
+    status: 'member';
+    chainId: string;
+    months: number;
+    /** Month of the chain that closes today. */
+    month: number;
+    /** True on the first day: real members pick their turn. */
+    choosing: boolean;
+    turn: number | null;
+    chosenTurn: number | null;
+    takenTurns: number[];
+    potTodayCents: number;
+    holderToday: string | null;
+    youCollectToday: boolean;
+    members: { alias: string | null; turn: number | null; paid: boolean; left: boolean; you: boolean }[];
+  };
 
 export type Group = 'league' | 'control';
 export type EmblemSource = 'aspirant' | 'constancy' | 'improvement' | 'streak' | 'challenge' | 'achievements';
@@ -61,9 +83,10 @@ export interface DemoState {
   eventResolved: boolean;
   // League group only.
   adsRemaining?: number;
-  provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean } | null;
+  provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean; maintenance?: boolean } | null;
   emblems?: Partial<Record<EmblemSource, number>>;
   achievements?: string[];
+  chain?: ChainView;
 }
 
 export interface Points { constancy: number; improvement: number; streak: number; total: number }
@@ -75,7 +98,7 @@ export interface LeagueView {
   top: LeagueRow[];
   neighbours: LeagueRow[];
   you: { rank: number | null; complied: boolean; eligible: boolean; tier: number | null; prizeCents: number; points: Points; distanceToCut: number | null } | null;
-  pool: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number };
+  pool: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number; chainsCents?: number };
   sponsor: { name: string; monthlyCents: number } | null;
 }
 
@@ -88,7 +111,11 @@ export interface DayResult {
   rank?: number | null;
   tier?: number | null;
   prizeCents?: number;
-  claim?: { amountCents: number; claimed: boolean } | null;
+  claim?: { amountCents: number; claimed: boolean; source?: 'league' | 'chain' } | null;
+  inLeague?: boolean;
+  /** At the cap: played the league with the maintenance rule. */
+  maintenance?: boolean;
+  chain?: { chainId: string; turn: number | null; months: number; month: number; left: boolean; payoutCents: number } | null;
   emblems?: Partial<Record<EmblemSource, number>>;
   achievements?: string[];
   challengeDone?: boolean;
@@ -132,6 +159,7 @@ export class Api {
   adComplete = (adId: string) => this.request<{ adsRemaining: number; poolCents: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/complete`);
   resolveShock = (fromSavingsCents: number) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/shock/resolve', { fromSavingsCents });
   league = (): Promise<LeagueView> => this.request('GET', '/demo/league');
+  chainTurn = (turn: number) => this.request<{ chainId: string; turn: number }>('POST', '/demo/chain/turn', { turn });
   results = (day: number): Promise<DayResult> => this.request('GET', `/demo/results/${day}`);
   survey = (day: number, answers: Record<string, string>) => this.request<{ saved: number }>('POST', '/demo/survey', { day, answers });
   events = (events: { event: string; props?: Record<string, unknown> }[]) => this.request<{ accepted: number }>('POST', '/events', { events });

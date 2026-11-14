@@ -85,6 +85,28 @@ describe('panel indicators', () => {
     expect((await computeMetrics(db, SALT, { cohort: 999 })).users).toEqual({ league: 0, control: 0 });
     expect(report.channels).toEqual(['simulation']);
   });
+
+  it('compares the anti-attack variants: the simulated cohort is number 1, odd, so it runs without the fixes', async () => {
+    expect(report.cohorts[0]).toMatchObject({ seq: 1, antiAttack: false });
+    const [withFixes, without] = report.experiment ?? [];
+    expect(withFixes).toMatchObject({ antiAttack: true, cohorts: 0, users: 0 });
+    expect(without).toMatchObject({ antiAttack: false, cohorts: 1, users: 3 });
+    expect(without?.indicators.map(i => i.id)).toEqual(['retention_d7', 'retention_d30', 'complied_days', 'savings_rate', 'concentration', 'tie_entries', 'chain_members', 'chain_paid']);
+    expect(without?.indicators.find(i => i.id === 'complied_days')?.values).toEqual(indicator('complied_days').values);
+    expect(withFixes?.indicators.find(i => i.id === 'complied_days')?.values).toEqual({ league: null, control: null });
+    // A filtered report does not repeat the comparison.
+    expect((await computeMetrics(db, SALT, { cohort: 1 })).experiment).toBeUndefined();
+  });
+
+  it('counts real users in a chain at the cap and what they collected', async () => {
+    const rows = await db.query<{ members: number; paid: number }>(
+      `select count(distinct r.participant_id) filter (where r.chain is not null)::int as members,
+              coalesce(sum((r.chain->>'payoutCents')::int), 0)::int as paid
+         from month_results r join participants p on p.id = r.participant_id where p.user_id is not null and p.group_name = 'league'`,
+    );
+    expect(indicator('chain_members').values.league).toBe(rows[0]?.members);
+    expect(indicator('chain_paid').values.league).toBe(rows[0]?.paid);
+  });
 });
 
 describe('CSV export and data deletion', () => {

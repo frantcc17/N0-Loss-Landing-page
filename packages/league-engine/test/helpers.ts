@@ -54,7 +54,7 @@ export function runReferenceSeason(seed: number, months: number, params: Params 
       balanceCents: 0,
       monthsWon: 0,
       monthsTier1: 0,
-      emblems: { aspirant: 0, constancy: 0, improvement: 0, streak: 0, challenge: 0, achievements: 0 },
+      emblems: { aspirant: 0, constancy: 0, improvement: 0, streak: 0, challenge: 0, achievements: 0, comeback: 0 },
     });
   }
   const monthly: SeasonRun['monthly'] = [];
