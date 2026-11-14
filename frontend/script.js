@@ -655,7 +655,7 @@ function initCollabForm() {
 /* =======================================================
    ESTIMADOR DE LA BOLSA DE LA LIGA (/ligas#calculadora-premios)
    Es la única calculadora de la web: la bolsa es el 30% de lo que genera
-   el ahorro de todos. Testnet y beta: clasifica el 20% con mejor puntuación
+   el ahorro de todos más lo que aporten los patrocinadores cada mes. Testnet y beta: clasifica el 20% con mejor puntuación
    de la liga única; los empatados se reparten el peso de sus puestos.
    ======================================================= */
 
@@ -671,17 +671,20 @@ const CFG = {
 const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
 
-function computeLeaguePrizes({ APR, leagues }) {
+// sponsorMonthly: euros al mes que los patrocinadores aportan a la bolsa (se suman enteros).
+function computeLeaguePrizes({ APR, leagues, sponsorMonthly = 0 }) {
   const totalUsers = leagues.reduce((sum, league) => sum + league.users, 0);
   const totalBalance = leagues.reduce((sum, league) => sum + league.users * league.average, 0);
   const totalYieldPool = totalBalance * APR * CFG.investedRatio / 12 * CFG.poolShare;
+  const sponsorPool = totalUsers ? sponsorMonthly : 0;
+  const totalPool = totalYieldPool + sponsorPool;
   const results = leagues.map(league => {
     const balance = league.users * league.average;
-    const pool = totalUsers ? totalYieldPool * league.users / totalUsers : 0;
+    const pool = totalUsers ? totalPool * league.users / totalUsers : 0;
     const winners = league.users ? Math.ceil(league.users * CFG.betaWinnerShare) : 0;
     return { ...league, balance, pool, winners };
   });
-  return { totalUsers, totalBalance, totalYieldPool, leagues: results };
+  return { totalUsers, totalBalance, totalYieldPool, sponsorPool, totalPool, leagues: results };
 }
 
 function estimatedPrizeByPosition(pool, qualifiers, position, balanceCap) {
@@ -713,6 +716,9 @@ function initLeaguePrizeCalculator() {
   const root = document.getElementById('prize-calculator');
   if (!root) return;
   const rate = document.getElementById('prize-apr');
+  const sponsor = document.getElementById('prize-sponsor');
+  const yieldPool = document.getElementById('prize-yield-pool');
+  const sponsorPool = document.getElementById('prize-sponsor-pool');
   const status = document.getElementById('prize-calculator-status');
   const results = document.getElementById('prize-calculator-results');
   const totalBalance = document.getElementById('prize-total-balance');
@@ -730,6 +736,8 @@ function initLeaguePrizeCalculator() {
     status.hidden = false;
     totalBalance.textContent = '—';
     totalPool.textContent = '—';
+    if (yieldPool) yieldPool.textContent = '—';
+    if (sponsorPool) sponsorPool.textContent = '—';
     positionResult.textContent = '—';
     positionExamples.replaceChildren();
     const row = document.createElement('tr');
@@ -744,6 +752,11 @@ function initLeaguePrizeCalculator() {
     const apr = Number(rate.value);
     if (!rate.value.trim() || !Number.isFinite(apr) || apr < 0 || apr > 100) {
       renderError('Introduce una rentabilidad anual entre 0 % y 100 %.');
+      return;
+    }
+    const sponsorMonthly = sponsor && sponsor.value.trim() ? Number(sponsor.value) : 0;
+    if (!Number.isFinite(sponsorMonthly) || sponsorMonthly < 0 || sponsorMonthly > 1000000) {
+      renderError('Introduce una aportación mensual de patrocinadores entre 0 € y 1.000.000 €.');
       return;
     }
 
@@ -766,9 +779,11 @@ function initLeaguePrizeCalculator() {
     }
 
     status.hidden = true;
-    const estimate = computeLeaguePrizes({ APR: apr / 100, leagues });
+    const estimate = computeLeaguePrizes({ APR: apr / 100, leagues, sponsorMonthly });
     totalBalance.textContent = eur(estimate.totalBalance);
-    totalPool.textContent = eur(estimate.totalYieldPool);
+    if (yieldPool) yieldPool.textContent = eur(estimate.totalYieldPool);
+    if (sponsorPool) sponsorPool.textContent = eur(estimate.sponsorPool);
+    totalPool.textContent = eur(estimate.totalPool);
     results.replaceChildren(...estimate.leagues.map(league => {
       const row = document.createElement('tr');
       const cells = [
