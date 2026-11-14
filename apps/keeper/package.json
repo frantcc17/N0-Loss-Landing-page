@@ -8,7 +8,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "simulate": "tsx src/simulate.ts"
+    "simulate": "node ../../scripts/run-bundled.mjs src/simulate.ts",
+    "testnet-cycle": "node ../../scripts/run-bundled.mjs src/testnet-cycle.ts"
   },
   "dependencies": {
     "@n0loss/api": "workspace:^",
