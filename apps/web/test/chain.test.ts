@@ -101,6 +101,15 @@ describe('chain at the cap in the web app', () => {
     expect(root.querySelector('[data-action="chain-turn-1"]')?.textContent).toBe('Mes 1 (tu turno)');
     await click('payroll');
     expect(root.querySelector('.card.chain')?.textContent).toContain('cobras el bote en el cierre de esta noche');
+    // The payroll lands with motion: the coin drops and the account figure pulses.
+    expect(root.querySelector('.payroll-done.coin-drop')).not.toBeNull();
+    expect(root.querySelector('[data-figure="account"]')?.classList.contains('bump')).toBe(true);
+    // Save or withdraw is one control: the withdraw form opens on demand.
+    const panelOf = (action: string): HTMLElement | null | undefined => root.querySelector(`[data-action="${action}"]`)?.closest<HTMLElement>('.money-panel');
+    expect([panelOf('deposit')?.hidden, panelOf('withdraw')?.hidden]).toEqual([false, true]);
+    await click('mode-withdraw');
+    expect([panelOf('deposit')?.hidden, panelOf('withdraw')?.hidden]).toEqual([true, false]);
+    await click('mode-deposit');
     root.querySelector<HTMLElement>('[data-tab="league"]')?.click();
     await settle();
     expect(root.textContent).toContain('sigues en la liga con la regla de mantenimiento');

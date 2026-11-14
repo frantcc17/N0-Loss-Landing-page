@@ -5,6 +5,7 @@ import { ApiError } from './api.js';
 import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Rules } from './api.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
+import { adDots, confetti, countdownRing, dayTrack, progressRing, savingsJar } from './widgets.js';
 import {
   ACHIEVEMENT_LABELS, EMBLEM_LABELS, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
 } from './texts.js';
@@ -32,6 +33,10 @@ export class DemoApp {
   private state: DemoState | null = null;
   private tab: Tab = 'today';
   private notice: { text: string; error: boolean } | null = null;
+  /** Which form of the money card is open: save or withdraw. */
+  private moneyMode: 'deposit' | 'withdraw' = 'deposit';
+  /** Last value shown of each figure, so a changed one can pulse. */
+  private readonly lastFigures = new Map<string, string>();
   private readonly seen = new Set<string>();
   private sessionTracked = false;
   private inflight = 0;
@@ -360,12 +365,20 @@ export class DemoApp {
     return this.frame(this.tab, true, nav, content);
   }
 
+  /** A figure that pulses when its value changed since the last render. */
+  private figure(name: string, text: string, tag: 'dd' | 'strong' = 'dd'): HTMLElement {
+    const before = this.lastFigures.get(name);
+    this.lastFigures.set(name, text);
+    return h(tag, { 'data-figure': name, class: before !== undefined && before !== text ? 'figure bump' : 'figure' }, text);
+  }
+
   private todayTab(): HTMLElement {
     const s = this.requireState();
     const r = s.rules;
     const league = s.group === 'league';
     const progress = Math.max(0, Math.min(1, s.netTodayCents / s.objectiveCents));
-    const amount = h('input', { type: 'text', inputmode: 'decimal', name: 'amount', 'aria-label': 'Importe en nEUR' });
+    const reached = s.netTodayCents >= s.objectiveCents;
+    const amount = h('input', { type: 'text', inputmode: 'decimal', name: 'amount', 'aria-label': 'Importe en nEUR', placeholder: '0,00' });
     const reason = h('input', { type: 'text', name: 'reason', maxlength: 200, 'aria-label': 'Motivo de la retirada (opcional)' });
     const objective = h('input', { type: 'text', inputmode: 'decimal', name: 'new-objective', value: num(s.objectiveCents / 100, 2), 'aria-label': 'Nuevo objetivo en nEUR' });
     const room = Math.max(0, Math.min(s.accountCents, r.capCents - s.savings.valueCents));
@@ -383,60 +396,119 @@ export class DemoApp {
       this.markSeen(`event-${s.day}`);
       this.deps.events.track('event_viewed', { day: s.day, type: s.event.type });
     }
+    // Confetti only the first time the objective shows as reached that day.
+    const celebrate = reached && !this.wasSeen(`goal-${s.day}`);
+    if (celebrate) this.markSeen(`goal-${s.day}`);
+    const capShare = Math.max(0, Math.min(1, s.savings.valueCents / r.capCents));
+    const payrollJustClaimed = s.payrollClaimed && this.lastFigures.get('payroll') === 'pending';
+    this.lastFigures.set('payroll', s.payrollClaimed ? 'claimed' : 'pending');
+
+    const setMode = (mode: 'deposit' | 'withdraw'): void => {
+      this.moneyMode = mode;
+      depositPanel.hidden = mode !== 'deposit';
+      withdrawPanel.hidden = mode !== 'withdraw';
+      depositTab.classList.toggle('active', mode === 'deposit');
+      withdrawTab.classList.toggle('active', mode === 'withdraw');
+      depositTab.setAttribute('aria-pressed', String(mode === 'deposit'));
+      withdrawTab.setAttribute('aria-pressed', String(mode === 'withdraw'));
+    };
+    const depositTab = h('button', { type: 'button', class: 'seg', 'data-action': 'mode-deposit', onclick: () => setMode('deposit') }, 'Ahorrar');
+    const withdrawTab = h('button', { type: 'button', class: 'seg', 'data-action': 'mode-withdraw', onclick: () => setMode('withdraw') }, 'Retirar');
+    const depositPanel = h('div', { class: 'money-panel' },
+      h('p', { class: 'flow-hint' }, h('span', { class: 'pill' }, 'Cuenta'), h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'), h('span', { class: 'pill pill-save' }, 'Ahorro')),
+      this.button('Ahorrar', 'deposit', () => {
+        const cents = readAmount();
+        if (cents !== null) void this.act(async () => {
+          const res = await this.deps.api.deposit(cents);
+          return res.objectiveReached ? `Has ahorrado ${nEUR(cents)}. ¡Objetivo cumplido!` : `Has ahorrado ${nEUR(cents)}.`;
+        });
+      }),
+    );
+    const withdrawPanel = h('div', { class: 'money-panel' },
+      h('p', { class: 'flow-hint' }, h('span', { class: 'pill pill-save' }, 'Ahorro'), h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'), h('span', { class: 'pill' }, 'Cuenta')),
+      h('label', { class: 'field' }, 'Motivo de la retirada (opcional)', reason),
+      s.chain?.status === 'member'
+        ? h('p', { class: 'help warn' }, 'Si retiras cualquier importe, sales de la cadena del tope y vuelves a la liga. Si aún no has cobrado tu turno, lo pierdes.')
+        : league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
+      this.button('Retirar', 'withdraw', () => {
+        const cents = readAmount();
+        if (cents !== null) void this.act(async () => {
+          await this.deps.api.withdraw(cents, reason.value);
+          return `Has retirado ${nEUR(cents)} a tu Cuenta.`;
+        });
+      }, 'secondary'),
+    );
+    setMode(this.moneyMode);
+
     return h('div', { class: 'today' },
-      h('h1', {}, `Día ${s.day} de ${r.days} · ${this.monthLabel(s.day)}`),
+      h('div', { class: 'today-head' },
+        h('h1', {}, `Día ${s.day} de ${r.days} · ${this.monthLabel(s.day)}`),
+        dayTrack(s.day, r.days),
+      ),
       league && s.calendarChallenge ? h('p', { class: 'challenge' },
         `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
         r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
-      s.payrollClaimed
-        ? h('p', { class: 'help' }, 'Nómina de hoy cobrada.')
-        : this.button(`Cobrar nómina (${nEUR(r.payrollCents)})`, 'payroll', () => void this.act(async () => {
-          const res = await this.deps.api.payroll();
-          return res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.';
-        })),
-      h('dl', { class: 'figures balances' },
-        h('dt', {}, 'Cuenta'), h('dd', { 'data-figure': 'account' }, nEUR(s.accountCents)),
-        h('dt', {}, 'Ahorro'), h('dd', { 'data-figure': 'savings' }, nEUR(s.savings.valueCents)),
+      h('section', { class: 'card wallet' },
+        h('div', { class: 'pocket' },
+          h('span', { class: 'pocket-icon', 'aria-hidden': 'true' }, '€'),
+          h('span', { class: 'pocket-label' }, 'Cuenta'),
+          this.figure('account', nEUR(s.accountCents), 'strong'),
+        ),
+        h('span', { class: 'wallet-arrow', 'aria-hidden': 'true' }, '⇄'),
+        h('div', { class: 'pocket pocket-save' },
+          savingsJar(capShare),
+          h('span', { class: 'pocket-label' }, 'Ahorro'),
+          this.figure('savings', nEUR(s.savings.valueCents), 'strong'),
+          h('span', { class: 'help' }, `${num(capShare * 100, 0)} % del tope de ${nEUR(r.capCents)}`),
+        ),
       ),
+      s.payrollClaimed
+        ? h('p', { class: payrollJustClaimed ? 'payroll-done coin-drop' : 'payroll-done' }, h('span', { class: 'coin', 'aria-hidden': 'true' }), 'Nómina de hoy cobrada.')
+        : h('section', { class: 'card payroll' },
+          h('span', { class: 'coin bounce', 'aria-hidden': 'true' }),
+          h('div', {}, h('h2', {}, 'Tu nómina de hoy'), h('p', { class: 'help' }, 'Entra cada día a cobrarla: sin nómina no hay mes.')),
+          this.button(`Cobrar nómina (${nEUR(r.payrollCents)})`, 'payroll', () => void this.act(async () => {
+            const res = await this.deps.api.payroll();
+            return res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.';
+          })),
+        ),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
       league ? this.chainCard(s) : null,
-      h('section', { class: 'card' },
+      h('section', { class: reached ? 'card goal reached' : 'card goal' },
+        celebrate ? confetti() : null,
         h('h2', {}, 'Tu objetivo de este mes'),
-        h('p', {}, `${nEUR(s.netTodayCents)} de ${nEUR(s.objectiveCents)}`),
-        h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
-          h('span', { style: `width:${Math.round(progress * 100)}%` })),
-        s.netTodayCents >= s.objectiveCents ? h('p', { class: 'ok' }, '¡Objetivo cumplido!') : null,
-        s.objectiveNextCents !== null ? h('p', { class: 'help' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
+        h('div', { class: 'goal-body' },
+          progressRing(progress, `${num(progress * 100, 0)} %`, reached ? 'cumplido' : 'del objetivo', 'Progreso de tu objetivo de hoy'),
+          h('div', { class: 'goal-text' },
+            h('p', {}, h('strong', {}, nEUR(s.netTodayCents)), ` de ${nEUR(s.objectiveCents)}`),
+            reached ? h('p', { class: 'ok' }, '¡Objetivo cumplido!') : h('p', { class: 'help' }, `Te faltan ${nEUR(toGoal)}.`),
+            s.objectiveNextCents !== null ? h('p', { class: 'help' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
+          ),
+        ),
       ),
       s.event ? this.eventCard(s) : null,
-      h('section', { class: 'card' },
-        h('h2', {}, 'Ahorrar o retirar'),
+      h('section', { class: 'card money' },
+        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Ahorrar o retirar' }, depositTab, withdrawTab),
         h('label', { class: 'field' }, 'Importe (nEUR)', amount),
-        h('div', { class: 'shortcuts' },
+        h('div', { class: 'shortcuts chips' },
           toGoal > 0 ? this.button(`Mi objetivo (${nEUR(Math.min(toGoal, room))})`, 'fill-goal', () => { amount.value = num(Math.min(toGoal, room) / 100, 2); }, 'secondary') : null,
           room > 0 ? this.button(`Todo (${nEUR(room)})`, 'fill-all', () => { amount.value = num(room / 100, 2); }, 'secondary') : null,
         ),
-        this.button('Ahorrar', 'deposit', () => {
-          const cents = readAmount();
-          if (cents !== null) void this.act(async () => {
-            const res = await this.deps.api.deposit(cents);
-            return res.objectiveReached ? `Has ahorrado ${nEUR(cents)}. ¡Objetivo cumplido!` : `Has ahorrado ${nEUR(cents)}.`;
-          });
-        }),
-        h('label', { class: 'field' }, 'Motivo de la retirada (opcional)', reason),
-        s.chain?.status === 'member'
-          ? h('p', { class: 'help warn' }, 'Si retiras cualquier importe, sales de la cadena del tope y vuelves a la liga. Si aún no has cobrado tu turno, lo pierdes.')
-          : league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
-        this.button('Retirar', 'withdraw', () => {
-          const cents = readAmount();
-          if (cents !== null) void this.act(async () => {
-            await this.deps.api.withdraw(cents, reason.value);
-            return `Has retirado ${nEUR(cents)} a tu Cuenta.`;
-          });
-        }, 'secondary'),
+        depositPanel,
+        withdrawPanel,
       ),
-      h('section', { class: 'card' },
-        h('h2', {}, 'Cambiar el objetivo'),
+      league ? h('section', { class: 'card ads' },
+        h('div', { class: 'ads-head' },
+          h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
+          h('div', {}, h('h2', {}, 'Anuncios'), h('p', { class: 'help' }, `Cada anuncio suma ${nEUR(r.adPoolCents)} a la bolsa de tu liga. No da puntos.`)),
+        ),
+        adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
+        (s.adsRemaining ?? 0) > 0
+          ? this.button(`Ver un anuncio (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
+          : h('p', { class: 'help' }, 'Ya has visto los anuncios de hoy.'),
+      ) : null,
+      h('details', { class: 'card objective-change' },
+        h('summary', {}, 'Cambiar el objetivo'),
         h('label', { class: 'field' }, 'Nuevo objetivo al mes (nEUR)', objective),
         h('p', { class: 'help' }, `Mínimo ${nEUR(r.minObjectiveCents)}. Subirlo cuenta desde hoy; bajarlo, desde mañana.`),
         this.button('Guardar objetivo', 'objective', () => {
@@ -452,13 +524,6 @@ export class DemoApp {
           });
         }, 'secondary'),
       ),
-      league ? h('section', { class: 'card' },
-        h('h2', {}, 'Anuncios'),
-        h('p', {}, `Cada anuncio que ves suma ${nEUR(r.adPoolCents)} a la bolsa de tu liga. No da puntos.`),
-        (s.adsRemaining ?? 0) > 0
-          ? this.button(`Ver un anuncio (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
-          : h('p', { class: 'help' }, 'Ya has visto los anuncios de hoy.'),
-      ) : null,
     );
   }
 
@@ -556,15 +621,21 @@ export class DemoApp {
         throw err;
       });
     }
-    const counter = h('strong', { 'data-figure': 'countdown' }, String(s.rules.adSeconds));
+    const countdown = countdownRing(s.rules.adSeconds);
     this.show(this.frame('ad', false,
       h('h1', {}, 'Anuncio simulado'),
-      h('div', { class: 'ad-box' }, h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'), h('p', {}, 'Termina en ', counter, ' segundos.')),
+      h('div', { class: 'ad-box' },
+        h('div', { class: 'ad-creative', 'aria-hidden': 'true' }, h('span', {}, 'Tu marca aquí')),
+        h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'),
+        countdown.el,
+        h('p', { class: 'help' }, `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.`),
+      ),
     ));
     for (let left = s.rules.adSeconds; left > 0; left -= 1) {
-      counter.textContent = String(left);
+      countdown.set(left);
       await this.deps.wait(1000);
     }
+    countdown.set(0);
     await this.act(async () => {
       const res = await this.deps.api.adComplete(adId);
       return `Has sumado ${nEUR(res.poolCents)} a la bolsa de tu liga.`;
