@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@n0loss/league-engine": "workspace:^",
+    "@n0loss/merkle": "workspace:^",
+    "@n0loss/stellar-client": "workspace:^",
     "express": "5.2.1",
     "pg": "8.23.1"
   },

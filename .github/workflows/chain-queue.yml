@@ -1,0 +1,27 @@
+name: Testnet queue
+
+# Safety net of the testnet queue (SPEC.md, phase 6): the API sends what each request
+# queues right after answering; this calls the queue endpoint every 10 minutes in case
+# something was left behind. Needs the repository variable N0LOSS_BASE_URL (for example
+# https://n0loss.com) and the secret N0LOSS_CRON_SECRET (the CRON_SECRET of Vercel).
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  drain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run the queue
+        env:
+          BASE_URL: ${{ vars.N0LOSS_BASE_URL }}
+          CRON_SECRET: ${{ secrets.N0LOSS_CRON_SECRET }}
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "N0LOSS_BASE_URL or N0LOSS_CRON_SECRET not set: nothing to do."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" "$BASE_URL/api/cron/chain-jobs"

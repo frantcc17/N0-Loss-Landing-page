@@ -531,6 +531,24 @@ En el resultado y en la pantalla final, cada cifra de rendimiento dice «simulad
 
 El keeper también extiende cada noche la vida de las entradas de almacenamiento de los contratos que usan las cohortes activas, para que no se archiven.
 
+### Conexión con testnet (fase 6)
+
+Postgres manda y testnet lo refleja. Cada operación de dinero se guarda en Postgres y, en la misma transacción, encola su transacción de testnet en `chain_jobs` (migración `003_chain_jobs.sql`). La API responde sin esperar y envía lo encolado justo después, en la misma función (`waitUntil` de Vercel). Un workflow de GitHub Actions (`.github/workflows/chain-queue.yml`) llama cada 10 minutos a `/api/cron/chain-jobs` como red de seguridad, y el cierre nocturno también vacía la cola.
+
+| Elemento | Regla |
+| --- | --- |
+| Activación | `TESTNET_ENABLED=true` y las variables de `.env.example`. Sin ella, la demo funciona solo con Postgres |
+| Cuenta custodiada | Al empezar la demo se genera la clave, se guarda cifrada (AES-256-GCM con `DEMO_KEY_ENCRYPTION_KEY`) y se encolan su creación por el keeper, con 5 XLM para comisiones, y su línea de confianza a nEUR |
+| Vaults | Al crear la cohorte se encolan dos DemoVault, liga y control, cada uno con el depósito semilla de 1 nEUR del keeper. El vault de control envía su 30% a la época `seq × 100 + 0`, que nunca se publica: es la bolsa que no se reparte |
+| Movimientos | Nómina y paga extra: el emisor acuña a la cuenta. Ahorrar y retirar: la cuenta firma contra el vault de su grupo. Imprevisto del día 8: la cuenta devuelve los nEUR al emisor. Cada movimiento guarda su hash |
+| Orden y reintentos | Una transacción por trabajo. Los trabajos de un mismo carril (un participante, una cohorte) van en orden. Si falla, se reintenta con espera creciente; tras 8 intentos queda fallido y lo muestra el panel. Si lo que necesita aún no existe (el vault de la cohorte, la raíz del día), espera sin gastar intentos |
+| Sin duplicados | El trabajo guarda el hash antes de esperar la confirmación; si se interrumpe, al retomarlo consulta ese hash en vez de enviar otra vez |
+| Cierre | El paso 4 guarda la raíz de Merkle y la prueba de cada hoja. El paso 6 se encola en la misma transacción que `db_done`; el último trabajo marca `chain_done` con los hashes |
+| Cobro | `POST /demo/claims/:day` abona el premio en la Cuenta al momento y encola el `claim` en LeaguePool. Plazo: 7 días de la demo desde el cierre. Idempotente |
+| Verificación | `/reto/verificar?cohorte=N&dia=D` recalcula la raíz en el navegador con las hojas públicas de `/api/verify` (índice, cuenta de testnet e importe) y la compara con la publicada. La cuenta se guarda con la reclamación, así que la verificación sigue funcionando aunque el usuario borre sus datos |
+
+Los importes de testnet salen del contrato y pueden diferir en céntimos de los de Postgres: el vault de testnet tiene únicamente los depósitos reales y el semilla, no los de los participantes simulados, que solo existen fuera de la cadena. La web muestra siempre los de Postgres.
+
 ## Contratos Soroban
 
 Workspace de Rust en `contracts/` con soroban-sdk y la librería de OpenZeppelin para Stellar ([documentación](https://docs.openzeppelin.com/stellar-contracts)): control de acceso para el administrador y el verificador de pruebas de Merkle. Si la versión estable de la librería incluye su módulo de bóveda, úsalo para la contabilidad de participaciones y añade encima los topes y el reparto; si no, impleméntala a mano con la interfaz de abajo. El repositorio es público desde el primer commit.

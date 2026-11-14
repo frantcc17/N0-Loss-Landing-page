@@ -11,6 +11,7 @@
     "deploy:testnet": "tsx src/deploy-testnet.ts"
   },
   "dependencies": {
+    "@n0loss/merkle": "workspace:^",
     "@stellar/stellar-sdk": "15.1.0"
   },
   "devDependencies": {

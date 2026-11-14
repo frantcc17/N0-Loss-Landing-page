@@ -96,13 +96,13 @@ describe('chain at the cap, end to end', () => {
     expect(payout).toBeGreaterThan(0);
     // One claim with everything collected that day: the chain pot and, in maintenance, any league prize.
     const prize = Number(result.prizeCents);
-    expect(result.claim).toEqual({ amountCents: payout + prize, claimed: false, source: prize > 0 ? 'both' : 'chain' });
+    expect(result.claim).toEqual({ amountCents: payout + prize, claimed: false, source: prize > 0 ? 'both' : 'chain', txHash: null });
     expect(result.achievements).toContain('chainTurn');
     const other = await getResults(w.deps, second, 2);
     expect(other).toMatchObject({ chain: { turn: 2, payoutCents: 0 } });
     // Its only possible claim that day is a league prize won under maintenance.
     const otherPrize = Number(other.prizeCents);
-    expect(other.claim).toEqual(otherPrize > 0 ? { amountCents: otherPrize, claimed: false, source: 'league' } : null);
+    expect(other.claim).toEqual(otherPrize > 0 ? { amountCents: otherPrize, claimed: false, source: 'league', txHash: null } : null);
     await expect(chooseChainTurn(w.deps, second, 3)).rejects.toMatchObject({ status: 409, code: 'no_turn_choice' });
     const pool = await w.db.query<{ chains_cents: number }>("select chains_cents from pools where group_name = 'league' and day = 2");
     expect(Number(pool[0]?.chains_cents)).toBeGreaterThanOrEqual(payout);

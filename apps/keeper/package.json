@@ -13,6 +13,9 @@
   "dependencies": {
     "@n0loss/api": "workspace:^",
     "@n0loss/league-engine": "workspace:^",
+    "@n0loss/merkle": "workspace:^",
+    "@n0loss/stellar-client": "workspace:^",
+    "@vercel/functions": "3.10.5",
     "express": "5.2.1"
   },
   "devDependencies": {

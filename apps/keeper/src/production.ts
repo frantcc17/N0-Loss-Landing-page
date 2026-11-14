@@ -1,11 +1,14 @@
 // Production entry of the demo, bundled by scripts/build-demo-api.mjs into
 // apps/api/dist/demo.cjs and mounted by the landing's Express app (apps/api/app.js).
-// It wires the demo routes, the demo migrations and the nightly-close cron.
+// It wires the demo routes, the demo migrations, the nightly-close cron and, with
+// TESTNET_ENABLED=true, the testnet queue (after each request and from a cron).
 
 import express from 'express';
 import type { Request, Router } from 'express';
-import { applyMigrations, createDemoRouter, pgDb } from '@n0loss/api/demo';
-import type { Db, SessionUser } from '@n0loss/api/demo';
+import { waitUntil } from '@vercel/functions';
+import { applyMigrations, createDemoRouter, pgDb, processChainJobs } from '@n0loss/api/demo';
+import type { ChainDeps, Db, SessionUser } from '@n0loss/api/demo';
+import { SorobanGateway, parseEncryptionKey, testnetConfigFromEnv } from '@n0loss/stellar-client';
 import { runNightlyClose } from './close.js';
 
 interface PoolLike {
@@ -18,6 +21,12 @@ export interface ProductionOptions {
   pool: PoolLike;
   authenticate: (req: Request) => Promise<SessionUser | null>;
   env: Record<string, string | undefined>;
+}
+
+/** Testnet settings from the environment, or null while TESTNET_ENABLED is not "true". */
+export function chainFromEnv(env: Record<string, string | undefined>): ChainDeps | null {
+  if (env.TESTNET_ENABLED !== 'true') return null;
+  return { gateway: new SorobanGateway(testnetConfigFromEnv(env)), encryptionKey: parseEncryptionKey(env.DEMO_KEY_ENCRYPTION_KEY) };
 }
 
 /** Comma-separated list from an environment variable. */
@@ -35,21 +44,39 @@ export function createDemoApp(options: ProductionOptions): Router {
     return migrated;
   };
 
+  const chain = chainFromEnv(env);
+  const runQueue = (budgetMs: number) => (chain ? processChainJobs(db, chain, { budgetMs }) : Promise.resolve(null));
+  const authorized = (header: string | undefined): boolean => Boolean(env.CRON_SECRET) && header === `Bearer ${env.CRON_SECRET ?? ''}`;
+
   const app = express.Router();
-  app.use(['/demo', '/events', '/verify', '/admin/metrics', '/cron/demo-close'], (_req, _res, next) => {
+  app.use(['/demo', '/events', '/verify', '/admin/metrics', '/cron/demo-close', '/cron/chain-jobs'], (_req, _res, next) => {
     ensureMigrations().then(() => next(), next);
+  });
+
+  // The testnet queue, from a scheduled caller (GitHub Actions every 10 minutes) as a safety net.
+  app.get('/cron/chain-jobs', async (req, res, next) => {
+    if (!authorized(req.headers.authorization)) {
+      res.status(401).json({ ok: false, message: 'No autorizado' });
+      return;
+    }
+    try {
+      res.json({ ok: true, enabled: chain !== null, report: await runQueue(50_000) });
+    } catch (err) {
+      next(err);
+    }
   });
 
   // Nightly close (SPEC: 00:00 Madrid). Vercel Cron runs in UTC, so it is scheduled at both
   // 22:05 and 23:05 UTC; the close is idempotent and only closes days that are over.
   app.get('/cron/demo-close', async (req, res, next) => {
-    const secret = env.CRON_SECRET;
-    if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    if (!authorized(req.headers.authorization)) {
       res.status(401).json({ ok: false, message: 'No autorizado' });
       return;
     }
     try {
-      res.json({ ok: true, reports: await runNightlyClose(db, new Date()) });
+      const reports = await runNightlyClose(db, new Date(), { chain: chain !== null });
+      // Step 6 starts right away; what does not fit in this run continues in the queue.
+      res.json({ ok: true, reports, queue: await runQueue(40_000) });
     } catch (err) {
       next(err);
     }
@@ -62,6 +89,11 @@ export function createDemoApp(options: ProductionOptions): Router {
     eventSalt: env.DEMO_EVENT_SALT ?? env.CRON_SECRET ?? 'n0loss-demo',
     adminEmails: list(env.ADMIN_EMAILS),
     startEnabled: env.DEMO_ENABLED === 'true',
+    ...(chain ? { chain } : {}),
+    // After answering, the same function sends what the request queued (it does not delay the answer).
+    afterResponse: () => {
+      if (chain) waitUntil(runQueue(20_000).catch(err => { console.error('[demo] chain queue', err); }));
+    },
   }));
   return app;
 }

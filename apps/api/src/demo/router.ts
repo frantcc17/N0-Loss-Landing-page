@@ -4,7 +4,7 @@
 import express from 'express';
 import type { NextFunction, Request, Response, Router } from 'express';
 import {
-  DemoError, answerSurvey, changeObjective, chooseChainTurn, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
+  DemoError, answerSurvey, changeObjective, chooseChainTurn, claimPrize, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
@@ -17,6 +17,8 @@ export interface SessionUser {
 export interface DemoRouterOptions extends DemoDeps {
   /** Returns the logged-in user of the request (the landing's session cookie), or null. */
   authenticate: (req: Request) => Promise<SessionUser | null>;
+  /** Runs after a demo request is answered (phase 6: the testnet queue, through waitUntil). */
+  afterResponse?: () => void;
 }
 
 type Handler = (req: Request, user: SessionUser) => Promise<unknown>;
@@ -36,6 +38,7 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
         return;
       }
       res.json({ ok: true, ...(await handler(req, user) as object) });
+      if (req.method !== 'GET') options.afterResponse?.();
     } catch (err) {
       next(err);
     }
@@ -52,6 +55,7 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
   router.post('/demo/shock/resolve', authed((req, u) => resolveShock(options, u.userId, body(req).fromSavingsCents)));
   router.get('/demo/league', authed((_req, u) => getLeague(options, u.userId)));
   router.post('/demo/chain/turn', authed((req, u) => chooseChainTurn(options, u.userId, body(req).turn)));
+  router.post('/demo/claims/:day', authed((req, u) => claimPrize(options, u.userId, Number(param(req, 'day')))));
   router.get('/demo/results/:day', authed((req, u) => getResults(options, u.userId, Number(param(req, 'day')))));
   router.post('/demo/survey', authed((req, u) => answerSurvey(options, u.userId, body(req).day, body(req).answers)));
   router.post('/events', authed((req, u) => recordClientEvents(options, u.userId, body(req).events)));
