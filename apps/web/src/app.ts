@@ -6,7 +6,7 @@ import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Rules
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
 import {
-  ACHIEVEMENT_LABELS, EMBLEM_LABELS, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
+  ACHIEVEMENT_LABELS, EMBLEM_LABELS, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
 } from './texts.js';
 
 export interface AppDeps {
@@ -474,7 +474,7 @@ export class DemoApp {
     if (c.status === 'queued') {
       return h('section', { class: 'card chain' },
         h('h2', {}, 'Cadena del tope'),
-        h('p', {}, `Tu Ahorro está en el tope. Esperas a que se forme tu cadena de ${rules.size}; mientras, no compites en la liga.`),
+        h('p', {}, `Tu Ahorro está en el tope. Esperas a que se forme tu cadena de ${rules.size}; mientras, sigues en la liga con la regla de mantenimiento.`),
         h('p', { class: 'help' }, chainNotice(rules)));
     }
     if (c.status !== 'member') return null;
@@ -580,12 +580,12 @@ export class DemoApp {
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Puesto'), h('th', { scope: 'col' }, 'Alias'), h('th', { scope: 'col' }, 'Puntos'))),
       h('tbody', {}, ...rows.map(row)));
     const you = view.you;
-    const outOfLeague = s.chain?.status === 'member' || s.chain?.status === 'queued';
+    const atCapRule = s.chain?.status === 'member' || s.chain?.status === 'queued';
     return h('div', { class: 'league' },
       h('h1', {}, 'Tu liga'),
       h('p', { class: 'help' }, 'Clasificación provisional de hoy: cambia hasta el cierre del mes.'),
-      outOfLeague ? h('p', { class: 'card' }, 'Tu Ahorro está en el tope: este mes juegas en la cadena del tope (pestaña Hoy), no en la liga.') : null,
-      you && !outOfLeague ? h('section', { class: 'card' },
+      atCapRule ? h('p', { class: 'card maintenance' }, MAINTENANCE_NOTICE) : null,
+      you ? h('section', { class: 'card' },
         h('h2', {}, you.rank ? `Vas en el puesto ${you.rank}` : you.complied ? 'Cumples, pero aún no puedes clasificar' : 'Todavía no cumples tu objetivo de hoy'),
         h('dl', { class: 'figures' },
           h('dt', {}, 'Constancia'), h('dd', {}, num(you.points.constancy)),

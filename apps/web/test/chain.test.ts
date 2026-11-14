@@ -103,7 +103,8 @@ describe('chain at the cap in the web app', () => {
     expect(root.querySelector('.card.chain')?.textContent).toContain('cobras el bote en el cierre de esta noche');
     root.querySelector<HTMLElement>('[data-tab="league"]')?.click();
     await settle();
-    expect(root.textContent).toContain('juegas en la cadena del tope');
+    expect(root.textContent).toContain('sigues en la liga con la regla de mantenimiento');
+    expect(root.textContent).toContain('Vas en el puesto');
   }, 120_000);
 
   it('after the close, the result shows the pot collected', async () => {

@@ -454,7 +454,7 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     const achievements = await deps.db.query<{ achievements: string[] }>('select achievements from participants where id = $1', [profile.participantId]);
     Object.assign(state, {
       adsRemaining: Math.max(0, params.ads.maxPerDay - done),
-      provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied, inLeague: mine.inLeague } : null,
+      provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied, maintenance: mine.maintenance } : null,
       emblems,
       achievements: achievements[0]?.achievements ?? [],
       chain: await chainView(deps, ctx, preview),
@@ -511,6 +511,7 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
     prizeCents: Number(r.prize_cents),
     claim: claim ? { amountCents: Number(claim.amount_cents), claimed: claim.claimed_at !== null, source: String(claim.source ?? 'league') } : null,
     inLeague: r.in_league !== false,
+    maintenance: r.maintenance === true,
     chain: r.chain ?? null,
     emblems: r.emblems,
     achievements: r.achievements,

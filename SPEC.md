@@ -230,11 +230,11 @@ Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entr
 
 ### Cadena del tope (params v2)
 
-Con las reglas v1, quien tiene el Ahorro en el tope cumple sin entrar y puntúa igual que quien ahorra su objetivo, así que ocupa plazas de premio sin hacer lo que la liga promueve. En v2, quien llega al tope sale de la liga general y entra en una **cadena**: un grupo de 12 que funciona como una tanda. Cada mes el bote de la cadena va a un miembro distinto, según el turno que eligió al entrar, y en 12 meses cobran los 12.
+Con las reglas v1, quien tiene el Ahorro en el tope cumple sin entrar y puntúa igual que quien ahorra su objetivo, así que ocupa plazas de premio sin hacer lo que la liga promueve. En v2, quien llega al tope entra en una **cadena**: un grupo de 12 que funciona como una tanda. Cada mes el bote de la cadena va a un miembro distinto, según el turno que eligió al entrar, y en 12 meses cobran los 12. Además sigue en la liga con la **regla de mantenimiento**: cumple si entra y no retira, y no puntúa mejora, así que compite por detrás de quien todavía construye su ahorro.
 
 | Elemento | Regla |
 | --- | --- |
-| Entrada | Al cierre en que el Ahorro de un participante del grupo liga está en el tope, sale de la liga general y entra en la cola de cadenas por orden de llegada (hora en que alcanzó el tope). Con 12 en la cola se forma una cadena. Si en la cola hay algún participante real y no llegan a 12, se completa con participantes simulados nuevos del perfil «A tope», que depositan 1.000 nEUR ese día |
+| Entrada | Al cierre en que el Ahorro de un participante del grupo liga está en el tope, entra en la cola de cadenas por orden de llegada (hora en que alcanzó el tope). Con 12 en la cola se forma una cadena. Si en la cola hay algún participante real y no llegan a 12, se completa con participantes simulados nuevos del perfil «A tope», que depositan 1.000 nEUR ese día |
 | Duración | 12 meses, uno por turno. Las cadenas se forman mientras queden al menos 12 meses de demo; después, con tantos meses como queden, con un mínimo de 2. Quien llega al tope cuando ya no cabe una cadena de 2 se queda en la liga general con las reglas v1 |
 | Turno | Se elige al entrar, entre los libres, por orden de llegada. Los reales eligen durante el primer día de la cadena; quien no elige recibe el último turno libre. Los simulados reciben los turnos que queden, por sorteo con la semilla de la cohorte |
 | Bote del mes | El 30% del rendimiento del Ahorro de sus miembros (lo que en v1 iría a la bolsa) más su parte del patrocinador: la aportación del patrocinador × miembros activos de la cadena / (participantes activos de la liga + miembros activos de todas las cadenas). Los anuncios de los miembros siguen sumando a la bolsa general |
@@ -243,7 +243,9 @@ Con las reglas v1, quien tiene el Ahorro en el tope cumple sin entrar y puntúa 
 | Salida | Retirar cualquier importe saca de la cadena desde ese cierre y devuelve a la liga general. Quien sale sin haber cobrado pierde su turno; lo que aportó se queda en la cadena. Quien sale tras cobrar no devuelve nada; su Ahorro deja de aportar al bote |
 | Volver | Quien sale de una cadena no vuelve a la cola hasta que esa cadena termine. Después, para volver necesita un ingreso ese día que le deje en el tope; seguir en el tope sin ingresar no basta. Mientras tanto juega en la liga, pero no cumple por estar en el tope: tiene que ahorrar su objetivo como los demás. Así no se puede cobrar el primer turno, salir y sacar ventaja |
 | Suelo del bote | Cuando el titular cobra, el bote vale al menos el premio medio de un cumplidor de la liga ese día (lo repartido entre los que cumplen) por el número de miembros de la cadena. Lo que falte sale de la parte del patrocinador que va a la tesorería (el 15%), hasta agotarla; nunca de la bolsa de la liga |
-| Puntos y emblemas | Los miembros de una cadena no puntúan, no entran en el orden de la liga ni en el reparto de emblemas de la liga. Logros, una sola vez cada uno: cobrar tu turno 10 emblemas; terminar una cadena sin salir 20 |
+| Regla de mantenimiento | Desde el día siguiente a entrar en la cola, y mientras siga en ella o en una cadena, juega la liga con esta regla: cumple si ese día entró (cobró la nómina), no retiró nada y su ahorro neto no es negativo. Constancia 50 si cumple; mejora siempre 0; racha, racha flexible, emblemas, reto de calendario y premios como cualquiera. Máximo 70 puntos: por detrás de quien ahorra su objetivo y mejora |
+| Logros de la cadena | Una sola vez cada uno: cobrar tu turno 10 emblemas; terminar una cadena sin salir 20 |
+| Cobros del mismo día | Si el mismo día gana premio de liga y cobra su turno, recibe una sola hoja de Merkle y una reclamación con la suma (`source = both`) |
 | Rendimiento propio | El 60% de su rendimiento sigue subiendo su Ahorro como el de todos |
 
 Las cadenas se guardan como las deja el motor tras cada cierre (`cohort_chain_state`), los turnos elegidos en `chain_turn_choices`, la situación de cada participante en `month_results` y los cobros en `claims` con `source = chain` (migración `002_chain.sql`). El panel de métricas cuenta los usuarios que han entrado en una cadena y lo cobrado.
@@ -756,6 +758,18 @@ Revisa SPEC.md sección por sección contra el código y lista lo que falte. Cor
 ```
 
 - La lista de faltas está vacía o aceptada por escrito.
+
+## Hoja de ruta: cuentas en cascada (fuera de la demo)
+
+La liga premia el flujo (ahorrar cada mes), y en el tope ya no hay flujo. Además, el 30% del rendimiento que va a la bolsa crece con el saldo y el premio esperado no: con saldos grandes, la bolsa actúa como un impuesto y los grandes ahorradores tendrían motivos para irse (selección adversa). Para el producto se propone separar construir el hábito de mantener y hacer crecer el ahorro, con huchas en cascada y un reparto que deja más al ahorrador cuanto más alto es el tramo:
+
+| Hucha | Tramo | Ahorrador / bolsa / N0Loss | Juego |
+| --- | --- | --- | --- |
+| 1 · Colchón | Hasta 1.000 | 60 / 30 / 10 | Liga completa |
+| 2 · Objetivos | 1.000 a 5.000 | 75 / 15 / 10 | Metas con fecha e hitos |
+| 3 · Largo plazo | Más de 5.000 | 85 / 5 / 10 | Sin juego: rendimiento y antigüedad |
+
+Con 10.000, la aportación anual a la bolsa bajaría de unos 121 a unos 47 y el ahorrador pasaría de unos 243 a unos 318 (interés simple, 4,5% con el 90% invertido), y la diferencia crece con los años porque la parte del ahorrador se reinvierte cada mes. Cada hucha sería un DemoVault con su propio reparto; el contrato ya garantiza el mínimo del 60% para el ahorrador. Ideas que acompañan a la cascada: rendimiento por antigüedad (más parte para el ahorrador cuantos más meses sin retirar), rol de mentor para quien está en el tope y ventajas de patrocinadores. Se descartan los premios por sorteo proporcionales al saldo (son lotería) y los premios de liga proporcionales al saldo. Tramos y repartos: punto de partida, a decidir por el fundador.
 
 ## Supuestos y decisiones pendientes
 

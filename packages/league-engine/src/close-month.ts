@@ -118,8 +118,13 @@ export interface MonthResult {
   emblems: EmblemsBySource;
   newAchievements: AchievementId[];
   challengeDone: boolean;
-  /** v2: false for participants in a chain or waiting for one; they do not play the league. */
+  /** Plays the league this month (always true in v2; kept for the stored results). */
   inLeague: boolean;
+  /**
+   * v2: in a chain or waiting for one, so at the cap. Plays the league with the maintenance rule:
+   * complies by entering (payroll) without withdrawing, full constancy, no improvement points.
+   */
+  maintenance: boolean;
   queued: boolean;
   chain: ChainResult | null;
 }
@@ -263,6 +268,7 @@ interface Working {
   winner: boolean;
   challengeDone: boolean;
   inLeague: boolean;
+  maintenance: boolean;
   chain: ChainResult | null;
   chainPaidCents: number;
 }
@@ -309,11 +315,12 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     winner: false,
     challengeDone: false,
     inLeague: true,
+    maintenance: false,
     chain: null,
     chainPaidCents: 0,
   }));
 
-  // v2: members of a chain and those waiting for one do not play the league.
+  // v2: members of a chain and those waiting for one play the league with the maintenance rule.
   const chainOn = chainEnabled(params);
   const chains: ChainState[] = chainOn ? structuredClone(input.chains ?? []) : [];
   let queue: QueueEntry[] = chainOn ? (input.chainQueue ?? []).map(q => ({ ...q })) : [];
@@ -321,7 +328,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
   const startQueued = new Set(queue.map(q => q.participantId));
   // v2: who left a chain does not comply just by being at the cap; they have to save their objective.
   const leftAChain = chainReentry(chains).needDeposit;
-  for (const w of work) w.inLeague = !startMembers.has(w.state.id) && !startQueued.has(w.state.id);
+  for (const w of work) w.maintenance = startMembers.has(w.state.id) || startQueued.has(w.state.id);
   // Each chain's pot gets the pool's 30% of the yield of its members' savings at the previous close.
   const previousPrice = sharePrice(input.vault);
   const previousShares = new Map(input.participants.map(p => [p.id, p.shares]));
@@ -382,23 +389,19 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     const history = s.netHistoryCents;
     w.savingsCents = s.shares * price;
     w.atCap = w.savingsCents >= capCents - CAP_TOLERANCE_CENTS;
-    if (!w.inLeague) {
-      history.push(w.netCents);
-      s.bestAvg3Cents = Math.max(s.bestAvg3Cents, mean(history.slice(-lookback)));
-      s.maxSavingsCents = Math.max(s.maxSavingsCents, w.savingsCents);
-      continue;
-    }
     const recent = history.slice(-lookback);
     const recentAvgCents = recent.length > 0 ? mean(recent) : 0;
     const objectiveCents = Math.max(s.objectiveCents, (recentAvgCents * params.antiAttack.objectiveFloorOfAvgBps) / BPS);
     const net = w.netCents;
     const atCapNoWithdrawal = w.atCap && net >= 0 && !leftAChain.has(s.id);
-    w.complied = net >= objectiveCents || atCapNoWithdrawal;
+    // v2 maintenance rule (at the cap, in a chain or its queue): entering without withdrawing complies.
+    const entered = s.simProfile !== null || input.realActivity[s.id]?.payrollCollected === true;
+    w.complied = w.maintenance ? entered && w.withdrawalsCents === 0 && net >= 0 : net >= objectiveCents || atCapNoWithdrawal;
 
     const netE = net / 100;
     const objectiveE = objectiveCents / 100;
     let constancy = net > 0 ? sc.constancyMax * Math.min(netE / objectiveE, 1) : 0;
-    if (atCapNoWithdrawal) constancy = sc.constancyMax;
+    if (atCapNoWithdrawal || w.maintenance) constancy = w.complied ? sc.constancyMax : 0;
 
     let reference: number;
     let improvementNetE = netE;
@@ -416,12 +419,14 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     // spell; only when this month and the previous one are complied. Failing now and then on purpose
     // never leaves a bad spell behind, so it does not pay.
     const compliedBefore = s.compliedHistory ?? [];
-    if (sc.habitImprovement && w.complied && compliedBefore.length >= 5 && compliedBefore[compliedBefore.length - 1] === true) {
+    // At the cap there is nothing left to improve: maintenance scores no improvement.
+    if (w.maintenance) ratio = 0;
+    if (!w.maintenance && sc.habitImprovement && w.complied && compliedBefore.length >= 5 && compliedBefore[compliedBefore.length - 1] === true) {
       const recentComplied = compliedBefore.slice(-2).filter(Boolean).length + 1;
       const earlierComplied = compliedBefore.slice(-5, -2).filter(Boolean).length;
       if (earlierComplied <= 1) ratio = Math.max(ratio, recentComplied / Math.max(1, earlierComplied));
     }
-    const improvement = sc.improvementMax * clip((ratio - sc.improvementZeroRatio) / (sc.improvementFullRatio - sc.improvementZeroRatio), 0, 1);
+    const improvement = w.maintenance ? 0 : sc.improvementMax * clip((ratio - sc.improvementZeroRatio) / (sc.improvementFullRatio - sc.improvementZeroRatio), 0, 1);
 
     history.push(net);
     const quarter = quarterOf(day);
@@ -472,7 +477,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
   const chainSponsor = proportionalShares(
     sponsorCents,
     chainMembersAtStart.map(ids => ids.length),
-    leagueWork.length + chainMembersAtStart.reduce((sum, ids) => sum + ids.length, 0),
+    activeWork.filter(w => !w.maintenance).length + chainMembersAtStart.reduce((sum, ids) => sum + ids.length, 0),
   );
   const chainsCents = chainYield.reduce((a, b) => a + b, 0) + chainSponsor.reduce((a, b) => a + b, 0);
   const carryInCents = input.carryInCents ?? 0;
@@ -715,6 +720,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
             winner: false,
             challengeDone: false,
             inLeague: false,
+            maintenance: true,
             chain: null,
             chainPaidCents: 0,
           };
@@ -727,10 +733,11 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     }
   }
 
-  // 14. Merkle leaves: one per real winner (and, in v2, per real chain payout) with a testnet account.
+  // 14. Merkle leaves: one per real participant with a testnet account who collects today: the league
+  // prize plus, in v2, the chain payout (a member in maintenance can win both on the same day).
   const merkleLeaves: MerkleLeafInput[] = [];
-  for (const w of [...winners, ...chainPaid]) {
-    const cents = w.winner ? w.prizeCents : w.chainPaidCents;
+  for (const w of new Set([...winners, ...chainPaid])) {
+    const cents = w.prizeCents + w.chainPaidCents;
     if (w.state.simProfile === null && w.state.stellarAccount && cents > 0) {
       merkleLeaves.push({ index: merkleLeaves.length, account: w.state.stellarAccount, amountStroops: BigInt(cents) * STROOPS_PER_CENT });
     }
@@ -758,6 +765,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
     newAchievements: w.newAchievements,
     challengeDone: w.challengeDone,
     inLeague: w.inLeague,
+    maintenance: w.maintenance,
     queued: queuedAtEnd.has(w.state.id),
     chain: w.chain,
   }));

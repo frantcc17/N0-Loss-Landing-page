@@ -44,9 +44,15 @@ export const ACHIEVEMENT_LABELS: Record<string, string> = {
 
 /** The chain at the cap, explained (params v2). Numbers come from the rules. */
 export const chainNotice = (chain: NonNullable<Rules['chain']>): string =>
-  `Cuando tu Ahorro llega al tope, sales de la liga y entras en una cadena del tope: un grupo de ${chain.size} que, mes a mes, ` +
+  `Cuando tu Ahorro llega al tope, entras en una cadena del tope: un grupo de ${chain.size} que, mes a mes, ` +
   `entrega a uno de sus miembros el bote de la cadena, por turnos que cada uno elige al entrar. El bote es la parte de la bolsa que ` +
-  'genera el Ahorro del grupo más su parte del patrocinio. Cobras en tu turno si ese día entras y no retiras nada. Si retiras, sales de la cadena.';
+  'genera el Ahorro del grupo más su parte del patrocinio. Cobras en tu turno si ese día entras y no retiras nada. Si retiras, sales de la cadena. ' +
+  `Además sigues en la liga con la regla de mantenimiento: cumples si entras y no retiras, sin puntos de mejora.`;
+
+/** The maintenance rule of the league for those at the cap (params v2). */
+export const MAINTENANCE_NOTICE =
+  'Tu Ahorro está en el tope: sigues en la liga con la regla de mantenimiento. Cumples cada mes si entras (cobras la nómina) y no retiras nada; ' +
+  'sumas constancia y racha, pero no mejora, así que compites por detrás de quien todavía está construyendo su ahorro.';
 
 /** Survey questions and options (SPEC.md, "Encuestas"); the stored value is the option key. */
 export const SURVEYS: Record<number, { id: string; label: string; options?: [string, string][]; text?: boolean }[]> = {

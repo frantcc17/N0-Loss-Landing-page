@@ -30,10 +30,12 @@ create table chain_turn_choices (
 
 -- Where each participant stood on the day: playing the league, waiting for a chain or in one.
 alter table month_results add column in_league boolean not null default true;
+-- At the cap (in a chain or its queue): played the league with the maintenance rule.
+alter table month_results add column maintenance boolean not null default false;
 alter table month_results add column queued boolean not null default false;
 alter table month_results add column chain jsonb;
 
 -- Chain payouts are claims like league prizes; the pool row records what went to the chains.
-alter table claims add column source text not null default 'league' check (source in ('league','chain'));
+alter table claims add column source text not null default 'league' check (source in ('league','chain','both'));
 alter table pools add column chains_cents int not null default 0;
 alter table pools add column chain_leftover_cents int not null default 0;

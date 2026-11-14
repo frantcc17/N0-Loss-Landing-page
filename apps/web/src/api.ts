@@ -83,7 +83,7 @@ export interface DemoState {
   eventResolved: boolean;
   // League group only.
   adsRemaining?: number;
-  provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean; inLeague?: boolean } | null;
+  provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean; maintenance?: boolean } | null;
   emblems?: Partial<Record<EmblemSource, number>>;
   achievements?: string[];
   chain?: ChainView;
@@ -113,6 +113,8 @@ export interface DayResult {
   prizeCents?: number;
   claim?: { amountCents: number; claimed: boolean; source?: 'league' | 'chain' } | null;
   inLeague?: boolean;
+  /** At the cap: played the league with the maintenance rule. */
+  maintenance?: boolean;
   chain?: { chainId: string; turn: number | null; months: number; month: number; left: boolean; payoutCents: number } | null;
   emblems?: Partial<Record<EmblemSource, number>>;
   achievements?: string[];

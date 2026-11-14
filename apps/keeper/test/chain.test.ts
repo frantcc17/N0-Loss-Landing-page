@@ -89,13 +89,20 @@ describe('chain at the cap, end to end', () => {
     const [first, second] = w.users;
     w.setNow(dayAt(3, 10));
     const result = await getResults(w.deps, first, 2);
-    expect(result).toMatchObject({ inLeague: false, rank: null, chain: { turn: 1, month: 1 } });
+    // Still in the league, under the maintenance rule: it entered and did not withdraw.
+    expect(result).toMatchObject({ inLeague: true, maintenance: true, complied: true, chain: { turn: 1, month: 1 } });
+    expect((result.points as { improvement: number }).improvement).toBe(0);
     const payout = (result.chain as { payoutCents: number }).payoutCents;
     expect(payout).toBeGreaterThan(0);
-    expect(result.claim).toEqual({ amountCents: payout, claimed: false, source: 'chain' });
+    // One claim with everything collected that day: the chain pot and, in maintenance, any league prize.
+    const prize = Number(result.prizeCents);
+    expect(result.claim).toEqual({ amountCents: payout + prize, claimed: false, source: prize > 0 ? 'both' : 'chain' });
     expect(result.achievements).toContain('chainTurn');
     const other = await getResults(w.deps, second, 2);
-    expect(other).toMatchObject({ chain: { turn: 2, payoutCents: 0 }, claim: null });
+    expect(other).toMatchObject({ chain: { turn: 2, payoutCents: 0 } });
+    // Its only possible claim that day is a league prize won under maintenance.
+    const otherPrize = Number(other.prizeCents);
+    expect(other.claim).toEqual(otherPrize > 0 ? { amountCents: otherPrize, claimed: false, source: 'league' } : null);
     await expect(chooseChainTurn(w.deps, second, 3)).rejects.toMatchObject({ status: 409, code: 'no_turn_choice' });
     const pool = await w.db.query<{ chains_cents: number }>("select chains_cents from pools where group_name = 'league' and day = 2");
     expect(Number(pool[0]?.chains_cents)).toBeGreaterThanOrEqual(payout);

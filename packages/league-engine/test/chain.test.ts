@@ -155,14 +155,17 @@ describe('a v2 season of simulated participants', () => {
   const params = loadV2();
   const season = run(params, createSimulatedParticipants(1000), 30);
 
-  it('takes the "A tope" profile out of the league into chains of 12 from day 1', () => {
+  it('puts the "A tope" profile into chains of 12 from day 1, still in the league under the maintenance rule', () => {
     const day1 = at(season, 1);
     expect(day1.chains).toHaveLength(8);
     expect(day1.chainQueue).toHaveLength(4);
     expect(day1.chains.every(c => c.members.length === 12 && c.months === 12)).toBe(true);
     const member = day1.chains[0]?.members[0]?.participantId ?? '';
     expect(result(day1, member)).toMatchObject({ inLeague: true, chain: { month: 0, turn: null } });
-    expect(result(at(season, 2), member)).toMatchObject({ inLeague: false, rank: null, ptsTotal: 0, winner: false });
+    // Maintenance: enters without withdrawing, full constancy, no improvement; it still ranks.
+    expect(result(at(season, 2), member)).toMatchObject({ maintenance: true, complied: true, ptsConstancy: 50, ptsImprovement: 0, improvementRatio: 0 });
+    expect(result(at(season, 2), member).rank).not.toBeNull();
+    expect(result(day1, member).maintenance).toBe(false);
   });
 
   it('pays every member of a full chain once, each month to the holder of that turn', () => {
@@ -215,14 +218,16 @@ describe('a real participant at the cap', () => {
       ...over(day),
     }));
 
-  it('joins a chain completed with 11 new simulated participants and leaves the league', () => {
+  it('joins a chain completed with 11 new simulated participants and plays the league under maintenance', () => {
     const r = base();
     const day1 = at(r, 1);
     expect(day1.chains).toHaveLength(1);
     expect(day1.chains[0]?.members.map(m => m.participantId)).toEqual(['r1', ...Array.from({ length: 11 }, (_, i) => `sim-${i}`)]);
     expect(day1.participants).toHaveLength(14);
-    expect(day1.results.filter(x => x.participantId.startsWith('sim-')).every(x => !x.inLeague && x.savingsCents >= CAP - 1)).toBe(true);
-    expect(result(at(r, 2), 'r1')).toMatchObject({ inLeague: false, rank: null });
+    expect(day1.results.filter(x => x.participantId.startsWith('sim-')).every(x => x.maintenance && x.savingsCents >= CAP - 1)).toBe(true);
+    expect(result(at(r, 2), 'r1')).toMatchObject({ maintenance: true, complied: true, ptsImprovement: 0 });
+    // Behind those who make the effort: r2 saves its objective and scores improvement too.
+    expect(result(at(r, 2), 'r2').ptsTotal).toBeGreaterThan(result(at(r, 2), 'r1').ptsTotal);
     expect(result(at(r, 2), 'r2').rank).toBe(1);
   });
 
@@ -233,7 +238,8 @@ describe('a real participant at the cap', () => {
     expect(mine.chain?.payoutCents).toBeGreaterThan(0);
     expect(mine.newAchievements).toContain('chainTurn');
     expect(mine.emblems.achievements).toBe(10);
-    expect(at(r, 2).merkleLeaves).toEqual([{ index: 0, account: 'GREAL', amountStroops: BigInt(mine.chain?.payoutCents ?? 0) * STROOPS_PER_CENT }]);
+    // One leaf with everything it collects that day: the chain pot and any league prize.
+    expect(at(r, 2).merkleLeaves).toEqual([{ index: 0, account: 'GREAL', amountStroops: BigInt((mine.chain?.payoutCents ?? 0) + mine.prizeCents) * STROOPS_PER_CENT }]);
   });
 
   it('without a choice gets the last turn', () => {
@@ -249,6 +255,8 @@ describe('a real participant at the cap', () => {
     expect(m2?.potCents).toBeGreaterThan(m1?.potCents ?? 0);
     expect(m2?.paidCents).toBe(m2?.potCents);
     expect(result(at(r, 2), 'r1').newAchievements).not.toContain('chainTurn');
+    // Nor does it comply in the league: maintenance needs entering that day.
+    expect(result(at(r, 2), 'r1')).toMatchObject({ maintenance: true, complied: false, ptsConstancy: 0 });
   });
 
   it('leaves the chain by withdrawing, loses the turn and plays the league again the next day', () => {

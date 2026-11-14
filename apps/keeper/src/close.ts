@@ -97,25 +97,25 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
           participant_id: r.participantId, net_cents: r.netCents, savings_cents: r.savingsCents, complied: r.complied,
           completion_at: completionAt(r), pts_constancy: r.ptsConstancy, pts_improvement: r.ptsImprovement, pts_streak: r.ptsStreak,
           pts_total: r.ptsTotal, rank: r.rank, tier: r.tier, winner: r.winner, prize_cents: r.prizeCents, emblems: r.emblems,
-          achievements: r.newAchievements, challenge_done: r.challengeDone, in_league: r.inLeague, queued: r.queued, chain: r.chain,
+          achievements: r.newAchievements, challenge_done: r.challengeDone, in_league: r.inLeague, maintenance: r.maintenance, queued: r.queued, chain: r.chain,
         })),
         ...control.results.map(r => ({
           participant_id: r.participantId, net_cents: r.netCents, savings_cents: r.savingsCents, complied: r.complied,
           completion_at: null, pts_constancy: 0, pts_improvement: 0, pts_streak: 0, pts_total: 0, rank: null, tier: null,
-          winner: false, prize_cents: 0, emblems: {}, achievements: [], challenge_done: false, in_league: true, queued: false, chain: null,
+          winner: false, prize_cents: 0, emblems: {}, achievements: [], challenge_done: false, in_league: true, maintenance: false, queued: false, chain: null,
         })),
       ];
       await tx.query(
         `insert into month_results (participant_id, day, net_cents, savings_cents, complied, completion_at, pts_constancy, pts_improvement,
                                     pts_streak, pts_total, rank, tier, winner, prize_cents, emblems, achievements, challenge_done,
-                                    in_league, queued, chain)
+                                    in_league, maintenance, queued, chain)
          select x.participant_id, $1, x.net_cents, x.savings_cents, x.complied, x.completion_at, x.pts_constancy, x.pts_improvement,
                 x.pts_streak, x.pts_total, x.rank, x.tier, x.winner, x.prize_cents, x.emblems, x.achievements, x.challenge_done,
-                x.in_league, x.queued, x.chain
+                x.in_league, x.maintenance, x.queued, x.chain
            from jsonb_to_recordset($2::jsonb) as x(participant_id uuid, net_cents int, savings_cents numeric, complied boolean,
                 completion_at timestamptz, pts_constancy numeric, pts_improvement numeric, pts_streak numeric, pts_total numeric,
                 rank int, tier int, winner boolean, prize_cents int, emblems jsonb, achievements text[], challenge_done boolean,
-                in_league boolean, queued boolean, chain jsonb)`,
+                in_league boolean, maintenance boolean, queued boolean, chain jsonb)`,
         [day, JSON.stringify(resultRows)],
       );
 
@@ -141,10 +141,13 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
         );
       }
 
-      // Claims for real winners and, in v2, real chain payouts. Leaf indexes follow the Merkle leaves.
+      // One claim per real participant who collects: league prize plus chain payout. Leaf indexes follow the Merkle leaves.
       const leafIndex = new Map(league.merkleLeaves.map(l => [l.account, l.index]));
       const claims = league.results
-        .map(r => ({ r, cents: r.winner ? r.prizeCents : (r.chain?.payoutCents ?? 0), source: r.winner ? 'league' : 'chain' }))
+        .map(r => {
+          const chain = r.chain?.payoutCents ?? 0;
+          return { r, cents: r.prizeCents + chain, source: r.prizeCents > 0 && chain > 0 ? 'both' : chain > 0 ? 'chain' : 'league' };
+        })
         .filter(({ r, cents }) => cents > 0 && inputs.meta.get(r.participantId)?.simulated === false)
         .map(({ r, cents, source }, i) => {
           const account = inputs.league.participants.find(p => p.id === r.participantId)?.stellarAccount ?? null;
