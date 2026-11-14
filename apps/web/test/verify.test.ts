@@ -1,0 +1,58 @@
+// Public verification page: recomputes the root in the browser and compares it with the published one.
+import { createHash } from 'node:crypto';
+import { StrKey } from '@stellar/stellar-base';
+import { buildTree } from '@n0loss/merkle';
+import { describe, expect, it } from 'vitest';
+import { checkRoot, mountVerify } from '../src/verify.js';
+import type { VerificationData } from '../src/verify.js';
+
+// jsdom has no WebCrypto digest: the same SHA-256 from Node.
+const sha256 = async (d: Uint8Array): Promise<Uint8Array> => new Uint8Array(createHash('sha256').update(d).digest());
+const account = (n: number): string => StrKey.encodeEd25519PublicKey(Buffer.alloc(32, n));
+const leaves = [
+  { index: 0, account: account(1), amountCents: 1234, claimTx: 'aa'.repeat(32) },
+  { index: 1, account: account(2), amountCents: 500, claimTx: null },
+  { index: 2, account: StrKey.encodeContract(Buffer.alloc(32, 3)), amountCents: 77, claimTx: null },
+];
+const root = buildTree(leaves.map(l => ({ index: l.index, account: l.account, amount: BigInt(l.amountCents) * 100_000n }))).root.toString('hex');
+const data = (over: Partial<VerificationData> = {}): VerificationData => ({
+  cohort: { seq: 3, startDate: '2026-11-16', paramsVersion: 'v2', seedSha256: 'ff'.repeat(32), seed: null },
+  day: 4,
+  pool: { totalCents: 90_000, distributedCents: 89_000, epoch: 304, merkleRoot: root, publishTx: 'bb'.repeat(32) },
+  leaves,
+  results: [],
+  ...over,
+});
+
+describe('verification page', () => {
+  it('matches the root published for the real leaves', async () => {
+    expect(await checkRoot(data(), sha256)).toEqual({ kind: 'match', computed: root, published: root });
+  });
+
+  it('detects a changed amount and a day without real prizes', async () => {
+    const tampered = data({ leaves: leaves.map((l, i) => (i === 1 ? { ...l, amountCents: 501 } : l)) });
+    expect((await checkRoot(tampered, sha256)).kind).toBe('mismatch');
+    expect((await checkRoot(data({ leaves: [] }), sha256)).kind).toBe('no_leaves');
+  });
+
+  it('renders the check, the leaves with explorer links and the seed hash', async () => {
+    globalThis.fetch = (async () => new Response(JSON.stringify({ ok: true, ...data() }), { status: 200 })) as typeof fetch;
+    const el = document.createElement('div');
+    await mountVerify(el, '/api', '?cohorte=3&dia=4', sha256);
+    expect(el.querySelector('[data-check="match"]')).not.toBeNull();
+    expect(el.querySelectorAll('.leaves tbody tr')).toHaveLength(3);
+    expect(el.querySelector('a[href*="/tx/bbbb"]')).not.toBeNull();
+    expect(el.textContent).toContain('La semilla se publica cuando termina la liga');
+  });
+
+  it('shows the form alone without a day, and the error of a day not closed', async () => {
+    const empty = document.createElement('div');
+    await mountVerify(empty, '/api', '', sha256);
+    expect(empty.querySelector('form')).not.toBeNull();
+    expect(empty.querySelector('[data-check]')).toBeNull();
+    globalThis.fetch = (async () => new Response(JSON.stringify({ ok: false, message: 'Ese día todavía no se ha cerrado.' }), { status: 404 })) as typeof fetch;
+    const missing = document.createElement('div');
+    await mountVerify(missing, '/api', '?cohorte=3&dia=30', sha256);
+    expect(missing.textContent).toContain('Ese día todavía no se ha cerrado.');
+  });
+});

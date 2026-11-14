@@ -71,6 +71,8 @@ export interface DemoState {
   finished: boolean;
   group: Group;
   alias: string;
+  /** Custodied testnet account, once created (phase 6). */
+  stellarAccount?: string | null;
   accountCents: number;
   savings: { shares: number; valueCents: number };
   objectiveCents: number;
@@ -111,7 +113,7 @@ export interface DayResult {
   rank?: number | null;
   tier?: number | null;
   prizeCents?: number;
-  claim?: { amountCents: number; claimed: boolean; source?: 'league' | 'chain' } | null;
+  claim?: { amountCents: number; claimed: boolean; source?: 'league' | 'chain' | 'both'; txHash?: string | null } | null;
   inLeague?: boolean;
   /** At the cap: played the league with the maintenance rule. */
   maintenance?: boolean;
@@ -159,6 +161,7 @@ export class Api {
   adComplete = (adId: string) => this.request<{ adsRemaining: number; poolCents: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/complete`);
   resolveShock = (fromSavingsCents: number) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/shock/resolve', { fromSavingsCents });
   league = (): Promise<LeagueView> => this.request('GET', '/demo/league');
+  claim = (day: number) => this.request<{ day: number; amountCents: number; claimed: true; txHash: string | null }>('POST', `/demo/claims/${day}`);
   chainTurn = (turn: number) => this.request<{ chainId: string; turn: number }>('POST', '/demo/chain/turn', { turn });
   results = (day: number): Promise<DayResult> => this.request('GET', `/demo/results/${day}`);
   survey = (day: number, answers: Record<string, string>) => this.request<{ saved: number }>('POST', '/demo/survey', { day, answers });

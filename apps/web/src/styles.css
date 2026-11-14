@@ -188,3 +188,9 @@ body {
   .wallet { gap: 6px; }
   .pocket strong { font-size: 17px; }
 }
+
+/* ---- Public verification page ---- */
+.mono { font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+.verify-form { grid-template-columns: 1fr 1fr; align-items: end; }
+.verify-form .btn { grid-column: 1 / -1; }
+.leaves td:nth-child(2) { font-family: ui-monospace, monospace; }

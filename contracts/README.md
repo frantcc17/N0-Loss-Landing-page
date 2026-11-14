@@ -50,3 +50,19 @@ Desplegado el 2026-11-13.
 | Admin | [`GBIBLRN7W3T4FDLFMSQ3RYZD63WAQN4MF7T6BQTHWIU6GYG5YMX2IEVP`](https://stellar.expert/explorer/testnet/account/GBIBLRN7W3T4FDLFMSQ3RYZD63WAQN4MF7T6BQTHWIU6GYG5YMX2IEVP) |
 | Keeper | [`GAJIZ64LLKLRFB7QTUICPEDYKHINNEX4KBF3M4NJN5KS2GMFDUODVK5P`](https://stellar.expert/explorer/testnet/account/GAJIZ64LLKLRFB7QTUICPEDYKHINNEX4KBF3M4NJN5KS2GMFDUODVK5P) |
 <!-- testnet-addresses:end -->
+
+### Ciclo completo grabado en testnet (aceptación de la fase 6)
+
+`pnpm --filter @n0loss/keeper testnet-cycle` recorre la demo contra estos contratos, con una base de datos local: empieza, cobra la nómina, ahorra, cierra el día 1, reclama el premio y retira. La primera ejecución (14 de noviembre de 2026) dio la misma raíz en Postgres y en LeaguePool (`b4bdd6d0…98d957c9`):
+
+| Paso | Transacción |
+| --- | --- |
+| Despliegue del vault de la liga | [`8254f7d3…`](https://stellar.expert/explorer/testnet/tx/8254f7d32b6d4b1ab7633be63f5958b73d5e19754b8bb943a7932bf0a66d1007) |
+| Cuenta custodiada creada | [`16c5492c…`](https://stellar.expert/explorer/testnet/tx/16c5492c50ddef7a00b02479cc20f874afbb48d62d32a7b878417cc20ba7e3f5) |
+| Nómina (acuñación de nEUR) | [`e497db67…`](https://stellar.expert/explorer/testnet/tx/e497db67930abe9bef0a2a8aa2114c59c5deebe9924f695bb406e1c581f77e76) |
+| Depósito en el vault | [`e9345423…`](https://stellar.expert/explorer/testnet/tx/e93454236362e55e7ca8088da75efe68be3af7b9ca8cc1f7d02e6343387396cc) |
+| Cierre: `report_yield` de la liga | [`6bdbb1eb…`](https://stellar.expert/explorer/testnet/tx/6bdbb1eba7a4f0dab27660930f40655aec1a68a7bb9c4136ff1e36f571dfe0d1) |
+| Cierre: `fund` de LeaguePool | [`8ee157ad…`](https://stellar.expert/explorer/testnet/tx/8ee157add90441f06939dd24e1d2f94b116fc88ab9e25ab88d1e303a4e1f96c1) |
+| Cierre: `publish_root` | [`f43d1f37…`](https://stellar.expert/explorer/testnet/tx/f43d1f3740f61f494b2013f502f1760340151576da4e42b802cf95d26451683b) |
+| Cobro del premio (`claim`) | [`536a1626…`](https://stellar.expert/explorer/testnet/tx/536a1626b41bf92bfd09694e809262aefbe0fa1bd32c494e093247c68fa83c06) |
+| Retirada | [`6eed7729…`](https://stellar.expert/explorer/testnet/tx/6eed7729490fe81df231fbe7a5524d815c89c64dcab9b0f1e8c696e231a02d21) |

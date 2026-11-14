@@ -1,10 +1,12 @@
-// Nightly close (SPEC.md, "Cierre nocturno"), steps 1-5 and 8, without the chain.
-// Each (cohort, day) is closed in a single transaction, guarded by close_runs, so a
-// relaunch never duplicates anything: a day already in db_done or chain_done is skipped.
+// Nightly close (SPEC.md, "Cierre nocturno"). Steps 1-5 and 8 run in a single Postgres
+// transaction, guarded by close_runs, so a relaunch never duplicates anything: a day already in
+// db_done or chain_done is skipped. With testnet on, the same transaction queues step 6 (the
+// chain jobs, run by the queue) and step 7 marks chain_done when the last of them is done.
 
 import { closeControlMonth, closeMonth } from '@n0loss/league-engine';
+import { buildTree } from '@n0loss/merkle';
 import type { MonthResult } from '@n0loss/league-engine';
-import { addDays, buildCloseInputs, daysBetween, dayStart, getCohort, loadParams, localDate, openCohorts, simulatedAlias } from '@n0loss/api/demo';
+import { addDays, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, openCohorts, simulatedAlias, ttlJob } from '@n0loss/api/demo';
 import type { Cohort, Db } from '@n0loss/api/demo';
 
 export type CloseStatus = 'closed' | 'skipped';
@@ -17,8 +19,13 @@ export interface CohortCloseReport {
 
 const EPOCH_DAYS = 100;
 
+export interface CloseOptions {
+  /** Testnet on: queue step 6 of the close (SPEC.md, phase 6). */
+  chain?: boolean;
+}
+
 /** Closes `day` of a cohort. Idempotent: returns 'skipped' if it was already closed. */
-export async function closeCohortDay(db: Db, cohortId: string, day: number, now: Date): Promise<CloseStatus> {
+export async function closeCohortDay(db: Db, cohortId: string, day: number, now: Date, options: CloseOptions = {}): Promise<CloseStatus> {
   // 1. Mark the run as running (committed, so the API answers 409 meanwhile).
   const previous = await db.query<{ status: string }>('select status from close_runs where cohort_id = $1 and day = $2', [cohortId, day]);
   const status = previous[0]?.status;
@@ -162,6 +169,24 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
         );
       }
 
+      // The Merkle tree of the real leaves (packages/merkle, same encoding as LeaguePool): root in
+      // the pool row, each proof in its claim.
+      if (league.merkleLeaves.length > 0) {
+        const tree = buildTree(league.merkleLeaves.map(l => ({ index: l.index, account: l.account, amount: l.amountStroops })));
+        await tx.query("update pools set merkle_root = $3 where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day, tree.root.toString('hex')]);
+        const byAccount = new Map(inputs.league.participants.filter(p => p.stellarAccount).map(p => [p.stellarAccount, p.id]));
+        for (const leaf of league.merkleLeaves) {
+          await tx.query('update claims set leaf_index = $3, proof = $4, on_chain = true, account = $5 where participant_id = $1 and day = $2', [
+            byAccount.get(leaf.account), day, leaf.index, tree.proof(leaf.index).map(p => p.toString('hex')), leaf.account,
+          ]);
+        }
+      }
+      // 6 (queued). The testnet side of the close, in order, run by the chain queue.
+      if (options.chain) {
+        const lossDay = params.events.shocks.some(s => s.type === 'vault_loss' && s.day === day);
+        await enqueue(tx, closeJobs(cohort.id, day, lossDay, league.merkleLeaves.length > 0));
+      }
+
       // 8. Objective decreases take effect from the next day; advance the day or close the cohort.
       await tx.query(
         `update participants p set objective_cents = d.objective_next_cents from demo_profiles d
@@ -194,16 +219,25 @@ export function isDayOver(cohort: Cohort, day: number, now: Date): boolean {
  * Closes every open cohort up to `now`, catching up on missed nights. A failure in
  * one cohort does not stop the others.
  */
-export async function runNightlyClose(db: Db, now: Date): Promise<CohortCloseReport[]> {
+export async function runNightlyClose(db: Db, now: Date, options: CloseOptions = {}): Promise<CohortCloseReport[]> {
   const reports: CohortCloseReport[] = [];
-  for (const initial of await openCohorts(db)) {
+  const open = await openCohorts(db);
+  if (options.chain) {
+    // The keeper extends the life of the open cohorts' vaults every night (SPEC.md, "Cierre nocturno").
+    const vaults = await db.query<{ vault_contract: string | null; control_vault_contract: string | null }>(
+      'select vault_contract, control_vault_contract from cohorts where not closed',
+    );
+    const contracts = vaults.flatMap(v => [v.vault_contract, v.control_vault_contract]).filter((c): c is string => Boolean(c));
+    await enqueue(db, [ttlJob(now.toISOString().slice(0, 10), contracts)]);
+  }
+  for (const initial of open) {
     const report: CohortCloseReport = { cohortId: initial.id, closedDays: [] };
     reports.push(report);
     try {
       let cohort: Cohort | null = initial;
       while (cohort && !cohort.closed && isDayOver(cohort, cohort.currentDay, now)) {
         const day = cohort.currentDay;
-        if ((await closeCohortDay(db, cohort.id, day, now)) === 'closed') report.closedDays.push(day);
+        if ((await closeCohortDay(db, cohort.id, day, now, options)) === 'closed') report.closedDays.push(day);
         const next: Cohort | null = await getCohort(db, cohort.id);
         if (!next || next.currentDay === day) break;
         cohort = next;

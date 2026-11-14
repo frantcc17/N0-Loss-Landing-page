@@ -1,7 +1,11 @@
 // Demo operations behind the API routes (SPEC.md, "API"). Every amount is in cents.
-// Money operations only write to Postgres here; the chain comes in phase 6.
+// Money operations write to Postgres and, with testnet on (deps.chain), queue their testnet
+// transaction (chain.ts); the queue runs after the response, so the demo never waits for it.
 
 import { createHash, randomBytes } from 'node:crypto';
+import { encryptSecret } from '@n0loss/stellar-client';
+import { accountJobs, claimJob, cohortJobs, enqueue, movementJob } from './chain.js';
+import type { ChainDeps, NewJob } from './chain.js';
 import { Pcg64, byArrival, chainEnabled, closeMonth, parseSeed } from '@n0loss/league-engine';
 import type { CloseMonthOutput, MonthResult, Params } from '@n0loss/league-engine';
 import type { Db } from './db.js';
@@ -54,6 +58,13 @@ export interface DemoDeps {
   newSeed?: () => string;
   /** New participants can start only when true (DEMO_ENABLED). Defaults to true. */
   startEnabled?: boolean;
+  /** Testnet (phase 6). Without it the demo runs on Postgres only, as in the earlier phases. */
+  chain?: ChainDeps;
+}
+
+/** Queues testnet jobs when testnet is on. */
+async function queue(deps: DemoDeps, db: Db, jobs: NewJob[]): Promise<void> {
+  if (deps.chain) await enqueue(db, jobs);
 }
 
 export interface DemoContext {
@@ -116,16 +127,23 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
   const group = assignGroup(cohort.seed, userId, params);
   const alias = aliasFromNumber(randomBytes(4).readUInt32BE(0));
   const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
+  // The custodied testnet account (SPEC.md, "API"): its secret is stored encrypted, never in clear.
+  const secret = deps.chain ? deps.chain.gateway.newSecret() : null;
+  const account = secret && deps.chain ? deps.chain.gateway.publicKeyOf(secret) : null;
+  const secretEnc = secret && deps.chain ? encryptSecret(secret, deps.chain.encryptionKey) : null;
   await deps.db.transaction(async tx => {
     await tx.query(
-      `insert into demo_profiles (user_id, experiment_group, cohort_id, objective_cents, utm_source, utm_campaign, consent_metrics, started_at)
-       values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [userId, group, cohort.id, input.objectiveCents, text(input.utmSource), text(input.utmCampaign), input.consentMetrics, now],
+      `insert into demo_profiles (user_id, experiment_group, cohort_id, objective_cents, utm_source, utm_campaign, consent_metrics, started_at,
+                                  stellar_account, stellar_secret_enc)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [userId, group, cohort.id, input.objectiveCents, text(input.utmSource), text(input.utmCampaign), input.consentMetrics, now, account, secretEnc],
     );
-    await tx.query(
-      'insert into participants (cohort_id, user_id, alias, group_name, joined_day, objective_cents) values ($1, $2, $3, $4, $5, $6)',
+    const inserted = await tx.query<{ id: string }>(
+      'insert into participants (cohort_id, user_id, alias, group_name, joined_day, objective_cents) values ($1, $2, $3, $4, $5, $6) returning id',
       [cohort.id, userId, alias, group, cohort.currentDay, input.objectiveCents],
     );
+    // In the background: the cohort's vaults (once) and the participant's account.
+    await queue(deps, tx, [...cohortJobs(cohort.id), ...accountJobs(String(inserted[0]?.id))]);
   });
   const ctx = await demoContext(deps, userId);
   await recordEvent(deps, ctx, 'demo_started', { objectiveCents: input.objectiveCents });
@@ -134,8 +152,12 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
 
 // ---------------------------------------------------------------- money
 
-async function insertMovement(db: Db, participantId: string, day: number, kind: string, cents: number, at: Date, reason: string | null = null): Promise<void> {
-  await db.query('insert into movements (participant_id, day, kind, cents, reason, occurred_at) values ($1, $2, $3, $4, $5, $6)', [participantId, day, kind, cents, reason, at]);
+async function insertMovement(db: Db, participantId: string, day: number, kind: string, cents: number, at: Date, reason: string | null = null): Promise<string> {
+  const rows = await db.query<{ id: string }>(
+    'insert into movements (participant_id, day, kind, cents, reason, occurred_at) values ($1, $2, $3, $4, $5, $6) returning id',
+    [participantId, day, kind, cents, reason, at],
+  );
+  return String(rows[0]?.id);
 }
 
 export async function claimPayroll(deps: DemoDeps, userId: number): Promise<{ accountCents: number; bonusCents: number }> {
@@ -146,9 +168,11 @@ export async function claimPayroll(deps: DemoDeps, userId: number): Promise<{ ac
   const now = deps.now();
   try {
     await deps.db.transaction(async tx => {
-      await insertMovement(tx, profile.participantId, day, 'payroll', params.demo.payrollCents, now);
+      const payroll = await insertMovement(tx, profile.participantId, day, 'payroll', params.demo.payrollCents, now);
+      const jobs = [movementJob(profile.participantId, payroll, 'mint', params.demo.payrollCents)];
       // The day-15 extra pay arrives with that day's payroll.
-      if (bonus > 0) await insertMovement(tx, profile.participantId, day, 'bonus', bonus, now);
+      if (bonus > 0) jobs.push(movementJob(profile.participantId, await insertMovement(tx, profile.participantId, day, 'bonus', bonus, now), 'mint', bonus));
+      await queue(deps, tx, jobs);
     });
   } catch (err) {
     if (isUniqueViolation(err)) throw new DemoError(409, 'payroll_claimed', 'Ya has cobrado la nómina de hoy.');
@@ -167,7 +191,10 @@ export async function makeDeposit(deps: DemoDeps, userId: number, amount: unknow
   if (savings.valueCents + amount > params.caps.perAccountCents) {
     throw new DemoError(422, 'cap', `El Ahorro no puede superar ${params.caps.perAccountCents / 100} nEUR.`);
   }
-  await insertMovement(deps.db, profile.participantId, cohort.currentDay, 'deposit', amount, deps.now());
+  await deps.db.transaction(async tx => {
+    const id = await insertMovement(tx, profile.participantId, cohort.currentDay, 'deposit', amount, deps.now());
+    await queue(deps, tx, [movementJob(profile.participantId, id, 'vault_deposit', amount)]);
+  });
   const { net } = await netOnDay(deps.db, profile.participantId, cohort.currentDay);
   await recordEvent(deps, ctx, 'deposit_made', { amountCents: amount });
   return {
@@ -185,7 +212,10 @@ export async function makeWithdrawal(deps: DemoDeps, userId: number, amount: unk
   const savings = await savingsNow(deps.db, cohort, profile.group, profile.participantId);
   if (amount > savings.valueCents) throw new DemoError(422, 'insufficient_savings', 'No tienes tanto en el Ahorro.');
   const why = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 200) : null;
-  await insertMovement(deps.db, profile.participantId, cohort.currentDay, 'withdrawal', amount, deps.now(), why);
+  await deps.db.transaction(async tx => {
+    const id = await insertMovement(tx, profile.participantId, cohort.currentDay, 'withdrawal', amount, deps.now(), why);
+    await queue(deps, tx, [movementJob(profile.participantId, id, 'vault_withdraw', amount)]);
+  });
   await recordEvent(deps, ctx, 'withdrawal_made', { amountCents: amount, withReason: why !== null });
   const { net } = await netOnDay(deps.db, profile.participantId, cohort.currentDay);
   return { accountCents: await accountBalance(deps.db, profile.participantId), savingsCents: savings.valueCents - amount, netTodayCents: net };
@@ -228,8 +258,13 @@ export async function resolveShock(deps: DemoDeps, userId: number, fromSavings: 
   const now = deps.now();
   try {
     await deps.db.transaction(async tx => {
-      if (takeFromSavings > 0) await insertMovement(tx, profile.participantId, cohort.currentDay, 'withdrawal', takeFromSavings, now, shock.label);
-      await insertMovement(tx, profile.participantId, cohort.currentDay, 'expense', cost, now, shock.label);
+      const jobs: NewJob[] = [];
+      if (takeFromSavings > 0) {
+        jobs.push(movementJob(profile.participantId, await insertMovement(tx, profile.participantId, cohort.currentDay, 'withdrawal', takeFromSavings, now, shock.label), 'vault_withdraw', takeFromSavings));
+      }
+      // The expense leaves the Cuenta: on testnet it goes back to the issuer.
+      jobs.push(movementJob(profile.participantId, await insertMovement(tx, profile.participantId, cohort.currentDay, 'expense', cost, now, shock.label), 'burn', cost));
+      await queue(deps, tx, jobs);
     });
   } catch (err) {
     if (isUniqueViolation(err)) throw new DemoError(409, 'shock_resolved', 'Ya has cubierto el imprevisto de hoy.');
@@ -237,6 +272,39 @@ export async function resolveShock(deps: DemoDeps, userId: number, fromSavings: 
   }
   await recordEvent(deps, ctx, 'shock_resolved', { fromSavingsCents: takeFromSavings });
   return { accountCents: await accountBalance(deps.db, profile.participantId), savingsCents: savings.valueCents - takeFromSavings };
+}
+
+// ---------------------------------------------------------------- prizes
+
+/**
+ * POST /demo/claims/:day (SPEC.md): collects the prize (and, in v2, the chain payout) of a closed
+ * day. The Cuenta is credited at once; on testnet the claim against LeaguePool is queued.
+ * Idempotent: a second call returns the same claim.
+ */
+export async function claimPrize(deps: DemoDeps, userId: number, day: unknown): Promise<{ day: number; amountCents: number; claimed: true; txHash: string | null }> {
+  const ctx = await demoContext(deps, userId, true);
+  requireLeague(ctx);
+  const { profile, cohort, params } = ctx;
+  if (typeof day !== 'number' || !Number.isInteger(day)) throw new DemoError(422, 'day', 'Indica el día del premio.');
+  const claim = (await deps.db.query('select amount_cents, claimed_at, tx_hash from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
+  if (!claim) throw new DemoError(404, 'no_claim', 'No tienes premio ese día.');
+  const amount = Number(claim.amount_cents);
+  if (claim.claimed_at !== null && claim.claimed_at !== undefined) {
+    return { day, amountCents: amount, claimed: true, txHash: claim.tx_hash === null || claim.tx_hash === undefined ? null : String(claim.tx_hash) };
+  }
+  // The window counts days of the demo after the close of that day.
+  if (cohort.currentDay - day > params.prizes.claimWindowDays) {
+    throw new DemoError(409, 'claim_expired', `El plazo para reclamar es de ${params.prizes.claimWindowDays} días.`);
+  }
+  const now = deps.now();
+  await deps.db.transaction(async tx => {
+    const marked = await tx.query('update claims set claimed_at = $3 where participant_id = $1 and day = $2 and claimed_at is null returning day', [profile.participantId, day, now]);
+    if (marked.length === 0) return; // another request claimed it meanwhile
+    await insertMovement(tx, profile.participantId, cohort.currentDay, 'prize', amount, now, `Premio del día ${day}`);
+    await queue(deps, tx, [claimJob(profile.participantId, day)]);
+  });
+  await recordEvent(deps, ctx, 'prize_claimed', { resultDay: day, amountCents: amount });
+  return { day, amountCents: amount, claimed: true, txHash: null };
 }
 
 // ---------------------------------------------------------------- ads
@@ -432,6 +500,8 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     finished: cohort.closed,
     group: profile.group,
     alias: profile.alias,
+    /** The custodied testnet account (phase 6), to look it up in an explorer. */
+    stellarAccount: profile.stellarAccount,
     accountCents: await accountBalance(deps.db, profile.participantId),
     savings: { shares: savings.shares, valueCents: savings.valueCents },
     objectiveCents: profile.objectiveCents,
@@ -501,7 +571,7 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
   const base = { day, netCents: Number(r.net_cents), savingsCents: Number(r.savings_cents), complied: Boolean(r.complied) };
   if (profile.group === 'control') return base;
   const pool = (await deps.db.query("select * from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day]))[0];
-  const claim = (await deps.db.query('select amount_cents, claimed_at, source from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
+  const claim = (await deps.db.query('select amount_cents, claimed_at, source, tx_hash from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
   await recordEvent(deps, ctx, 'result_viewed', { resultDay: day });
   return {
     ...base,
@@ -509,7 +579,10 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
     rank: r.rank === null ? null : Number(r.rank),
     tier: r.tier === null ? null : Number(r.tier),
     prizeCents: Number(r.prize_cents),
-    claim: claim ? { amountCents: Number(claim.amount_cents), claimed: claim.claimed_at !== null, source: String(claim.source ?? 'league') } : null,
+    claim: claim ? {
+      amountCents: Number(claim.amount_cents), claimed: claim.claimed_at !== null, source: String(claim.source ?? 'league'),
+      txHash: claim.tx_hash === null || claim.tx_hash === undefined ? null : String(claim.tx_hash),
+    } : null,
     inLeague: r.in_league !== false,
     maintenance: r.maintenance === true,
     chain: r.chain ?? null,
@@ -550,7 +623,14 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
       yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents),
       carryInCents: Number(pool.carry_in_cents), totalCents: Number(pool.total_cents), distributedCents: Number(pool.distributed_cents),
       carryOutCents: Number(pool.carry_out_cents), epoch: pool.epoch === null ? null : Number(pool.epoch), merkleRoot: pool.merkle_root ?? null,
+      publishTx: pool.publish_tx ?? null,
     } : null,
+    // The real leaves of the published tree (testnet accounts, never emails): anyone can rebuild the root.
+    leaves: (await deps.db.query(
+      `select c.leaf_index, c.account, c.amount_cents, c.tx_hash from claims c join participants p on p.id = c.participant_id
+        where p.cohort_id = $1 and c.day = $2 and c.on_chain order by c.leaf_index`,
+      [cohort.id, day],
+    )).map(l => ({ index: Number(l.leaf_index), account: String(l.account), amountCents: Number(l.amount_cents), claimTx: l.tx_hash ?? null })),
     results: rows.map(r => ({
       alias: r.alias, simulated: Boolean(r.simulated), netCents: Number(r.net_cents), savingsCents: Number(r.savings_cents), complied: Boolean(r.complied),
       points: { constancy: Number(r.pts_constancy), improvement: Number(r.pts_improvement), streak: Number(r.pts_streak), total: Number(r.pts_total) },

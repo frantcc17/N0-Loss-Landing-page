@@ -123,5 +123,9 @@ describe('chain at the cap in the web app', () => {
     expect(screen()).toBe('result');
     expect(root.textContent).toContain('Era tu turno y has cobrado el bote');
     expect(root.textContent).toContain('Cobrar tu turno de la cadena');
+    // The pot is collected with the claim button: credited to the Cuenta at once.
+    await click('claim');
+    expect(root.textContent).toContain('en tu Cuenta.');
+    expect(root.textContent).toContain('Cobrado en tu Cuenta.');
   }, 120_000);
 });

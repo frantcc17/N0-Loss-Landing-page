@@ -168,7 +168,10 @@ async function main(): Promise<void> {
   console.log('League pool over 30 days (cents):', pools[0]);
 }
 
-if (process.argv[1] && import.meta.filename === process.argv[1]) {
+// Launched directly (tsx) or through scripts/run-bundled.mjs, which sets N0LOSS_RUN_ENTRY. The file
+// name is checked, not import.meta.url: inside a bundle every module shares the entry's.
+const launched = process.env.N0LOSS_RUN_ENTRY ?? process.argv[1] ?? '';
+if (/[\\/]simulate\.ts$/.test(launched)) {
   main().catch(err => {
     console.error(err);
     process.exit(1);

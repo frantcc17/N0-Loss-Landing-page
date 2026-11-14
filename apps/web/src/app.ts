@@ -273,12 +273,18 @@ export class DemoApp {
           : r.chain.left ? h('p', {}, 'Saliste de la cadena al retirar.')
             : r.chain.turn === r.chain.month ? h('p', {}, 'Era tu turno, pero no lo cobraste: el bote pasa al mes siguiente.')
               : h('p', {}, r.chain.turn !== null ? `Tu turno es el mes ${r.chain.turn}.` : 'Tu turno se asigna en el primer cierre de la cadena.'),
-        r.claim?.source === 'chain' ? this.button('Reclamar', 'claim', () => undefined, 'primary', true) : null,
       ) : null,
-      (r.prizeCents ?? 0) > 0 ? h('section', { class: 'card prize' },
-        h('h2', {}, `Premio: ${nEUR(r.prizeCents ?? 0)}`),
-        this.button('Reclamar', 'claim', () => undefined, 'primary', true),
-        h('p', { class: 'help' }, `El cobro en Stellar testnet se activa en una próxima fase. Tendrás ${s.rules.claimWindowDays} días para reclamarlo.`),
+      (r.prizeCents ?? 0) > 0 ? h('section', { class: 'card prize' }, h('h2', {}, `Premio: ${nEUR(r.prizeCents ?? 0)}`)) : null,
+      r.claim ? h('section', { class: 'card claim' },
+        h('h2', {}, `Para cobrar: ${nEUR(r.claim.amountCents)}`),
+        r.claim.source === 'both' ? h('p', {}, 'Incluye tu premio de la liga y el bote de tu cadena.') : null,
+        r.claim.claimed
+          ? h('p', { class: 'ok' }, 'Cobrado en tu Cuenta.', r.claim.txHash ? h('span', {}, ' ', h('a', { href: `https://stellar.expert/explorer/testnet/tx/${r.claim.txHash}`, target: '_blank', rel: 'noopener', 'data-action': 'claim-tx' }, 'Ver la transacción')) : null)
+          : this.button('Reclamar', 'claim', () => void this.act(async () => {
+            const res = await this.deps.api.claim(day);
+            return `Has cobrado ${nEUR(res.amountCents)} en tu Cuenta.`;
+          })),
+        h('p', { class: 'help' }, `Tienes ${s.rules.claimWindowDays} días para reclamarlo. El cobro se registra en Stellar testnet.`),
       ) : null,
       emblems.length ? h('section', { class: 'card' },
         h('h2', {}, 'Emblemas del mes'),
@@ -750,7 +756,9 @@ export class DemoApp {
       s.group === 'league' ? h('p', { class: 'help' }, PRIZES_NOTICE) : null,
       this.deleteDataSection(),
       verifyDay >= 1 ? h('p', {}, 'Puedes comprobar cada reparto: ',
-        h('a', { href: `/api/verify/${s.cohortSeq}/${verifyDay}`, 'data-action': 'verify' }, `datos del cierre del día ${verifyDay}`), '.') : null,
+        h('a', { href: `/reto/verificar?cohorte=${s.cohortSeq}&dia=${verifyDay}`, 'data-action': 'verify' }, `verifica el cierre del día ${verifyDay}`), '.') : null,
+      s.stellarAccount ? h('p', {}, 'Tu cuenta en Stellar testnet: ',
+        h('a', { href: `https://stellar.expert/explorer/testnet/account/${s.stellarAccount}`, target: '_blank', rel: 'noopener', 'data-action': 'account-explorer', class: 'mono' }, s.stellarAccount)) : null,
     );
   }
 
