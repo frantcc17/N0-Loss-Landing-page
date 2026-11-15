@@ -60,7 +60,7 @@ export interface ChainGateway {
   publishRoot(epoch: bigint, rootHex: string, totalUnits: bigint, expiresAt: number, onSubmitted?: OnSubmitted): Promise<string>;
   /** Anyone can call it (the keeper pays the fee); the money goes to `account`. */
   claim(epoch: bigint, index: number, account: string, units: bigint, proofHex: string[], onSubmitted?: OnSubmitted): Promise<string>;
-  /** Extends the life of the contracts' instances and code. */
+  /** Extends the life of the contracts' instances and code (plus LeaguePool and the nEUR contract). */
   extendTtl(contractIds: string[], onSubmitted?: OnSubmitted): Promise<string>;
   /** State of a transaction sent before (to resume a job without sending it twice). */
   txState(hash: string): Promise<TxState>;

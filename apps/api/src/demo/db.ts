@@ -6,6 +6,7 @@
 import migration001 from '../../../../db/migrations/001_demo.sql?raw';
 import migration002 from '../../../../db/migrations/002_chain.sql?raw';
 import migration003 from '../../../../db/migrations/003_chain_jobs.sql?raw';
+import migration004 from '../../../../db/migrations/004_idempotency.sql?raw';
 
 export type Row = Record<string, unknown>;
 
@@ -86,6 +87,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: '001_demo.sql', sql: migration001 },
   { name: '002_chain.sql', sql: migration002 },
   { name: '003_chain_jobs.sql', sql: migration003 },
+  { name: '004_idempotency.sql', sql: migration004 },
 ];
 
 /** Applies the migrations in name order, once each. */

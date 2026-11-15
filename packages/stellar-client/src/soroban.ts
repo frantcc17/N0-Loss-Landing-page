@@ -195,9 +195,19 @@ export class SorobanGateway implements ChainGateway {
   }
 
   async extendTtl(contractIds: string[], onSubmitted?: OnSubmitted): Promise<string> {
+    // The given contracts plus LeaguePool and the nEUR asset contract: each instance, and the
+    // wasm code each one runs (read from its instance; the asset contract has none).
+    const ids = [...new Set([...contractIds, this.config.leaguePoolId, this.config.neurContractId])];
+    const instanceKeys = ids.map(id => new Contract(id).getFootprint());
+    const { entries } = await this.server.getLedgerEntries(...instanceKeys);
+    const codeHashes = new Set<string>([this.config.demoVaultWasmHash]);
+    for (const entry of entries) {
+      const executable = entry.val.contractData().val().instance().executable();
+      if (executable.switch() === xdr.ContractExecutableType.contractExecutableWasm()) codeHashes.add(executable.wasmHash().toString('hex'));
+    }
     const keys = [
-      ...contractIds.map(id => new Contract(id).getFootprint()),
-      xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(this.config.demoVaultWasmHash, 'hex') })),
+      ...instanceKeys,
+      ...[...codeHashes].map(hash => xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(hash, 'hex') }))),
     ];
     const data = new SorobanDataBuilder().setReadOnly(keys).build();
     return (await this.send(this.keeper, Operation.extendFootprintTtl({ extendTo: EXTEND_TO_LEDGERS }), true, onSubmitted, data)).txHash;

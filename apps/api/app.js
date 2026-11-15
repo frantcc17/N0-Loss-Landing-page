@@ -16,6 +16,9 @@ const db = require('./db');
 const mail = require('./mail');
 const { isDisposableEmail } = require('./disposable-domains');
 const { isStellarAddress } = require('./stellar');
+const { isAllowedOrigin, parseAllowedOrigins, requestHostOf } = require('./cors');
+const { PostgresRateLimitStore } = require('./rate-limit-store');
+const { slideSession } = require('./sessions');
 
 const app    = express();
 const router = express.Router();
@@ -28,144 +31,104 @@ app.set('trust proxy', 1);
 // ---------------------------------------------------------------------
 // CORS
 // ---------------------------------------------------------------------
-const allowedOrigins = (process.env.CORS_ORIGINS || '')
-  .split(',')
-  .map(o => o.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const allowedOrigins = parseAllowedOrigins(process.env.CORS_ORIGINS, msg => console.warn(msg));
 const publicOrigin = (() => {
   try { return new URL(process.env.PUBLIC_URL || 'https://n0loss.com').origin; } catch (_err) { return null; }
 })();
+const production = process.env.NODE_ENV === 'production';
 
-function originMatches(origin, pattern) {
-  if (pattern === origin) return true;
-  if (pattern.includes('*')) {
-    const escaped = pattern
-      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-      .replace(/\*/g, '.*');
-    return new RegExp(`^${escaped}$`).test(origin);
-  }
-  return false;
-}
-
-const corsOptions = {
-  origin: (origin, callback) => {
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.length === 0) return callback(null, true);
-
-    const cleanOrigin = origin.replace(/\/+$/, '');
-    const ok = allowedOrigins.some(pattern => originMatches(cleanOrigin, pattern));
-
-    if (ok) {
-      callback(null, true);
-    } else {
-      console.warn(`[CORS] Origen rechazado: ${origin}`);
-      callback(new Error(`CORS: origen no permitido — ${origin}`));
-    }
-  },
-  methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type'],
-};
-
-const isAllowedAccountOrigin = origin => {
-  const cleanOrigin = origin.replace(/\/+$/, '');
-  if (allowedOrigins.includes(cleanOrigin) || cleanOrigin === publicOrigin) return true;
-  if (publicOrigin) {
-    try {
-      const configured = new URL(publicOrigin);
-      const candidate = new URL(cleanOrigin);
-      const hostAliases = new Set([configured.hostname, `www.${configured.hostname}`, configured.hostname.replace(/^www\./, '')]);
-      if (candidate.protocol === configured.protocol && hostAliases.has(candidate.hostname)) return true;
-    } catch (_err) {
-      return false;
-    }
-  }
-  return process.env.NODE_ENV !== 'production' &&
-    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanOrigin);
-};
-
-const accountCorsOptions = {
-  ...corsOptions,
-  credentials: true,
-  origin: (origin, callback) => {
-    if (!origin || isAllowedAccountOrigin(origin)) return callback(null, true);
-    console.warn(`[CORS] Origen rechazado para cuentas: ${origin}`);
-    return callback(new Error(`CORS: origen no permitido — ${origin}`));
-  },
-};
+// Las rutas de cuenta y de la demo usan la cookie de sesión: credenciales permitidas.
+const usesSessionCookie = path => /^\/(?:api\/)?(?:account|demo|admin|events)\b/.test(path);
 
 app.use(helmet());
-app.use((req, res, next) => {
-  const isAccountRoute = /^\/(?:api\/)?account\//.test(req.path);
-  cors(isAccountRoute ? accountCorsOptions : corsOptions)(req, res, next);
-});
+app.use(cors((req, callback) => {
+  const origin = req.headers.origin;
+  if (!isAllowedOrigin(origin, { allowed: allowedOrigins, requestHost: requestHostOf(req), publicOrigin, production })) {
+    console.warn(`[CORS] Origen rechazado: ${origin}`);
+    return callback(new Error(`CORS: origen no permitido — ${origin}`));
+  }
+  return callback(null, {
+    origin: true,
+    credentials: usesSessionCookie(req.path),
+    methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Idempotency-Key'],
+  });
+}));
 app.use(express.json({ limit: '10kb' }));
 
-const waitlistLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
+// Límites de peticiones con almacén compartido en Postgres (SPEC.md, «Seguridad»). Si la base
+// de datos falla, la petición pasa: mejor no bloquear a nadie por un fallo del contador.
+const limiter = (prefix, options) => rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
+  passOnStoreError: true,
+  store: new PostgresRateLimitStore({ query: (sql, params) => db.query(sql, params), prefix }),
+  ...options,
+});
+
+const waitlistLimiter = limiter('waitlist:', {
+  windowMs: 15 * 60 * 1000,
+  max: 10,
   message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo en 15 minutos.' },
 });
 
-const investorsLimiter = rateLimit({
+const investorsLimiter = limiter('investors:', {
   windowMs: 15 * 60 * 1000,
   max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo en 15 minutos.' },
 });
 
 // Comprobaciones de lista (reg paso 1): más permisivo que el alta.
-const checkLimiter = rateLimit({
+const checkLimiter = limiter('check:', {
   windowMs: 15 * 60 * 1000,
   max: 30,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { ok: false, message: 'Demasiadas comprobaciones. Inténtalo más tarde.' },
 });
 
-const affiliateCodeLimiter = rateLimit({
+const affiliateCodeLimiter = limiter('affiliateCode:', {
   windowMs: 60 * 60 * 1000,
   max: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { ok: false, message: 'Demasiadas solicitudes. Inténtalo más tarde.' },
 });
 
 // Confirmación del email (doble opt-in).
-const confirmLimiter = rateLimit({
+const confirmLimiter = limiter('confirm:', {
   windowMs: 15 * 60 * 1000,
   max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { ok: false, message: 'Demasiados intentos. Inténtalo en 15 minutos.' },
 });
 
-const accountRegisterLimiter = rateLimit({
+const accountRegisterLimiter = limiter('accountRegister:', {
   windowMs: 15 * 60 * 1000,
   max: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { ok: false, message: 'Demasiados intentos de registro. Inténtalo más tarde.' },
 });
 
-const accountLoginLimiter = rateLimit({
+const accountLoginLimiter = limiter('accountLogin:', {
   windowMs: 15 * 60 * 1000,
   max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
   message: { ok: false, message: 'Demasiados intentos de acceso. Inténtalo más tarde.' },
 });
 
-const globalLimiter = rateLimit({
+const globalLimiter = limiter('global:', {
   windowMs: 60 * 1000,
   max: 120,
-  standardHeaders: true,
-  legacyHeaders: false,
 });
 
 app.use(globalLimiter);
+
+// La sesión caduca a los 30 días de inactividad: con actividad, se renueva (una vez al día).
+app.use(async (req, res, next) => {
+  try {
+    const token = usesSessionCookie(req.path) ? getSessionToken(req) : null;
+    if (token && /^[A-Za-z0-9_-]{40,50}$/.test(token) && await slideSession((sql, params) => db.query(sql, params), sha256(token))) {
+      setSessionCookie(res, token);
+    }
+  } catch (err) {
+    console.warn('[Sesión] No se pudo renovar:', err.message);
+  }
+  next();
+});
 
 // --- RUTAS DE LA API ---
 

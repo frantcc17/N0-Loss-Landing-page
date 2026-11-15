@@ -4,7 +4,7 @@
 
 import { portableRoot, toHex } from '@n0loss/merkle/portable';
 import type { Sha256 } from '@n0loss/merkle/portable';
-import { h, nEUR } from './dom.js';
+import { h, nEUR, num } from './dom.js';
 import { MONEY_HEADER } from './texts.js';
 
 const UNITS_PER_CENT = 100_000n;
@@ -15,7 +15,7 @@ export interface VerificationData {
   day: number;
   pool: { totalCents: number; distributedCents: number; epoch: number | null; merkleRoot: string | null; publishTx: string | null } | null;
   leaves: { index: number; account: string; amountCents: number; claimTx: string | null }[];
-  results: unknown[];
+  results: { alias: string; simulated: boolean; complied: boolean; points: { total: number }; rank: number | null; prizeCents: number }[];
 }
 
 export type Check = { kind: 'match' | 'mismatch'; computed: string; published: string } | { kind: 'no_leaves' };
@@ -92,6 +92,19 @@ export async function mountVerify(root: HTMLElement, base = '/api', search = loc
         h('td', {}, nEUR(l.amountCents)),
         h('td', {}, l.claimTx ? link(`${EXPLORER}/tx/${l.claimTx}`, 'ver') : 'pendiente'),
       )))) : null,
+    data.results.length > 0 ? h('details', { class: 'card results' },
+      h('summary', {}, `Clasificación del mes (${String(data.results.length)} participantes, anonimizada)`),
+      h('p', { class: 'help' }, 'Solo alias, puntos e importes. Los participantes simulados están marcados.'),
+      h('table', { class: 'ranking' },
+        h('thead', {}, h('tr', {}, ...['Puesto', 'Alias', 'Tipo', 'Puntos', 'Premio'].map(c => h('th', { scope: 'col' }, c)))),
+        h('tbody', {}, ...data.results.map(r => h('tr', {},
+          h('td', {}, r.rank ?? '—'),
+          h('td', {}, r.alias),
+          h('td', {}, r.simulated ? 'Simulado' : 'Real'),
+          h('td', {}, num(r.points.total)),
+          h('td', {}, r.prizeCents > 0 ? nEUR(r.prizeCents) : '—'),
+        )))),
+    ) : null,
     h('section', { class: 'card' },
       h('h2', {}, 'Semilla de la liga'),
       h('p', { class: 'mono' }, `SHA-256: ${data.cohort.seedSha256}`),

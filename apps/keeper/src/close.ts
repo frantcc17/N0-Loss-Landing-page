@@ -221,6 +221,8 @@ export function isDayOver(cohort: Cohort, day: number, now: Date): boolean {
  */
 export async function runNightlyClose(db: Db, now: Date, options: CloseOptions = {}): Promise<CohortCloseReport[]> {
   const reports: CohortCloseReport[] = [];
+  // Idempotency keys are kept a week: enough for any retry.
+  await db.query('delete from idempotency_keys where created_at < $1', [new Date(now.getTime() - 7 * 86_400_000)]);
   const open = await openCohorts(db);
   if (options.chain) {
     // The keeper extends the life of the open cohorts' vaults every night (SPEC.md, "Cierre nocturno").
