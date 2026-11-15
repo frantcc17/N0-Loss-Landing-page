@@ -699,7 +699,7 @@ La interfaz habla de ahorro, constancia y recompensa; nunca de lotería, sorteo 
 - Consentimiento expreso de métricas en la bienvenida; sin él, la demo funciona y no se registran eventos.
 - `anon_id` es un hash del usuario con sal secreta; ningún email ni nombre en `product_events`, en la liga ni en la cadena.
 - Botón de borrar mis datos, que elimina perfil, eventos y respuestas, y deja los resultados anonimizados para no romper las raíces publicadas.
-- La página de verificación solo publica alias, importes y puntos.
+- La página de verificación solo publica alias, importes y puntos, y las cuentas de testnet de las hojas del árbol, sin las que no se puede recalcular la raíz (aceptado por el fundador).
 
 ### Seguridad
 
@@ -789,9 +789,9 @@ Revisa SPEC.md sección por sección contra el código y lista lo que falte. Cor
 | Las cuentas del equipo no se marcaban | Corregido: `ADMIN_EMAILS` y `TEAM_EMAILS` empiezan sin derecho a premio |
 | La sesión caducaba a los 30 días del inicio de sesión | Corregido: caduca a los 30 días de inactividad (`apps/api/sessions.js`) |
 | La verificación no mostraba la clasificación anonimizada | Corregido: alias, puntos, premios y participantes simulados marcados |
-| «Invitar» muestra el número de invitaciones válidas, no el estado de cada una | Pendiente de aceptar: listar a cada invitado expondría datos de terceros; se propone mostrar registradas y válidas |
-| La verificación publica las cuentas de testnet de las hojas, además de alias, importes y puntos | Pendiente de aceptar: sin la cuenta no se puede recalcular la raíz; son direcciones custodiadas, sin email ni nombre, y no se enlazan con el alias |
-| El estimador de `/ligas` usa un 95% invertido y un reparto lineal 5:1; la demo, un 90% y niveles 5/3/2/1 | Fuera de la SPEC (es la landing): por decidir si se alinea |
+| «Invitar» muestra el número de invitaciones válidas, no el estado de cada una | Aceptado por el fundador (15 de noviembre de 2026): listar a cada invitado expondría datos de terceros; «Invitar» muestra cuántas están registradas y cuántas son válidas |
+| La verificación publica las cuentas de testnet de las hojas, además de alias, importes y puntos | Aceptado por el fundador (15 de noviembre de 2026): sin la cuenta no se puede recalcular la raíz; son direcciones custodiadas, sin email ni nombre, y no se enlazan con el alias |
+| El estimador de `/ligas` usa un 95% invertido y un reparto lineal 5:1; la demo, un 90% y niveles 5/3/2/1 | Alineado: el estimador usa las reglas de params v2 (90% invertido, clasifica el 20%, niveles 5, 3, 2 y 1, empates a partes iguales) y un test lo comprueba contra `config/params.v2.json` |
 
 ## Hoja de ruta: cuentas en cascada (fuera de la demo)
 

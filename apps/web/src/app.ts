@@ -721,7 +721,7 @@ export class DemoApp {
     const account = await this.deps.api.account().catch(() => null);
     const code = account?.ref_code ?? null;
     const link = code ? `${this.deps.origin}/?invita=${encodeURIComponent(code)}` : null;
-    const valid = code ? await this.deps.api.referral(code).then(r => r.invited).catch(() => null) : null;
+    const counts = code ? await this.deps.api.referral(code).catch(() => null) : null;
     return h('div', { class: 'invite' },
       h('h1', {}, 'Invita a alguien'),
       h('p', {}, `Una invitación cuenta cuando la persona se registra con tu enlace, confirma su email y completa ${account?.challenge_days_required ?? 'varios'} días reales del reto.`),
@@ -731,7 +731,8 @@ export class DemoApp {
         void navigator.clipboard?.writeText(link).catch(() => undefined);
         void this.act(async () => 'Enlace copiado.');
       }) : null,
-      valid !== null ? h('p', {}, `Invitaciones válidas: ${valid}.`) : null,
+      // Counts only (SPEC deviation accepted by the founder): listing each invitee would expose third parties.
+      counts ? h('p', { 'data-figure': 'invites' }, `Invitaciones: ${counts.registered ?? counts.invited} registradas y ${counts.invited} válidas.`) : null,
     );
   }
 
