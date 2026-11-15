@@ -141,3 +141,10 @@ CREATE SEQUENCE IF NOT EXISTS founder_testnet_edition_seq START 1;
 ALTER TABLE account_users ADD COLUMN IF NOT EXISTS founder_testnet_edition INTEGER;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_account_users_founder_testnet_edition
   ON account_users (founder_testnet_edition) WHERE founder_testnet_edition IS NOT NULL;
+
+-- Límites de peticiones compartidos entre instancias (apps/api/rate-limit-store.js).
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key      TEXT PRIMARY KEY,
+  hits     INT NOT NULL,
+  reset_at TIMESTAMPTZ NOT NULL
+);

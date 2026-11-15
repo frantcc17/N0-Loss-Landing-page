@@ -20,7 +20,10 @@ const data = (over: Partial<VerificationData> = {}): VerificationData => ({
   day: 4,
   pool: { totalCents: 90_000, distributedCents: 89_000, epoch: 304, merkleRoot: root, publishTx: 'bb'.repeat(32) },
   leaves,
-  results: [],
+  results: [
+    { alias: 'Ahorrador/a-0001', simulated: false, complied: true, points: { total: 81.7 }, rank: 1, prizeCents: 1234 },
+    { alias: 'Ahorrador/a-0002', simulated: true, complied: true, points: { total: 70 }, rank: 2, prizeCents: 0 },
+  ],
   ...over,
 });
 
@@ -43,6 +46,9 @@ describe('verification page', () => {
     expect(el.querySelectorAll('.leaves tbody tr')).toHaveLength(3);
     expect(el.querySelector('a[href*="/tx/bbbb"]')).not.toBeNull();
     expect(el.textContent).toContain('La semilla se publica cuando termina la liga');
+    expect(el.querySelector('.results summary')?.textContent).toBe('Clasificación del mes (2 participantes, anonimizada)');
+    const rows = [...el.querySelectorAll('.results tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent));
+    expect(rows).toEqual([['1', 'Ahorrador/a-0001', 'Real', '81,7', '12,34 nEUR'], ['2', 'Ahorrador/a-0002', 'Simulado', '70', '—']]);
   });
 
   it('shows the form alone without a day, and the error of a day not closed', async () => {

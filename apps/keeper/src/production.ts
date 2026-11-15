@@ -88,6 +88,7 @@ export function createDemoApp(options: ProductionOptions): Router {
     authenticate: options.authenticate,
     eventSalt: env.DEMO_EVENT_SALT ?? env.CRON_SECRET ?? 'n0loss-demo',
     adminEmails: list(env.ADMIN_EMAILS),
+    teamEmails: list(env.TEAM_EMAILS),
     startEnabled: env.DEMO_ENABLED === 'true',
     ...(chain ? { chain } : {}),
     // After answering, the same function sends what the request queued (it does not delay the answer).

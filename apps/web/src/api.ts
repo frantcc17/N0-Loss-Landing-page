@@ -133,6 +133,13 @@ export interface ApiOptions {
   headers?: Record<string, string>;
 }
 
+/** A key per request for the idempotent endpoints. */
+function newKey(): string {
+  const c = globalThis.crypto;
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  return `k${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+}
+
 export class Api {
   constructor(private readonly options: ApiOptions) {}
 
@@ -140,7 +147,8 @@ export class Api {
     const res = await fetch(this.options.base + path, {
       method,
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...this.options.headers },
+      // Every write carries its own key: a repeated request (a retry, a double tap) changes nothing.
+      headers: { 'Content-Type': 'application/json', ...(method === 'GET' ? {} : { 'Idempotency-Key': newKey() }), ...this.options.headers },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
     const json = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string; message?: string };

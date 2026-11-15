@@ -13,7 +13,7 @@ Monorepo con pnpm: la landing de N0Loss y la demo del reto de 30 días que se co
 | `apps/web/` | Web de la demo (Vite + TypeScript), publicada en `/reto` mientras `/demo` mantiene la página actual. El panel interno de métricas está en `/reto/admin` (solo para `ADMIN_EMAILS`), con exportación CSV de los eventos |
 | `packages/league-engine/` | Motor de liga puro y determinista (fase 1) |
 | `packages/merkle/` | Árbol de Merkle de los premios, con la misma codificación de hojas que LeaguePool (fase 5) |
-| `packages/stellar-client/` | Cliente de testnet (fase 6) |
+| `packages/stellar-client/` | Cliente de testnet: cuentas custodiadas, llamadas a DemoVault y LeaguePool, y el despliegue (`deploy:testnet`) |
 | `config/params.v1.json` | Parámetros versionados de la liga; un test comprueba que coinciden con SPEC.md |
 | `contracts/` | Contratos Soroban DemoVault y LeaguePool, con sus tests y `deploy.sh` (ver [contracts/README.md](contracts/README.md)) |
 | `db/migrations/`, `reference/` | Migraciones SQL y simulación de referencia |
@@ -30,9 +30,37 @@ pnpm typecheck
 pnpm test
 ```
 
-`pnpm build` (lo que ejecuta Vercel) empaqueta la API de la demo y compila la web en `frontend/reto`. Variables de la demo: `DEMO_ENABLED`, `ADMIN_EMAILS`, `DEMO_EVENT_SALT` y `CRON_SECRET` (ver `.env.example`). El cierre nocturno corre como cron de Vercel a las 22:05 y 23:05 UTC, que cubren las 00:00 de Madrid en invierno y en verano.
+`pnpm build` (lo que ejecuta Vercel) empaqueta la API de la demo y compila la web en `frontend/reto`. Variables de la demo: ver «Desplegar la demo». El cierre nocturno corre como cron de Vercel a las 22:05 y 23:05 UTC, que cubren las 00:00 de Madrid en invierno y en verano.
 
 La CI (`.github/workflows/ci.yml`) ejecuta lint, tipos y tests en cada PR, y comprueba que la landing se regenera sin cambios y que la API carga.
+
+## Desplegar la demo
+
+La demo vive en el mismo proyecto de Vercel que la landing: `pnpm build` empaqueta la API (`apps/api/dist/demo.cjs`) y compila la web en `frontend/reto`. Las migraciones de `db/migrations/` se aplican solas en la primera petición a la demo.
+
+1. **Contratos en testnet** (una vez). Compila los wasm en la CI (job `contracts`, artefacto `contracts-wasm`) y despliega con Node; las claves quedan en `~/.n0loss/testnet.env`, fuera del repositorio:
+   ```
+   gh run download <id-de-la-ejecución> -n contracts-wasm -D contracts/target/wasm32v1-none/release
+   pnpm --filter @n0loss/stellar-client deploy:testnet
+   ```
+   Las direcciones públicas quedan en `contracts/.env.testnet` y en [contracts/README.md](contracts/README.md).
+2. **Variables de entorno en Vercel** (todas en `.env.example`):
+   - Demo: `DEMO_ENABLED`, `ADMIN_EMAILS`, `TEAM_EMAILS`, `DEMO_EVENT_SALT` y `CRON_SECRET`.
+   - Testnet: `TESTNET_ENABLED=true`, `DEMO_KEY_ENCRYPTION_KEY` (`openssl rand -base64 32`; no se cambia una vez abierta la demo), `ADMIN_SECRET`, `KEEPER_SECRET` e `ISSUER_SECRET` (de `~/.n0loss/testnet.env`), y `TREASURY_ADDRESS`, `NEUR_CONTRACT_ID`, `LEAGUE_POOL_ID` y `DEMO_VAULT_WASM_HASH` (de `contracts/.env.testnet`).
+   - `CORS_ORIGINS` solo si otra web llama a la API: orígenes exactos, sin comodines.
+3. **Cola de testnet en GitHub**: la variable de repositorio `N0LOSS_BASE_URL` (por ejemplo `https://n0loss.com`) y el secreto `N0LOSS_CRON_SECRET` (el mismo `CRON_SECRET`). El workflow `chain-queue.yml` vacía la cola cada 10 minutos como red de seguridad.
+4. **Comprobar**: `pnpm --filter @n0loss/keeper testnet-cycle` recorre un ciclo completo contra los contratos con una base de datos local (empezar, nómina, ahorro, cierre, cobro y retirada) e imprime los enlaces del explorador. `pnpm --filter @n0loss/keeper simulate` simula 30 días de una cohorte sin red.
+
+El keeper da 5 XLM a cada cuenta nueva para comisiones; con los 10.000 de friendbot alcanza para unas 2.000 cuentas. El panel interno (`/reto/admin`) muestra los cierres y las transacciones de testnet pendientes o fallidas.
+
+## Verificar un reparto
+
+Cada noche, el cierre publica en LeaguePool la raíz de Merkle de los premios reales del día (época = número de la liga × 100 + día).
+
+- **En la web:** `/reto/verificar?cohorte=N&dia=D` descarga los datos públicos del cierre, recalcula la raíz en tu navegador y la compara con la publicada. Enlaza la transacción de publicación y la de cada cobro en el explorador, y muestra la clasificación anonimizada del mes, con los participantes simulados marcados.
+- **Los datos:** `GET /api/verify/N/D` devuelve los parámetros, el hash de la semilla (la semilla, cuando la liga ha terminado), la bolsa, las hojas (índice, cuenta de testnet e importe) y la clasificación anonimizada.
+- **Por tu cuenta:** cada hoja es el SHA-256 del XDR de `Leaf { index, account, amount }`, con el importe en unidades de 7 decimales (1 céntimo = 100.000), y los pares se combinan ordenados. `packages/merkle` lo implementa (`buildTree`), igual que el contrato. Con la semilla y los parámetros de `config/` se repiten todos los cierres con el motor (`packages/league-engine`).
+- **En la cadena:** `epoch_info(época)` de LeaguePool devuelve la raíz, el total, lo financiado y lo cobrado.
 
 ## Web (frontend)
 

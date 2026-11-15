@@ -60,6 +60,15 @@ export interface DemoDeps {
   startEnabled?: boolean;
   /** Testnet (phase 6). Without it the demo runs on Postgres only, as in the earlier phases. */
   chain?: ChainDeps;
+  /** Team accounts (TEAM_EMAILS, plus ADMIN_EMAILS): they take part but never collect prizes (SPEC.md, "Seguridad"). */
+  teamEmails?: readonly string[];
+}
+
+/** Is this email one of the team's (admins included)? */
+export function isTeamEmail(deps: Pick<DemoDeps, 'adminEmails' | 'teamEmails'>, email: string | undefined): boolean {
+  if (!email) return false;
+  const e = email.trim().toLowerCase();
+  return [...deps.adminEmails, ...(deps.teamEmails ?? [])].some(x => x.trim().toLowerCase() === e);
 }
 
 /** Queues testnet jobs when testnet is on. */
@@ -114,7 +123,7 @@ export function assignGroup(seed: string, userId: number, params: Params): Group
 /** Body of POST /demo/start; fields are validated in startDemo. */
 export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'utmSource' | 'utmCampaign', unknown>>;
 
-export async function startDemo(deps: DemoDeps, userId: number, input: StartInput): Promise<{ group: Group; cohortId: string; day: number }> {
+export async function startDemo(deps: DemoDeps, userId: number, input: StartInput, email?: string): Promise<{ group: Group; cohortId: string; day: number }> {
   if (deps.startEnabled === false) throw new DemoError(403, 'demo_closed', 'La demo todavía no está abierta.');
   const params = loadParams(CURRENT_PARAMS_VERSION);
   if (!isPositiveCents(input.objectiveCents) || input.objectiveCents < params.caps.minObjectiveCents) {
@@ -139,8 +148,8 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
       [userId, group, cohort.id, input.objectiveCents, text(input.utmSource), text(input.utmCampaign), input.consentMetrics, now, account, secretEnc],
     );
     const inserted = await tx.query<{ id: string }>(
-      'insert into participants (cohort_id, user_id, alias, group_name, joined_day, objective_cents) values ($1, $2, $3, $4, $5, $6) returning id',
-      [cohort.id, userId, alias, group, cohort.currentDay, input.objectiveCents],
+      'insert into participants (cohort_id, user_id, alias, group_name, joined_day, objective_cents, excluded_from_prizes) values ($1, $2, $3, $4, $5, $6, $7) returning id',
+      [cohort.id, userId, alias, group, cohort.currentDay, input.objectiveCents, isTeamEmail(deps, email)],
     );
     // In the background: the cohort's vaults (once) and the participant's account.
     await queue(deps, tx, [...cohortJobs(cohort.id), ...accountJobs(String(inserted[0]?.id))]);
@@ -651,7 +660,16 @@ export async function getAdminMetrics(deps: DemoDeps, email: string, filter: { c
   if (typeof filter.channel === 'string' && filter.channel.trim()) parsed.channel = filter.channel.trim().slice(0, 100);
   const report = await computeMetrics(deps.db, deps.eventSalt, parsed);
   const pendingRuns = await deps.db.query("select count(*)::int as n from close_runs where status in ('running','failed')");
-  return { ...report, closeRunsPendingOrFailed: Number(pendingRuns[0]?.n ?? 0) };
+  // Testnet transactions waiting or given up (SPEC.md, "API": the panel shows the pending ones).
+  const jobs = (await deps.db.query<{ pending: number; failed: number; oldest: string | null }>(
+    `select count(*) filter (where status in ('pending','running'))::int as pending, count(*) filter (where status = 'failed')::int as failed,
+            min(created_at) filter (where status in ('pending','running'))::text as oldest from chain_jobs`,
+  ))[0];
+  return {
+    ...report,
+    closeRunsPendingOrFailed: Number(pendingRuns[0]?.n ?? 0),
+    chainJobs: { pending: Number(jobs?.pending ?? 0), failed: Number(jobs?.failed ?? 0), oldestPendingAt: jobs?.oldest ?? null },
+  };
 }
 
 /** product_events as CSV for analysis (SPEC.md, phase 4). */

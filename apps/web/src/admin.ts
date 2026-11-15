@@ -20,6 +20,8 @@ export interface AdminReport {
   cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean; antiAttack?: boolean }[];
   channels: string[];
   closeRunsPendingOrFailed: number;
+  /** Testnet queue (phase 6). */
+  chainJobs?: { pending: number; failed: number; oldestPendingAt: string | null };
   /** Anti-attack experiment (params v2): indicators of cohorts with and without the fixes. */
   experiment?: { antiAttack: boolean; cohorts: number; users: number; indicators: AdminIndicator[] }[];
 }
@@ -48,6 +50,8 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
     h('h1', {}, 'Panel de métricas de la demo'),
     h('div', { class: 'shortcuts' }, cohort, channel),
     h('p', { class: 'help' }, `Usuarios: ${report.users.league} en la liga y ${report.users.control} en control. Cierres pendientes o fallidos: ${report.closeRunsPendingOrFailed}.`),
+    report.chainJobs ? h('p', { class: report.chainJobs.failed > 0 ? 'help warn' : 'help', 'data-figure': 'chain-jobs' },
+      `Transacciones de testnet: ${report.chainJobs.pending} pendientes y ${report.chainJobs.failed} fallidas${report.chainJobs.oldestPendingAt ? ` (la más antigua, de ${new Date(report.chainJobs.oldestPendingAt).toLocaleString('es-ES')})` : ''}.`) : null,
     h('table', { class: 'ranking indicators' },
       h('thead', {}, h('tr', {}, ...['Indicador', 'Liga', 'Control', 'Total', 'Umbral', 'Estado'].map(t => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, ...report.indicators.map(i => h('tr', { 'data-indicator': i.id },

@@ -8,6 +8,7 @@ import {
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
+import type { Db } from './db.js';
 
 export interface SessionUser {
   userId: number;
@@ -26,6 +27,30 @@ type Handler = (req: Request, user: SessionUser) => Promise<unknown>;
 const body = (req: Request): Record<string, unknown> => (typeof req.body === 'object' && req.body !== null ? (req.body as Record<string, unknown>) : {});
 const param = (req: Request, name: string): string => String(req.params[name] ?? '');
 
+/**
+ * Idempotency (SPEC.md, "Seguridad"): the first request with a key runs and stores its answer;
+ * a repeat with the same key gets the same answer and changes nothing. A failed request frees
+ * the key, so it can be retried.
+ */
+async function idempotent(db: Db, userId: number, key: string, route: string, run: () => Promise<Record<string, unknown>>): Promise<{ status: number; body: Record<string, unknown> }> {
+  if (!/^[A-Za-z0-9_-]{8,100}$/.test(key)) return { status: 422, body: { ok: false, code: 'idempotency_key', message: 'Clave de idempotencia no válida.' } };
+  const taken = await db.query('insert into idempotency_keys (user_id, key, route) values ($1, $2, $3) on conflict do nothing returning key', [userId, key, route]);
+  if (taken.length === 0) {
+    const prior = (await db.query('select route, status, response from idempotency_keys where user_id = $1 and key = $2', [userId, key]))[0];
+    if (prior?.route !== route) return { status: 422, body: { ok: false, code: 'idempotency_key_reused', message: 'Esa clave ya se usó para otra operación.' } };
+    if (prior.status !== 'done') return { status: 409, body: { ok: false, code: 'in_progress', message: 'Esta operación ya se está procesando.' } };
+    return { status: 200, body: prior.response as Record<string, unknown> };
+  }
+  try {
+    const body = await run();
+    await db.query("update idempotency_keys set status = 'done', response = $3 where user_id = $1 and key = $2", [userId, key, JSON.stringify(body)]);
+    return { status: 200, body };
+  } catch (err) {
+    await db.query('delete from idempotency_keys where user_id = $1 and key = $2', [userId, key]);
+    throw err;
+  }
+}
+
 export function createDemoRouter(options: DemoRouterOptions): Router {
   const router = express.Router();
   router.use(express.json({ limit: '32kb' }));
@@ -37,14 +62,20 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
         res.status(401).json({ ok: false, code: 'unauthenticated', message: 'Inicia sesión para usar la demo.' });
         return;
       }
-      res.json({ ok: true, ...(await handler(req, user) as object) });
+      const key = req.method === 'GET' ? undefined : req.header('Idempotency-Key');
+      if (key === undefined) {
+        res.json({ ok: true, ...(await handler(req, user) as object) });
+      } else {
+        const answer = await idempotent(options.db, user.userId, key, `${req.method} ${req.path}`, async () => ({ ok: true, ...(await handler(req, user) as object) }));
+        res.status(answer.status).json(answer.body);
+      }
       if (req.method !== 'GET') options.afterResponse?.();
     } catch (err) {
       next(err);
     }
   };
 
-  router.post('/demo/start', authed((req, u) => startDemo(options, u.userId, body(req))));
+  router.post('/demo/start', authed((req, u) => startDemo(options, u.userId, body(req), u.email)));
   router.get('/demo/state', authed((_req, u) => getState(options, u.userId)));
   router.post('/demo/payroll', authed((_req, u) => claimPayroll(options, u.userId)));
   router.post('/demo/deposit', authed((req, u) => makeDeposit(options, u.userId, body(req).amountCents)));

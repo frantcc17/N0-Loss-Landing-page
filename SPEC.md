@@ -777,6 +777,22 @@ Revisa SPEC.md sección por sección contra el código y lista lo que falte. Cor
 
 - La lista de faltas está vacía o aceptada por escrito.
 
+**Revisión de la fase 7** (SPEC.md contra el código, 15 de noviembre de 2026):
+
+| Falta encontrada | Estado |
+| --- | --- |
+| CORS admitía comodines (`*.vercel.app`) y, sin lista, cualquier origen | Corregido: orígenes explícitos, el propio sitio (también las vistas previas de Vercel) y rechazo por defecto (`apps/api/cors.js`) |
+| Límite de peticiones en memoria | Corregido: almacén compartido en Postgres (`apps/api/rate-limit-store.js`, tabla `rate_limits`) |
+| Endpoints de dinero sin clave de idempotencia | Corregido: cabecera `Idempotency-Key` en toda escritura (migración `004_idempotency.sql`); la web la envía siempre |
+| Extensión de vida solo de los vaults | Corregido: también LeaguePool, el contrato de nEUR y el código de cada contrato, leído de su instancia |
+| El panel no mostraba las transacciones pendientes | Corregido: pendientes y fallidas de la cola de testnet |
+| Las cuentas del equipo no se marcaban | Corregido: `ADMIN_EMAILS` y `TEAM_EMAILS` empiezan sin derecho a premio |
+| La sesión caducaba a los 30 días del inicio de sesión | Corregido: caduca a los 30 días de inactividad (`apps/api/sessions.js`) |
+| La verificación no mostraba la clasificación anonimizada | Corregido: alias, puntos, premios y participantes simulados marcados |
+| «Invitar» muestra el número de invitaciones válidas, no el estado de cada una | Pendiente de aceptar: listar a cada invitado expondría datos de terceros; se propone mostrar registradas y válidas |
+| La verificación publica las cuentas de testnet de las hojas, además de alias, importes y puntos | Pendiente de aceptar: sin la cuenta no se puede recalcular la raíz; son direcciones custodiadas, sin email ni nombre, y no se enlazan con el alias |
+| El estimador de `/ligas` usa un 95% invertido y un reparto lineal 5:1; la demo, un 90% y niveles 5/3/2/1 | Fuera de la SPEC (es la landing): por decidir si se alinea |
+
 ## Hoja de ruta: cuentas en cascada (fuera de la demo)
 
 La liga premia el flujo (ahorrar cada mes), y en el tope ya no hay flujo. Además, el 30% del rendimiento que va a la bolsa crece con el saldo y el premio esperado no: con saldos grandes, la bolsa actúa como un impuesto y los grandes ahorradores tendrían motivos para irse (selección adversa). Para el producto se propone separar construir el hábito de mantener y hacer crecer el ahorro, con huchas en cascada y un reparto que deja más al ahorrador cuanto más alto es el tramo:

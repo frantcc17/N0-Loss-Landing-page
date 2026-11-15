@@ -58,6 +58,7 @@ const sample: AdminReport = {
   cohorts: [{ seq: 1, startDate: '2026-11-16', currentDay: 3, closed: false }],
   channels: ['instagram'],
   closeRunsPendingOrFailed: 0,
+  chainJobs: { pending: 2, failed: 1, oldestPendingAt: null },
   experiment: [
     { antiAttack: true, cohorts: 2, users: 6, indicators: [{ id: 'complied_days', label: 'Días cumplidos', values: { league: 0.7, control: 0.5 }, threshold: 'Comparativa', status: 'na' }] },
     { antiAttack: false, cohorts: 3, users: 9, indicators: [{ id: 'complied_days', label: 'Días cumplidos', values: { league: 0.6, control: 0.5 }, threshold: 'Comparativa', status: 'na' }] },
@@ -90,6 +91,7 @@ describe('metrics panel', () => {
     expect(status('deposit_intent_median')).toBe('Sin datos');
     expect(el.querySelector('.funnel tbody')?.textContent).toContain('instagram');
     expect(el.querySelector('[data-action="export-csv"]')?.getAttribute('href')).toBe('/api/admin/events.csv');
+    expect(el.querySelector('[data-figure="chain-jobs"]')?.textContent).toBe('Transacciones de testnet: 2 pendientes y 1 fallidas.');
   });
 
   it('reloads with the chosen filters', () => {
