@@ -655,14 +655,18 @@ function initCollabForm() {
 /* =======================================================
    ESTIMADOR DE LA BOLSA DE LA LIGA (/ligas#calculadora-premios)
    Es la única calculadora de la web: la bolsa es el 30% de lo que genera
-   el ahorro de todos más lo que aporten los patrocinadores cada mes. Testnet y beta: clasifica el 20% con mejor puntuación
+   el ahorro de todos más lo que aporten los patrocinadores cada mes. Usa las mismas reglas
+   que la demo (config/params.v2.json): 90% invertido, clasifica el 20% y los puestos pesan
+   5, 3, 2 y 1 según su percentil; los empatados se reparten a partes iguales. Testnet y beta: clasifica el 20% con mejor puntuación
    de la liga única; los empatados se reparten el peso de sus puestos.
    ======================================================= */
 
 // Parámetros del modelo, en un único sitio.
 const CFG = {
-  userShare: 0.60, poolShare: 0.30, opsShare: 0.10, investedRatio: 0.95,
+  userShare: 0.60, poolShare: 0.30, opsShare: 0.10, investedRatio: 0.90,
   betaWinnerShare: 0.20,
+  // Peso de cada puesto según su percentil (puesto / participantes), como prizes.tiers.
+  tiers: [{ upTo: 0.01, weight: 5 }, { upTo: 0.05, weight: 3 }, { upTo: 0.10, weight: 2 }, { upTo: 0.20, weight: 1 }],
   capBeta: 1000,
   minBalance: 50,                      // saldo mínimo para competir en las ligas
   leagues: [{ name: 'Liga inicial', max: 1000, share: 1, avg: 500 }],
@@ -681,30 +685,50 @@ function computeLeaguePrizes({ APR, leagues, sponsorMonthly = 0 }) {
   const results = leagues.map(league => {
     const balance = league.users * league.average;
     const pool = totalUsers ? totalPool * league.users / totalUsers : 0;
-    const winners = league.users ? Math.ceil(league.users * CFG.betaWinnerShare) : 0;
+    const winners = league.users ? roundHalfEven(league.users * CFG.betaWinnerShare) : 0;
     return { ...league, balance, pool, winners };
   });
   return { totalUsers, totalBalance, totalYieldPool, sponsorPool, totalPool, leagues: results };
 }
 
-function estimatedPrizeByPosition(pool, qualifiers, position, balanceCap) {
+// Redondeo a la par, como el motor de la liga (roundHalfEven).
+function roundHalfEven(x) {
+  const floor = Math.floor(x);
+  const diff = x - floor;
+  if (diff > 0.5 + 1e-12) return floor + 1;
+  if (diff < 0.5 - 1e-12) return floor;
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
+// Peso del puesto `rank` entre `users` participantes; 0 fuera de los niveles.
+function tierWeight(rank, users) {
+  const pct = rank / users;
+  const tier = CFG.tiers.find(t => pct <= t.upTo + 1e-12);
+  return tier ? tier.weight : 0;
+}
+
+function totalWeight(users, qualifiers) {
+  let sum = 0;
+  for (let rank = 1; rank <= qualifiers; rank += 1) sum += tierWeight(rank, users);
+  return sum;
+}
+
+function estimatedPrizeByPosition(pool, qualifiers, position, users) {
   if (qualifiers < 1 || position < 1 || position > qualifiers) return 0;
-  const progress = qualifiers === 1 ? 0 : (position - 1) / (qualifiers - 1);
-  const weight = qualifiers === 1 ? 1 : 5 - 4 * progress;
-  const totalWeight = qualifiers === 1 ? 1 : qualifiers * 3;
-  return Math.min(pool * weight / totalWeight, balanceCap);
+  const sum = totalWeight(users, qualifiers);
+  return sum > 0 ? pool * tierWeight(position, users) / sum : 0;
 }
 
 // Empates: las personas empatadas desde `position` se reparten a partes iguales
 // el peso de los puestos que ocupan. Los puestos fuera del corte pesan 0, así que
 // un empate que cruza el corte comparte solo el peso de los puestos que quedaban dentro.
-function estimatedTiedPrize(pool, qualifiers, position, tied, balanceCap) {
+function estimatedTiedPrize(pool, qualifiers, position, tied, users) {
   if (qualifiers < 1 || position < 1 || position > qualifiers || tied < 1) return 0;
   let share = 0;
   for (let rank = position; rank < position + tied; rank += 1) {
-    share += estimatedPrizeByPosition(pool, qualifiers, rank, Infinity);
+    share += estimatedPrizeByPosition(pool, qualifiers, rank, users);
   }
-  return Math.min(share / tied, balanceCap);
+  return share / tied;
 }
 
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
@@ -821,7 +845,7 @@ function initLeaguePrizeCalculator() {
       tiedInput.value = String(tied);
     }
     tiedInput.max = String(Math.max(league.users, 1));
-    const selectedAllocation = estimatedTiedPrize(league.pool, league.winners, position, tied, league.average);
+    const selectedAllocation = estimatedTiedPrize(league.pool, league.winners, position, tied, league.users);
     const lastRank = position + tied - 1;
     const tieNote = tied === 1
       ? 'Sin empate en tu puesto.'
@@ -833,7 +857,7 @@ function initLeaguePrizeCalculator() {
       const row = document.createElement('tr');
       const values = [
         `Puesto ${integer(rank)} de ${integer(league.winners)}`,
-        eur(estimatedPrizeByPosition(league.pool, league.winners, rank, league.average)),
+        eur(estimatedPrizeByPosition(league.pool, league.winners, rank, league.users)),
       ];
       values.forEach(value => {
         const cell = document.createElement('td');

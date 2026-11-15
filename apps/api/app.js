@@ -235,10 +235,7 @@ const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 // alta con menos de 24 h de diferencia.
 // ---------------------------------------------------------------------
 const REFERRAL_PERIODS_REQUIRED = 7;
-const SELF_REFERRAL_WINDOW_HOURS = 24;
-const NOT_SELF_REFERRAL_SQL = `NOT (r.ip_address IS NOT NULL AND r.ip_address = w.ip_address
-  AND r.created_at BETWEEN w.created_at - INTERVAL '${SELF_REFERRAL_WINDOW_HOURS} hours'
-                       AND w.created_at + INTERVAL '${SELF_REFERRAL_WINDOW_HOURS} hours')`;
+const { NOT_SELF_REFERRAL_SQL, REFERRAL_STATS_SQL, SELF_REFERRAL_WINDOW_HOURS } = require('./referrals');
 
 // ¿El código pertenece a alguien que se dio de alta desde esta IP hace menos de 24 h?
 async function isLikelySelfReferral(connection, code, ip) {
@@ -931,27 +928,7 @@ router.get('/waitlist/referral', checkLimiter, referralValidation, async (req, r
 
   try {
     const { rows } = await db.query(
-      `WITH confirmed AS (
-         SELECT w.id, w.ref_code, w.confirmed_at,
-                (SELECT COUNT(*) FROM waitlist r
-                  JOIN account_users ra ON ra.waitlist_id = r.id AND ra.referral_qualified_at IS NOT NULL
-                  WHERE r.referred_by = w.ref_code AND r.confirmed_at IS NOT NULL
-                    AND ${NOT_SELF_REFERRAL_SQL}) AS invited
-         FROM waitlist w
-         WHERE w.confirmed_at IS NOT NULL
-       ),
-       ranked AS (
-         SELECT id, ref_code, invited,
-                ROW_NUMBER() OVER (ORDER BY invited DESC, confirmed_at ASC) AS position
-         FROM confirmed
-       )
-       SELECT invited::int, position::int, (SELECT COUNT(*) FROM confirmed)::int AS total,
-              COALESCE((
-                SELECT SUM(a.emblem_count)
-                FROM referral_emblem_awards a
-                WHERE a.participant_id = ranked.id
-              ), 0)::int AS emblems_accumulated
-       FROM ranked WHERE ref_code = $1`,
+      REFERRAL_STATS_SQL,
       [req.query.code]
     );
     if (!rows.length) return res.status(404).json({ ok: false, message: 'No encontramos ese código.' });

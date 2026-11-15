@@ -176,5 +176,5 @@ export class Api {
   events = (events: { event: string; props?: Record<string, unknown> }[]) => this.request<{ accepted: number }>('POST', '/events', { events });
   deleteData = () => this.request<{ deleted: true }>('POST', '/demo/delete-data');
   account = (): Promise<Account> => this.request('GET', '/account/me');
-  referral = (code: string) => this.request<{ invited: number }>('GET', `/waitlist/referral?code=${encodeURIComponent(code)}`);
+  referral = (code: string) => this.request<{ invited: number; registered?: number }>('GET', `/waitlist/referral?code=${encodeURIComponent(code)}`);
 }
