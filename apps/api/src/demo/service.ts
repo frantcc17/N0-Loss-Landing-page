@@ -73,7 +73,7 @@ export function isTeamEmail(deps: Pick<DemoDeps, 'adminEmails' | 'teamEmails'>, 
 
 /** Queues testnet jobs when testnet is on. */
 async function queue(deps: DemoDeps, db: Db, jobs: NewJob[]): Promise<void> {
-  if (deps.chain) await enqueue(db, jobs);
+  if (deps.chain) await enqueue(db, jobs, deps.now());
 }
 
 export interface DemoContext {

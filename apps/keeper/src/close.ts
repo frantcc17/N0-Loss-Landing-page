@@ -184,7 +184,7 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
       // 6 (queued). The testnet side of the close, in order, run by the chain queue.
       if (options.chain) {
         const lossDay = params.events.shocks.some(s => s.type === 'vault_loss' && s.day === day);
-        await enqueue(tx, closeJobs(cohort.id, day, lossDay, league.merkleLeaves.length > 0));
+        await enqueue(tx, closeJobs(cohort.id, day, lossDay, league.merkleLeaves.length > 0), now);
       }
 
       // 8. Objective decreases take effect from the next day; advance the day or close the cohort.
@@ -230,7 +230,7 @@ export async function runNightlyClose(db: Db, now: Date, options: CloseOptions =
       'select vault_contract, control_vault_contract from cohorts where not closed',
     );
     const contracts = vaults.flatMap(v => [v.vault_contract, v.control_vault_contract]).filter((c): c is string => Boolean(c));
-    await enqueue(db, [ttlJob(now.toISOString().slice(0, 10), contracts)]);
+    await enqueue(db, [ttlJob(now.toISOString().slice(0, 10), contracts)], now);
   }
   for (const initial of open) {
     const report: CohortCloseReport = { cohortId: initial.id, closedDays: [] };

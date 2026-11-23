@@ -10,6 +10,18 @@
     }
   ],
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/demo",
+      "destination": "/reto",
+      "permanent": true
+    },
+    {
+      "source": "/demo.html",
+      "destination": "/reto",
+      "permanent": true
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/reminders",

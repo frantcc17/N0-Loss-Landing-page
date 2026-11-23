@@ -387,7 +387,8 @@ function initAccountPage() {
     status.classList.toggle('is-error', isError);
     status.hidden = !message;
   };
-  const enterDemo = () => location.replace('/demo');
+  const nextPath = safeNextPath(new URLSearchParams(location.search).get('next'));
+  const enterDemo = () => location.replace(nextPath);
   const request = async (path, body) => {
     const response = await fetch(`${API_BASE}${path}`, {
       method: 'POST',
@@ -409,7 +410,7 @@ function initAccountPage() {
       button.textContent = 'Confirmando…';
       try {
         await request('/account/confirm', { token: confirmToken });
-        location.replace('/demo');
+        location.replace(nextPath);
       } catch (err) {
         showStatus(err.message, true);
         button.disabled = false;
@@ -734,6 +735,15 @@ function estimatedTiedPrize(pool, qualifiers, position, tied, users) {
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
   document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
+}
+
+/**
+ * Destino tras iniciar sesión o confirmar el email: una ruta de este sitio (empieza por «/»,
+ * sin «//» ni barras invertidas, para no saltar a otro dominio); si no, la demo, en /reto.
+ */
+function safeNextPath(next) {
+  if (typeof next !== 'string' || !/^\/(?![\/\\])[A-Za-z0-9/_\-.?=&%#]*$/.test(next)) return '/reto';
+  return next;
 }
 
 function initLeaguePrizeCalculator() {
