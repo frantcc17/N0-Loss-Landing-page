@@ -1059,7 +1059,7 @@ function initMobileCta() {
   if (!bar || !waitlist || !('IntersectionObserver' in window)) return;
   // En /confirmar y /mi-plaza la persona ya está apuntada: no se muestra.
   if (document.getElementById('confirm-card') || document.getElementById('place-card')) return;
-  const heroForm = document.getElementById('hero-form');
+  const heroForm = document.getElementById('hero-cta');
   const banner = document.getElementById('cookie-banner');
   const button = bar.querySelector('button');
   let pastHero = !heroForm;

@@ -317,6 +317,12 @@ main { display: block; }
 .hero-input::placeholder { color: var(--ink-3); }
 .hero-input:focus { outline: none; }
 .hero-form:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(46,107,69,.14); }
+.hero-points { width: fit-content; max-width: 100%; margin: 20px auto 0; padding: 0; list-style: none; display: grid; gap: 8px; text-align: left; }
+.hero-points li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.hero-points li::before { content: ""; position: absolute; left: 4px; top: .38em; width: 10px; height: 6px; border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; margin-top: 28px; }
+.hero-actions .btn { text-decoration: none; }
+.hero-actions .hero-league-link { margin-top: 0; }
 .hero-trust { margin-top: 16px; font-size: 14px; color: var(--ink-2); }
 .hero-trust span[aria-hidden] { margin: 0 6px; color: var(--ink-3); }
 .hero-note { margin-top: 4px; font-size: 13px; color: var(--ink-3); }
@@ -910,10 +916,11 @@ h2[data-split] .w { opacity: 0; }
 h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: calc(var(--i) * 70ms); }
 
 /* Entrada del hero */
-.hero-badge, .hero-eyebrow, .hero-lead, .hero-form, .hero-trust, .hero-note { animation: fadeUp .8s var(--ease) both; }
+.hero-badge, .hero-eyebrow, .hero-lead, .hero-points, .hero-form, .hero-actions, .hero-trust, .hero-note { animation: fadeUp .8s var(--ease) both; }
 .hero-eyebrow { animation-delay: .1s; }
 .hero-lead { animation-delay: .6s; }
-.hero-form { animation-delay: .75s; }
+.hero-points { animation-delay: .7s; }
+.hero-form, .hero-actions { animation-delay: .75s; }
 .hero-trust, .hero-note { animation-delay: .85s; }
 /* Tarjetas al entrar en pantalla (clases añadidas por JS) */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0ms); }
@@ -967,7 +974,7 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 @media (max-width: 520px) {
   .hero-form { flex-direction: column; border-radius: var(--r-lg); padding: 8px; }
   .hero-input { height: 48px; }
-  .hero-form .btn { width: 100%; }
+  .hero-form .btn, .hero-actions .btn { width: 100%; text-align: center; }
   .result-block { padding: 20px; }
   .calc-result-grid { grid-template-columns: 1fr; }
 }

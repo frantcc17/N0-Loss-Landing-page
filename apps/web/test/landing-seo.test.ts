@@ -57,6 +57,17 @@ describe('titles and internal links', () => {
     }
   });
 
+  it('the home hero says what N0Loss is and leads to the reto', () => {
+    const home = page('index.html');
+    const hero = home.slice(home.indexOf('<section class="hero"'), home.indexOf('</section>', home.indexOf('<section class="hero"')));
+    expect(hero).toContain('No pierdas ni un mes');
+    expect(hero).toContain('app de ahorro que premia tu constancia, no tu saldo');
+    expect(hero).toContain('Lo que aportas no se reparte nunca');
+    const primary = /<a class="btn btn-lg" href="([^"]+)"/.exec(hero);
+    expect(primary?.[1]).toBe('/cuenta?next=/reto');
+    expect(hero).not.toContain('<form');
+  });
+
   it('the home page is findable as NoLoss', () => {
     const home = page('index.html');
     expect(home).toMatch(/<title>[^<]*NoLoss[^<]*<\/title>/);
