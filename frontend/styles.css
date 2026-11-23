@@ -1515,3 +1515,67 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
   .demo-catalog-card { align-items: flex-start; flex-direction: column; }
   .demo-user-email { display: none; }
 }
+
+/* ══════════ Portada: cómo funciona, comparativa, reto, confianza y preguntas ══════════ */
+.home-block { padding-top: 72px; }
+.home-note { margin-top: 18px; text-align: center; font-size: 14px; color: var(--ink-3); }
+.home-note a { color: var(--green); font-weight: 500; }
+.home-compare { min-width: 620px; }
+.home-compare tbody th { font-size: 14px; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.home-compare td:last-child { background: var(--green-tint); color: var(--ink); }
+.home-compare thead th:last-child { color: var(--green); }
+
+.reto-split { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.reto-copy h2 { margin-top: 8px; font-size: 34px; line-height: 1.12; letter-spacing: -1px; font-weight: 600; }
+.reto-steps { margin: 20px 0 0; padding-left: 22px; display: grid; gap: 10px; }
+.reto-steps li { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.reto-steps strong { color: var(--ink); }
+.reto-cta { justify-items: start; margin: 24px 0 0; }
+.reto-cta .micro { text-align: left; }
+.reto-cta .btn { text-decoration: none; }
+
+.phone-mock { margin: 0 auto; width: 100%; max-width: 300px; }
+.phone-screen { display: grid; gap: 10px; padding: 18px 14px 16px; background: var(--ink); border-radius: 36px; box-shadow: 0 24px 60px rgba(16, 22, 15, .18); }
+.pm-top { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 4px; font-size: 13px; font-weight: 600; color: #fff; }
+.pm-pill { padding: 3px 9px; font-size: 11px; font-weight: 500; color: var(--green-live); background: rgba(74, 222, 128, .12); border-radius: var(--r-pill); }
+.pm-card { padding: 12px 14px; background: #fff; border-radius: 16px; }
+.pm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pm-label { font-size: 11px; color: #6B7066; }
+.pm-big { margin-top: 2px; font-size: 22px; font-weight: 600; color: #10160F; letter-spacing: -.5px; }
+.pm-mid { margin-top: 2px; font-size: 18px; font-weight: 600; color: #10160F; }
+.pm-ok { margin-left: 4px; padding: 2px 7px; font-size: 11px; font-weight: 600; vertical-align: middle; color: #1F5132; background: #DCEFE1; border-radius: var(--r-pill); }
+.pm-up { font-size: 12px; font-weight: 600; color: #2E6B45; }
+.pm-bar { height: 6px; margin-top: 8px; background: #E9ECE6; border-radius: 99px; overflow: hidden; }
+.pm-bar span { display: block; height: 100%; background: #2E6B45; }
+.pm-btn { padding: 11px; text-align: center; font-size: 14px; font-weight: 600; color: #10160F; background: var(--green-live); border-radius: var(--r-pill); }
+.phone-mock figcaption { margin-top: 10px; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+.home-faq { max-width: 760px; margin: 0 auto; display: grid; gap: 10px; }
+.home-faq details { padding: 4px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+.home-faq summary { padding: 14px 0; font-size: 17px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.home-faq details p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.home-faq a { color: var(--green); font-weight: 500; }
+
+.place-extra { margin-top: 24px; text-align: left; }
+
+@media (max-width: 900px) {
+  .home-block { padding-top: 56px; }
+  .reto-split { grid-template-columns: 1fr; gap: 32px; }
+  .reto-copy h2 { font-size: 28px; }
+  .reto-cta { justify-items: stretch; }
+  .reto-cta .btn { text-align: center; }
+}
+
+/* La comparativa, en tarjetas en móvil: sin desplazamiento lateral y con N0Loss primero. */
+@media (max-width: 640px) {
+  .table-container:has(.home-compare) { overflow: visible; background: none; border: 0; box-shadow: none; }
+  .home-compare { min-width: 0; display: block; }
+  .home-compare thead { display: none; }
+  .home-compare tbody { display: grid; gap: 12px; }
+  .home-compare tr { display: flex; flex-direction: column; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+  .home-compare th, .home-compare td { padding: 4px 0; border: 0; }
+  .home-compare tbody th { order: -2; padding-bottom: 8px; font-size: 16px; }
+  .home-compare td::before { content: attr(data-label) ": "; color: var(--ink-3); font-weight: 400; }
+  .home-compare td:last-child { order: -1; margin: 0 0 6px; padding: 8px 10px; border-radius: 12px; }
+  .home-compare td:last-child::before { color: var(--green); font-weight: 600; }
+}

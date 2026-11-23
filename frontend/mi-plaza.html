@@ -97,7 +97,7 @@
       </div>
 
       <div class="nav-actions">
-        <a class="btn btn-sm" href="/cuenta?next=/reto">Demo</a>
+        <a class="btn btn-sm" href="/cuenta?next=/reto">Probar el reto</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
@@ -130,6 +130,34 @@
         </div>
     
         <p class="micro place-rules"><strong>Cómo se ordena la cola:</strong> la beta abre por invitación y por orden. Primero, quien más invitaciones válidas tiene; a igualdad, quien confirmó antes su email. Solo cuentan las personas que se registran con tu enlace, confirman su email y completan 7 días reales del reto (un día por fecha). No cuentan los emails desechables ni las cuentas creadas con tu propio código desde la misma conexión, y podemos anular otras invitaciones fraudulentas. Los emblemas se suman al saldo al cierre de cada mes; no son dinero y todavía no se pueden canjear.</p>
+        <section class="referral-home" aria-labelledby="referral-home-title">
+          <h3 id="referral-home-title">Ranking de invitaciones</h3>
+          <p class="referral-home-intro">Invita a otras personas a N0Loss. Una invitación cuenta cuando la persona se registra con tu enlace, confirma su email y completa 7 días reales del reto de la demo. Aquí solo mostramos alias anónimos e invitaciones válidas.</p>
+          <div class="referral-ranking" data-referral-ranking>
+            <div class="referral-ranking-wrap">
+              <table class="referral-ranking-table">
+                <thead><tr><th scope="col">Puesto del mes</th><th scope="col">Alias estable</th><th scope="col">Invitaciones válidas este mes</th><th scope="col">Emblemas estimados este mes</th></tr></thead>
+                <tbody class="referral-ranking-list"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
+              </table>
+            </div>
+            <p class="referral-ranking-status" role="status" aria-live="polite"></p>
+            <button class="btn-link referral-ranking-retry" type="button" hidden>Volver a cargar</button>
+          </div>
+          <p class="referral-home-note">El alias es aleatorio, estable y no muestra el correo ni el código de invitación. El ranking cuenta las invitaciones que se vuelven válidas durante el mes natural en hora peninsular, es decir, cuando la persona invitada completa su séptimo día del reto. No cuentan los emails desechables ni las cuentas creadas con un código propio desde la misma conexión en menos de 24 horas; en caso de empate, prioriza la confirmación del email del participante más antigua y luego su fecha de alta. Al cierre, las personas participantes confirmadas con al menos una invitación válida suman emblemas a su saldo: 1.º, 25; 2.º–5.º, 15; 6.º–10.º, 10; 11.º–20.º, 7; 21.º–50.º, 5; 51.º–100.º, 3; 101.º–200.º, 2; 201.º en adelante, 1. El ranking se reinicia cada mes. Los emblemas no son dinero y aún no se pueden canjear; sus condiciones de canje se definirán más adelante.</p>
+        </section>
+        <section class="place-extra" aria-labelledby="affiliate-code-title">
+          <div class="referral-home affiliate-code-panel">
+            <h3 id="affiliate-code-title">Tu código de afiliado</h3>
+            <p class="referral-home-intro">Si ya confirmaste tu email en la lista de espera, te enviaremos allí tu código personal para invitar a otras personas. Por seguridad, no mostramos el código en esta página.</p>
+            <form class="affiliate-code-form" id="affiliate-code-form">
+              <label class="sr-only" for="affiliate-code-email">Email confirmado</label>
+              <input class="inp-light" id="affiliate-code-email" name="email" type="email" placeholder="tu@email.com" autocomplete="email" required>
+              <button class="btn btn-sm" type="submit">Enviarme mi código</button>
+            </form>
+            <p class="affiliate-code-status" id="affiliate-code-status" role="status" aria-live="polite" hidden></p>
+            <p class="referral-home-note">Por ahora, el código sirve para invitar a la lista de espera y ordenar la cola. No hay comisiones ni beneficios económicos definidos.</p>
+          </div>
+        </section>
         <p class="micro confirm-help">¿Problemas? Escríbenos a <a href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
       </div>
     </section>
@@ -352,7 +380,7 @@
   </div>
 
   <div class="mobile-cta" id="mobile-cta" aria-hidden="true">
-    <button class="btn btn-lg" type="button" data-scroll="#waitlist" tabindex="-1">Quiero mi plaza en la beta</button>
+    <a class="btn btn-lg" href="/cuenta?next=/reto" data-cta="reto" data-source="mobile-bar" tabindex="-1">Prueba el reto de 30 días</a>
   </div>
 
   <script src="/script.js"></script>

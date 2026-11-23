@@ -1061,7 +1061,7 @@ function initMobileCta() {
   if (document.getElementById('confirm-card') || document.getElementById('place-card')) return;
   const heroForm = document.getElementById('hero-cta');
   const banner = document.getElementById('cookie-banner');
-  const button = bar.querySelector('button');
+  const button = bar.querySelector('a, button');
   let pastHero = !heroForm;
   let nearWaitlist = false;
 

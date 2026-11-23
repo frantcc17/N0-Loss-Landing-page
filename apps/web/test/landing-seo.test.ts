@@ -68,6 +68,32 @@ describe('titles and internal links', () => {
     expect(hero).not.toContain('<form');
   });
 
+  it('the home answers one question per block, in order, with the reto as the one primary action', () => {
+    const home = page('index.html');
+    const ids = ['home', 'como-funciona-home', 'comparativa', 'demo', 'confianza', 'preguntas', 'guias', 'waitlist'];
+    const positions = ids.map(id => home.indexOf(`id="${id}"`));
+    expect(positions.every(p => p > 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // The fine print of invitations lives in /mi-plaza now.
+    expect(home).not.toContain('data-referral-ranking');
+    expect(home).not.toContain('affiliate-code-form');
+    expect(page('mi-plaza.html')).toContain('data-referral-ranking');
+    expect(page('mi-plaza.html')).toContain('affiliate-code-form');
+    // Header button and the mobile bar go to the reto, on every page built from the home.
+    for (const name of ['index.html', 'ligas.html', 'faq.html']) {
+      const html = page(name);
+      expect(html, name).toContain('<a class="btn btn-sm" href="/cuenta?next=/reto">Probar el reto</a>');
+      expect(html.slice(html.indexOf('id="mobile-cta"')), name).toMatch(/^[^]*?<a class="btn btn-lg" href="\/cuenta\?next=\/reto"/);
+    }
+  });
+
+  it('the comparison never shows N0Loss as a lottery and the mock-up says it is an example', () => {
+    const home = page('index.html');
+    const compare = home.slice(home.indexOf('id="comparativa"'), home.indexOf('id="demo"'));
+    expect(compare).toContain('<td data-label="N0Loss"><strong>Tu constancia</strong></td>');
+    expect(home).toContain('<figcaption>Ejemplo ilustrativo</figcaption>');
+  });
+
   it('the home page is findable as NoLoss', () => {
     const home = page('index.html');
     expect(home).toMatch(/<title>[^<]*NoLoss[^<]*<\/title>/);

@@ -95,7 +95,7 @@
       </div>
 
       <div class="nav-actions">
-        <a class="btn btn-sm" href="/cuenta?next=/reto">Demo</a>
+        <a class="btn btn-sm" href="/cuenta?next=/reto">Probar el reto</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
@@ -124,30 +124,120 @@
 
     </section>
 
-    <!-- ══════════════════ EL RETO EN 3 PASOS ══════════════════
-         Resumen fijo del reto de testnet; la demo vive en /reto. -->
-    <section class="demo-section" id="demo" aria-labelledby="demo-title">
+    <!-- ══════════════════ CÓMO FUNCIONA (PRODUCTO) ══════════════════ -->
+    <section class="demo-section home-block" id="como-funciona-home" aria-labelledby="how-title">
       <div class="demo-head">
-        <div class="eyebrow">Reto de 30 días</div>
-        <h2 id="demo-title">Así funciona, en tres pasos</h2>
-        <p class="demo-sub">En la demo cada día equivale a un mes de ahorro. Usa activos de prueba sin valor: no se mueve dinero real.</p>
+        <div class="eyebrow">Cómo funciona</div>
+        <h2 id="how-title">Ahorras, tu dinero genera y <span class="hl-green">se premia a quien cumple</span></h2>
       </div>
       <div class="score-grid">
-        <div class="score-card"><span class="score-weight">1</span><h3>Cobras</h3><p>Cada día que entras recibes una nómina de prueba de 100 nEUR. Si no entras, no la cobras y tu racha se corta.</p></div>
-        <div class="score-card"><span class="score-weight">2</span><h3>Ahorras</h3><p>Decides cuánto pasar a tu ahorro. Tu objetivo lo eliges tú, desde 30 nEUR, y ahorrar más nunca te penaliza.</p></div>
-        <div class="score-card"><span class="score-weight">3</span><h3>Cumples y subes</h3><p>Si cumples sin retirar, sumas constancia, racha y emblemas, y entras en el reparto de la liga con quienes también cumplen.</p></div>
+        <div class="score-card"><span class="score-weight">1</span><h3>Ahorras</h3><p>Eliges tu objetivo mensual, desde 30 €. Ahorrar más de tu objetivo nunca te penaliza.</p></div>
+        <div class="score-card"><span class="score-weight">2</span><h3>Tu dinero genera</h3><p>El ahorro de todos produce un rendimiento. Lo que aportas sigue siendo tuyo y no se reparte entre nadie.</p></div>
+        <div class="score-card"><span class="score-weight">3</span><h3>Se reparte lo generado</h3><p>Una parte va siempre a ti. La otra va a una liga mensual que premia la constancia y la racha: gana quien cumple, no quien más tiene.</p></div>
       </div>
-      <div class="demo-account-cta">
-        <a class="btn btn-lg" href="/cuenta?next=/reto">Prueba el reto</a>
-        <p class="micro">Necesitas una cuenta con el email confirmado. <a href="/ligas">Ver las reglas de las ligas</a> · No se aceptan depósitos reales.</p>
+      <p class="home-note">Es el diseño propuesto para cuando haya dinero real. Hoy N0Loss está en pre-lanzamiento y no acepta depósitos. <a href="/como-funciona">Ver el funcionamiento completo</a></p>
+    </section>
+
+    <!-- ══════════════════ COMPARATIVA ══════════════════ -->
+    <section class="demo-section home-block" id="comparativa" aria-labelledby="compare-title">
+      <div class="demo-head">
+        <div class="eyebrow">En qué se diferencia</div>
+        <h2 id="compare-title">Ni intereses según tu saldo <span class="hl-green">ni sorteos</span></h2>
+      </div>
+      <div class="table-container">
+        <table class="comparison-table home-compare">
+          <thead><tr><th scope="col"></th><th scope="col">Cuenta remunerada</th><th scope="col">Ahorro con premios (sorteo)</th><th scope="col">N0Loss</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qué decide lo que recibes</th><td data-label="Cuenta remunerada">Tu saldo</td><td data-label="Sorteo">La suerte</td><td data-label="N0Loss"><strong>Tu constancia</strong></td></tr>
+            <tr><th scope="row">Si ahorras poco</th><td data-label="Cuenta remunerada">Recibes poco</td><td data-label="Sorteo">Casi nunca ganas</td><td data-label="N0Loss"><strong>Compites con quien ahorra como tú</strong></td></tr>
+            <tr><th scope="row">Qué te anima a seguir</th><td data-label="Cuenta remunerada">Los intereses, que crecen con el saldo</td><td data-label="Sorteo">El próximo sorteo</td><td data-label="N0Loss"><strong>Tu racha y tu puesto en la liga</strong></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section class="kpis" aria-label="Resumen de métricas">
-      <div class="kpi"><div class="kpi-val kpi-green">60%</div><div class="kpi-label">Parte propuesta para el usuario; aún no implementada</div></div>
-      <div class="kpi"><div class="kpi-val">Mensual</div><div class="kpi-label">Frecuencia propuesta para las ligas</div></div>
-      <div class="kpi"><div class="kpi-val">Por definir</div><div class="kpi-label">Comisiones de una futura operativa</div></div>
+    <!-- ══════════════════ EL RETO ══════════════════
+         Resumen fijo del reto de testnet; la demo vive en /reto. -->
+    <section class="demo-section home-block" id="demo" aria-labelledby="demo-title">
+      <div class="reto-split">
+        <div class="reto-copy">
+          <div class="eyebrow">Pruébalo ya, gratis</div>
+          <h2 id="demo-title">El reto de 30 días: <span class="hl-green">un mes de ahorro cada día</span></h2>
+          <p class="demo-sub">Las mismas reglas que la app, a cámara rápida y con euros de prueba sin valor. No se mueve dinero real.</p>
+          <ol class="reto-steps">
+            <li><strong>Cobras.</strong> Cada día que entras recibes una nómina de prueba de 100 nEUR. Si no entras, no la cobras y tu racha se corta.</li>
+            <li><strong>Ahorras.</strong> Decides cuánto pasar a tu ahorro, con un objetivo que eliges tú desde 30 nEUR.</li>
+            <li><strong>Subes en la liga.</strong> Si cumples sin retirar, sumas constancia, racha y emblemas. Cada noche se cierra el día y ves tu puesto.</li>
+          </ol>
+          <div class="demo-account-cta reto-cta">
+            <a class="btn btn-lg" href="/cuenta?next=/reto" data-cta="reto" data-source="home-reto">Prueba el reto de 30 días</a>
+            <p class="micro">Solo necesitas un email. <a href="/ligas">Ver las reglas de las ligas</a></p>
+          </div>
+        </div>
+        <figure class="phone-mock" aria-label="Ejemplo ilustrativo de la pantalla del reto">
+          <div class="phone-screen">
+            <div class="pm-top"><span>Día 12 de 30</span><span class="pm-pill">Liga de prueba</span></div>
+            <div class="pm-card">
+              <div class="pm-label">Tu objetivo este mes</div>
+              <div class="pm-big">50 nEUR <span class="pm-ok">Cumplido</span></div>
+              <div class="pm-bar"><span style="width: 100%"></span></div>
+            </div>
+            <div class="pm-row">
+              <div class="pm-card"><div class="pm-label">Racha</div><div class="pm-mid">11 días</div></div>
+              <div class="pm-card"><div class="pm-label">Tu puesto</div><div class="pm-mid">37.º <span class="pm-up">▲ 5</span></div></div>
+            </div>
+            <div class="pm-card">
+              <div class="pm-label">Ahorro acumulado</div>
+              <div class="pm-mid">640 nEUR</div>
+            </div>
+            <div class="pm-btn">Ahorrar hoy</div>
+          </div>
+          <figcaption>Ejemplo ilustrativo</figcaption>
+        </figure>
+      </div>
     </section>
+
+    <!-- ══════════════════ CONFIANZA ══════════════════ -->
+    <section class="demo-section home-block" id="confianza" aria-labelledby="trust-title">
+      <div class="demo-head">
+        <div class="eyebrow">Transparencia</div>
+        <h2 id="trust-title">Lo que puedes comprobar</h2>
+      </div>
+      <div class="score-grid">
+        <div class="score-card"><h3>Cada cierre, verificable</h3><p>En el reto, los movimientos y el ranking de cada noche quedan registrados en Stellar testnet, y puedes comprobar tu puesto tú mismo.</p></div>
+        <div class="score-card"><h3>Sin letra pequeña escondida</h3><p>Publicamos las reglas de las ligas, cómo se reparte lo generado y los riesgos, también lo que aún no está decidido.</p></div>
+        <div class="score-card"><h3>Estado real del proyecto</h3><p>Pre-lanzamiento: sin depósitos ni dinero real. N0Loss no es un banco ni está cubierto por el Fondo de Garantía de Depósitos.</p></div>
+      </div>
+      <p class="home-note"><a href="/seguridad#security">Riesgos y estado del proyecto</a> · <a href="/ligas">Reglas de las ligas</a></p>
+    </section>
+
+    <!-- ══════════════════ PREGUNTAS FRECUENTES ══════════════════ -->
+    <section class="demo-section home-block" id="preguntas" aria-labelledby="home-faq-title">
+      <div class="demo-head">
+        <div class="eyebrow">Preguntas frecuentes</div>
+        <h2 id="home-faq-title">Lo que más nos preguntan</h2>
+      </div>
+      <div class="home-faq">
+        <details>
+          <summary>¿Puedo perder dinero?</summary>
+          <p>Hoy no: el reto usa euros de prueba sin valor y N0Loss no acepta depósitos. Cuando haya dinero real, lo que aportes no se repartirá entre otras personas, pero ningún ahorro que genera rendimiento está libre de riesgo. Antes de abrir publicaremos los riesgos de cada parte. <a href="/seguridad#security">Ver riesgos</a></p>
+        </details>
+        <details>
+          <summary>¿Es una lotería?</summary>
+          <p>No. No hay sorteos ni azar: tu puesto en la liga depende de tu constancia, de lo que ahorras frente a tu propio objetivo y de tu racha. <a href="/ligas">Ver las reglas</a></p>
+        </details>
+        <details>
+          <summary>¿Cuándo abre?</summary>
+          <p>El reto de 30 días ya se puede probar gratis. La beta con dinero real no tiene fecha: depende de la constitución legal del proyecto y de la revisión regulatoria. Apúntate y te avisamos.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta?</summary>
+          <p>El reto es gratis. Las comisiones de una futura operativa con dinero real están por definir y se publicarán antes de abrir.</p>
+        </details>
+      </div>
+      <p class="home-note"><a href="/faq">Más preguntas frecuentes</a></p>
+    </section>
+
 
     <!-- ============ ACCESO A LAS GUÍAS ============ -->
     <section class="sec guides-band" id="guias" aria-labelledby="guias-title">
@@ -192,23 +282,6 @@
       </form>
       <p class="micro waitlist-status" id="waitlist-status" role="status" hidden></p>
       <p class="micro waitlist-readiness">Pre-lanzamiento: aún no aceptamos depósitos. Apuntarte es gratis y no implica compromiso económico. <a class="micro-link" href="/seguridad#security">Consulta los riesgos y el estado del proyecto.</a></p>
-      <!-- HOMEPAGE:REFERRAL-RANKING:START -->
-      <section class="referral-home" aria-labelledby="referral-home-title">
-        <h3 id="referral-home-title">Ranking de invitaciones</h3>
-        <p class="referral-home-intro">Invita a otras personas a N0Loss. Una invitación cuenta cuando la persona se registra con tu enlace, confirma su email y completa 7 días reales del reto de la demo. Aquí solo mostramos alias anónimos e invitaciones válidas.</p>
-        <div class="referral-ranking" data-referral-ranking>
-          <div class="referral-ranking-wrap">
-            <table class="referral-ranking-table">
-              <thead><tr><th scope="col">Puesto del mes</th><th scope="col">Alias estable</th><th scope="col">Invitaciones válidas este mes</th><th scope="col">Emblemas estimados este mes</th></tr></thead>
-              <tbody class="referral-ranking-list"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
-            </table>
-          </div>
-          <p class="referral-ranking-status" role="status" aria-live="polite"></p>
-          <button class="btn-link referral-ranking-retry" type="button" hidden>Volver a cargar</button>
-        </div>
-        <p class="referral-home-note">El alias es aleatorio, estable y no muestra el correo ni el código de invitación. El ranking cuenta las invitaciones que se vuelven válidas durante el mes natural en hora peninsular, es decir, cuando la persona invitada completa su séptimo día del reto. No cuentan los emails desechables ni las cuentas creadas con un código propio desde la misma conexión en menos de 24 horas; en caso de empate, prioriza la confirmación del email del participante más antigua y luego su fecha de alta. Al cierre, las personas participantes confirmadas con al menos una invitación válida suman emblemas a su saldo: 1.º, 25; 2.º–5.º, 15; 6.º–10.º, 10; 11.º–20.º, 7; 21.º–50.º, 5; 51.º–100.º, 3; 101.º–200.º, 2; 201.º en adelante, 1. El ranking se reinicia cada mes. Los emblemas no son dinero y aún no se pueden canjear; sus condiciones de canje se definirán más adelante.</p>
-      </section>
-      <!-- HOMEPAGE:REFERRAL-RANKING:END -->
       <p class="micro"><span id="waitlist-count">Sé de los 1.000 primeros en apuntarte</span></p>
       <p class="micro">Te enviaremos un correo para confirmar tu email: el alta cuenta cuando lo confirmes. Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país. <button class="link-inline" type="button" data-modal-target="modal-privacy">Cómo tratamos tus datos</button>.</p>
       <p class="micro">Primero abrimos en España; Latinoamérica, después. Si estás allí, apúntate y te avisamos.</p>
@@ -216,22 +289,6 @@
       <p class="micro">¿Dudas? Escríbenos directamente a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
     </div>
   </section>
-
-  <!-- HOMEPAGE:AFFILIATE-CODE:START -->
-  <section class="demo-section" aria-labelledby="affiliate-code-title">
-    <div class="referral-home affiliate-code-panel">
-      <h2 id="affiliate-code-title">Tu código de afiliado</h2>
-      <p class="referral-home-intro">Si ya confirmaste tu email en la lista de espera, te enviaremos allí tu código personal para invitar a otras personas. Por seguridad, no mostramos el código en esta página.</p>
-      <form class="affiliate-code-form" id="affiliate-code-form">
-        <label class="sr-only" for="affiliate-code-email">Email confirmado</label>
-        <input class="inp-light" id="affiliate-code-email" name="email" type="email" placeholder="tu@email.com" autocomplete="email" required>
-        <button class="btn btn-sm" type="submit">Enviarme mi código</button>
-      </form>
-      <p class="affiliate-code-status" id="affiliate-code-status" role="status" aria-live="polite" hidden></p>
-      <p class="referral-home-note">Por ahora, el código sirve para invitar a la lista de espera y ordenar la cola. No hay comisiones ni beneficios económicos definidos.</p>
-    </div>
-  </section>
-  <!-- HOMEPAGE:AFFILIATE-CODE:END -->
 
   <!-- ============ AVISOS IMPORTANTES (bloque único) ============ -->
   <section class="notice-sec" id="avisos">
@@ -418,7 +475,7 @@
   </div>
 
   <div class="mobile-cta" id="mobile-cta" aria-hidden="true">
-    <button class="btn btn-lg" type="button" data-scroll="#waitlist" tabindex="-1">Quiero mi plaza en la beta</button>
+    <a class="btn btn-lg" href="/cuenta?next=/reto" data-cta="reto" data-source="mobile-bar" tabindex="-1">Prueba el reto de 30 días</a>
   </div>
 
   <script src="/script.js"></script>
