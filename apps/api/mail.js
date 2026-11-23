@@ -93,7 +93,7 @@ Dudas: ${REPLY_TO}`;
 }
 
 function accountConfirmationEmail(token) {
-  const link = `${SITE}/cuenta?confirm=${encodeURIComponent(token)}&next=%2Fdemo`;
+  const link = `${SITE}/cuenta?confirm=${encodeURIComponent(token)}&next=%2Freto`;
   const subject = 'Confirma tu email para activar tu cuenta de N0Loss';
   const html = layout({
     preheader: 'Confirma tu email para activar el acceso a la demo de N0Loss.',

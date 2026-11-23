@@ -1273,6 +1273,20 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .guide-cta-form .inp-light { flex: 1 1 220px; min-width: 0; }
 .guide-cta-micro { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
 .prose .guide-cta-box p { margin-top: 0; }
+.guide-cta-box .btn { display: inline-block; text-decoration: none; }
+
+/* Calculadora de la guía «Cuánto ahorrar al mes» */
+.savings-calc { margin: 28px 0; padding: 22px 24px; background: var(--green-tint); border: 1px solid var(--green-soft); border-radius: var(--r-md); scroll-margin-top: 90px; }
+.prose .savings-calc h3 { margin-top: 0; }
+.prose .savings-calc-lead { margin: 4px 0 16px; font-size: 14px; color: var(--ink-3); }
+.savings-calc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.savings-calc-fields label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.savings-calc-fields .inp-light { width: 100%; min-width: 0; }
+.savings-calc-out { display: grid; gap: 10px; margin: 18px 0 0; }
+.savings-calc-out div { padding: 12px 14px; background: var(--surface); border-radius: var(--r-md); }
+.savings-calc-out dt { font-size: 13px; color: var(--ink-3); }
+.savings-calc-out dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.prose .savings-calc-note { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
 
 /* Invitaciones: bloque de compartir y página /mi-plaza */
 .share-box { margin: 26px 0 8px; padding: 20px; text-align: left; background: var(--green-tint); border: 1px solid var(--green-soft); border-radius: var(--r-md); }

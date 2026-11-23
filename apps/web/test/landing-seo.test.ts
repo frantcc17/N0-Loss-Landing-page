@@ -1,0 +1,92 @@
+// Search Console follow-up: the guides send readers to the 30-day reto from the middle of the
+// article, the titles answer what people search for, the savings guides get a calculator and the
+// brand is also findable as «NoLoss».
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const page = (path: string): string => readFileSync(join(root, 'frontend', path), 'utf8');
+const guides = readdirSync(join(root, 'frontend', 'guias')).filter(n => n.endsWith('.html') && n !== 'index.html');
+const article = (html: string): string => html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+
+type Plan = { low: number; high: number; rule: { needs: number; personal: number; savings: number }; cushion: number; monthsToCushion: number | null; essentialsOverHalf: boolean; noMargin: boolean };
+const script = readFileSync(join(root, 'frontend', 'script.js'), 'utf8');
+const { savingsPlan, initSavingsCalculator } = new Function(`${script}\nreturn { savingsPlan, initSavingsCalculator };`)() as {
+  savingsPlan: (i: { income: unknown; essentials: unknown; months: unknown }) => Plan;
+  initSavingsCalculator: () => void;
+};
+
+describe('demo CTAs in the guides', () => {
+  it('every guide links to the reto in the middle and at the end, with no waitlist form in the article', () => {
+    for (const name of guides) {
+      const body = article(page(`guias/${name}`));
+      expect(body.match(/data-cta="reto"/g)?.length ?? 0, name).toBeGreaterThanOrEqual(1);
+      expect(body, name).toContain('href="/cuenta?next=/reto"');
+      expect(body, name).not.toContain('Quiero mi plaza');
+    }
+  });
+
+  it('the mid-article CTA sits between two sections, not after the last one', () => {
+    const body = article(page('guias/limite-euro-digital.html'));
+    const cta = body.indexOf('data-cta="reto"');
+    const heads = [...body.matchAll(/<h2>/g)].map(m => m.index ?? 0);
+    expect(heads.filter(i => i < cta).length).toBeGreaterThan(0);
+    expect(heads.filter(i => i > cta).length).toBeGreaterThan(0);
+  });
+
+  it('incentivos-al-ahorro opens with the reto and explains the leagues', () => {
+    const body = article(page('guias/incentivos-al-ahorro.html'));
+    expect(body.indexOf('data-cta="reto"')).toBeLessThan(body.indexOf('<h2>'));
+    expect(body).toContain('Constancia (50%)');
+    expect(body).toContain('href="/ligas"');
+  });
+});
+
+describe('titles and internal links', () => {
+  it('uses the new titles', () => {
+    expect(page('guias/limite-euro-digital.html')).toContain('<title>Límite del euro digital: qué pasa con tu dinero si lo superas (2026) | N0Loss</title>');
+    expect(page('guias/que-es-eurc.html')).toContain('<title>EURC: qué es, riesgos reales y si te conviene frente al euro digital | N0Loss</title>');
+    expect(page('guias/euro-digital-cuando-llega.html')).toMatch(/<title>[^<]*noviembre 2026[^<]*<\/title>/);
+  });
+
+  it('the euro digital and EURC guides send readers to the savings calculator', () => {
+    for (const name of ['limite-euro-digital', 'que-es-eurc']) {
+      expect(page(`guias/${name}.html`), name).toContain('href="/guias/cuanto-ahorrar-al-mes#calculadora"');
+    }
+  });
+
+  it('the home page is findable as NoLoss', () => {
+    const home = page('index.html');
+    expect(home).toMatch(/<title>[^<]*NoLoss[^<]*<\/title>/);
+    expect(home).toContain('"alternateName": ["NoLoss", "No Loss"]');
+  });
+});
+
+describe('savings calculator', () => {
+  it('10–20% of income, never more than what is left after essentials', () => {
+    expect(savingsPlan({ income: 1800, essentials: 1000, months: 3 })).toEqual({
+      low: 180, high: 360, rule: { needs: 900, personal: 540, savings: 360 }, cushion: 3000, monthsToCushion: 9, essentialsOverHalf: true, noMargin: false,
+    });
+    expect(savingsPlan({ income: 1500, essentials: 1400, months: 6 })).toMatchObject({ low: 100, high: 100, cushion: 8400, monthsToCushion: 84 });
+    expect(savingsPlan({ income: 1000, essentials: 1200, months: 3 })).toMatchObject({ high: 0, monthsToCushion: null, noMargin: true });
+    expect(savingsPlan({ income: 'x', essentials: -5, months: 9 })).toMatchObject({ low: 0, high: 0, cushion: 0, noMargin: false });
+  });
+
+  it('renders as the reader types', () => {
+    const html = page('guias/cuanto-ahorrar-al-mes.html');
+    const start = html.indexOf('<section class="savings-calc"');
+    document.body.innerHTML = html.slice(start, html.indexOf('</section>', start) + '</section>'.length);
+    initSavingsCalculator();
+    const out = (name: string): string => document.querySelector(`[data-out="${name}"]`)?.textContent ?? '';
+    expect(out('range')).toBe('180 € – 360 €');
+    const income = document.querySelector<HTMLInputElement>('[name="income"]');
+    if (!income) throw new Error('no income field');
+    income.value = '2500';
+    income.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(out('range')).toBe('250 € – 500 €');
+    expect(out('cushion')).toBe('3.000 €, en 6 meses ahorrando 500 € al mes');
+    expect(document.querySelector<HTMLElement>('[data-out="note"]')?.hidden).toBe(true);
+  });
+});

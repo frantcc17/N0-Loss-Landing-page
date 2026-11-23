@@ -102,6 +102,17 @@ const PAGES = [
   },
 ];
 
+// Llamada a la acción de las guías: el reto de 30 días (registro solo con email, sin código).
+const DEMO_CTA_HREF = '/cuenta?next=/reto';
+const DEMO_CTA_MICRO = 'Gratis y sin dinero real: usa euros de prueba sin valor en Stellar testnet. Solo necesitas un email, sin código de invitación.';
+const DEMO_CTA_TEXT = {
+  'euro-digital': 'Mientras se decide el euro digital, puedes probar ya cómo es ahorrar en euros digitales: el reto de N0Loss dura 30 días y cada día equivale a un mes de ahorro.',
+  stablecoins: '¿Quieres ver un euro tokenizado funcionando sin arriesgar nada? En el reto de N0Loss ahorras con euros de prueba durante 30 días, y cada día equivale a un mes.',
+  ahorro: 'Pon a prueba tu plan de ahorro: en el reto de N0Loss cada día equivale a un mes, y en 30 días ves cómo responde tu constancia.',
+  habitos: 'Convierte esta guía en hábito: el reto de N0Loss dura 30 días, cada día equivale a un mes de ahorro y la constancia se premia sin sorteos.',
+  'tecnologia-financiera': 'Míralo funcionando: el reto de N0Loss usa contratos inteligentes en Stellar testnet con euros de prueba, y cada cierre se puede verificar en la cadena.',
+};
+
 // Bloques temáticos de las guías, en el orden en que se muestran.
 const BLOCKS = [
   { id: 'euro-digital', name: 'Euro digital', intro: 'Qué es, cuándo llega y cómo funcionará la moneda digital del Banco Central Europeo.' },
@@ -397,22 +408,27 @@ for (const g of GUIDES) {
 ${g.faq.map(f => `  <div class="guide-faq-item">\n    <h3>${esc(f.q)}</h3>\n    <p>${esc(f.a)}</p>\n  </div>`).join('\n')}
 </section>` : '';
 
-  // Llamada a la acción: tras la respuesta corta y al final del artículo.
-  const ctaHtml = n => g.cta ? `
-<aside class="guide-cta-box" aria-label="Plaza prioritaria en la beta de N0Loss">
-  <p class="guide-cta-text">${esc(g.cta)}</p>
-  <form class="guide-cta-form inline-waitlist" data-source="guia:${g.slug}">
-    <label class="sr-only" for="cta-${g.slug}-${n}">Tu email</label>
-    <input class="inp-light" id="cta-${g.slug}-${n}" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
-    <button class="btn" type="submit">Quiero mi plaza</button>
-  </form>
-  <p class="inline-status" role="status" hidden></p>
-  <p class="guide-cta-micro">En testnet y beta se propone una liga hasta 1.000 € por persona. La ampliación a 10.000 € y dos ligas adicionales se plantea para mainnet. Apúntate y te avisaremos; te enviaremos un email para confirmar.</p>
-</aside>`.trim() : '';
-  const withTopCta = html => {
-    if (!g.cta || !html.startsWith('<div class="callout">')) return html;
-    const end = html.indexOf('</div>') + '</div>'.length;
-    return `${html.slice(0, end)}\n${ctaHtml(1)}${html.slice(end)}`;
+  // Llamada a la acción: el reto de 30 días, con un texto según el tema de la guía. Va en mitad
+  // del artículo (antes del apartado más cercano a la mitad), al final y, si la guía lo pide
+  // («ctaTop»), también tras la respuesta corta.
+  const demoCtaHtml = () => `
+<aside class="guide-cta-box" aria-label="Prueba el reto de ahorro de N0Loss">
+  <p class="guide-cta-text">${esc(g.ctaDemo || DEMO_CTA_TEXT[g.block] || DEMO_CTA_TEXT.ahorro)}</p>
+  <a class="btn" href="${DEMO_CTA_HREF}" data-cta="reto" data-source="guia:${g.slug}">Probar el reto de 30 días</a>
+  <p class="guide-cta-micro">${esc(DEMO_CTA_MICRO)}</p>
+</aside>`.trim();
+  const withDemoCtas = html => {
+    let out = html;
+    const heads = [...out.matchAll(/^<h2[\s>]/gm)].map(m => m.index).filter(i => i > 0);
+    if (heads.length >= 2) {
+      const mid = heads.reduce((best, i) => (Math.abs(i - out.length / 2) < Math.abs(best - out.length / 2) ? i : best));
+      out = `${out.slice(0, mid)}${demoCtaHtml()}\n${out.slice(mid)}`;
+    }
+    if (g.ctaTop && out.startsWith('<div class="callout">')) {
+      const end = out.indexOf('</div>') + '</div>'.length;
+      out = `${out.slice(0, end)}\n${demoCtaHtml()}${out.slice(end)}`;
+    }
+    return out;
   };
 
   const bridgeHtml = g.bridge ? `
@@ -449,9 +465,9 @@ ${g.sources.map(s => `    <li><a href="${esc(s.url)}" target="_blank" rel="noope
         <p class="guide-meta">Por <a href="${AUTHOR.url}" rel="author noopener" target="_blank">${AUTHOR.name}</a> · ${dates} · ${minutes} min de lectura</p>
       </header>
       <div class="prose">
-${indent(withTopCta(body), 8, g.indentBlankLines !== false)}
+${indent(withDemoCtas(body), 8, g.indentBlankLines !== false)}
 ${indent(faqHtml.trim(), 8)}
-${indent(ctaHtml(2), 8)}
+${indent(demoCtaHtml(), 8)}
       </div>
 ${indent(bridgeHtml.trim(), 6)}
 ${indent(sourcesHtml.trim(), 6)}
