@@ -162,3 +162,25 @@ describe('league numbers on the landing come from config/params', () => {
     expect(html.indexOf('id="contrast"')).toBeLessThan(html.indexOf('id="how"'));
   });
 });
+
+describe('roadmap without external funding programmes', () => {
+  it('no page, whitepaper or spec mentions the SCF', () => {
+    const files = [
+      ...readdirSync(join(root, 'frontend')).filter(n => n.endsWith('.html')).map(n => join(root, 'frontend', n)),
+      ...guides.map(g => join(root, 'frontend', 'guias', g)),
+      join(root, 'SPEC.md'),
+      join(root, 'README.md'),
+    ];
+    const offenders = files.filter(f => /\bSCF\b|Stellar Community Fund|Audit Bank/i.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+
+  it('the whitepaper roadmap starts from the reto on testnet and ends in a mainnet beta', () => {
+    for (const [name, first, beta] of [['whitepaper.html', 'Reto en testnet', 'Beta en mainnet'], ['whitepaper-en.html', 'Challenge on testnet', 'Mainnet beta']] as const) {
+      const html = page(name);
+      const roadmap = html.slice(html.indexOf('<section id="s12">'), html.indexOf('</section>', html.indexOf('<section id="s12">')));
+      expect(roadmap.indexOf(first), name).toBeGreaterThan(0);
+      expect(roadmap.indexOf(beta), name).toBeGreaterThan(roadmap.indexOf(first));
+    }
+  });
+});

@@ -27,7 +27,7 @@ Este documento basta para construir la demo de N0Loss con Claude Code: una simul
 
 ## Alcance
 
-| Dentro | Fuera, para los tramos del SCF |
+| Dentro | Fuera, para la hoja de ruta de mainnet |
 | --- | --- |
 | Web de la demo con acceso por email | Wallets con passkey y relayer de comisiones |
 | Nómina, objetivo, ahorro, retirada, imprevistos y eventos | Router de estrategias y adaptador de DeFindex |
