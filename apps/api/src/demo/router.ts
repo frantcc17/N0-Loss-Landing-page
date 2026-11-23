@@ -4,7 +4,7 @@
 import express from 'express';
 import type { NextFunction, Request, Response, Router } from 'express';
 import {
-  DemoError, answerSurvey, changeObjective, chooseChainTurn, claimPrize, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
+  DemoError, answerSurvey, changeObjective, chooseChainTurn, claimPrize, setFounderPot, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getResults, getState,
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
@@ -91,6 +91,7 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
   router.post('/demo/survey', authed((req, u) => answerSurvey(options, u.userId, body(req).day, body(req).answers)));
   router.post('/events', authed((req, u) => recordClientEvents(options, u.userId, body(req).events)));
   router.post('/demo/delete-data', authed((_req, u) => deleteMyData(options, u.userId)));
+  router.post('/admin/founder-pot', authed((req, u) => setFounderPot(options, u.email, body(req))));
   router.get('/admin/metrics', authed((req, u) => getAdminMetrics(options, u.email, { cohort: req.query.cohort, channel: req.query.channel })));
   router.get('/admin/events.csv', async (req, res, next) => {
     try {

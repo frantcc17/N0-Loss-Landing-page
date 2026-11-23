@@ -6,8 +6,10 @@ import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Rules
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
 import { adDots, confetti, countdownRing, dayTrack, progressRing, savingsJar } from './widgets.js';
+import { adManagerPlayer } from './ads.js';
+import type { AdPlayer } from './ads.js';
 import {
-  ACHIEVEMENT_LABELS, EMBLEM_LABELS, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
+  ACHIEVEMENT_LABELS, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
 } from './texts.js';
 
 export interface AppDeps {
@@ -20,6 +22,8 @@ export interface AppDeps {
   origin: string;
   /** Login page that returns to the demo afterwards. */
   loginUrl: string;
+  /** Real rewarded ads; by default built from the rules (Ad Manager), tests inject a fake. */
+  adPlayer?: (config: { unitPath: string; cmpPublisherId: string | null }) => AdPlayer;
   /** UTM parameters of the visit, stored when the demo starts. */
   utm?: { source?: string; campaign?: string };
 }
@@ -503,16 +507,19 @@ export class DemoApp {
         depositPanel,
         withdrawPanel,
       ),
-      league ? h('section', { class: 'card ads' },
+      h('section', { class: 'card ads' },
         h('div', { class: 'ads-head' },
           h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
-          h('div', {}, h('h2', {}, 'Anuncios'), h('p', { class: 'help' }, `Cada anuncio suma ${nEUR(r.adPoolCents)} a la bolsa de tu liga. No da puntos.`)),
+          h('div', {}, h('h2', {}, 'Vídeos para el Bote fundador'), h('p', { class: 'help' }, league
+            ? `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador y suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. No da puntos.`
+            : `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador. No da puntos.`)),
         ),
         adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
         (s.adsRemaining ?? 0) > 0
-          ? this.button(`Ver un anuncio (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
-          : h('p', { class: 'help' }, 'Ya has visto los anuncios de hoy.'),
-      ) : null,
+          ? this.button(`Ver un vídeo (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
+          : h('p', { class: 'help' }, 'Ya has visto los vídeos de hoy.'),
+      ),
+      this.founderPotCard(s),
       h('details', { class: 'card objective-change' },
         h('summary', {}, 'Cambiar el objetivo'),
         h('label', { class: 'field' }, 'Nuevo objetivo al mes (nEUR)', objective),
@@ -613,6 +620,27 @@ export class DemoApp {
     );
   }
 
+  /** Bote fundador: published amount, views and the participant's progress to qualify. */
+  private founderPotCard(s: DemoState): HTMLElement | null {
+    const pot = s.founderPot;
+    if (!pot) return null;
+    const progress = Math.min(1, pot.activeDays / pot.requiredActiveDays);
+    return h('section', { class: 'card founder-pot', 'data-card': 'founder-pot' },
+      h('h2', {}, 'Bote fundador'),
+      h('dl', { class: 'figures' },
+        h('dt', {}, 'Importe publicado'), h('dd', { 'data-figure': 'founder-pot' }, pot.amountCents === null ? 'Se publicará cuando cobremos a los anunciantes' : `${(pot.amountCents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (a ${new Date(`${pot.asOf ?? ''}T12:00:00Z`).toLocaleDateString('es-ES')})`),
+        h('dt', {}, 'Vídeos vistos en el reto'), h('dd', {}, num(pot.totalViews, 0)),
+        h('dt', {}, 'Tus vídeos'), h('dd', {}, num(pot.myViews, 0)),
+      ),
+      pot.eligible
+        ? h('p', { class: 'ok' }, 'Ya cumples el requisito: podrás unirte a la primera liga real, la del Bote fundador.')
+        : h('p', {}, `Para optar, entra en el reto al menos ${pot.requiredActiveDays} días: llevas ${pot.activeDays}.`),
+      h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Días para optar al Bote fundador', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
+        h('span', { style: `width:${Math.round(progress * 100)}%` })),
+      h('p', { class: 'help' }, FOUNDER_POT_NOTICE, ' ', h('a', { href: '/bases#r15' }, 'Bases del Bote fundador'), '.'),
+    );
+  }
+
   private watchAd(): Promise<void> {
     return this.busy(() => this.playAd());
   }
@@ -627,6 +655,8 @@ export class DemoApp {
         throw err;
       });
     }
+    const provider = s.rules.adProvider;
+    if (provider) return this.playRealAd(adId, provider);
     const countdown = countdownRing(s.rules.adSeconds);
     this.show(this.frame('ad', false,
       h('h1', {}, 'Anuncio simulado'),
@@ -634,7 +664,7 @@ export class DemoApp {
         h('div', { class: 'ad-creative', 'aria-hidden': 'true' }, h('span', {}, 'Tu marca aquí')),
         h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'),
         countdown.el,
-        h('p', { class: 'help' }, `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.`),
+        h('p', { class: 'help' }, s.group === 'league' ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba: todavía no recauda para el Bote fundador.'),
       ),
     ));
     for (let left = s.rules.adSeconds; left > 0; left -= 1) {
@@ -644,7 +674,24 @@ export class DemoApp {
     countdown.set(0);
     await this.act(async () => {
       const res = await this.deps.api.adComplete(adId);
-      return `Has sumado ${nEUR(res.poolCents)} a la bolsa de tu liga.`;
+      return res.poolCents > 0 ? `Has sumado ${nEUR(res.poolCents)} a la bolsa de tu liga.` : 'Vídeo completado.';
+    });
+  }
+
+  /** A real rewarded ad (Ad Manager): it counts only when the network grants the reward. */
+  private async playRealAd(adId: string, provider: { unitPath: string; cmpPublisherId: string | null }): Promise<void> {
+    const player = (this.deps.adPlayer ?? adManagerPlayer)({ unitPath: provider.unitPath, cmpPublisherId: provider.cmpPublisherId });
+    const outcome = await player.play();
+    if (outcome !== 'granted') {
+      this.notice = {
+        text: outcome === 'closed' ? 'Has cerrado el vídeo antes de terminar: no cuenta.' : 'Ahora mismo no hay vídeos disponibles. Prueba más tarde.',
+        error: outcome !== 'closed',
+      };
+      return this.refresh();
+    }
+    await this.act(async () => {
+      const res = await this.deps.api.adComplete(adId);
+      return res.poolCents > 0 ? `Gracias: tu vídeo aporta al Bote fundador y suma ${nEUR(res.poolCents)} a la bolsa de tu liga.` : 'Gracias: tu vídeo aporta al Bote fundador.';
     });
   }
 

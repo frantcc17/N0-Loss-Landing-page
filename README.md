@@ -47,6 +47,7 @@ La demo vive en el mismo proyecto de Vercel que la landing: `pnpm build` empaque
 2. **Variables de entorno en Vercel** (todas en `.env.example`):
    - Demo: `DEMO_ENABLED`, `ADMIN_EMAILS`, `TEAM_EMAILS`, `DEMO_EVENT_SALT` y `CRON_SECRET`.
    - Testnet: `TESTNET_ENABLED=true`, `DEMO_KEY_ENCRYPTION_KEY` (`openssl rand -base64 32`; no se cambia una vez abierta la demo), `ADMIN_SECRET`, `KEEPER_SECRET` e `ISSUER_SECRET` (de `~/.n0loss/testnet.env`), y `TREASURY_ADDRESS`, `NEUR_CONTRACT_ID`, `LEAGUE_POOL_ID` y `DEMO_VAULT_WASM_HASH` (de `contracts/.env.testnet`).
+   - Bote fundador: `AD_MANAGER_REWARDED_UNIT` (unidad de anuncios bonificados de Google Ad Manager) y `AD_MANAGER_CMP_PUBLISHER_ID` (mensaje de consentimiento de Google). Sin ellas, los vídeos del reto son simulados y no recaudan. El importe del bote se publica desde el panel (`/reto/admin`).
    - `CORS_ORIGINS` solo si otra web llama a la API: orígenes exactos, sin comodines.
 3. **Cola de testnet en GitHub**: la variable de repositorio `N0LOSS_BASE_URL` (por ejemplo `https://n0loss.com`) y el secreto `N0LOSS_CRON_SECRET` (el mismo `CRON_SECRET`). El workflow `chain-queue.yml` vacía la cola cada 10 minutos como red de seguridad.
 4. **Comprobar**: `pnpm --filter @n0loss/keeper testnet-cycle` recorre un ciclo completo contra los contratos con una base de datos local (empezar, nómina, ahorro, cierre, cobro y retirada) e imprime los enlaces del explorador. `pnpm --filter @n0loss/keeper simulate` simula 30 días de una cohorte sin red.

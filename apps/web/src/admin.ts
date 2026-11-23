@@ -20,6 +20,8 @@ export interface AdminReport {
   cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean; antiAttack?: boolean }[];
   channels: string[];
   closeRunsPendingOrFailed: number;
+  /** Bote fundador: last amount published, completed ads and who qualifies. */
+  founderPot?: { amountCents: number | null; asOf: string | null; note: string | null; totalViews: number; qualified: number; requiredActiveDays: number };
   /** Testnet queue (phase 6). */
   chainJobs?: { pending: number; failed: number; oldestPendingAt: string | null };
   /** Anti-attack experiment (params v2): indicators of cohorts with and without the fixes. */
@@ -38,7 +40,31 @@ export function formatValue(id: string, value: number | null | undefined): strin
   return num(value, 2);
 }
 
-export function renderReport(report: AdminReport, filter: { cohort: string; channel: string }, onFilter: (f: { cohort: string; channel: string }) => void): HTMLElement {
+/** Bote fundador: what has been published and a form to publish what the ad network paid. */
+function founderPotSection(pot: NonNullable<AdminReport['founderPot']>, onPublish?: (input: { amountCents: number; asOf: string; note: string }) => void): HTMLElement {
+  const amount = h('input', { type: 'text', inputmode: 'decimal', name: 'pot-amount', 'aria-label': 'Importe del bote en euros' });
+  const asOf = h('input', { type: 'date', name: 'pot-date', 'aria-label': 'Fecha del importe' });
+  const note = h('input', { type: 'text', name: 'pot-note', maxlength: 300, 'aria-label': 'Nota (opcional)' });
+  return h('section', { class: 'card founder-pot-admin', 'data-section': 'founder-pot' },
+    h('h2', {}, 'Bote fundador'),
+    h('p', {}, pot.amountCents === null
+      ? 'Todavía no se ha publicado ningún importe.'
+      : `Publicado: ${num(pot.amountCents / 100, 2)} € a ${pot.asOf ?? '—'}${pot.note ? ` (${pot.note})` : ''}.`),
+    h('p', { class: 'help' }, `Vídeos completados en el reto: ${num(pot.totalViews, 0)}. Personas que ya cumplen el requisito (${pot.requiredActiveDays} días activos, sin cuentas del equipo): ${num(pot.qualified, 0)}.`),
+    onPublish ? h('form', { class: 'shortcuts', onsubmit: (e: Event) => {
+      e.preventDefault();
+      const cents = Math.round(Number(amount.value.replace(',', '.')) * 100);
+      if (!Number.isFinite(cents) || cents < 0) return;
+      onPublish({ amountCents: cents, asOf: asOf.value, note: note.value });
+    } },
+    h('label', { class: 'field' }, 'Importe cobrado de los anunciantes (€)', amount),
+    h('label', { class: 'field' }, 'A fecha de', asOf),
+    h('label', { class: 'field' }, 'Nota', note),
+    h('button', { type: 'submit', class: 'btn btn-primary', 'data-action': 'publish-pot' }, 'Publicar importe')) : null,
+  );
+}
+
+export function renderReport(report: AdminReport, filter: { cohort: string; channel: string }, onFilter: (f: { cohort: string; channel: string }) => void, onPublishPot?: (input: { amountCents: number; asOf: string; note: string }) => void): HTMLElement {
   const cohort = h('select', { name: 'cohort', 'aria-label': 'Cohorte' }, h('option', { value: '' }, 'Todas las cohortes'),
     ...report.cohorts.map(c => h('option', { value: String(c.seq), selected: String(c.seq) === filter.cohort }, `Cohorte ${c.seq} · ${c.startDate} · día ${c.currentDay}${c.closed ? ' (cerrada)' : ''}`)));
   const channel = h('select', { name: 'channel', 'aria-label': 'Canal' }, h('option', { value: '' }, 'Todos los canales'),
@@ -63,6 +89,7 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
         h('td', {}, h('span', { class: `status status-${i.status}` }, STATUS_LABEL[i.status])),
       ))),
     ),
+    report.founderPot ? founderPotSection(report.founderPot, onPublishPot) : null,
     report.experiment ? experimentTable(report.experiment) : null,
     h('h2', {}, 'Embudo por canal y campaña'),
     h('p', { class: 'help' }, `Lista de espera confirmada: ${report.funnel.confirmedWaitlist}. Las visitas están en Vercel Analytics.`),
@@ -111,5 +138,13 @@ export async function mountAdmin(root: HTMLElement, base = '/api', headers: Reco
       err.status === 401 ? h('a', { class: 'btn btn-primary', href: '/cuenta?next=/reto/admin' }, 'Iniciar sesión') : null));
     return;
   }
-  root.replaceChildren(renderReport(json, filter, next => void mountAdmin(root, base, headers, next)));
+  const publish = async (input: { amountCents: number; asOf: string; note: string }): Promise<void> => {
+    await fetch(`${base}/admin/founder-pot`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify({ amountCents: input.amountCents, asOf: input.asOf || undefined, note: input.note || undefined }),
+    });
+    await mountAdmin(root, base, headers, filter);
+  };
+  root.replaceChildren(renderReport(json, filter, next => void mountAdmin(root, base, headers, next), input => void publish(input)));
 }

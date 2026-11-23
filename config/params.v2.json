@@ -31,6 +31,9 @@
     "realValueCentsPerView": 1,
     "poolShareBps": 9000
   },
+  "founderPot": {
+    "requiredActiveDays": 7
+  },
   "sponsor": {
     "enabled": true,
     "name": "Patrocinador de prueba",
