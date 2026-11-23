@@ -39,7 +39,7 @@ const PAGES = [
     title: 'Preguntas frecuentes | N0Loss',
     description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde sale lo que genera tu ahorro, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
   {
     slug: 'como-funciona',
@@ -56,7 +56,7 @@ const PAGES = [
     title: 'Seguridad y riesgos | N0Loss',
     description: 'Cómo protege N0Loss el sistema (contratos abiertos, auditoría, tope por persona, KYC) y qué riesgos tiene ahorrar en préstamos con garantía a través de DeFindex.',
     crumb: 'Seguridad',
-    updated: '2026-10-20',
+    updated: '2026-11-23',
   },
   {
     slug: 'ligas',
@@ -64,7 +64,7 @@ const PAGES = [
     title: 'Ligas de constancia | N0Loss',
     description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 10.000 € y abrir dos ligas adicionales para un total de tres.',
     crumb: 'Ligas',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
   {
     slug: 'nosotros',
@@ -72,7 +72,7 @@ const PAGES = [
     title: 'Equipo y estrategia de producto | N0Loss',
     description: 'Conoce al equipo y la estrategia de producto de N0Loss: N0Loss Save, N0Loss Corporate y N0Loss Protocol.',
     crumb: 'Nosotros',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
   {
     slug: 'confirmar',
@@ -98,7 +98,7 @@ const PAGES = [
     title: 'Colabora con N0Loss | Marcas y hábitos de ahorro',
     description: 'Conoce las colaboraciones B2B que N0Loss diseña para apoyar hábitos de ahorro con retos, ligas de constancia y un futuro catálogo de ofertas. Proyecto en pre-lanzamiento; sin depósitos ni canjes.',
     crumb: 'Patrocinadores',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
 ];
 

@@ -145,12 +145,12 @@ describe('league numbers on the landing come from config/params', () => {
     for (const name of ['ligas.html', 'como-funciona.html']) {
       const html = page(name);
       expect(html, name).toContain(`<span class="score-weight">${score.constancyMax}%</span><h3>Constancia</h3>`);
-      expect(html, name).toContain(`<span class="score-weight">${score.improvementMax}%</span><h3>Ahorro nuevo</h3>`);
+      expect(html, name).toContain(`<span class="score-weight">${score.improvementMax}%</span><h3>Mejora</h3>`);
       expect(html, name).toContain(`<span class="score-weight">${score.streakMax}%</span><h3>Racha</h3>`);
     }
     expect(page('ligas.html')).toContain(`<td>Racha máxima que puntúa</td><td>${score.streakCapMonths} meses</td>`);
     expect(page('guias/incentivos-al-ahorro.html')).toContain(`Racha (${score.streakMax}%)`);
-    expect(page('faq.html')).toContain(`<strong>racha</strong> (${score.streakMax}%)`);
+    expect(page('faq.html')).toContain(`<strong>racha</strong> (hasta ${score.streakMax})`);
   });
 
   it('como-funciona explains the product first, with the split and the qualifying share of the params', () => {
@@ -182,5 +182,37 @@ describe('roadmap without external funding programmes', () => {
       expect(roadmap.indexOf(first), name).toBeGreaterThan(0);
       expect(roadmap.indexOf(beta), name).toBeGreaterThan(roadmap.indexOf(first));
     }
+  });
+});
+
+describe('the whole site describes the reto as running and the score of the engine', () => {
+  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Record<string, number> };
+  const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as { score?: Record<string, number> };
+  const score = { ...v1.score, ...v2.score };
+  const pages = [
+    ...readdirSync(join(root, 'frontend')).filter(n => n.endsWith('.html')),
+    ...guides.map(g => `guias/${g}`),
+  ];
+
+  it('no page still calls the reto "planned" or says there are no contracts at all', () => {
+    const stale = /demo prevista|próxima fase prevista|siguiente fase prevista|next planned phase|sería un reto de 30|planned demo|would be a 30-day|el reto todavía no está activo|no hay contratos de N0Loss desplegados/i;
+    expect(pages.filter(p => stale.test(page(p)))).toEqual([]);
+  });
+
+  it('nobody describes the old score (35/15, streak up to 24 months, "ahorro nuevo")', () => {
+    const old = /ahorro nuevo \(35|0,35 × A|0\.35 × A|racha \(15|streak \(R, 15|mín\(racha, 24\)|min\(streak_i, 24\)/i;
+    expect(pages.filter(p => old.test(page(p)))).toEqual([]);
+  });
+
+  it('whitepaper (ES and EN) and bases state the weights and streak cap of the params', () => {
+    for (const name of ['whitepaper.html', 'bases.html']) {
+      const html = page(name);
+      expect(html, name).toContain(`${score.constancyMax} × mín(N`);
+      expect(html, name).toContain(`${score.improvementMax} × recorte(`);
+      expect(html, name).toContain(`${score.streakMax} × mín(racha`);
+      expect(html, name).toContain(`, ${score.streakCapMonths}) / ${score.streakCapMonths}`);
+    }
+    const en = page('whitepaper-en.html');
+    expect(en).toContain(`R_i = ${score.streakMax} × min(streak_i, ${score.streakCapMonths}) / ${score.streakCapMonths}`);
   });
 });

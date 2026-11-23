@@ -54,19 +54,19 @@
   <div class="sec-head">
     <div class="eyebrow">Tecnología</div>
     <h2 data-split>Construido sobre <span class="hl-green">Stellar</span></h2>
-    <p class="lead">La propuesta técnica contempla contratos en Soroban, una posible integración con DeFindex y explorar proveedores de entrada y salida en euros. Ninguna de estas integraciones está operativa.</p>
+    <p class="lead">Los contratos del reto ya funcionan en Soroban, en Stellar testnet. Para el producto con dinero real se estudian DeFindex y proveedores de entrada y salida en euros; esas integraciones todavía no están operativas.</p>
   </div>
 
   <div class="table-container">
     <table class="comparison-table tech-table">
       <thead><tr><th>Pieza</th><th>Qué hace</th><th>Tecnología de Stellar</th></tr></thead>
       <tbody>
-        <tr><td><strong>Contratos de N0Loss</strong></td><td>Arquitectura objetivo: contratos básicos de seguimiento y métricas para una demo en Testnet; los módulos de depósitos, reparto, ligas y gobernanza son ideas por validar.</td><td>Soroban (Rust), sujeto a selección técnica</td></tr>
+        <tr><td><strong>Contratos de N0Loss</strong></td><td>DemoVault (la hucha de cada liga: depósitos, retiradas y reparto del rendimiento) y LeaguePool (la bolsa de premios), en testnet. Los contratos de producción, con gobernanza y auditoría, están por construir.</td><td>Soroban (Rust), con OpenZeppelin para Stellar</td></tr>
         <tr><td><strong>Bóvedas</strong></td><td>Se estudia una posible integración para una fase futura; no hay fondos de N0Loss invertidos.</td><td>DeFindex, en evaluación</td></tr>
         <tr><td><strong>Activos</strong></td><td>EURC y USDC se consideran en el diseño; no hay activos aceptados por N0Loss.</td><td>Activos Stellar, sujeto a revisión</td></tr>
         <tr><td><strong>Entrada y salida</strong></td><td>Proveedor y flujos de euros por definir; no existe integración operativa ni retiros.</td><td>MoneyGram Ramps, por evaluar</td></tr>
-        <tr><td><strong>Cuenta del usuario</strong></td><td>Opciones de autenticación y control de cuenta pendientes de diseño e implementación.</td><td>Passkeys / SEP-45, por evaluar</td></tr>
-        <tr><td><strong>Seguimiento y ranking</strong></td><td>La demo prevista prioriza el tracking y las métricas; las pruebas verificables del ranking son una fase posterior.</td><td>Soroban, por desarrollar</td></tr>
+        <tr><td><strong>Cuenta del usuario</strong></td><td>En el reto, una cuenta de Stellar testnet que N0Loss gestiona por ti. En el producto, cuentas con passkey que controlarías tú.</td><td>Passkeys / SEP-45, por evaluar</td></tr>
+        <tr><td><strong>Seguimiento y ranking</strong></td><td>Cada noche se publica en la cadena una raíz de Merkle con los premios del día, que cualquiera puede recalcular en la página de verificación del reto.</td><td>Soroban, en testnet</td></tr>
       </tbody>
     </table>
   </div>
@@ -85,13 +85,13 @@
   <div class="sec-head">
     <div class="eyebrow">Estrategia de producto</div>
     <h2 data-split>Tres líneas para <span class="hl-green">crecer y diversificar</span></h2>
-    <p class="lead">La estrategia de desarrollo explora una aplicación de ahorro, soluciones para organizaciones y tecnología reutilizable. Ninguna de estas líneas es hoy un servicio disponible.</p>
+    <p class="lead">La estrategia de desarrollo explora una aplicación de ahorro, soluciones para organizaciones y tecnología reutilizable. Hoy solo el reto de la aplicación de ahorro se puede probar, con euros de prueba.</p>
   </div>
   <div class="product-line-grid">
     <article class="product-line-card">
       <p class="product-line-type">Propuesta de producto</p>
       <h3>N0Loss Save</h3>
-      <p>Visión de una aplicación de ahorro personal con rendimiento variable, objetivos, ligas y reconocimiento de la constancia. No está disponible ni acepta depósitos.</p>
+      <p>Aplicación de ahorro personal con rendimiento variable, objetivos, ligas y reconocimiento de la constancia. Ya se puede probar en el reto de 30 días; todavía no acepta depósitos reales.</p>
       <p class="product-line-goal"><strong>Objetivo de diseño:</strong> ayudar a crear hábitos de ahorro y gestionar capital de forma responsable.</p>
     </article>
     <article class="product-line-card">
@@ -103,7 +103,7 @@
     <article class="product-line-card">
       <p class="product-line-type">Visión tecnológica futura</p>
       <h3>N0Loss Protocol</h3>
-      <p>Visión de contratos inteligentes, sistema de ligas, ranking verificable y distribución de asignaciones reutilizables. Los módulos financieros no están implementados.</p>
+      <p>Contratos inteligentes, sistema de ligas, ranking verificable y reparto de premios reutilizables. La versión del reto funciona en testnet; los módulos de producción están por construir.</p>
       <p class="product-line-goal"><strong>Objetivo:</strong> explorar infraestructura que también pueda servir a terceros.</p>
     </article>
   </div>
@@ -113,11 +113,11 @@
   <div class="sec-head">
     <div class="eyebrow">Fases</div>
     <h2 data-split>Un lanzamiento <span class="hl-green">paso a paso</span></h2>
-    <p class="lead">Las fases siguientes son escenarios de planificación, no un calendario ni servicios disponibles. Su avance depende del desarrollo, la validación y las condiciones legales.</p>
+    <p class="lead">Escenarios de planificación, no un calendario comprometido: su avance depende del desarrollo, la auditoría y las condiciones legales. <a href="/whitepaper#s12">Ver la hoja de ruta</a></p>
   </div>
   <ol class="phase-list">
-    <li class="phase-card"><span class="snum">1</span><h3>Demo prevista en Testnet</h3><p>La próxima fase prevista es una demo de contratos básicos para seguimiento y métricas, sin fondos reales. Los parámetros de liga y topes son solo referencias de diseño, no límites operativos.</p></li>
-    <li class="phase-card"><span class="snum">2</span><h3>Posible fase inicial de mainnet</h3><p>Antes de la expansión, se mantendría la liga inicial con un tope propuesto de <span data-cap>1.000 €</span> y clasificación del 20%. Depende del desarrollo y las revisiones necesarias; no está activa ni tiene fecha de lanzamiento.</p></li>
+    <li class="phase-card"><span class="snum">1</span><h3>Reto en testnet · ahora</h3><p>El reto de 30 días funciona en Stellar testnet con euros de prueba sin valor: ligas, ranking verificable y Bote fundador con vídeos reales. Unos 6 meses de reto mientras se preparan los contratos de producción.</p></li>
+    <li class="phase-card"><span class="snum">2</span><h3>Beta en mainnet</h3><p>Por invitación, con una liga, un tope de <span data-cap>{{param:caps.perAccountCents|eur}}</span> y clasificación del {{param:prizes.cutBps|pct}}. Llegará después de la auditoría y la revisión legal; ahí se repartirá el Bote fundador.</p></li>
     <li class="phase-card"><span class="snum">3</span><h3>Expansión de mainnet, por validar</h3><p>El tope individual previsto subiría a 10.000 € y se mantendría la liga inicial (saldo medio ≤ 1.000 €, clasifica el 20%). Se añadirían la liga 1 (más de 1.000 € y hasta 3.000 €, clasifica el 15%) y la liga 2 (más de 3.000 € y hasta 6.000 €, clasifica el 10%): tres ligas en total. Los saldos medios superiores a 6.000 € y hasta 10.000 € quedarían fuera de las ligas por ahora. El plan no está activo ni comprometido.</p></li>
   </ol>
   <div class="premios-links">
