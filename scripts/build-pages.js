@@ -45,9 +45,9 @@ const PAGES = [
     slug: 'como-funciona',
     content: 'pages/como-funciona.html',
     title: 'Cómo funciona N0Loss | Ahorro y ligas de constancia',
-    description: 'Descubre cómo funciona el ahorro en N0Loss, compara sus características y riesgos, y estima tu reparto con la calculadora.',
+    description: 'Cómo funciona N0Loss: ahorras, tu dinero genera y lo generado se reparte en ligas que premian la constancia, no el saldo. Reparto, reglas, comparativa y riesgos.',
     crumb: 'Cómo funciona',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
     indentBlankLines: false,
   },
   {
@@ -160,6 +160,31 @@ const GUIDE_ROADMAP = [
 // Utilidades
 // ---------------------------------------------------------------------
 const read = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+// Parámetros de la liga (CLAUDE.md: ningún número de la liga se escribe a mano). Se usa la versión
+// vigente de la demo (CURRENT_PARAMS_VERSION) mezclada campo a campo sobre v1, como en el motor.
+// En el contenido: {{param:score.streakMax}}, {{param:prizes.cutBps|pct}} o
+// {{param:caps.minObjectiveCents|eur}}. Una clave que no existe rompe el build.
+const PARAMS = (() => {
+  const merge = (a, b) => {
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return b;
+    const out = { ...a };
+    for (const [k, v] of Object.entries(b)) out[k] = merge(a?.[k], v);
+    return out;
+  };
+  const version = /CURRENT_PARAMS_VERSION\s*=\s*'(v\d+)'/.exec(read(path.join(ROOT, 'apps', 'api', 'src', 'demo', 'params.ts')))?.[1];
+  if (!version) throw new Error('No encuentro CURRENT_PARAMS_VERSION');
+  const v1 = JSON.parse(read(path.join(ROOT, 'config', 'params.v1.json')));
+  return version === 'v1' ? v1 : merge(v1, JSON.parse(read(path.join(ROOT, 'config', `params.${version}.json`))));
+})();
+const fmtNum = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
+const withParams = html => html.replace(/\{\{param:([\w.]+)(?:\|(pct|eur))?\}\}/g, (_m, key, fmt) => {
+  const value = key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), PARAMS);
+  if (typeof value !== 'number') throw new Error(`Parámetro desconocido en el contenido: ${key}`);
+  if (fmt === 'pct') return `${fmtNum(value / 100)}%`;
+  if (fmt === 'eur') return `${fmtNum(value / 100)} €`;
+  return fmtNum(value);
+});
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const stripTags = s => String(s).replace(/<[^>]+>/g, '');
 const write = (rel, html) => {
@@ -189,7 +214,7 @@ const REQUIRED = ['title', 'h1', 'description', 'lead', 'crumb', 'block', 'order
 const GUIDES = fs.readdirSync(path.join(CONTENT, 'guias'))
   .filter(f => f.endsWith('.html'))
   .map(f => {
-    const raw = read(path.join(CONTENT, 'guias', f));
+    const raw = withParams(read(path.join(CONTENT, 'guias', f)));
     const m = raw.match(META_RE);
     if (!m) throw new Error(`content/guias/${f}: falta el bloque <script type="application/json" id="meta">`);
     let meta;
@@ -314,7 +339,7 @@ const sitemap = [{ loc: `${SITE}/`, lastmod: today }];
 
 for (const p of PAGES) {
   const url = `${SITE}/${p.slug}`;
-  const body = indent(read(path.join(CONTENT, p.content)).trim(), 4, p.indentBlankLines);
+  const body = indent(withParams(read(path.join(CONTENT, p.content))).trim(), 4, p.indentBlankLines);
   write(`${p.slug}.html`, renderPage({
     url,
     seo: {

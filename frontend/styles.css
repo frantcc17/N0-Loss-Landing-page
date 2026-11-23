@@ -365,10 +365,6 @@ main { display: block; }
 .comparison-table th { font-size: 13px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: .4px; }
 .comparison-table td { font-size: 15px; color: var(--ink-2); }
 .comparison-table td:first-child { color: var(--ink); }
-#contrast .comparison-table th:nth-child(1) { width: 25%; }
-#contrast .comparison-table th:nth-child(2),
-#contrast .comparison-table th:nth-child(3) { width: 22.7%; }
-#contrast .comparison-table th:nth-child(4) { width: 29.6%; }
 .th-bad { color: var(--ink-3); }
 .th-good { color: var(--green-dark) !important; background: var(--green-tint); }
 .td-highlight { background: var(--green-tint); color: var(--ink) !important; font-weight: 500; }
@@ -985,20 +981,6 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 @media (max-width: 900px) {
   .split-seg { font-size: 16px; }
   .split-ops { min-width: 44px; }
-  /* Tabla comparativa: la columna de características queda fija al deslizar */
-  #contrast .table-container { position: relative; }
-  #contrast .comparison-table th:first-child,
-  #contrast .comparison-table td:first-child {
-    position: sticky; left: 0; z-index: 1;
-    background: var(--surface);
-    box-shadow: 1px 0 0 var(--border-soft);
-  }
-  #contrast .comparison-table th:nth-child(1) { width: 120px; }
-  #contrast .comparison-table { min-width: 680px; }
-  /* Sombra fija en el borde derecho: indica que la tabla se puede deslizar */
-  #contrast .table-container {
-    background: linear-gradient(to left, rgba(16,22,15,.10), transparent) right / 28px 100% no-repeat scroll, var(--surface);
-  }
 }
 
 /* =======================================================

@@ -127,3 +127,38 @@ describe('savings calculator', () => {
     expect(document.querySelector<HTMLElement>('[data-out="note"]')?.hidden).toBe(true);
   });
 });
+
+describe('league numbers on the landing come from config/params', () => {
+  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Record<string, number>; prizes: { cutBps: number }; yield: Record<string, number> };
+  const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as Partial<typeof v1>;
+  const score = { ...v1.score, ...v2.score };
+  const cut = (v2.prizes ?? v1.prizes).cutBps / 100;
+  const split = { ...v1.yield, ...v2.yield };
+
+  it('no page keeps an unresolved {{param:…}}', () => {
+    for (const name of [...readdirSync(join(root, 'frontend')).filter(n => n.endsWith('.html')), ...guides.map(g => `guias/${g}`)]) {
+      expect(page(name), name).not.toContain('{{param:');
+    }
+  });
+
+  it('ligas, como-funciona and the incentives guide show the score weights and the streak cap of the params', () => {
+    for (const name of ['ligas.html', 'como-funciona.html']) {
+      const html = page(name);
+      expect(html, name).toContain(`<span class="score-weight">${score.constancyMax}%</span><h3>Constancia</h3>`);
+      expect(html, name).toContain(`<span class="score-weight">${score.improvementMax}%</span><h3>Ahorro nuevo</h3>`);
+      expect(html, name).toContain(`<span class="score-weight">${score.streakMax}%</span><h3>Racha</h3>`);
+    }
+    expect(page('ligas.html')).toContain(`<td>Racha máxima que puntúa</td><td>${score.streakCapMonths} meses</td>`);
+    expect(page('guias/incentivos-al-ahorro.html')).toContain(`Racha (${score.streakMax}%)`);
+    expect(page('faq.html')).toContain(`<strong>racha</strong> (${score.streakMax}%)`);
+  });
+
+  it('como-funciona explains the product first, with the split and the qualifying share of the params', () => {
+    const html = page('como-funciona.html');
+    expect(html).toContain('Lo que aportas no se reparte nunca.');
+    expect(html).toContain(`El ${split.splitUserBps / 100}% va a ti, el ${split.splitPoolBps / 100}% a la bolsa de la liga y el ${split.splitTreasuryBps / 100}% a N0Loss`);
+    expect(html).toContain(`Clasifica el ${cut}% con mejor puntuación`);
+    expect(html.indexOf('id="liga"')).toBeLessThan(html.indexOf('id="contrast"'));
+    expect(html.indexOf('id="contrast"')).toBeLessThan(html.indexOf('id="how"'));
+  });
+});
