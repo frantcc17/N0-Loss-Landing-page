@@ -12,6 +12,8 @@ const guides = readdirSync(join(root, 'frontend', 'guias')).filter(n => n.endsWi
 const article = (html: string): string => html.slice(html.indexOf('<article'), html.indexOf('</article>'));
 
 type Plan = { low: number; high: number; rule: { needs: number; personal: number; savings: number }; cushion: number; monthsToCushion: number | null; essentialsOverHalf: boolean; noMargin: boolean };
+type Score = { constancyMax: number; improvementMax: number; streakMax: number; streakCapMonths: number };
+type Split = { splitUserBps: number; splitPoolBps: number; splitTreasuryBps: number };
 const script = readFileSync(join(root, 'frontend', 'script.js'), 'utf8');
 const { savingsPlan, initSavingsCalculator } = new Function(`${script}\nreturn { savingsPlan, initSavingsCalculator };`)() as {
   savingsPlan: (i: { income: unknown; essentials: unknown; months: unknown }) => Plan;
@@ -129,7 +131,7 @@ describe('savings calculator', () => {
 });
 
 describe('league numbers on the landing come from config/params', () => {
-  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Record<string, number>; prizes: { cutBps: number }; yield: Record<string, number> };
+  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Score; prizes: { cutBps: number }; yield: Split };
   const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as Partial<typeof v1>;
   const score = { ...v1.score, ...v2.score };
   const cut = (v2.prizes ?? v1.prizes).cutBps / 100;
@@ -186,8 +188,8 @@ describe('roadmap without external funding programmes', () => {
 });
 
 describe('the whole site describes the reto as running and the score of the engine', () => {
-  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Record<string, number> };
-  const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as { score?: Record<string, number> };
+  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Score };
+  const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as { score?: Partial<Score> };
   const score = { ...v1.score, ...v2.score };
   const pages = [
     ...readdirSync(join(root, 'frontend')).filter(n => n.endsWith('.html')),
