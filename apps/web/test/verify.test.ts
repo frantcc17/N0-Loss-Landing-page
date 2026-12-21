@@ -61,4 +61,30 @@ describe('verification page', () => {
     await mountVerify(missing, '/api', '?cohorte=3&dia=30', sha256);
     expect(missing.textContent).toContain('Ese día todavía no se ha cerrado.');
   });
+
+  it('shows a quarter close of params v3: aspirants, slots, rung and turn', async () => {
+    const quarterly = data({
+      cohort: { seq: 4, startDate: '2026-12-22', paramsVersion: 'v3', seedSha256: 'ff'.repeat(32), seed: null },
+      day: 6,
+      pool: { totalCents: 150_000, distributedCents: 149_900, epoch: 406, merkleRoot: root, publishTx: 'bb'.repeat(32), quarter: { quarter: 2, close: true, aspirants: 610, baseSlots: 270, extraSlots: 94, winners: 364 } },
+      results: [
+        { alias: 'Ahorrador/a-0001', simulated: false, complied: true, points: { total: 0 }, rank: 1, prizeCents: 1234, quarter: { rung: 2, aspirant: true, quartersWithoutPrize: 1, close: true } },
+        { alias: 'Ahorrador/a-0002', simulated: true, complied: false, points: { total: 0 }, rank: null, prizeCents: 0, quarter: { rung: 0, aspirant: false, quartersWithoutPrize: 2, close: true } },
+      ],
+    });
+    globalThis.fetch = (async () => new Response(JSON.stringify({ ok: true, ...quarterly }), { status: 200 })) as typeof fetch;
+    const el = document.createElement('div');
+    await mountVerify(el, '/api', '?cohorte=4&dia=6', sha256);
+    expect(el.querySelector('[data-check="match"]')).not.toBeNull();
+    expect(el.textContent).toContain('610 aspirantes; 364 premiados (270 plazas de la liga y 94 del patrocinador)');
+    expect(el.querySelector('.results summary')?.textContent).toBe('Reparto del trimestre (2 participantes, anonimizada)');
+    const rows = [...el.querySelectorAll('.results tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent));
+    expect(rows).toEqual([['1', 'Ahorrador/a-0001', 'Real', '2', '1', 'Sí', '12,34 nEUR'], ['—', 'Ahorrador/a-0002', 'Simulado', '—', '2', 'No', '—']]);
+
+    const middle = data({ pool: { ...quarterly.pool!, merkleRoot: null, quarter: { ...quarterly.pool!.quarter!, close: false } }, leaves: [] });
+    globalThis.fetch = (async () => new Response(JSON.stringify({ ok: true, ...middle }), { status: 200 })) as typeof fetch;
+    const mid = document.createElement('div');
+    await mountVerify(mid, '/api', '?cohorte=4&dia=5', sha256);
+    expect(mid.textContent).toContain('la bolsa se reparte al cerrar el trimestre');
+  });
 });

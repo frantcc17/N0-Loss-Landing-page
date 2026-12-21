@@ -13,9 +13,17 @@ const EXPLORER = 'https://stellar.expert/explorer/testnet';
 export interface VerificationData {
   cohort: { seq: number; startDate: string; paramsVersion: string; seedSha256: string; seed: string | null };
   day: number;
-  pool: { totalCents: number; distributedCents: number; epoch: number | null; merkleRoot: string | null; publishTx: string | null } | null;
+  pool: {
+    totalCents: number; distributedCents: number; epoch: number | null; merkleRoot: string | null; publishTx: string | null;
+    /** params v3: the quarter's slots, decided on its last close. */
+    quarter?: { quarter: number; close: boolean; aspirants: number; baseSlots: number; extraSlots: number; winners: number } | null;
+  } | null;
   leaves: { index: number; account: string; amountCents: number; claimTx: string | null }[];
-  results: { alias: string; simulated: boolean; complied: boolean; points: { total: number }; rank: number | null; prizeCents: number }[];
+  results: {
+    alias: string; simulated: boolean; complied: boolean; points: { total: number }; rank: number | null; prizeCents: number;
+    /** params v3. */
+    quarter?: { rung: number; aspirant: boolean; quartersWithoutPrize: number; close: boolean } | null;
+  }[];
 }
 
 export type Check = { kind: 'match' | 'mismatch'; computed: string; published: string } | { kind: 'no_leaves' };
@@ -69,15 +77,20 @@ export async function mountVerify(root: HTMLElement, base = '/api', search = loc
     ? h('p', { class: 'notice', role: 'status', 'data-check': 'match' }, '✓ La raíz calculada en tu navegador coincide con la publicada.')
     : check.kind === 'mismatch'
       ? h('p', { class: 'notice notice-error', role: 'status', 'data-check': 'mismatch' }, '✗ La raíz calculada no coincide con la publicada.')
-      : h('p', { class: 'notice', role: 'status', 'data-check': 'no_leaves' }, 'Ese día no hubo premios para participantes reales: no se publicó raíz.');
+      : data.pool?.quarter && !data.pool.quarter.close
+        ? h('p', { class: 'notice', role: 'status', 'data-check': 'no_leaves' }, 'Ese día no se reparte nada: la bolsa se reparte al cerrar el trimestre.')
+        : h('p', { class: 'notice', role: 'status', 'data-check': 'no_leaves' }, 'Ese día no hubo premios para participantes reales: no se publicó raíz.');
   const p = data.pool;
+  const quarterly = Boolean(p?.quarter);
   root.replaceChildren(page(
     status,
     h('section', { class: 'card' },
       h('h2', {}, `Liga ${String(data.cohort.seq)} · día ${String(data.day)}`),
       h('dl', { class: 'figures' },
         h('dt', {}, 'Época en LeaguePool'), h('dd', {}, p?.epoch ?? '—'),
-        h('dt', {}, 'Bolsa del mes'), h('dd', {}, p ? nEUR(p.totalCents) : '—'),
+        h('dt', {}, quarterly ? 'Bolsa del trimestre' : 'Bolsa del mes'), h('dd', {}, p ? nEUR(p.totalCents) : '—'),
+        p?.quarter?.close ? h('dt', {}, 'Aspirantes y premiados') : null,
+        p?.quarter?.close ? h('dd', {}, `${num(p.quarter.aspirants, 0)} aspirantes; ${num(p.quarter.winners, 0)} premiados (${num(p.quarter.baseSlots, 0)} plazas de la liga y ${num(p.quarter.extraSlots, 0)} del patrocinador)`) : null,
         h('dt', {}, 'Premios reales en la raíz'), h('dd', {}, nEUR(data.leaves.reduce((s, l) => s + l.amountCents, 0))),
       ),
       check.kind !== 'no_leaves' ? h('p', { class: 'mono' }, `Publicada: ${check.published}`) : null,
@@ -92,7 +105,22 @@ export async function mountVerify(root: HTMLElement, base = '/api', search = loc
         h('td', {}, nEUR(l.amountCents)),
         h('td', {}, l.claimTx ? link(`${EXPLORER}/tx/${l.claimTx}`, 'ver') : 'pendiente'),
       )))) : null,
-    data.results.length > 0 ? h('details', { class: 'card results' },
+    quarterly && data.results.length > 0 ? h('details', { class: 'card results' },
+      h('summary', {}, `${p?.quarter?.close ? 'Reparto del trimestre' : 'Situación del trimestre'} (${String(data.results.length)} participantes, anonimizada)`),
+      h('p', { class: 'help' }, 'Solo alias, escalón, turno e importes. Los participantes simulados están marcados. Dentro de cada escalón cobra primero quien lleva más trimestres sin premio.'),
+      h('table', { class: 'ranking' },
+        h('thead', {}, h('tr', {}, ...['Orden', 'Alias', 'Tipo', 'Escalón', 'Trimestres sin premio', 'Aspirante', 'Premio'].map(c => h('th', { scope: 'col' }, c)))),
+        h('tbody', {}, ...data.results.map(r => h('tr', {},
+          h('td', {}, r.rank ?? '—'),
+          h('td', {}, r.alias),
+          h('td', {}, r.simulated ? 'Simulado' : 'Real'),
+          h('td', {}, r.quarter?.rung ? num(r.quarter.rung, 0) : '—'),
+          h('td', {}, num(r.quarter?.quartersWithoutPrize ?? 0, 0)),
+          h('td', {}, r.quarter?.close ? (r.quarter.aspirant ? 'Sí' : 'No') : '—'),
+          h('td', {}, r.prizeCents > 0 ? nEUR(r.prizeCents) : '—'),
+        )))),
+    ) : null,
+    !quarterly && data.results.length > 0 ? h('details', { class: 'card results' },
       h('summary', {}, `Clasificación del mes (${String(data.results.length)} participantes, anonimizada)`),
       h('p', { class: 'help' }, 'Solo alias, puntos e importes. Los participantes simulados están marcados.'),
       h('table', { class: 'ranking' },
