@@ -216,6 +216,12 @@ describe('the sponsor buys extra slots', () => {
 });
 
 describe('params v3', () => {
+  it('matches the params v3 block in SPEC.md exactly', () => {
+    const spec = readFileSync(`${root}SPEC.md`, 'utf8');
+    const block = /\*\*params v3\*\*[\s\S]*?```json\r?\n([\s\S]*?)```/.exec(spec);
+    expect(block?.[1]?.replace(/\r\n/g, '\n')).toBe(v3Text.replace(/\r\n/g, '\n'));
+  });
+
   it('is deterministic: the same input gives the same output', () => {
     const go = () => run(quiet(), [real('a'), real('b')], 3, () => ({ a: act(5000), b: act(4000) }));
     expect(JSON.stringify(go().outputs, (_, v: unknown) => (typeof v === 'bigint' ? v.toString() : v))).toBe(
