@@ -387,7 +387,8 @@ function initAccountPage() {
     status.classList.toggle('is-error', isError);
     status.hidden = !message;
   };
-  const enterDemo = () => location.replace('/demo');
+  const nextPath = safeNextPath(new URLSearchParams(location.search).get('next'));
+  const enterDemo = () => location.replace(nextPath);
   const request = async (path, body) => {
     const response = await fetch(`${API_BASE}${path}`, {
       method: 'POST',
@@ -409,7 +410,7 @@ function initAccountPage() {
       button.textContent = 'Confirmando…';
       try {
         await request('/account/confirm', { token: confirmToken });
-        location.replace('/demo');
+        location.replace(nextPath);
       } catch (err) {
         showStatus(err.message, true);
         button.disabled = false;
@@ -675,6 +676,51 @@ const CFG = {
 const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
 
+// Savings calculator of the guide «Cuánto ahorrar al mes»: the 10–20% reference (never more than
+// what is left after essential expenses), the 50/30/20 rule and the months to build the cushion.
+function savingsPlan({ income, essentials, months }) {
+  const inc = Math.max(0, Math.round(Number(income) || 0));
+  const ess = Math.max(0, Math.round(Number(essentials) || 0));
+  const margin = Math.max(0, inc - ess);
+  const low = Math.min(Math.round(inc * 0.1), margin);
+  const high = Math.min(Math.round(inc * 0.2), margin);
+  const cushion = ess * (Number(months) === 6 ? 6 : 3);
+  return {
+    low,
+    high,
+    rule: { needs: Math.round(inc * 0.5), personal: Math.round(inc * 0.3), savings: Math.round(inc * 0.2) },
+    cushion,
+    monthsToCushion: high > 0 ? Math.ceil(cushion / high) : null,
+    essentialsOverHalf: inc > 0 && ess > inc * 0.5,
+    noMargin: inc > 0 && margin === 0,
+  };
+}
+
+function initSavingsCalculator() {
+  const box = document.querySelector('[data-savings-calc]');
+  if (!box) return;
+  const field = name => box.querySelector(`[name="${name}"]`);
+  const out = name => box.querySelector(`[data-out="${name}"]`);
+  const render = () => {
+    const plan = savingsPlan({ income: field('income').value, essentials: field('essentials').value, months: field('months').value });
+    out('range').textContent = plan.high > 0 ? `${fmtEur(plan.low)} – ${fmtEur(plan.high)}` : 'Empieza con 20 o 30 € al mes';
+    out('rule').textContent = `${fmtEur(plan.rule.needs)} necesidades · ${fmtEur(plan.rule.personal)} personales · ${fmtEur(plan.rule.savings)} ahorro`;
+    out('cushion').textContent = plan.monthsToCushion
+      ? `${fmtEur(plan.cushion)}, en ${plan.monthsToCushion} ${plan.monthsToCushion === 1 ? 'mes' : 'meses'} ahorrando ${fmtEur(plan.high)} al mes`
+      : fmtEur(plan.cushion);
+    const note = out('note');
+    note.textContent = plan.noMargin
+      ? 'Tus gastos esenciales igualan o superan tus ingresos. Empieza por revisarlos y aparta lo que puedas, aunque sea poco: lo importante es el hábito.'
+      : plan.essentialsOverHalf
+        ? 'Tus gastos esenciales superan el 50% de tus ingresos: es habitual en ciudades caras. Ajusta el 30% de gastos personales para mantener el hueco del ahorro.'
+        : '';
+    note.hidden = !note.textContent;
+  };
+  box.addEventListener('input', render);
+  box.addEventListener('change', render);
+  render();
+}
+
 // sponsorMonthly: euros al mes que los patrocinadores aportan a la bolsa (se suman enteros).
 function computeLeaguePrizes({ APR, leagues, sponsorMonthly = 0 }) {
   const totalUsers = leagues.reduce((sum, league) => sum + league.users, 0);
@@ -734,6 +780,15 @@ function estimatedTiedPrize(pool, qualifiers, position, tied, users) {
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
 function renderCap() {
   document.querySelectorAll('[data-cap]').forEach(el => { el.textContent = fmtEur(CFG.capBeta); });
+}
+
+/**
+ * Destino tras iniciar sesión o confirmar el email: una ruta de este sitio (empieza por «/»,
+ * sin «//» ni barras invertidas, para no saltar a otro dominio); si no, la demo, en /reto.
+ */
+function safeNextPath(next) {
+  if (typeof next !== 'string' || !/^\/(?![\/\\])[A-Za-z0-9/_\-.?=&%#]*$/.test(next)) return '/reto';
+  return next;
 }
 
 function initLeaguePrizeCalculator() {
@@ -1004,9 +1059,9 @@ function initMobileCta() {
   if (!bar || !waitlist || !('IntersectionObserver' in window)) return;
   // En /confirmar y /mi-plaza la persona ya está apuntada: no se muestra.
   if (document.getElementById('confirm-card') || document.getElementById('place-card')) return;
-  const heroForm = document.getElementById('hero-form');
+  const heroForm = document.getElementById('hero-cta');
   const banner = document.getElementById('cookie-banner');
-  const button = bar.querySelector('button');
+  const button = bar.querySelector('a, button');
   let pastHero = !heroForm;
   let nearWaitlist = false;
 
@@ -1093,6 +1148,7 @@ async function initPage() {
     initCollabForm,
     renderCap,
     initLeaguePrizeCalculator,
+    initSavingsCalculator,
     initMotion,
     initMobileCta,
     renderWaitlistCount,

@@ -47,11 +47,15 @@ export const epochOf = (cohortSeq: number, day: number): bigint => BigInt(cohort
 /** Not an error: what the job needs does not exist yet (a vault being deployed, a root not published). */
 class NotReady extends Error {}
 
-export async function enqueue(db: Db, jobs: NewJob[]): Promise<void> {
+/**
+ * Queues jobs, due from `now`: the clock of the operation that queues them (the demo's, which
+ * tests move), not the database's, so the queue runs on the same clock as everything else.
+ */
+export async function enqueue(db: Db, jobs: NewJob[], now: Date): Promise<void> {
   for (const j of jobs) {
     await db.query(
-      'insert into chain_jobs (lane, kind, payload, unique_key) values ($1, $2, $3, $4) on conflict (unique_key) do nothing',
-      [j.lane, j.kind, JSON.stringify(j.payload), j.uniqueKey ?? null],
+      'insert into chain_jobs (lane, kind, payload, unique_key, not_before, created_at) values ($1, $2, $3, $4, $5, $5) on conflict (unique_key) do nothing',
+      [j.lane, j.kind, JSON.stringify(j.payload), j.uniqueKey ?? null, now],
     );
   }
 }

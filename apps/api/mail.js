@@ -93,7 +93,7 @@ Dudas: ${REPLY_TO}`;
 }
 
 function accountConfirmationEmail(token) {
-  const link = `${SITE}/cuenta?confirm=${encodeURIComponent(token)}&next=%2Fdemo`;
+  const link = `${SITE}/cuenta?confirm=${encodeURIComponent(token)}&next=%2Freto`;
   const subject = 'Confirma tu email para activar tu cuenta de N0Loss';
   const html = layout({
     preheader: 'Confirma tu email para activar el acceso a la demo de N0Loss.',
@@ -126,7 +126,7 @@ function accountWelcomeEmail(code) {
     bodyHtml: `
       <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">Tu cuenta está activa</h1>
       <p style="margin:0 0 14px">Tu email está confirmado. Ya puedes iniciar sesión para explorar la demo de N0Loss.</p>
-      ${button(`${SITE}/demo`, 'Acceder a la demo')}
+      ${button(`${SITE}/reto`, 'Acceder a la demo')}
       <p style="margin:0 0 8px"><strong>Tu código personal para invitar:</strong></p>
       <p style="margin:0 0 14px;padding:16px;background:#EEF5EF;border-radius:12px;font-size:24px;font-weight:bold;letter-spacing:2px;color:#10160F">${esc(code)}</p>
       <p style="margin:0;font-size:14px;color:#62665C">La demo es ilustrativa: no mueve dinero ni acepta depósitos reales.</p>`,
@@ -134,7 +134,7 @@ function accountWelcomeEmail(code) {
   const text = `Tu cuenta de N0Loss está activa
 
 Tu email está confirmado. Ya puedes iniciar sesión para explorar la demo:
-${SITE}/demo
+${SITE}/reto
 
 Tu código personal para invitar: ${code}
 Enlace de invitación: ${link}

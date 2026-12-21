@@ -27,7 +27,7 @@ Este documento basta para construir la demo de N0Loss con Claude Code: una simul
 
 ## Alcance
 
-| Dentro | Fuera, para los tramos del SCF |
+| Dentro | Fuera, para la hoja de ruta de mainnet |
 | --- | --- |
 | Web de la demo con acceso por email | Wallets con passkey y relayer de comisiones |
 | Nómina, objetivo, ahorro, retirada, imprevistos y eventos | Router de estrategias y adaptador de DeFindex |
@@ -177,6 +177,7 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
   "prizes": { "tieBreak": "equal_split" },
   "score": { "streakGracePerQuarter": 1, "habitImprovement": true },
   "emblems": { "comeback": 5 },
+  "founderPot": { "requiredActiveDays": 7 },
   "antiAttack": {
     "tieBreakEqualSplit": false,
     "objectiveFloorOfAvgBps": 5000,
@@ -264,6 +265,20 @@ Para no castigar a quien está construyendo el hábito y falla de vez en cuando:
 | Racha flexible | El primer mes sin cumplir de cada trimestre simulado (meses 1 a 3, 4 a 6…) congela la racha: no suma, pero no vuelve a 0. El segundo fallo del mismo trimestre la rompe |
 | Emblemas de regreso | 5 emblemas al cumplir después de que la racha se rompiera, como mucho una vez por trimestre. Salen aparte del reparto de emblemas de la liga |
 | Mejora por hábito | Desde el sexto mes de liga, si cumples este mes y cumpliste el anterior, y en los 3 meses previos a esos dos cumpliste como mucho uno (una mala racha), el cociente de mejora es el mayor entre el de importes y el de hábito: meses cumplidos en los 3 últimos (este incluido) entre los cumplidos en la mala racha (mínimo 1). Volver a cumplir tras una mala racha da puntos de mejora aunque el importe no crezca; alternar meses o fallar uno de vez en cuando a propósito no los da |
+
+### Bote fundador (vídeos reales, params v2)
+
+Decisión del fundador (23 de noviembre de 2026): los anuncios del reto pasan a ser vídeos reales cuya recaudación va al **Bote fundador**, el primer bote de dinero real de N0Loss, que se repartirá en la primera liga real. Solo pueden optar quienes hayan hecho el reto.
+
+| Elemento | Regla |
+| --- | --- |
+| Vídeos | Hasta 3 al día, en los dos grupos del experimento. Anuncios bonificados de Google Ad Manager (el formato que permite recompensar la visualización; los anuncios normales de AdSense lo prohíben), con el mensaje de consentimiento de Google antes de cargarlos. Cuentan solo cuando la red concede la recompensa; el servidor rechaza los completados en menos de 5 segundos |
+| Sin Ad Manager configurado | El anuncio sigue siendo el simulado de 15 segundos y no recauda |
+| En la liga | Cada vídeo sigue sumando 0,27 nEUR a la bolsa de prueba; en control solo cuenta para el Bote fundador |
+| Importe | Lo publica un administrador desde el panel con lo cobrado de los anunciantes (`founder_pot_updates`). La web nunca promete euros por vídeo |
+| Requisito | Email verificado y al menos `founderPot.requiredActiveDays` (7) días reales distintos con actividad en el reto (un movimiento o un vídeo completado). Ver vídeos no da ventaja: en la web no se puede verificar desde el servidor que un vídeo se vio entero. Las cuentas del equipo no cuentan |
+| Separación | El Bote fundador es dinero real de N0Loss, aparte de la demo; los nEUR siguen sin valor. El reparto se hace en la primera liga real, sin azar, fuera de este repositorio, con las bases de la sección 15 de `/bases` revisadas por asesoría jurídica y fiscal |
+| Configuración | `AD_MANAGER_REWARDED_UNIT` (ruta de la unidad bonificada) y `AD_MANAGER_CMP_PUBLISHER_ID` (identificador del mensaje de consentimiento) |
 
 **Semilla.** Al crear la cohorte se publica el hash SHA-256 de su semilla; la semilla solo se publica en `/verify` cuando la cohorte ha terminado. Así nadie puede calcular durante la demo lo que harán los participantes simulados, y al final cualquiera puede comprobar que la semilla coincide con el hash y repetir todos los cierres.
 

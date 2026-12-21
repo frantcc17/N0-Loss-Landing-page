@@ -39,15 +39,15 @@ const PAGES = [
     title: 'Preguntas frecuentes | N0Loss',
     description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde sale lo que genera tu ahorro, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
   {
     slug: 'como-funciona',
     content: 'pages/como-funciona.html',
     title: 'Cómo funciona N0Loss | Ahorro y ligas de constancia',
-    description: 'Descubre cómo funciona el ahorro en N0Loss, compara sus características y riesgos, y estima tu reparto con la calculadora.',
+    description: 'Cómo funciona N0Loss: ahorras, tu dinero genera y lo generado se reparte en ligas que premian la constancia, no el saldo. Reparto, reglas, comparativa y riesgos.',
     crumb: 'Cómo funciona',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
     indentBlankLines: false,
   },
   {
@@ -56,7 +56,7 @@ const PAGES = [
     title: 'Seguridad y riesgos | N0Loss',
     description: 'Cómo protege N0Loss el sistema (contratos abiertos, auditoría, tope por persona, KYC) y qué riesgos tiene ahorrar en préstamos con garantía a través de DeFindex.',
     crumb: 'Seguridad',
-    updated: '2026-10-20',
+    updated: '2026-11-23',
   },
   {
     slug: 'ligas',
@@ -64,7 +64,7 @@ const PAGES = [
     title: 'Ligas de constancia | N0Loss',
     description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 10.000 € y abrir dos ligas adicionales para un total de tres.',
     crumb: 'Ligas',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
   {
     slug: 'nosotros',
@@ -72,7 +72,7 @@ const PAGES = [
     title: 'Equipo y estrategia de producto | N0Loss',
     description: 'Conoce al equipo y la estrategia de producto de N0Loss: N0Loss Save, N0Loss Corporate y N0Loss Protocol.',
     crumb: 'Nosotros',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
   {
     slug: 'confirmar',
@@ -98,9 +98,20 @@ const PAGES = [
     title: 'Colabora con N0Loss | Marcas y hábitos de ahorro',
     description: 'Conoce las colaboraciones B2B que N0Loss diseña para apoyar hábitos de ahorro con retos, ligas de constancia y un futuro catálogo de ofertas. Proyecto en pre-lanzamiento; sin depósitos ni canjes.',
     crumb: 'Patrocinadores',
-    updated: '2026-11-07',
+    updated: '2026-11-23',
   },
 ];
+
+// Llamada a la acción de las guías: el reto de 30 días (registro solo con email, sin código).
+const DEMO_CTA_HREF = '/cuenta?next=/reto';
+const DEMO_CTA_MICRO = 'Gratis y sin dinero real: usa euros de prueba sin valor en Stellar testnet. Solo necesitas un email, sin código de invitación.';
+const DEMO_CTA_TEXT = {
+  'euro-digital': 'Mientras se decide el euro digital, puedes probar ya cómo es ahorrar en euros digitales: el reto de N0Loss dura 30 días y cada día equivale a un mes de ahorro.',
+  stablecoins: '¿Quieres ver un euro tokenizado funcionando sin arriesgar nada? En el reto de N0Loss ahorras con euros de prueba durante 30 días, y cada día equivale a un mes.',
+  ahorro: 'Pon a prueba tu plan de ahorro: en el reto de N0Loss cada día equivale a un mes, y en 30 días ves cómo responde tu constancia.',
+  habitos: 'Convierte esta guía en hábito: el reto de N0Loss dura 30 días, cada día equivale a un mes de ahorro y la constancia se premia sin sorteos.',
+  'tecnologia-financiera': 'Míralo funcionando: el reto de N0Loss usa contratos inteligentes en Stellar testnet con euros de prueba, y cada cierre se puede verificar en la cadena.',
+};
 
 // Bloques temáticos de las guías, en el orden en que se muestran.
 const BLOCKS = [
@@ -149,6 +160,31 @@ const GUIDE_ROADMAP = [
 // Utilidades
 // ---------------------------------------------------------------------
 const read = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+// Parámetros de la liga (CLAUDE.md: ningún número de la liga se escribe a mano). Se usa la versión
+// vigente de la demo (CURRENT_PARAMS_VERSION) mezclada campo a campo sobre v1, como en el motor.
+// En el contenido: {{param:score.streakMax}}, {{param:prizes.cutBps|pct}} o
+// {{param:caps.minObjectiveCents|eur}}. Una clave que no existe rompe el build.
+const PARAMS = (() => {
+  const merge = (a, b) => {
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return b;
+    const out = { ...a };
+    for (const [k, v] of Object.entries(b)) out[k] = merge(a?.[k], v);
+    return out;
+  };
+  const version = /CURRENT_PARAMS_VERSION\s*=\s*'(v\d+)'/.exec(read(path.join(ROOT, 'apps', 'api', 'src', 'demo', 'params.ts')))?.[1];
+  if (!version) throw new Error('No encuentro CURRENT_PARAMS_VERSION');
+  const v1 = JSON.parse(read(path.join(ROOT, 'config', 'params.v1.json')));
+  return version === 'v1' ? v1 : merge(v1, JSON.parse(read(path.join(ROOT, 'config', `params.${version}.json`))));
+})();
+const fmtNum = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
+const withParams = html => html.replace(/\{\{param:([\w.]+)(?:\|(pct|eur))?\}\}/g, (_m, key, fmt) => {
+  const value = key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), PARAMS);
+  if (typeof value !== 'number') throw new Error(`Parámetro desconocido en el contenido: ${key}`);
+  if (fmt === 'pct') return `${fmtNum(value / 100)}%`;
+  if (fmt === 'eur') return `${fmtNum(value / 100)} €`;
+  return fmtNum(value);
+});
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const stripTags = s => String(s).replace(/<[^>]+>/g, '');
 const write = (rel, html) => {
@@ -178,7 +214,7 @@ const REQUIRED = ['title', 'h1', 'description', 'lead', 'crumb', 'block', 'order
 const GUIDES = fs.readdirSync(path.join(CONTENT, 'guias'))
   .filter(f => f.endsWith('.html'))
   .map(f => {
-    const raw = read(path.join(CONTENT, 'guias', f));
+    const raw = withParams(read(path.join(CONTENT, 'guias', f)));
     const m = raw.match(META_RE);
     if (!m) throw new Error(`content/guias/${f}: falta el bloque <script type="application/json" id="meta">`);
     let meta;
@@ -303,7 +339,7 @@ const sitemap = [{ loc: `${SITE}/`, lastmod: today }];
 
 for (const p of PAGES) {
   const url = `${SITE}/${p.slug}`;
-  const body = indent(read(path.join(CONTENT, p.content)).trim(), 4, p.indentBlankLines);
+  const body = indent(withParams(read(path.join(CONTENT, p.content))).trim(), 4, p.indentBlankLines);
   write(`${p.slug}.html`, renderPage({
     url,
     seo: {
@@ -397,22 +433,27 @@ for (const g of GUIDES) {
 ${g.faq.map(f => `  <div class="guide-faq-item">\n    <h3>${esc(f.q)}</h3>\n    <p>${esc(f.a)}</p>\n  </div>`).join('\n')}
 </section>` : '';
 
-  // Llamada a la acción: tras la respuesta corta y al final del artículo.
-  const ctaHtml = n => g.cta ? `
-<aside class="guide-cta-box" aria-label="Plaza prioritaria en la beta de N0Loss">
-  <p class="guide-cta-text">${esc(g.cta)}</p>
-  <form class="guide-cta-form inline-waitlist" data-source="guia:${g.slug}">
-    <label class="sr-only" for="cta-${g.slug}-${n}">Tu email</label>
-    <input class="inp-light" id="cta-${g.slug}-${n}" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
-    <button class="btn" type="submit">Quiero mi plaza</button>
-  </form>
-  <p class="inline-status" role="status" hidden></p>
-  <p class="guide-cta-micro">En testnet y beta se propone una liga hasta 1.000 € por persona. La ampliación a 10.000 € y dos ligas adicionales se plantea para mainnet. Apúntate y te avisaremos; te enviaremos un email para confirmar.</p>
-</aside>`.trim() : '';
-  const withTopCta = html => {
-    if (!g.cta || !html.startsWith('<div class="callout">')) return html;
-    const end = html.indexOf('</div>') + '</div>'.length;
-    return `${html.slice(0, end)}\n${ctaHtml(1)}${html.slice(end)}`;
+  // Llamada a la acción: el reto de 30 días, con un texto según el tema de la guía. Va en mitad
+  // del artículo (antes del apartado más cercano a la mitad), al final y, si la guía lo pide
+  // («ctaTop»), también tras la respuesta corta.
+  const demoCtaHtml = () => `
+<aside class="guide-cta-box" aria-label="Prueba el reto de ahorro de N0Loss">
+  <p class="guide-cta-text">${esc(g.ctaDemo || DEMO_CTA_TEXT[g.block] || DEMO_CTA_TEXT.ahorro)}</p>
+  <a class="btn" href="${DEMO_CTA_HREF}" data-cta="reto" data-source="guia:${g.slug}">Probar el reto de 30 días</a>
+  <p class="guide-cta-micro">${esc(DEMO_CTA_MICRO)}</p>
+</aside>`.trim();
+  const withDemoCtas = html => {
+    let out = html;
+    const heads = [...out.matchAll(/^<h2[\s>]/gm)].map(m => m.index).filter(i => i > 0);
+    if (heads.length >= 2) {
+      const mid = heads.reduce((best, i) => (Math.abs(i - out.length / 2) < Math.abs(best - out.length / 2) ? i : best));
+      out = `${out.slice(0, mid)}${demoCtaHtml()}\n${out.slice(mid)}`;
+    }
+    if (g.ctaTop && out.startsWith('<div class="callout">')) {
+      const end = out.indexOf('</div>') + '</div>'.length;
+      out = `${out.slice(0, end)}\n${demoCtaHtml()}${out.slice(end)}`;
+    }
+    return out;
   };
 
   const bridgeHtml = g.bridge ? `
@@ -449,9 +490,9 @@ ${g.sources.map(s => `    <li><a href="${esc(s.url)}" target="_blank" rel="noope
         <p class="guide-meta">Por <a href="${AUTHOR.url}" rel="author noopener" target="_blank">${AUTHOR.name}</a> · ${dates} · ${minutes} min de lectura</p>
       </header>
       <div class="prose">
-${indent(withTopCta(body), 8, g.indentBlankLines !== false)}
+${indent(withDemoCtas(body), 8, g.indentBlankLines !== false)}
 ${indent(faqHtml.trim(), 8)}
-${indent(ctaHtml(2), 8)}
+${indent(demoCtaHtml(), 8)}
       </div>
 ${indent(bridgeHtml.trim(), 6)}
 ${indent(sourcesHtml.trim(), 6)}

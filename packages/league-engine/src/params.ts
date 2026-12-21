@@ -50,6 +50,11 @@ export interface Params {
     realValueCentsPerView: number;
     poolShareBps: number;
   };
+  /** v2: the Bote fundador, funded by real rewarded ads; who qualifies for the first real league. */
+  founderPot?: {
+    /** Real days with activity in the challenge needed to qualify. */
+    requiredActiveDays: number;
+  };
   sponsor: {
     enabled: boolean;
     name: string;

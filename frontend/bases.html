@@ -48,7 +48,7 @@
   <p>Esta página recoge las <strong>reglas</strong> que tendrán las ligas de constancia de N0Loss. El texto legal definitivo se redactará con asesoría jurídica y se publicará antes de que haya fondos reales. Los apartados legales (entidad, fiscalidad, protección de datos y ley aplicable) son un borrador pendiente de revisión legal.</p>
   <div class="legal-notice">
     <strong>Aviso</strong>
-    N0Loss está en fase de pre-lanzamiento y no acepta depósitos reales. Las reglas siguientes describen un diseño propuesto: no hay contratos ni ligas operativos, y ninguna prestación de depósitos, retiros o asignaciones está disponible. Este documento no es vinculante y deberá revisarse antes de cualquier apertura.
+    N0Loss está en fase de pre-lanzamiento y no acepta depósitos reales. Las reglas siguientes describen el diseño propuesto para el producto con dinero real. Las ligas ya funcionan en el reto de testnet, con euros de prueba sin valor; ninguna prestación de depósitos, retiros o asignaciones con dinero real está disponible. Este documento no es vinculante y deberá revisarse antes de cualquier apertura.
   </div>
 </div>
 
@@ -69,6 +69,7 @@
     <li><a href="#r12">Fiscalidad</a></li>
     <li><a href="#r13">Protección de datos</a></li>
     <li><a href="#r14">Ley aplicable</a></li>
+    <li><a href="#r15">Bote fundador (vídeos del reto)</a></li>
   </ol>
 </nav>
 
@@ -82,10 +83,10 @@
 
 <section id="r2">
   <h2 class="section-title">2. Ámbito y duración</h2>
-  <p>El diseño de las ligas contempla ciclos por meses naturales: la puntuación y las asignaciones se calcularían al cierre de cada mes. Estas reglas son un borrador no operativo y podrían modificarse según la sección 11.</p>
+  <p>El diseño de las ligas contempla ciclos por meses naturales: la puntuación y las asignaciones se calcularían al cierre de cada mes. Con dinero real, estas reglas son un borrador y podrían modificarse según la sección 11; en el reto de testnet ya se aplican con euros de prueba.</p>
   <p>Ámbito territorial: España durante la beta. La ampliación a otros países se anunciará con estas reglas actualizadas.</p>
   <p>Fecha de inicio: con la apertura de la beta en mainnet. Se comunicará en la app y por email a la lista de espera.</p>
-  <p><strong>Reto de testnet (previo a la beta):</strong> la demo prevista en Soroban Testnet sería un reto de 30 días con activos de prueba sin valor (nEUR). Cada día equivaldría a un mes de estas reglas: el periodo se cerraría cada noche (hora peninsular) y todos los plazos expresados en meses se aplicarían en días. Las excepciones son estas: una sola retirada de emergencia en todo el reto, una impugnación de 2 horas tras cada cierre y un plazo de reclamación hasta 3 días después del final del reto. Cada día que la persona entre recibiría una nómina de prueba de 100 nEUR; si no entra, no la recibe. Los emblemas del reto serían personales e intransferibles, no son dinero y nunca se podrían canjear por dinero. El reto no está activo y su calendario puede cambiar.</p>
+  <p><strong>Reto de testnet (previo a la beta):</strong> el reto de 30 días funciona en Stellar testnet con euros de prueba sin valor (nEUR). Cada día equivale a un mes de estas reglas y el periodo se cierra cada noche a las 00:00, hora peninsular. Diferencias con el producto: no hay retirada de emergencia ni plazo de impugnación (cada cierre se puede verificar en la página pública del reto), el objetivo se puede subir cuando se quiera y bajarlo vale desde el día siguiente, y cada premio se reclama en los 7 días del reto siguientes a su cierre. Cada día que la persona entra recibe una nómina de prueba de 100 nEUR; si no entra, no la recibe. Los emblemas del reto son personales e intransferibles, no son dinero y nunca se podrán canjear por dinero.</p>
 </section>
 
 <section id="r3">
@@ -126,29 +127,28 @@
 
 <section id="r6">
   <h2 class="section-title">6. Puntuación y empates</h2>
-  <p>La puntuación mensual de cada persona combina tres criterios:</p>
+  <p>La puntuación mensual de cada persona suma tres criterios, sobre 100 puntos. Todos se miden sobre el ahorro neto del mes (N) frente al objetivo mensual que elige la propia persona, de al menos 30 €:</p>
   <ul>
-    <li><strong>Constancia (50%):</strong> meses seguidos sin retirada neta, en una ventana móvil de 12 meses.</li>
-    <li><strong>Ahorro nuevo (35%):</strong> lo que ahorra en neto en el mes frente al objetivo mensual que elige la propia persona, de al menos 30 €, con un máximo del 100% de ese objetivo. El objetivo se puede cambiar como mucho una vez cada 7 meses y el cambio se aplica desde el mes siguiente. Ahorrar por encima del objetivo no lo eleva automáticamente.</li>
-    <li><strong>Racha (15%):</strong> meses seguidos con un ahorro neto de al menos 30 €, en una o varias aportaciones. Cuenta hasta 24 meses y no se ajusta por la antigüedad: a igualdad de lo demás, puntúa más quien lleva más tiempo ahorrando.</li>
+    <li><strong>Constancia (hasta 50 puntos):</strong> cumplir el objetivo del mes, en proporción a lo ahorrado. Ahorrar por encima del objetivo no da más puntos de constancia ni eleva el objetivo automáticamente.</li>
+    <li><strong>Mejora (hasta 30 puntos):</strong> ahorrar más que la mejor media de 3 meses alcanzada (o que el objetivo, si no hay historia). Solo cuenta el ahorro por encima del máximo anterior, de modo que retirar para luego «mejorar» no da puntos.</li>
+    <li><strong>Racha (hasta 20 puntos):</strong> meses seguidos cumpliendo el objetivo, hasta 12. El primer mes sin cumplir de cada trimestre congela la racha; el segundo la rompe.</li>
   </ul>
-  <p>Fórmula, con cada criterio entre 0 y 1:</p>
-  <div class="equation"><code>Puntuación = 0,50 × C + 0,35 × A + 0,15 × R</code></div>
-  <div class="equation"><code>C = meses seguidos sin retirada neta / mín(antigüedad, 12)</code></div>
-  <div class="equation"><code>A = mín(ahorro neto del mes / objetivo, 1)      objetivo = máx(objetivo elegido, 30 €)</code></div>
-  <div class="equation"><code>R = mín(racha, 24) / 24</code></div>
-  <p><strong>Ahorro neto:</strong> aportaciones del mes menos retiradas del mes. Ingresar y retirar la misma cantidad no suma ni a la racha ni al ahorro nuevo.</p>
-  <p><strong>Saldo en el tope:</strong> si al cierre del mes el saldo está a menos de 30 € del tope individual y no hay retirada neta, el mes cuenta como cumplido: la racha continúa y A = 1. El rendimiento o una asignación que lleven el saldo por encima del tope no excluyen de la liga única.</p>
-  <p>La clasificación reconoce la antigüedad y el hábito de ahorro.</p>
+  <p>Fórmula:</p>
+  <div class="equation"><code>Puntuación = C + M + R</code></div>
+  <div class="equation"><code>C = 50 × mín(N / objetivo, 1) si N &gt; 0; si no, 0      objetivo = máx(objetivo elegido, 30 €)</code></div>
+  <div class="equation"><code>M = 30 × recorte((N / referencia − 0,5) / 1, 0, 1)</code></div>
+  <div class="equation"><code>R = 20 × mín(racha, 12) / 12</code></div>
+  <p><strong>Ahorro neto:</strong> aportaciones del mes menos retiradas del mes. Ingresar y retirar la misma cantidad no suma a ningún criterio.</p>
+  <p><strong>Saldo en el tope:</strong> si al cierre del mes el ahorro está en el tope individual y el ahorro neto del mes no es negativo, el mes cuenta como cumplido: constancia completa, la racha continúa y la mejora cuenta como neutra. El rendimiento o una asignación que lleven el saldo por encima del tope no excluyen de la liga única.</p>
+  <p>La clasificación reconoce el hábito de ahorro: cumplir, mejorar frente a uno mismo y mantener la racha.</p>
   <p><strong>Empates:</strong> no hay sorteo ni desempates por orden. Las personas con la misma puntuación se reparten a partes iguales el peso de los puestos que ocupan (sección 7).</p>
 </section>
 
 <section id="r7">
   <h2 class="section-title">7. Clasificación y distribución</h2>
-  <p>En testnet y beta, cada mes clasifica el 20% de participantes con mejor puntuación de la liga única. El número se redondea hacia arriba: <code>Q = techo(0,20 × N)</code>, donde N son los participantes elegibles. La bolsa se distribuye según la posición en el ranking, sin sorteo.</p>
-  <p>Para la estimación actual se usa un peso lineal: la primera posición tiene peso 5 y la última peso 1. Los pesos intermedios disminuyen linealmente:</p>
-  <div class="equation"><code>peso_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Bolsa × peso_i / Σ peso_j</code></div>
-  <p>Si solo hay una posición clasificatoria, recibe como máximo la bolsa completa. La asignación por posición se limita al saldo medio individual:</p>
+  <p>Compiten quienes cumplen su objetivo del mes y tienen al menos 50 € de ahorro tras el cierre. En testnet y beta, cada mes clasifica el 20% de participantes con mejor puntuación de la liga única: <code>Q = redondeo(0,20 × N)</code>, donde N son los participantes activos. La bolsa se distribuye según la posición en el ranking, sin sorteo, en cuatro niveles según el puesto k sobre N:</p>
+  <div class="equation"><code>k/N ≤ 1%: peso 5     k/N ≤ 5%: peso 3     k/N ≤ 10%: peso 2     k/N ≤ 20%: peso 1     base_i = Bolsa × peso_i / Σ peso_j</code></div>
+  <p>Los importes se redondean al céntimo hacia abajo y el resto pasa a la bolsa del mes siguiente. En el producto con dinero real se propone además limitar la asignación por posición al saldo medio individual:</p>
   <div class="equation"><code>asignación_i = mín(saldo_medio_i, base_i)</code></div>
   <p><strong>Empates:</strong> si k personas empatan y ocupan los puestos p a p + k − 1, cada una recibe la media del peso de esos puestos. Los puestos posteriores a Q pesan 0: si un empate cruza el corte, entran todas las personas empatadas y comparten solo el peso de los puestos que quedaban dentro de Q.</p>
   <div class="equation"><code>peso_empate = (Σ peso_t para t = p … p + k − 1, con peso_t = 0 si t &gt; Q) / k</code></div>
@@ -171,7 +171,7 @@
 
 <section id="r9">
   <h2 class="section-title">9. Publicación del ranking, impugnación y cobro</h2>
-  <p>El ranking se calcularía fuera de la cadena con la fórmula pública. Al cierre de cada mes se publicaría en la cadena una raíz de Merkle con las personas clasificadas y las cantidades asignadas. Cada participante podría comprobar su propia posición.</p>
+  <p>El ranking se calcula fuera de la cadena con la fórmula pública. Al cierre de cada periodo se publica en la cadena una raíz de Merkle con las cantidades asignadas, y cualquiera puede recalcularla en la página de verificación. Así funciona ya en el reto de testnet.</p>
   <p>El borrador contempla un plazo de impugnación; después, cada persona clasificada podría reclamar la cantidad asignada para abonarla a su saldo.</p>
   <p>El plazo de impugnación es de 7 días naturales: cualquiera puede reproducir el cálculo con los datos publicados y señalar una discrepancia, desde la app o en contact@n0loss.com. Si es válida, se corrige el ranking, se publica una nueva raíz y el plazo vuelve a empezar.</p>
   <p>Cada persona clasificada tiene 90 días para reclamar su asignación. Lo que no se reclame va a la reserva.</p>
@@ -179,13 +179,13 @@
 
 <section id="r10">
   <h2 class="section-title">10. Retirada de emergencia</h2>
-  <p>El borrador contempla que una retirada de emergencia anual, de hasta el 25% del saldo, no rompa la constancia. Lo que se vuelva a ingresar después no cuenta como ahorro nuevo ni para la racha hasta recuperar el saldo que había antes de la retirada. En el reto de testnet se permite una sola retirada de emergencia. No hay retiros disponibles ni una regla implementada; esta condición deberá validarse antes de cualquier operativa.</p>
+  <p>El borrador contempla que una retirada de emergencia anual, de hasta el 25% del saldo, no rompa la constancia. Lo que se vuelva a ingresar después no cuenta para la mejora ni para la racha hasta recuperar el saldo que había antes de la retirada. El reto de testnet no tiene retirada de emergencia. No hay retiros con dinero real ni una regla implementada; esta condición deberá validarse antes de cualquier operativa.</p>
 </section>
 
 <section id="r11">
   <h2 class="section-title">11. Cambios de parámetros</h2>
   <ul>
-    <li>Los parámetros y límites económicos descritos son propuestas de diseño. No hay contratos que los apliquen ni límites inmutables implementados.</li>
+    <li>Los parámetros y límites económicos descritos son propuestas de diseño para el dinero real. En el reto de testnet, el contrato ya impide dar al ahorrador menos del 60% de lo generado; el resto de límites no está fijado en contratos de producción.</li>
     <li>Cualquier cambio en los contratos o en los parámetros pasa por un timelock de al menos 30 días, con aviso en la app.</li>
     <li>Los cambios no son retroactivos y las reglas del ranking cambian, como máximo, una vez por trimestre.</li>
   </ul>
@@ -204,6 +204,16 @@
 <section id="r14">
   <h2 class="section-title">14. Ley aplicable</h2>
   <p>Estas reglas se rigen por la legislación española. Para cualquier controversia serán competentes los juzgados y tribunales del domicilio del participante, como establece la normativa de protección de los consumidores.</p>
+</section>
+
+<section id="r15">
+  <h2 class="section-title">15. Bote fundador (vídeos del reto de testnet)</h2>
+  <p><strong>Qué es.</strong> Durante el reto de testnet, las personas participantes pueden ver hasta 3 vídeos publicitarios al día. Lo que los anunciantes paguen a N0Loss por esos vídeos, una vez cobrado, se destina al Bote fundador: el primer bote de dinero real de N0Loss. Es dinero de N0Loss, separado de la demo; los nEUR del reto son activos de prueba sin valor y no se cambian por euros.</p>
+  <p><strong>Para qué se usa.</strong> El Bote fundador se repartirá en la primera liga real de N0Loss, con las reglas de constancia de este documento: sin azar, según un ranking calculado con una fórmula pública. Los participantes simulados del reto nunca reciben dinero real.</p>
+  <p><strong>Quién puede optar.</strong> Solo quienes hayan participado en el reto con una cuenta de email verificado y hayan estado activos al menos 7 días reales distintos (días con algún movimiento o con algún vídeo completado). Optar no exige ver vídeos ni comprar nada: el número de vídeos vistos no da ventaja ni derecho alguno en el reparto. Para recibir dinero habrá que cumplir además los requisitos de la liga real que figuren en estas reglas en ese momento, como la verificación de identidad y la edad mínima. Quedan excluidos los miembros del equipo de N0Loss y quienes usen varias cuentas o intenten manipular el reto.</p>
+  <p><strong>Importe.</strong> N0Loss publicará en el reto el importe acumulado, a fecha determinada, con lo efectivamente cobrado de los anunciantes. No se garantiza ningún importe por vídeo ni un importe mínimo del bote: depende de lo que paguen los anunciantes.</p>
+  <p><strong>Vídeos.</strong> Los sirve Google Ad Manager con su formato de anuncios bonificados. Antes de mostrar anuncios se pide el consentimiento para cookies y publicidad mediante el mensaje de privacidad de Google; quien no lo dé puede seguir en el reto y optar igualmente al bote.</p>
+  <p><strong>Pendiente de revisión legal.</strong> Esta sección es un borrador. Antes de cualquier reparto se revisarán con asesoría jurídica y fiscal la tributación de las cantidades que reciba cada persona, la identificación de quienes las reciben y el medio de pago, y se publicará la versión definitiva.</p>
 </section>
 
 </main>

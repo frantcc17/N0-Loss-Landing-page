@@ -468,16 +468,9 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
     );
     let waitlist = waitlistRows[0] || null;
     let referralToApply = null;
-    const emailVerified = Boolean(waitlist?.confirmed_at);
 
-    if (!emailVerified && !invite) {
-      await connection.query('ROLLBACK');
-      return res.status(422).json({
-        ok: false,
-        message: 'Este email no está confirmado en la lista de espera. Necesitas un código de referido para registrarte.',
-      });
-    }
-
+    // Cualquiera puede crear su cuenta para probar el reto, sin código de invitación: el email
+    // se verifica con el enlace de confirmación. El código, si llega, solo registra la invitación.
     if (invite) {
       const { rows: referrers } = await connection.query(
         'SELECT id FROM waitlist WHERE ref_code = $1 AND confirmed_at IS NOT NULL LIMIT 1',
@@ -503,7 +496,13 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
     }
 
     if (!waitlist) {
-      throw new Error('No se pudo asociar la cuenta a la lista de espera');
+      const inserted = await connection.query(
+        `INSERT INTO waitlist (email, country, deposit_size, source, ip_address)
+         VALUES ($1, 'ND', 'ND', 'account_signup', $2)
+         RETURNING id, confirmed_at, referred_by`,
+        [email, ip]
+      );
+      waitlist = inserted.rows[0];
     }
 
     const { rows: accountRows } = await connection.query(

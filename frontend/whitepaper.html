@@ -56,7 +56,7 @@
   <div class="cover-inner">
     <h1>N0LOSS</h1>
     <p class="tagline">El ahorro que premia la constancia: ahorro no custodial con ligas de constancia sobre Stellar / Soroban</p>
-    <p class="meta">Versión v4.2 — Documento consolidado</p>
+    <p class="meta">Versión v4.3 — Documento consolidado</p>
     <p class="meta">Fecha: Noviembre 2026</p>
     <p class="meta">Estado: Pre-lanzamiento — documento de diseño; sin contratos desplegados ni depósitos reales</p>
     <p class="meta">Licencia: Creative Commons BY-NC 4.0</p>
@@ -65,11 +65,11 @@
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es un <strong>proyecto de aplicación de ahorro</strong> que propone una experiencia gamificada sobre <strong>Stellar/Soroban</strong> para ayudar a crear hábitos de ahorro. El modelo estudia explorar proveedores de conversión a EURC o USDC y una posible integración con bóvedas de DeFindex, pero no hay contratos, integraciones, cuentas ni fondos operativos. La siguiente fase prevista es una demo básica en Soroban Testnet para seguimiento y métricas, sin fondos reales.</p>
+  <p>N0Loss es un <strong>proyecto de aplicación de ahorro</strong> que propone una experiencia gamificada sobre <strong>Stellar/Soroban</strong> para ayudar a crear hábitos de ahorro. El modelo estudia explorar proveedores de conversión a EURC o USDC y una posible integración con bóvedas de DeFindex, pero todavía no hay integraciones, cuentas ni fondos con dinero real. Lo que ya funciona es el reto de 30 días en Stellar testnet, con sus propios contratos y euros de prueba sin valor.</p>
   <p>El modelo económico propone asignar el <strong>60%</strong> de lo generado al usuario, el <strong>30%</strong> a una bolsa de ligas y el <strong>10%</strong> a N0Loss. Son parámetros de diseño pendientes de validación e implementación: no existe rendimiento actual, derecho de cobro ni contrato que garantice esos porcentajes.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
-    Documento de diseño; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de pre-lanzamiento, no acepta depósitos reales y no tiene contratos financieros desplegados. Las cifras son simulaciones ilustrativas, no rendimientos observados; cualquier implementación dependerá de validación técnica, legal y operativa.
+    Documento de diseño; no constituye asesoramiento financiero, de inversión ni legal. N0Loss está en fase de pre-lanzamiento, no acepta depósitos reales y no tiene contratos financieros desplegados en mainnet: solo funcionan los del reto en Stellar testnet, con activos de prueba sin valor. Las cifras son simulaciones ilustrativas, no rendimientos observados; cualquier implementación dependerá de validación técnica, legal y operativa.
   </div>
 </div>
 
@@ -183,7 +183,7 @@
   <p>La participación propuesta sería <strong>gratuita y voluntaria</strong>: quien no participa recibiría la misma parte individual de lo generado. El diseño no contempla azar; las cantidades se determinarían mediante un ranking basado en una fórmula pública.</p>
 
   <h3 class="subsection-title">5.1 Ligas y fases</h3>
-  <p>Hasta la fase de mainnet, testnet y beta tendrían una sola liga, para participantes con saldo medio diario de hasta <strong>1.000 €</strong>; en testnet solo se usarían activos de prueba. En una expansión posterior de mainnet, el tope individual previsto subiría a 10.000 € y se abrirían dos ligas adicionales, tres en total. El saldo medio se calcula sobre los últimos 3 meses. Las fases y los porcentajes siguientes no están activos.</p>
+  <p>Hasta la fase de mainnet, testnet y beta tendrían una sola liga, para participantes con saldo medio diario de hasta <strong>1.000 €</strong>; en testnet solo se usan activos de prueba. En una expansión posterior de mainnet, el tope individual previsto subiría a 10.000 € y se abrirían dos ligas adicionales, tres en total. El saldo medio se calcula sobre los últimos 3 meses. Las fases y los porcentajes siguientes no están activos.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Fase</th><th>Usuarios</th><th>Tope por persona</th><th>Ligas</th></tr></thead>
@@ -201,9 +201,9 @@
   <p class="caption">Y_mes: excedente generado durante el mes. La bolsa real depende de lo generado, de las aportaciones y de las reglas de reserva.</p>
 
   <h3 class="subsection-title">5.3 Clasificación y distribución</h3>
-  <p>En testnet y beta clasifica cada mes el <strong>20% con mejor puntuación</strong> de la liga única, redondeado hacia arriba: <code>Q = techo(0,20 × N)</code>, donde N es el número de participantes elegibles. La bolsa se distribuye según la posición en el ranking, no por sorteo; solo quienes empatan reparten a partes iguales. La estimación actual usa un peso lineal de 5 para la primera posición y 1 para la última:</p>
-  <div class="equation"><code>peso_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Bolsa_L × peso_i / Σ peso_j</code></div>
-  <p>Si solo hay una posición clasificatoria, su base es la bolsa completa. La asignación se limita al saldo medio individual: <code>asignación_i = mín(saldo_medio_i, base_i)</code>.</p>
+  <p>Compiten quienes cumplen su objetivo del mes y tienen al menos 50 € de ahorro tras el cierre. En testnet y beta clasifica cada mes el <strong>20% con mejor puntuación</strong> de la liga única: <code>Q = redondeo(0,20 × N)</code>, donde N es el número de participantes activos. La bolsa se distribuye según la posición en el ranking, no por sorteo, con cuatro niveles según el puesto k sobre N:</p>
+  <div class="equation"><code>k/N ≤ 1%: peso 5     k/N ≤ 5%: peso 3     k/N ≤ 10%: peso 2     k/N ≤ 20%: peso 1     base_i = Bolsa_L × peso_i / Σ peso_j</code></div>
+  <p>Quienes empatan se reparten a partes iguales el premio de los puestos que ocupan (ver «Empates»). El importe se redondea al céntimo hacia abajo y el resto pasa a la bolsa del mes siguiente. En el producto se propone además limitar la asignación al saldo medio individual (sección 5.5); el reto no aplica ese límite.</p>
   <p><strong>Empates.</strong> No hay sorteo ni desempates por orden. Si k personas empatan y ocupan los puestos p a p + k − 1, cada una recibe la media del peso de esos puestos. Los puestos posteriores a Q pesan 0: si un empate cruza el corte, entran todas las personas empatadas y comparten solo el peso de los puestos que quedaban dentro de Q. Con una puntuación que se satura al cumplir el objetivo, el empate es la situación normal: en la simulación de la v4.1, el corte estaba empatado 22 de cada 30 periodos.</p>
   <div class="equation"><code>peso_empate = (Σ peso_t para t = p … p + k − 1, con peso_t = 0 si t &gt; Q) / k</code></div>
   <p><strong>Sin cooldown.</strong> La v4.2 elimina el cooldown posterior a una asignación. Combinado con el reparto entre empatados, hacía que todas las personas cumplidoras bajasen a la vez después de cobrar y que la bolsa de los dos meses siguientes fuera a quienes cumplían peor. Solo lo que exceda el límite individual va a la reserva, no se redistribuye. Los importes dependen de la bolsa efectiva y no están garantizados. El redondeo al céntimo y el destino de cualquier residuo aún no están definidos; la fórmula no constituye una liquidación operativa.</p>
@@ -211,24 +211,24 @@
   <p>La asignación se abona al saldo de la persona. Las reglas completas de las fases futuras de mainnet se publicarán antes de activarlas.</p>
 
   <h3 class="subsection-title">5.4 Puntuación</h3>
-  <p>La puntuación mensual combina tres criterios, cada uno normalizado entre 0 y 1. Todos se miden sobre el ahorro neto del mes (aportaciones menos retiradas):</p>
-  <div class="equation"><code>Puntuación_i = 0,50 × C_i + 0,35 × A_i + 0,15 × R_i</code></div>
+  <p>La puntuación mensual suma tres criterios, sobre 100 puntos. Todos se miden sobre el ahorro neto del mes, N (aportaciones menos retiradas), frente al objetivo mensual que elige la propia persona, de al menos 30 €. Quien cumple su objetivo lo cumple del todo: ahorrar por encima no da más puntos de constancia ni sube el objetivo automáticamente.</p>
+  <div class="equation"><code>Puntuación_i = C_i + M_i + R_i</code></div>
   <ul>
-    <li><strong>Constancia (C, 50%):</strong> meses seguidos sin retirada neta, en una ventana móvil de 12 meses. Los nuevos se medirían según los meses que llevan y podrían entrar en la clasificación desde el tercer mes.
-      <div class="equation"><code>C_i = meses_seguidos_sin_retirada_neta_i / mín(antigüedad_i, 12)</code></div></li>
-    <li><strong>Ahorro nuevo (A, 35%):</strong> lo que se ahorra en neto en el mes frente al objetivo mensual que elige la propia persona, de al menos 30 €, con un máximo del 100%. El objetivo se puede cambiar como mucho una vez cada 7 meses, con efecto desde el mes siguiente. Funciona como un compromiso personal: ahorrar por encima del objetivo no lo eleva automáticamente.
-      <div class="equation"><code>objetivo_i = máx(objetivo_elegido_i, 30 €)      A_i = mín(ahorro_neto_mes_i / objetivo_i, 1)</code></div></li>
-    <li><strong>Racha (R, 15%):</strong> meses seguidos con un ahorro neto de al menos 30 €, en una o varias aportaciones. A diferencia de la constancia, no se divide por la antigüedad: cuenta hasta 24 meses, de modo que la antigüedad pesa en la puntuación y hay menos empates exactos.
-      <div class="equation"><code>R_i = mín(racha_i, 24) / 24</code></div></li>
+    <li><strong>Constancia (C, hasta 50 puntos):</strong> cumplir el objetivo del mes, en proporción a lo ahorrado.
+      <div class="equation"><code>C_i = 50 × mín(N_i / objetivo_i, 1)   si N_i &gt; 0; si no, 0</code></div></li>
+    <li><strong>Mejora (M, hasta 30 puntos):</strong> ahorrar más que la propia media reciente. La referencia es la media de N de los 3 meses anteriores (o el objetivo si no hay historia), y en la versión actual de las reglas, la mejor media de 3 meses alcanzada, de modo que retirar para luego «mejorar» no da puntos. Se compite contra el propio historial, no contra quien tiene más.
+      <div class="equation"><code>M_i = 30 × recorte((N_i / referencia_i − 0,5) / 1, 0, 1)</code></div></li>
+    <li><strong>Racha (R, hasta 20 puntos):</strong> meses seguidos cumpliendo, hasta 12. En la versión actual, el primer mes sin cumplir de cada trimestre congela la racha en lugar de ponerla a cero.
+      <div class="equation"><code>R_i = 20 × mín(racha_i, 12) / 12</code></div></li>
   </ul>
-  <p><strong>Saldo en el tope.</strong> Si al cierre del mes el saldo está a menos de 30 € del tope individual y no hay retirada neta, el mes cuenta como cumplido: la racha continúa y A_i = 1. El rendimiento o una asignación que lleven el saldo por encima del tope no excluyen de la liga única. Sin esta regla, quien más ahorra llegaba al tope, dejaba de poder aportar y perdía la racha.</p>
+  <p><strong>Saldo en el tope.</strong> Si al cierre del mes el ahorro está en el tope individual y el ahorro neto del mes no es negativo, el mes cuenta como cumplido: constancia completa, la racha continúa y, salvo en el primer mes, la mejora cuenta como neutra. El rendimiento o una asignación que lleven el saldo por encima del tope no excluyen de la liga única. Sin esta regla, quien más ahorra llegaba al tope, dejaba de poder aportar y perdía la racha.</p>
   <p><strong>Por qué cambia en la v4.2.</strong> Con un objetivo igual a la mediana de los 6 meses anteriores, quien ahorraba más subía su propio listón y quedaba penalizado si después ahorraba algo menos. La estrategia óptima era aportar siempre el mínimo. En la simulación de la v4.1, quien aportaba 30 al mes recibía de la bolsa 2,66 veces lo que aportaba a ella, y quien lo ahorraba todo, 0,12 veces. Con el objetivo elegido y la regla del tope, todas las personas que cumplen su objetivo reciben lo mismo.</p>
 
   <h3 class="subsection-title">5.5 Reglas</h3>
   <ul>
     <li><strong>Antigüedad y hábito:</strong> el diseño premia expresamente la antigüedad y el hábito de ahorro.</li>
     <li><strong>Empates:</strong> se reparte a partes iguales el peso de los puestos ocupados (sección 5.3). Recibir una asignación no reduce la puntuación de los meses siguientes.</li>
-    <li><strong>Retirada de emergencia:</strong> una al año, de hasta el 25% del saldo, no rompe la constancia. Lo que se vuelva a ingresar después no cuenta como ahorro nuevo ni para la racha hasta recuperar el saldo previo a la retirada.</li>
+    <li><strong>Retirada de emergencia:</strong> una al año, de hasta el 25% del saldo, no rompe la constancia. Lo que se vuelva a ingresar después no cuenta para la mejora ni para la racha hasta recuperar el saldo previo a la retirada.</li>
     <li><strong>Asignación máxima</strong> por persona y mes: su saldo medio.</li>
     <li><strong>Saldo mínimo</strong> para competir: 50 €.</li>
     <li><strong>Historial por persona verificada</strong> (mecanismo KYC propuesto; proveedor y proceso aún por definir).</li>
@@ -252,22 +252,23 @@
   <p>Cada usuario puede comprobar su propia posición. El equipo de N0Loss no puede participar en las ligas.</p>
 
   <h3 class="subsection-title">5.8 Reto de testnet: 30 días, un mes por día</h3>
-  <p>La demo prevista en Soroban Testnet sería un reto de 30 días con un token de prueba sin valor (nEUR). Cada día equivaldría a un mes de estas reglas, de modo que el reto recorrería 30 cierres de liga. Todos los plazos expresados en meses se aplicarían en días, con estas excepciones:</p>
+  <p>El reto de 30 días funciona en Stellar testnet con un token de prueba sin valor (nEUR) y los contratos DemoVault y LeaguePool. Cada día equivale a un mes de estas reglas, de modo que el reto recorre 30 cierres de liga. Cada cohorte empieza un día y su liga se completa con participantes simulados hasta 1.000. Diferencias con el producto:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Regla</th><th>Producto</th><th>Reto de testnet</th></tr></thead>
       <tbody>
-        <tr><td>Periodo de la liga</td><td>1 mes</td><td>1 día; cierre nocturno en hora peninsular</td></tr>
-        <tr><td>Retirada de emergencia</td><td>1 al año</td><td>1 en todo el reto</td></tr>
-        <tr><td>Impugnación</td><td>7 días naturales</td><td>2 horas tras cada cierre</td></tr>
-        <tr><td>Reclamación</td><td>90 días</td><td>Hasta 3 días después del final del reto</td></tr>
-        <tr><td>Ingresos</td><td>Los del usuario</td><td>Nómina de prueba de 100 nEUR por cada día en que la persona entra; si no entra, no la recibe</td></tr>
-        <tr><td>Rendimiento</td><td>El de la estrategia</td><td>Simulado: un contrato de prueba inyecta el equivalente mensual a un 4,5% anual en cada cierre</td></tr>
-        <tr><td>Identidad</td><td>KYC</td><td>Una cuenta por email verificado y una smart account por cuenta, sin KYC</td></tr>
+        <tr><td>Periodo de la liga</td><td>1 mes</td><td>1 día; cierre a las 00:00, hora peninsular</td></tr>
+        <tr><td>Retirada de emergencia</td><td>1 al año, hasta el 25%</td><td>No hay: cualquier retirada resta del ahorro neto del día</td></tr>
+        <tr><td>Impugnación</td><td>7 días naturales</td><td>No hay: cada cierre se puede verificar en la página pública del reto</td></tr>
+        <tr><td>Reclamación</td><td>90 días</td><td>7 días del reto desde cada cierre</td></tr>
+        <tr><td>Objetivo</td><td>Cambio como mucho cada 7 meses</td><td>Se puede subir cuando se quiera; bajarlo vale desde el día siguiente</td></tr>
+        <tr><td>Ingresos</td><td>Los del usuario</td><td>Nómina de prueba de 100 nEUR cada día que la persona entra; si no entra, no la recibe. Imprevisto de 60 nEUR el día 8 y paga extra el día 15</td></tr>
+        <tr><td>Rendimiento</td><td>El de la estrategia</td><td>Simulado: el 4,5% anual sobre el 90% invertido, que se ingresa en el DemoVault en cada cierre; el día 22, una pérdida guionizada del 5%</td></tr>
+        <tr><td>Identidad</td><td>KYC</td><td>Una cuenta por email verificado, con una cuenta de Stellar testnet que gestiona N0Loss, sin KYC</td></tr>
       </tbody>
     </table>
   </div>
-  <p>El reto medirá la activación, la retención diaria (D1, D7, D30), el porcentaje de días con ahorro neto de al menos 30 nEUR, la tasa de ahorro sobre la nómina, el uso de retiradas y las reclamaciones. Una parte de las personas participantes se asignaría al azar a un grupo sin liga visible para medir el efecto propio de las ligas. Como los activos de prueba no tienen valor, esta asignación al azar es solo un diseño experimental de la demo y no se trasladaría al producto. En el reto se aplicaría el catálogo de emblemas publicado en la página de Ligas (Órbita, Ascenso, A un paso, Enlace, Constelación, Punto de partida, Salto, Fundador y Temporada), contando cada día como un mes. Quien termine el reto cumpliendo su objetivo al menos 20 de los 30 días recibiría el emblema «Temporada · Reto de testnet». Serían personales e intransferibles, no son dinero y nunca se podrían canjear por dinero.</p>
+  <p>El reto mide la activación, la retención diaria (D1, D7, D30), el porcentaje de días con el objetivo cumplido, la tasa de ahorro sobre la nómina, el uso de retiradas y las reclamaciones. La mitad de las personas, por sorteo con semilla, va a un grupo de control sin liga visible, para medir el efecto propio de las ligas; como los activos de prueba no tienen valor, este sorteo es solo un diseño experimental de la demo y no se trasladaría al producto. En la liga se conceden emblemas a quien cumple sin cobrar (por quedar cerca del corte, por cumplir, por mejorar y por la racha), logros y un reto de calendario diario. Los emblemas son personales e intransferibles, no son dinero y nunca se podrán canjear por dinero.</p>
 </section>
 
 <!-- ══ 6 ══ -->
@@ -296,14 +297,14 @@
   </div>
   <ul>
     <li><strong>Precios:</strong> cuota mensual fija por patrocinador según el nivel de visibilidad, y precio por participante y año en los programas B2B2C. Los importes se fijarán con los primeros patrocinadores y programas piloto durante la beta.</li>
-    <li><strong>Financiación y punto de equilibrio:</strong> una posible vía es solicitar apoyo al SCF; no hay una concesión confirmada. Patrocinios e ingresos B2B2C son hipótesis futuras, no ingresos actuales. El punto de equilibrio requiere costes validados y datos de una beta que todavía no existe.</li>
+    <li><strong>Financiación y punto de equilibrio:</strong> el proyecto se financia con recursos propios y patrocinios, sin depender de subvenciones. Los ingresos de los vídeos del reto van íntegros al Bote fundador, no a financiar el proyecto. Patrocinios e ingresos B2B2C a escala son hipótesis, no ingresos actuales. El punto de equilibrio requiere costes validados y datos de una beta que todavía no existe.</li>
   </ul>
 </section>
 
 <!-- ══ 7 ══ -->
 <section id="s7">
   <h2 class="section-title">7. Liquidez, retiros y pérdidas</h2>
-  <p>El diseño objetivo busca permitir solicitudes de retiro y limitar la capacidad de pausa del contrato. No hay contratos desplegados ni retiros disponibles, por lo que la disponibilidad, los plazos, los costes y las excepciones no están garantizados. Cualquier implementación deberá probarse y publicarse antes de aceptar fondos.</p>
+  <p>El diseño objetivo busca permitir solicitudes de retiro y limitar la capacidad de pausa del contrato. No hay contratos de producción ni retiros con dinero real (en el reto de testnet se retira el ahorro de prueba en cualquier momento), por lo que la disponibilidad, los plazos, los costes y las excepciones no están garantizados. Cualquier implementación deberá probarse y publicarse antes de aceptar fondos.</p>
 
   <h3 class="subsection-title">7.1 Orden de liquidez</h3>
   <div class="table-wrap">
@@ -390,7 +391,7 @@
         <tr><td>Ligas de testnet y beta</td><td>Una liga hasta 1.000 €; clasifica el 20% de mayor puntuación</td></tr>
         <tr><td>Expansión prevista en mainnet</td><td>Se mantienen tres ligas en total: liga inicial hasta 1.000 € (20%), liga 1 por encima de 1.000 € y hasta 3.000 € (15%), liga 2 por encima de 3.000 € y hasta 6.000 € (10%); saldos superiores a 6.000 € y hasta 10.000 € fuera de las ligas por ahora</td></tr>
         <tr><td>Distribución entre quienes clasifican</td><td>Peso lineal 5:1 según posición</td></tr>
-        <tr><td>Puntuación</td><td>Constancia 50% · ahorro nuevo 35% (objetivo elegido, mínimo 30 €) · racha 15% (ahorro neto de al menos 30 € al mes; cuenta hasta 24 meses); a tope cuenta como cumplido</td></tr>
+        <tr><td>Puntuación</td><td>Constancia 50 · mejora 30 · racha 20, sobre 100 (objetivo elegido, mínimo 30 €; la racha cuenta hasta 12 meses); en el tope, sin ahorro neto negativo, cuenta como cumplido</td></tr>
         <tr><td>Empates</td><td>Reparto a partes iguales del peso de los puestos ocupados; un empate que cruza el corte entra completo</td></tr>
         <tr><td>Patrocinio en futuras ligas</td><td>Reglas de distribución por definir y publicar antes de su activación</td></tr>
         <tr><td>Cooldown después de una asignación</td><td>Ninguno (eliminado en la v4.2)</td></tr>
@@ -417,7 +418,7 @@
     <table>
       <thead><tr><th>Riesgo</th><th>Mitigación</th></tr></thead>
       <tbody>
-        <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa prevista vía Audit Bank del SCF antes de recibir fondos reales; tope por persona.</td></tr>
+        <tr><td>Exploit de los contratos de N0Loss</td><td>Código abierto; auditoría externa antes de recibir fondos reales; tope por persona.</td></tr>
         <tr><td>Fallo o exploit en las bóvedas de DeFindex o en los mercados de préstamo</td><td>Protocolos auditados; límite por estrategia; monitorización de garantías; modo pérdida con reparto proporcional (sección 7.3). No puede eliminarse: puede afectar al principal.</td></tr>
         <tr><td>Desanclaje de stablecoins (EURC, USDC)</td><td>Stablecoins de emisores regulados. No puede eliminarse.</td></tr>
         <tr><td>Caída de lo generado</td><td>El ahorrador asumiría la variación de su 60%; las asignaciones dependerían de lo generado realmente y la reserva propuesta de un mes podría suavizarlas.</td></tr>
@@ -447,8 +448,8 @@
         <tr><td>Valor de cuota de DeFindex manipulado, para retirar más de lo debido</td><td>Las retiradas se valoran con el menor entre el valor actual y el último valor validado. El excedente solo se registra si el valor sube dentro de un margen razonable entre dos lecturas; los saltos anómalos no se reparten y quedan para revisión.</td><td>Manipulaciones pequeñas, por debajo del margen.</td></tr>
         <tr><td colspan="3"><strong>D. Manipulación del ranking</strong></td></tr>
         <tr><td>Varias cuentas de una misma persona</td><td>KYC (una persona, una cuenta), tope por persona y saldo mínimo de 50 € para competir.</td><td>Fraude de identidad que supere el KYC.</td></tr>
-        <tr><td>Retirar y volver a ingresar para inflar el ahorro nuevo</td><td>Se mide el ahorro neto del mes (aportaciones menos retiradas); una retirada neta rompe la constancia; el objetivo lo elige cada persona y la nota tiene un máximo del 100%.</td><td>Bajo.</td></tr>
-        <tr><td>Usar la retirada de emergencia para retirar y volver a ingresar como ahorro nuevo</td><td>Lo reingresado no cuenta como ahorro nuevo ni para la racha hasta recuperar el saldo previo a la retirada; una sola retirada de emergencia al año (una en el reto de testnet).</td><td>Bajo.</td></tr>
+        <tr><td>Retirar y volver a ingresar para inflar la mejora</td><td>Se mide el ahorro neto del mes (aportaciones menos retiradas); la mejora se mide frente a la mejor media de 3 meses alcanzada y solo cuenta el ahorro por encima del máximo anterior; la constancia tiene un máximo al cumplir el objetivo.</td><td>Bajo.</td></tr>
+        <tr><td>Usar la retirada de emergencia para retirar y volver a ingresar como mejora</td><td>Lo reingresado no cuenta para la mejora ni para la racha hasta recuperar el saldo previo a la retirada; una sola retirada de emergencia al año (una en el reto de testnet).</td><td>Bajo.</td></tr>
         <tr><td>Varias cuentas o autorreferidos en el reto de testnet, donde no hay KYC</td><td>Una cuenta por email verificado; normalización de alias de email y bloqueo de dominios desechables; exclusión de cuentas creadas con un código de invitación propio. Los activos de prueba no tienen valor.</td><td>Medio en testnet: las métricas pueden incluir cuentas duplicadas no detectadas.</td></tr>
         <tr><td>Movimientos de última hora antes del cierre del mes</td><td>La liga se asigna por saldo medio diario de 3 meses, no por el saldo en un momento concreto.</td><td>Bajo.</td></tr>
         <tr><td>Que el operador publique un ranking erróneo o interesado</td><td>Fórmula, código del cálculo y datos públicos para que cualquiera lo reproduzca; 7 días de impugnación; el contrato rechazaría una raíz cuyos importes asignados superasen la bolsa disponible de cada liga; el equipo no podría participar.</td><td>Errores que nadie impugne a tiempo.</td></tr>
@@ -465,7 +466,7 @@
   <h2 class="section-title">10. Cumplimiento regulatorio</h2>
   <ul>
     <li><strong>Sin azar:</strong> la propuesta de ligas no contempla azar ni pago por participar. Las cantidades se asignarían mediante un ranking determinista y una fórmula pública, pendiente de implementación y revisión legal.</li>
-    <li><strong>Origen del excedente:</strong> el excedente no lo pagaría el emisor de la stablecoin: en el diseño procedería de invertir saldos en otros activos y se repartiría proporcionalmente. La distribución propuesta de una parte de la bolsa dependería de la constancia y otros factores de puntuación (ahorro nuevo y racha). El origen, la naturaleza y el tratamiento legal de estos flujos deberán validarse antes de aceptar depósitos reales.</li>
+    <li><strong>Origen del excedente:</strong> el excedente no lo pagaría el emisor de la stablecoin: en el diseño procedería de invertir saldos en otros activos y se repartiría proporcionalmente. La distribución propuesta de una parte de la bolsa dependería de la constancia y otros factores de puntuación (mejora y racha). El origen, la naturaleza y el tratamiento legal de estos flujos deberán validarse antes de aceptar depósitos reales.</li>
     <li><strong>N0Loss como entidad:</strong> en fase de constitución legal en España; ha preparado su solicitud de inscripción en el Sandbox Regulatorio (Ley 7/2020), en el que todavía no ha sido admitida. En Latinoamérica, identificación de licencias país por país.</li>
     <li><strong>KYC/AML:</strong> proveedor, requisitos y proceso pendientes de definición; todavía no hay onboarding ni verificación de usuarios.</li>
     <li>No se aceptan depósitos reales hasta cerrar estos puntos.</li>
@@ -487,21 +488,21 @@
 <!-- ══ 12 ══ -->
 <section id="s12">
   <h2 class="section-title">12. Hoja de ruta</h2>
-  <p>La web y la lista de espera están disponibles; los contratos y la operativa financiera no. El calendario siguiente es un escenario de planificación, no un compromiso ni un plan aprobado por el SCF. El proyecto prevé presentar una propuesta al programa; la financiación no está concedida.</p>
+  <p>El reto de 30 días ya funciona en Stellar testnet con los contratos DemoVault y LeaguePool; los contratos de producción y la operativa con dinero real todavía no. El proyecto se financia con recursos propios y patrocinios, sin depender de subvenciones ni de programas externos. El calendario es un escenario de planificación, no un compromiso.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Etapa</th><th>Duración orientativa</th><th>Qué se cierra</th></tr></thead>
+      <thead><tr><th>Etapa</th><th>Cuándo (orientativo)</th><th>Qué se cierra</th></tr></thead>
       <tbody>
-        <tr><td>Arranque</td><td>Mes 0–1</td><td>Sociedad constituida, encargo de la opinión legal, repositorio público, modelo de amenazas completo y especificación de los contratos.</td></tr>
-        <tr><td>Tramo 2: testnet</td><td>Meses 1–3</td><td>Contratos e integración con DeFindex en testnet, servicio del ranking, demo de la app como reto de 30 días (sección 5.8) y solicitud de auditoría al Audit Bank del SCF.</td></tr>
-        <tr><td>Entre tramos</td><td>Meses 3–5</td><td>Auditoría y correcciones, opinión legal recibida, acuerdo con MoneyGram, reglas y condiciones definitivas, y solicitud al sandbox regulatorio.</td></tr>
-        <tr><td>Tramo 3: beta en mainnet</td><td>Meses 5–9</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, una liga con un 20% de participantes que clasifican y métricas semanales.</td></tr>
-        <tr><td>Recalibración</td><td>Meses 9–10</td><td>Ajuste de parámetros, ampliación de topes y ligas, primeros patrocinadores y pilotos B2B2C.</td></tr>
+        <tr><td>Reto en testnet</td><td>Desde noviembre de 2026</td><td>Reto de 30 días abierto, con cada cierre verificable en la cadena, Bote fundador con vídeos reales, guías y métricas del experimento.</td></tr>
+        <tr><td>Crecimiento y base legal</td><td>Meses 1–3</td><td>Más participantes en el reto, primeros patrocinadores, sociedad constituida, encargo de la opinión legal, modelo de amenazas completo y especificación de los contratos de producción.</td></tr>
+        <tr><td>Contratos de producción</td><td>Meses 3–6</td><td>Cuentas con passkey e integración con DeFindex en testnet, auditoría externa y correcciones, opinión legal recibida, acuerdo con MoneyGram, reglas y condiciones definitivas, y solicitud al sandbox regulatorio.</td></tr>
+        <tr><td>Beta en mainnet</td><td>Desde el mes 6</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, una liga con un 20% de participantes que clasifican, métricas semanales y reparto del Bote fundador en la primera liga real.</td></tr>
+        <tr><td>Recalibración</td><td>Meses 9–10</td><td>Ajuste de parámetros, ampliación de topes y ligas, más patrocinadores y pilotos B2B2C.</td></tr>
         <tr><td>Después</td><td>—</td><td>Spiko como segunda estrategia, bóveda en dólares y Latinoamérica.</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="caption">Lo que más puede retrasar el calendario: la opinión legal (si el encaje en la UE no sale favorable) y el acuerdo con MoneyGram. Por eso ambos se inician en el primer mes.</p>
+  <p class="caption">Lo que más puede retrasar el calendario: la opinión legal (si el encaje en la UE no sale favorable), el acuerdo con MoneyGram y la auditoría. Por eso las tres se inician en cuanto haya sociedad, y no se reciben fondos reales sin auditoría.</p>
 </section>
 
 <!-- ══ 13 ══ -->
@@ -525,7 +526,7 @@
 </main>
 
 <footer>
-  <p>© 2026 N0Loss — Whitepaper v4.2. <a href="/whitepaper-en" hreflang="en" lang="en">Read in English</a></p>
+  <p>© 2026 N0Loss — Whitepaper v4.3. <a href="/whitepaper-en" hreflang="en" lang="en">Read in English</a></p>
   <p><a class="wp-btn" href="/">← Volver a la web</a> <a class="wp-btn" href="/bases">📄 Reglas de las ligas</a></p>
 </footer>
 

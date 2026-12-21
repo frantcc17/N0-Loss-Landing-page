@@ -22,6 +22,17 @@ import { localDate } from './time.js';
 const BPS = 10_000;
 /** Simulated ads last 15 seconds (SPEC.md, "Pantallas de la web" and the ads route). */
 export const AD_MIN_SECONDS = 15;
+/** A real rewarded ad grants its reward when the network says so; the server only rejects instant completions. */
+export const REAL_AD_MIN_SECONDS = 5;
+
+/** Real rewarded ads (Google Ad Manager), when configured; otherwise the demo shows the simulated ad. */
+export interface AdProvider {
+  kind: 'ad_manager';
+  /** Ad unit path of the rewarded unit, e.g. /1234567/n0loss_reto_rewarded. */
+  unitPath: string;
+  /** Publisher id for Google's consent message (Privacy & messaging), e.g. pub-1234567890. */
+  cmpPublisherId: string | null;
+}
 const MAX_EVENTS_PER_CALL = 50;
 const TOP_RANKING = 20;
 const NEIGHBOURS = 3;
@@ -62,6 +73,8 @@ export interface DemoDeps {
   chain?: ChainDeps;
   /** Team accounts (TEAM_EMAILS, plus ADMIN_EMAILS): they take part but never collect prizes (SPEC.md, "Seguridad"). */
   teamEmails?: readonly string[];
+  /** Real rewarded ads for the Bote fundador; without it, ads are simulated. */
+  adProvider?: AdProvider;
 }
 
 /** Is this email one of the team's (admins included)? */
@@ -73,7 +86,7 @@ export function isTeamEmail(deps: Pick<DemoDeps, 'adminEmails' | 'teamEmails'>, 
 
 /** Queues testnet jobs when testnet is on. */
 async function queue(deps: DemoDeps, db: Db, jobs: NewJob[]): Promise<void> {
-  if (deps.chain) await enqueue(db, jobs);
+  if (deps.chain) await enqueue(db, jobs, deps.now());
 }
 
 export interface DemoContext {
@@ -325,7 +338,6 @@ async function completedAdsToday(db: Db, participantId: string, day: number): Pr
 
 export async function startAd(deps: DemoDeps, userId: number, adId: string): Promise<{ viewId: string; minSeconds: number }> {
   const ctx = await demoContext(deps, userId, true);
-  requireLeague(ctx);
   if (await completedAdsToday(deps.db, ctx.profile.participantId, ctx.cohort.currentDay) >= ctx.params.ads.maxPerDay) {
     throw new DemoError(409, 'ads_limit', 'Ya has visto los anuncios de hoy.');
   }
@@ -333,12 +345,13 @@ export async function startAd(deps: DemoDeps, userId: number, adId: string): Pro
     'insert into ad_views (participant_id, day, ad_id, at) values ($1, $2, $3, $4) returning id',
     [ctx.profile.participantId, ctx.cohort.currentDay, adId.slice(0, 64), deps.now()],
   );
-  return { viewId: String(rows[0]?.id), minSeconds: AD_MIN_SECONDS };
+  return { viewId: String(rows[0]?.id), minSeconds: adMinSeconds(deps) };
 }
+
+const adMinSeconds = (deps: DemoDeps): number => (deps.adProvider ? REAL_AD_MIN_SECONDS : AD_MIN_SECONDS);
 
 export async function completeAd(deps: DemoDeps, userId: number, adId: string): Promise<{ adsRemaining: number; poolCents: number }> {
   const ctx = await demoContext(deps, userId, true);
-  requireLeague(ctx);
   const { profile, cohort, params } = ctx;
   const done = await completedAdsToday(deps.db, profile.participantId, cohort.currentDay);
   if (done >= params.ads.maxPerDay) throw new DemoError(409, 'ads_limit', 'Ya has visto los anuncios de hoy.');
@@ -349,12 +362,67 @@ export async function completeAd(deps: DemoDeps, userId: number, adId: string): 
   const view = views[0];
   if (!view) throw new DemoError(409, 'ad_not_started', 'Este anuncio no se ha mostrado.');
   const now = deps.now();
-  if (now.getTime() - new Date(String(view.at)).getTime() < AD_MIN_SECONDS * 1000) {
+  if (now.getTime() - new Date(String(view.at)).getTime() < adMinSeconds(deps) * 1000) {
     throw new DemoError(409, 'ad_too_short', 'El anuncio todavía no ha terminado.');
   }
   await deps.db.query('update ad_views set completed = true, completed_at = $2 where id = $1', [view.id, now]);
-  await recordEvent(deps, ctx, 'ad_completed', { adId });
-  return { adsRemaining: params.ads.maxPerDay - done - 1, poolCents: params.ads.poolCentsPerDemoAd };
+  await recordEvent(deps, ctx, 'ad_completed', { adId, real: deps.adProvider !== undefined });
+  // In the league the ad also adds to its test pool; in control it only counts for the Bote fundador.
+  return { adsRemaining: params.ads.maxPerDay - done - 1, poolCents: profile.group === 'league' ? params.ads.poolCentsPerDemoAd : 0 };
+}
+
+// ---------------------------------------------------------------- Bote fundador
+
+export interface FounderPotView {
+  /** Last amount published by an admin (what the ad network paid); null until the first one. */
+  amountCents: number | null;
+  asOf: string | null;
+  note: string | null;
+  /** Ads completed in the whole challenge (all cohorts) and by this participant. */
+  totalViews: number;
+  myViews: number;
+  activeDays: number;
+  requiredActiveDays: number;
+  eligible: boolean;
+}
+
+async function latestFounderPot(db: Db): Promise<{ amountCents: number | null; asOf: string | null; note: string | null }> {
+  const r = (await db.query('select amount_cents, as_of::text as as_of, note from founder_pot_updates order by as_of desc, id desc limit 1'))[0];
+  return r ? { amountCents: Number(r.amount_cents), asOf: String(r.as_of), note: r.note === null ? null : String(r.note) } : { amountCents: null, asOf: null, note: null };
+}
+
+/** Real days with activity: days of the challenge with a movement (payroll included) or a completed ad. */
+async function activeDaysOf(db: Db, participantId: string): Promise<number> {
+  const rows = await db.query<{ n: number }>(
+    `select count(*)::int as n from (
+       select day from movements where participant_id = $1
+       union select day from ad_views where participant_id = $1 and completed) d`,
+    [participantId],
+  );
+  return Number(rows[0]?.n ?? 0);
+}
+
+export async function founderPotView(deps: DemoDeps, ctx: DemoContext): Promise<FounderPotView | null> {
+  const required = ctx.params.founderPot?.requiredActiveDays;
+  if (required === undefined) return null;
+  const pot = await latestFounderPot(deps.db);
+  const views = (await deps.db.query<{ total: number; mine: number }>(
+    'select count(*)::int as total, count(*) filter (where participant_id = $1)::int as mine from ad_views where completed',
+    [ctx.profile.participantId],
+  ))[0];
+  const activeDays = await activeDaysOf(deps.db, ctx.profile.participantId);
+  return { ...pot, totalViews: Number(views?.total ?? 0), myViews: Number(views?.mine ?? 0), activeDays, requiredActiveDays: required, eligible: activeDays >= required };
+}
+
+/** Admin: publishes the amount of the Bote fundador (from the ad network's payments). */
+export async function setFounderPot(deps: DemoDeps, email: string, input: { amountCents?: unknown; asOf?: unknown; note?: unknown }): Promise<{ amountCents: number; asOf: string }> {
+  requireAdmin(deps, email);
+  const amount = input.amountCents;
+  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 0) throw new DemoError(422, 'amount', 'Indica un importe válido en céntimos.');
+  const asOf = typeof input.asOf === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.asOf) ? input.asOf : localDate(deps.now(), 'Europe/Madrid');
+  const note = typeof input.note === 'string' && input.note.trim() ? input.note.trim().slice(0, 300) : null;
+  await deps.db.query('insert into founder_pot_updates (amount_cents, as_of, note, created_by) values ($1, $2, $3, $4)', [amount, asOf, note, email.toLowerCase()]);
+  return { amountCents: amount, asOf };
 }
 
 // ---------------------------------------------------------------- surveys and events
@@ -492,7 +560,8 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
       minBalanceForPrizeCents: params.caps.minBalanceForPrizeCents,
       maxAdsPerDay: params.ads.maxPerDay,
       adPoolCents: params.ads.poolCentsPerDemoAd,
-      adSeconds: AD_MIN_SECONDS,
+      adSeconds: adMinSeconds(deps),
+      adProvider: deps.adProvider ?? null,
       participantsPerLeague: params.demo.participantsPerLeague,
       claimWindowDays: params.prizes.claimWindowDays,
       cutBps: params.prizes.cutBps,
@@ -523,8 +592,11 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
       ? (await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'expense'", [profile.participantId, day])).length > 0
       : false,
   };
+  // Ads and the Bote fundador are for both groups of the experiment.
+  const adsDone = await completedAdsToday(deps.db, profile.participantId, day);
+  state.adsRemaining = Math.max(0, params.ads.maxPerDay - adsDone);
+  state.founderPot = await founderPotView(deps, ctx);
   if (profile.group === 'league') {
-    const done = await completedAdsToday(deps.db, profile.participantId, day);
     const preview = await previewLeague(deps, cohort);
     const mine = preview.results.find(r => r.participantId === profile.participantId);
     const totals = await deps.db.query<{ emblems: Record<string, number> }>('select emblems from month_results where participant_id = $1', [profile.participantId]);
@@ -532,7 +604,6 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     for (const row of totals) for (const [k, v] of Object.entries(row.emblems ?? {})) emblems[k] = (emblems[k] ?? 0) + Number(v);
     const achievements = await deps.db.query<{ achievements: string[] }>('select achievements from participants where id = $1', [profile.participantId]);
     Object.assign(state, {
-      adsRemaining: Math.max(0, params.ads.maxPerDay - done),
       provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied, maintenance: mine.maintenance } : null,
       emblems,
       achievements: achievements[0]?.achievements ?? [],
@@ -665,8 +736,20 @@ export async function getAdminMetrics(deps: DemoDeps, email: string, filter: { c
     `select count(*) filter (where status in ('pending','running'))::int as pending, count(*) filter (where status = 'failed')::int as failed,
             min(created_at) filter (where status in ('pending','running'))::text as oldest from chain_jobs`,
   ))[0];
+  // Bote fundador: last amount published, ads completed and who qualifies so far.
+  const params = loadParams(CURRENT_PARAMS_VERSION);
+  const required = params.founderPot?.requiredActiveDays ?? 0;
+  const qualified = (await deps.db.query<{ n: number }>(
+    `select count(*)::int as n from (
+       select p.id from participants p join demo_profiles d on d.user_id = p.user_id and d.cohort_id = p.cohort_id
+         left join (select participant_id, day from movements union select participant_id, day from ad_views where completed) a on a.participant_id = p.id
+        where not p.excluded_from_prizes group by p.id having count(distinct a.day) >= $1) q`,
+    [required],
+  ))[0];
+  const views = (await deps.db.query<{ n: number }>('select count(*)::int as n from ad_views where completed'))[0];
   return {
     ...report,
+    founderPot: { ...(await latestFounderPot(deps.db)), totalViews: Number(views?.n ?? 0), qualified: Number(qualified?.n ?? 0), requiredActiveDays: required },
     closeRunsPendingOrFailed: Number(pendingRuns[0]?.n ?? 0),
     chainJobs: { pending: Number(jobs?.pending ?? 0), failed: Number(jobs?.failed ?? 0), oldestPendingAt: jobs?.oldest ?? null },
   };

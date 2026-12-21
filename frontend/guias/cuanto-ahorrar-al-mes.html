@@ -144,7 +144,7 @@
       </div>
 
       <div class="nav-actions">
-        <a class="btn btn-sm" href="/cuenta?next=/demo">Demo</a>
+        <a class="btn btn-sm" href="/cuenta?next=/reto">Probar el reto</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir el menú">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line class="nt-1" x1="4" y1="7" x2="20" y2="7"/><line class="nt-2" x1="4" y1="12" x2="20" y2="12"/><line class="nt-3" x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
@@ -158,22 +158,12 @@
         <div class="eyebrow">Euros tokenizados y ahorro</div>
         <h1>Cuánto ahorrar al mes: qué porcentaje de tu sueldo y cómo calcularlo</h1>
         <p class="lead">Cuánto conviene apartar cada mes, cómo calcular tu cifra con tus ingresos y gastos, y cómo empezar aunque sea con poco.</p>
-        <p class="guide-meta">Por <a href="https://www.linkedin.com/in/francisco-dylan-s%C3%A1nchez-a-939060343/" rel="author noopener" target="_blank">Francisco Dylan Sánchez Angulo</a> · Actualizado el <time datetime="2026-10-25">25 de octubre de 2026</time> · 2 min de lectura</p>
+        <p class="guide-meta">Por <a href="https://www.linkedin.com/in/francisco-dylan-s%C3%A1nchez-a-939060343/" rel="author noopener" target="_blank">Francisco Dylan Sánchez Angulo</a> · Actualizado el <time datetime="2026-10-25">25 de octubre de 2026</time> · 3 min de lectura</p>
       </header>
       <div class="prose">
         <div class="callout">
           <strong>Respuesta corta:</strong> la referencia habitual es ahorrar <strong>entre el 10% y el 20% de tus ingresos netos</strong>. Lo primero es construir un colchón de 3 a 6 meses de gastos esenciales. Si no llegas a esa cifra, empieza con una cantidad pequeña, automatízala y súbela cuando puedas.
         </div>
-        <aside class="guide-cta-box" aria-label="Plaza prioritaria en la beta de N0Loss">
-          <p class="guide-cta-text">N0Loss estudia un modelo que reconoce el progreso de ahorro; está en pre-lanzamiento, no acepta depósitos y no tiene ligas operativas.</p>
-          <form class="guide-cta-form inline-waitlist" data-source="guia:cuanto-ahorrar-al-mes">
-            <label class="sr-only" for="cta-cuanto-ahorrar-al-mes-1">Tu email</label>
-            <input class="inp-light" id="cta-cuanto-ahorrar-al-mes-1" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
-            <button class="btn" type="submit">Quiero mi plaza</button>
-          </form>
-          <p class="inline-status" role="status" hidden></p>
-          <p class="guide-cta-micro">En testnet y beta se propone una liga hasta 1.000 € por persona. La ampliación a 10.000 € y dos ligas adicionales se plantea para mainnet. Apúntate y te avisaremos; te enviaremos un email para confirmar.</p>
-        </aside>
         
         <p>No hay una cifra que sirva para todo el mundo: depende de lo que ganas, de lo que gastas y de para qué ahorras. Pero sí hay referencias útiles y una forma sencilla de calcular tu cifra. En esta guía te las explicamos con ejemplos.</p>
         
@@ -199,6 +189,11 @@
           </table>
         </div>
         
+        <aside class="guide-cta-box" aria-label="Prueba el reto de ahorro de N0Loss">
+          <p class="guide-cta-text">Pon a prueba tu plan de ahorro: en el reto de N0Loss cada día equivale a un mes, y en 30 días ves cómo responde tu constancia.</p>
+          <a class="btn" href="/cuenta?next=/reto" data-cta="reto" data-source="guia:cuanto-ahorrar-al-mes">Probar el reto de 30 días</a>
+          <p class="guide-cta-micro">Gratis y sin dinero real: usa euros de prueba sin valor en Stellar testnet. Solo necesitas un email, sin código de invitación.</p>
+        </aside>
         <h2>¿Cómo calculo mi cifra?</h2>
         <ol>
           <li><strong>Suma tus ingresos netos del mes</strong>, lo que entra de verdad en la cuenta.</li>
@@ -206,6 +201,31 @@
           <li><strong>Mira lo que te queda</strong> y decide qué parte va al ahorro antes de gastar en lo demás.</li>
           <li><strong>Pon un objetivo con fecha.</strong> Por ejemplo, con 1.500 € de gastos esenciales al mes, un colchón de 3 meses son 4.500 €. Ahorrando 300 € al mes, lo tendrías en 15 meses.</li>
         </ol>
+        
+        <section class="savings-calc" id="calculadora" aria-labelledby="calculadora-titulo" data-savings-calc>
+          <h3 id="calculadora-titulo">Calculadora: cuánto ahorrar al mes</h3>
+          <p class="savings-calc-lead">Escribe tus cifras: el cálculo se hace en tu navegador y no se envía a ningún sitio.</p>
+          <div class="savings-calc-fields">
+            <label>Ingresos netos al mes (€)
+              <input class="inp-light" type="number" name="income" min="0" step="10" inputmode="numeric" value="1800">
+            </label>
+            <label>Gastos esenciales al mes (€)
+              <input class="inp-light" type="number" name="essentials" min="0" step="10" inputmode="numeric" value="1000">
+            </label>
+            <label>Colchón que quieres tener
+              <select class="inp-light" name="months">
+                <option value="3">3 meses de gastos esenciales</option>
+                <option value="6">6 meses de gastos esenciales</option>
+              </select>
+            </label>
+          </div>
+          <dl class="savings-calc-out" aria-live="polite">
+            <div><dt>Ahorro recomendado al mes</dt><dd data-out="range">180 € – 360 €</dd></div>
+            <div><dt>Regla 50/30/20</dt><dd data-out="rule">900 € necesidades · 540 € personales · 360 € ahorro</dd></div>
+            <div><dt>Tu colchón</dt><dd data-out="cushion">3.000 €, en 9 meses ahorrando 360 € al mes</dd></div>
+          </dl>
+          <p class="savings-calc-note" data-out="note" hidden></p>
+        </section>
         
         <h2>¿Y si no llego a ahorrar nada?</h2>
         <p>Empieza con poco: 20 o 30 € al mes ya crean el hábito, y el hábito es lo difícil. Revisa suscripciones y gastos pequeños que se repiten, y cada vez que te suban el sueldo o termines de pagar algo, destina una parte al ahorro. Te explicamos por qué funciona en <a href="/guias/incentivos-al-ahorro">incentivos al ahorro</a>.</p>
@@ -227,15 +247,10 @@
             <p>Al principio. Si programas una transferencia automática el día que cobras, el ahorro no depende de lo que sobre a final de mes, que suele ser poco o nada.</p>
           </div>
         </section>
-        <aside class="guide-cta-box" aria-label="Plaza prioritaria en la beta de N0Loss">
-          <p class="guide-cta-text">N0Loss estudia un modelo que reconoce el progreso de ahorro; está en pre-lanzamiento, no acepta depósitos y no tiene ligas operativas.</p>
-          <form class="guide-cta-form inline-waitlist" data-source="guia:cuanto-ahorrar-al-mes">
-            <label class="sr-only" for="cta-cuanto-ahorrar-al-mes-2">Tu email</label>
-            <input class="inp-light" id="cta-cuanto-ahorrar-al-mes-2" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
-            <button class="btn" type="submit">Quiero mi plaza</button>
-          </form>
-          <p class="inline-status" role="status" hidden></p>
-          <p class="guide-cta-micro">En testnet y beta se propone una liga hasta 1.000 € por persona. La ampliación a 10.000 € y dos ligas adicionales se plantea para mainnet. Apúntate y te avisaremos; te enviaremos un email para confirmar.</p>
+        <aside class="guide-cta-box" aria-label="Prueba el reto de ahorro de N0Loss">
+          <p class="guide-cta-text">Pon a prueba tu plan de ahorro: en el reto de N0Loss cada día equivale a un mes, y en 30 días ves cómo responde tu constancia.</p>
+          <a class="btn" href="/cuenta?next=/reto" data-cta="reto" data-source="guia:cuanto-ahorrar-al-mes">Probar el reto de 30 días</a>
+          <p class="guide-cta-micro">Gratis y sin dinero real: usa euros de prueba sin valor en Stellar testnet. Solo necesitas un email, sin código de invitación.</p>
         </aside>
       </div>
       <aside class="guide-bridge">
@@ -303,7 +318,7 @@
         <li>N0Loss está en fase de pre-lanzamiento y de constitución legal. Aún no cuenta con entidad regulada, licencia ni autorización de ningún supervisor (CNMV, Banco de España u otro). Nada en esta página es una oferta de servicios financieros ni una afirmación de estar ya autorizados.</li>
         <li>Nuestra intención es solicitar el acceso al sandbox regulatorio español (Ley 7/2020); hoy no formamos parte de él. En Latinoamérica estamos en fase de identificación de licencias, país por país.</li>
         <li>No se aceptan depósitos reales todavía. Unirte a la lista de espera es gratuito, no supone ningún compromiso económico y no garantiza acceso ni fecha de lanzamiento en tu país.</li>
-        <li>Los depósitos, las estrategias, los repartos, los retiros y las ligas descritos son un diseño propuesto, no funciones disponibles. La siguiente fase prevista es una demo de contratos básicos en Soroban Testnet para seguimiento y métricas, sin fondos reales; su alcance y calendario pueden cambiar.</li>
+        <li>Los depósitos, las estrategias, los repartos y los retiros con dinero real descritos son un diseño propuesto, no funciones disponibles. Hoy solo funciona el reto de 30 días, en Stellar testnet y con euros de prueba sin valor.</li>
         <li>Lo que genera tu ahorro es variable y no está garantizado. Tus ahorros no están cubiertos por el Fondo de Garantía de Depósitos y están expuestos a riesgos de las inversiones subyacentes (préstamos con garantía a través de bóvedas de DeFindex) y de desanclaje de las stablecoins (USDC, EURC).</li>
         <li>Las ligas de constancia son gratuitas y voluntarias y se rigen por reglas públicas. El reparto depende de lo que genere realmente el ahorro, que es variable y no está garantizado.</li>
         <li>La calculadora es un modelo ilustrativo con los supuestos indicados y puede diferir del funcionamiento final del producto.</li>
@@ -480,7 +495,7 @@
   </div>
 
   <div class="mobile-cta" id="mobile-cta" aria-hidden="true">
-    <button class="btn btn-lg" type="button" data-scroll="#waitlist" tabindex="-1">Quiero mi plaza en la beta</button>
+    <a class="btn btn-lg" href="/cuenta?next=/reto" data-cta="reto" data-source="mobile-bar" tabindex="-1">Prueba el reto de 30 días</a>
   </div>
 
   <script src="/script.js"></script>

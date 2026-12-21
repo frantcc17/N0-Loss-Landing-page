@@ -56,7 +56,7 @@
   <div class="cover-inner">
     <h1>N0LOSS</h1>
     <p class="tagline">Savings that reward consistency: non-custodial savings with Consistency Leagues on Stellar / Soroban</p>
-    <p class="meta">Version v4.2 — Consolidated document (English translation of the Spanish original)</p>
+    <p class="meta">Version v4.3 — Consolidated document (English translation of the Spanish original)</p>
     <p class="meta">Date: November 2026</p>
     <p class="meta">Status: Pre-launch — design document; no deployed contracts or real deposits</p>
     <p class="meta">License: Creative Commons BY-NC 4.0</p>
@@ -65,11 +65,11 @@
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss is a <strong>savings-app project</strong> proposing a gamified experience on <strong>Stellar/Soroban</strong> to help people build saving habits. The design explores potential EURC or USDC conversion providers and a possible DeFindex vault integration, but there are no operational contracts, integrations, accounts or funds. The next planned phase is a basic Soroban Testnet demo for tracking and metrics, with no real funds.</p>
+  <p>N0Loss is a <strong>savings-app project</strong> proposing a gamified experience on <strong>Stellar/Soroban</strong> to help people build saving habits. The design explores potential EURC or USDC conversion providers and a possible DeFindex vault integration, but there are no real-money integrations, accounts or funds yet. What already runs is the 30-day challenge on Stellar testnet, with its own contracts and test euros that have no value.</p>
   <p>The economic model proposes allocating <strong>60%</strong> of generated yield to the user, <strong>30%</strong> to a league pool and <strong>10%</strong> to N0Loss. These are design parameters pending validation and implementation: there is no current yield, payment entitlement or contract guaranteeing these percentages.</p>
   <div class="legal-notice">
     <strong>Legal notice</strong>
-    Design document; it is not financial, investment or legal advice. N0Loss is pre-launch, does not accept real deposits and has no deployed financial contracts. Figures are illustrative simulations, not observed returns; any implementation is subject to technical, legal and operational validation. In case of discrepancy, the Spanish version prevails.
+    Design document; it is not financial, investment or legal advice. N0Loss is pre-launch, does not accept real deposits and has no financial contracts deployed on mainnet: only the challenge contracts run, on Stellar testnet, with test assets that have no value. Figures are illustrative simulations, not observed returns; any implementation is subject to technical, legal and operational validation. In case of discrepancy, the Spanish version prevails.
   </div>
 </div>
 
@@ -183,7 +183,7 @@
   <p>Taking part is <strong>free and voluntary</strong>: those who do not take part receive exactly the same. There is no element of chance: qualification would follow a deterministic ranking with a public formula.</p>
 
   <h3 class="subsection-title">5.1 Leagues and phases</h3>
-  <p>Until the mainnet phase, testnet and beta are proposed to have a single league for participants with an average daily balance of up to <strong>€1,000</strong>; testnet would use test assets only. In a later mainnet expansion, the planned individual cap would rise to €10,000 and two additional leagues would open, three in total. Average balance is measured over the last 3 months. The phases and percentages below are not active.</p>
+  <p>Until the mainnet phase, testnet and beta are proposed to have a single league for participants with an average daily balance of up to <strong>€1,000</strong>; testnet uses test assets only. In a later mainnet expansion, the planned individual cap would rise to €10,000 and two additional leagues would open, three in total. Average balance is measured over the last 3 months. The phases and percentages below are not active.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Phase</th><th>Users</th><th>Per-person cap</th><th>Leagues</th></tr></thead>
@@ -201,9 +201,9 @@
   <p class="caption">Y_month: surplus generated during the month. The actual pool depends on what is generated, contributions and reserve rules.</p>
 
   <h3 class="subsection-title">5.3 Qualification and distribution</h3>
-  <p>During testnet and beta, the <strong>top 20% by score</strong> in the single league qualify each month, rounded up: <code>Q = ceil(0.20 × N)</code>, where N is the number of eligible participants. The pool is distributed by ranking position, not by random draw; only tied participants share equally. The current estimate uses linear weights from 5 for first place to 1 for the last qualifying position:</p>
-  <div class="equation"><code>weight_i = 5 − 4 × (i − 1) / (Q − 1)       base_i = Pool_L × weight_i / Σ weight_j</code></div>
-  <p>If there is only one qualifying position, its base is the full pool. The allocation is capped at the participant's average balance: <code>allocation_i = min(average_balance_i, base_i)</code>.</p>
+  <p>Those who meet their monthly target and hold at least €50 in savings after the close compete. During testnet and beta, the <strong>top 20% by score</strong> in the single league qualify each month: <code>Q = round(0.20 × N)</code>, where N is the number of active participants. The pool is distributed by ranking position, not by random draw, in four tiers by position k out of N:</p>
+  <div class="equation"><code>k/N ≤ 1%: weight 5     k/N ≤ 5%: weight 3     k/N ≤ 10%: weight 2     k/N ≤ 20%: weight 1     base_i = Pool_L × weight_i / Σ weight_j</code></div>
+  <p>Tied participants share equally the prize of the positions they occupy (see "Ties"). Amounts are rounded down to the cent and the remainder carries over to next month's pool. The product also proposes capping each allocation at the participant's average balance (section 5.5); the challenge does not apply that cap.</p>
   <p><strong>Ties.</strong> There is no random draw and no ordering tie-break. If k participants tie and occupy positions p to p + k − 1, each receives the average weight of those positions. Positions after Q weigh 0: if a tie crosses the cut-off, every tied participant qualifies and they share only the weight of the positions that were inside Q. Because the score saturates once the target is met, ties are the normal case: in the v4.1 simulation, the cut-off was tied in 22 out of 30 periods.</p>
   <div class="equation"><code>tie_weight = (Σ weight_t for t = p … p + k − 1, with weight_t = 0 if t &gt; Q) / k</code></div>
   <p><strong>No cooldown.</strong> v4.2 removes the post-allocation cooldown. Combined with tie sharing, it made every compliant participant drop at the same time after an allocation, so the pool for the next two months went to those who complied least. Only amounts above the individual cap go to the reserve rather than being redistributed. Amounts depend on the effective pool and are not guaranteed.</p>
@@ -211,24 +211,24 @@
   <p>The allocation is credited to the participant's balance. Full rules for future mainnet phases will be published before activation.</p>
 
   <h3 class="subsection-title">5.4 Scoring</h3>
-  <p>Each participant's monthly score combines three criteria, each normalised between 0 and 1. All of them are measured on the month's net savings (contributions minus withdrawals):</p>
-  <div class="equation"><code>Score_i = 0.50 × C_i + 0.35 × A_i + 0.15 × R_i</code></div>
+  <p>The monthly score adds up three criteria, out of 100 points. All of them are measured on the month's net savings, N (contributions minus withdrawals), against the monthly target each person chooses, of at least €30. Meeting the target means meeting it fully: saving more does not add consistency points or raise the target automatically.</p>
+  <div class="equation"><code>Score_i = C_i + M_i + R_i</code></div>
   <ul>
-    <li><strong>Consistency (C, 50%):</strong> consecutive months without a net withdrawal, over a rolling 12-month window. Newcomers are measured over the months they have, and could qualify for an allocation from their third month.
-      <div class="equation"><code>C_i = consecutive_months_without_net_withdrawal_i / min(tenure_i, 12)</code></div></li>
-    <li><strong>New savings (A, 35%):</strong> what someone saves net in the month against the monthly target they choose themselves, of at least €30, capped at 100%. The target can be changed at most once every 7 months, effective from the following month. It works as a personal commitment: saving above the target does not raise it automatically.
-      <div class="equation"><code>target_i = max(chosen_target_i, €30)      A_i = min(net_savings_month_i / target_i, 1)</code></div></li>
-    <li><strong>Streak (R, 15%):</strong> consecutive months with net savings of at least €30, in one or more contributions. Unlike consistency, it is not divided by tenure: it counts up to 24 months, so tenure weighs in the score and exact ties are rarer.
-      <div class="equation"><code>R_i = min(streak_i, 24) / 24</code></div></li>
+    <li><strong>Consistency (C, up to 50 points):</strong> meeting the month's target, in proportion to what was saved.
+      <div class="equation"><code>C_i = 50 × min(N_i / target_i, 1)   if N_i &gt; 0; otherwise 0</code></div></li>
+    <li><strong>Improvement (M, up to 30 points):</strong> saving more than one's own recent average. The reference is the average N of the previous 3 months (or the target when there is no history) and, in the current rules, the best 3-month average reached, so withdrawing to "improve" later earns nothing. People compete against their own history, not against whoever has more.
+      <div class="equation"><code>M_i = 30 × clamp((N_i / reference_i − 0.5) / 1, 0, 1)</code></div></li>
+    <li><strong>Streak (R, up to 20 points):</strong> consecutive months meeting the target, up to 12. In the current rules, the first missed month in each quarter freezes the streak instead of resetting it.
+      <div class="equation"><code>R_i = 20 × min(streak_i, 12) / 12</code></div></li>
   </ul>
-  <p><strong>Balance at the cap.</strong> If, at month-end, the balance is within €30 of the individual cap and there is no net withdrawal, the month counts as met: the streak continues and A_i = 1. Yield or an allocation that takes the balance above the cap does not exclude the participant from the single league. Without this rule, the biggest savers reached the cap, could no longer contribute and lost their streak.</p>
+  <p><strong>Balance at the cap.</strong> If, at month-end, savings are at the individual cap and the month's net savings are not negative, the month counts as met: full consistency, the streak continues and, except in the first month, improvement counts as neutral. Yield or an allocation that takes the balance above the cap does not exclude the participant from the single league. Without this rule, the biggest savers reached the cap, could no longer contribute and lost their streak.</p>
   <p><strong>Why this changes in v4.2.</strong> With a target equal to the median of the previous 6 months, saving more raised one's own bar and was penalised if one later saved slightly less. The optimal strategy was always contributing the minimum. In the v4.1 simulation, someone contributing 30 a month received from the pool 2.66 times what they paid into it, while someone saving everything received 0.12 times. With a chosen target and the cap rule, everyone who meets their target receives the same.</p>
 
   <h3 class="subsection-title">5.5 Rules</h3>
   <ul>
     <li><strong>Tenure and habit:</strong> the design explicitly rewards tenure and the saving habit.</li>
     <li><strong>Ties:</strong> the weight of the positions occupied is shared equally (section 5.3). Receiving an allocation does not reduce the score in later months.</li>
-    <li><strong>Emergency withdrawal:</strong> one per year, of up to 25% of the balance, does not break consistency. Anything deposited afterwards does not count as new savings or towards the streak until the pre-withdrawal balance is recovered.</li>
+    <li><strong>Emergency withdrawal:</strong> one per year, of up to 25% of the balance, does not break consistency. Anything deposited afterwards does not count towards improvement or the streak until the pre-withdrawal balance is recovered.</li>
     <li><strong>Maximum allocation</strong> per person per month: their average balance.</li>
     <li><strong>Minimum balance</strong> to compete: €50.</li>
     <li><strong>History tied to a verified person</strong> (KYC: one person, one account).</li>
@@ -252,22 +252,23 @@
   <p>Every user can check their own position. The N0Loss team cannot take part in the leagues.</p>
 
   <h3 class="subsection-title">5.8 Testnet challenge: 30 days, one month per day</h3>
-  <p>The planned demo on Soroban Testnet would be a 30-day challenge with a test token that has no value (nEUR). Each day would count as one month under these rules, so the challenge would run through 30 league closes. All periods expressed in months would apply in days, with these exceptions:</p>
+  <p>The 30-day challenge runs on Stellar testnet with a test token that has no value (nEUR) and the DemoVault and LeaguePool contracts. Each day counts as one month under these rules, so the challenge runs through 30 league closes. Each cohort starts on a given day and its league is filled with simulated participants up to 1,000. Differences from the product:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Rule</th><th>Product</th><th>Testnet challenge</th></tr></thead>
       <tbody>
-        <tr><td>League period</td><td>1 month</td><td>1 day; nightly close, Spanish peninsular time</td></tr>
-        <tr><td>Emergency withdrawal</td><td>1 per year</td><td>1 for the whole challenge</td></tr>
-        <tr><td>Challenge window</td><td>7 calendar days</td><td>2 hours after each close</td></tr>
-        <tr><td>Claim window</td><td>90 days</td><td>Up to 3 days after the challenge ends</td></tr>
-        <tr><td>Income</td><td>The user's own</td><td>A 100 nEUR test "payslip" for each day the participant logs in; none if they do not</td></tr>
-        <tr><td>Yield</td><td>From the strategy</td><td>Simulated: a test contract adds the monthly equivalent of 4.5% a year at each close</td></tr>
-        <tr><td>Identity</td><td>KYC</td><td>One account per verified email and one smart account per account, without KYC</td></tr>
+        <tr><td>League period</td><td>1 month</td><td>1 day; close at 00:00, Spanish peninsular time</td></tr>
+        <tr><td>Emergency withdrawal</td><td>1 per year, up to 25%</td><td>None: any withdrawal reduces the day's net savings</td></tr>
+        <tr><td>Challenge window</td><td>7 calendar days</td><td>None: every close can be verified on the challenge's public page</td></tr>
+        <tr><td>Claim window</td><td>90 days</td><td>7 challenge days from each close</td></tr>
+        <tr><td>Target</td><td>Changed at most every 7 months</td><td>Can be raised at any time; lowering it applies from the next day</td></tr>
+        <tr><td>Income</td><td>The user's own</td><td>A 100 nEUR test payslip each day the participant logs in; none if they do not. A 60 nEUR unexpected expense on day 8 and a bonus on day 15</td></tr>
+        <tr><td>Yield</td><td>From the strategy</td><td>Simulated: 4.5% a year on the 90% invested, paid into the DemoVault at each close; on day 22, a scripted 5% loss</td></tr>
+        <tr><td>Identity</td><td>KYC</td><td>One account per verified email, with a Stellar testnet account managed by N0Loss, without KYC</td></tr>
       </tbody>
     </table>
   </div>
-  <p>The challenge will measure activation, daily retention (D1, D7, D30), the share of days with net savings of at least 30 nEUR, the savings rate out of the payslip, use of withdrawals and claims. A share of participants would be randomly assigned to a group without a visible league to measure the effect of the leagues themselves. Because test assets have no value, this random assignment is only an experimental design for the demo and would not carry over to the product. The challenge would use the emblem catalogue published on the Leagues page (Orbit, Rise, One step away, Link, Constellation, Starting point, Leap, Founder and Season), counting each day as one month. Anyone who finishes the challenge meeting their target on at least 20 of the 30 days would receive the «Season · Testnet challenge» emblem. They would be personal and non-transferable, are not money and could never be exchanged for money.</p>
+  <p>The challenge measures activation, daily retention (D1, D7, D30), the share of days with the target met, the savings rate out of the payslip, use of withdrawals and claims. Half of the participants, by a seeded draw, go to a control group without a visible league, to measure the effect of the leagues themselves; since the test assets have no value, this draw is only an experimental design of the demo and would not carry over to the product. In the league, badges go to those who meet their target without a prize (for being close to the cut-off, for meeting, improving and the streak), along with achievements and a daily calendar challenge. Badges are personal and non-transferable, are not money and can never be exchanged for money.</p>
 </section>
 
 <!-- ══ 6 ══ -->
@@ -296,14 +297,14 @@
   </div>
   <ul>
     <li><strong>Pricing:</strong> a fixed monthly fee per sponsor depending on the visibility level, and a price per participant per year for B2B2C programmes. Amounts will be set with the first sponsors and pilot programmes during the beta.</li>
-    <li><strong>Funding and break-even:</strong> applying for SCF support is a potential funding path; no award is confirmed. Sponsorship and B2B2C revenue are future hypotheses, not current income. Break-even requires validated costs and beta data, which are not yet available.</li>
+    <li><strong>Funding and break-even:</strong> the project is funded with its own resources and sponsorship, without depending on grants. Revenue from the challenge videos goes entirely to the Founder Pot, not to funding the project. Sponsorship and B2B2C revenue at scale are hypotheses, not current income. Break-even requires validated costs and beta data, which are not yet available.</li>
   </ul>
 </section>
 
 <!-- ══ 7 ══ -->
 <section id="s7">
   <h2 class="section-title">7. Liquidity, withdrawals and losses</h2>
-  <p>Withdrawal conditions have not been designed or implemented. No contracts are deployed and withdrawals are unavailable; an implementation would need to define any pause controls, exceptions, provider terms and exit timelines. Even without a pause function, low liquidity or redemption periods in underlying assets could delay payment. Any implementation must be tested and documented before accepting funds.</p>
+  <p>Withdrawal conditions have not been designed or implemented. No production contracts exist and real-money withdrawals are unavailable (in the testnet challenge, test savings can be withdrawn at any time); an implementation would need to define any pause controls, exceptions, provider terms and exit timelines. Even without a pause function, low liquidity or redemption periods in underlying assets could delay payment. Any implementation must be tested and documented before accepting funds.</p>
 
   <h3 class="subsection-title">7.1 Liquidity order</h3>
   <div class="table-wrap">
@@ -390,7 +391,7 @@
         <tr><td>Testnet and beta leagues</td><td>One league up to €1,000; top 20% by score qualify</td></tr>
         <tr><td>Planned mainnet expansion</td><td>Three leagues total: initial league up to €1,000 (20%), League 1 above €1,000 and up to €3,000 (15%), League 2 above €3,000 and up to €6,000 (10%); balances above €6,000 and up to €10,000 remain outside the leagues for now</td></tr>
         <tr><td>Distribution among qualifiers</td><td>Linear 5:1 weighting by ranking position</td></tr>
-        <tr><td>Scoring</td><td>Consistency 50% · new savings 35% (chosen target, minimum €30) · streak 15% (net savings of at least €30 a month; counts up to 24 months); being at the cap counts as met</td></tr>
+        <tr><td>Scoring</td><td>Consistency 50 · improvement 30 · streak 20, out of 100 (chosen target, minimum €30; the streak counts up to 12 months); at the cap, with no negative net savings, counts as met</td></tr>
         <tr><td>Ties</td><td>Equal share of the weight of the positions occupied; a tie that crosses the cut-off qualifies in full</td></tr>
         <tr><td>Sponsorship in future leagues</td><td>Distribution rules to be defined and published before activation</td></tr>
         <tr><td>Cooldown after an allocation</td><td>None (removed in v4.2)</td></tr>
@@ -417,7 +418,7 @@
     <table>
       <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
       <tbody>
-        <tr><td>Exploit in N0Loss contracts</td><td>Open source; external audit planned through the SCF Audit Bank before receiving real funds; per-person cap.</td></tr>
+        <tr><td>Exploit in N0Loss contracts</td><td>Open source; external audit before receiving real funds; per-person cap.</td></tr>
         <tr><td>Failure or exploit in DeFindex vaults or lending markets</td><td>Audited protocols; per-strategy limit; collateral monitoring; loss mode with proportional sharing (section 7.3). Cannot be eliminated: it can affect the principal.</td></tr>
         <tr><td>Stablecoin depeg (EURC, USDC)</td><td>Stablecoins from regulated issuers. Cannot be eliminated.</td></tr>
         <tr><td>Drop in what savings generate</td><td>The saver bears the variation of their 60%; allocations depend on what is actually generated and the one-month reserve is intended to smooth them.</td></tr>
@@ -447,8 +448,8 @@
         <tr><td>Manipulated DeFindex share value, to withdraw more than due</td><td>Withdrawals are valued at the lower of the current value and the last validated value. Surplus is only recorded if the value rises within a reasonable margin between two readings; anomalous jumps are not split and are held for review.</td><td>Small manipulations below the margin.</td></tr>
         <tr><td colspan="3"><strong>D. Ranking manipulation</strong></td></tr>
         <tr><td>Several accounts held by one person</td><td>KYC (one person, one account), per-person cap and a €50 minimum balance to compete.</td><td>Identity fraud that gets past KYC.</td></tr>
-        <tr><td>Withdrawing and re-depositing to inflate new savings</td><td>Net savings for the month are measured (contributions minus withdrawals); a net withdrawal breaks consistency; each person chooses their own target and the score is capped at 100%.</td><td>Low.</td></tr>
-        <tr><td>Using the emergency withdrawal to withdraw and re-deposit as new savings</td><td>Re-deposits do not count as new savings or towards the streak until the pre-withdrawal balance is recovered; only one emergency withdrawal a year (one in the testnet challenge).</td><td>Low.</td></tr>
+        <tr><td>Withdrawing and re-depositing to inflate improvement</td><td>Net savings for the month are measured (contributions minus withdrawals); improvement is measured against the best 3-month average reached and only savings above the previous high count; consistency is capped once the target is met.</td><td>Low.</td></tr>
+        <tr><td>Using the emergency withdrawal to withdraw and re-deposit as improvement</td><td>Re-deposits do not count towards improvement or the streak until the pre-withdrawal balance is recovered; only one emergency withdrawal a year (one in the testnet challenge).</td><td>Low.</td></tr>
         <tr><td>Multiple accounts or self-referrals in the testnet challenge, where there is no KYC</td><td>One account per verified email; email alias normalisation and blocking of disposable domains; exclusion of accounts created with one's own invitation code. Test assets have no value.</td><td>Medium on testnet: metrics may include undetected duplicate accounts.</td></tr>
         <tr><td>Last-minute moves before month-end</td><td>Leagues are assigned by 3-month average daily balance, not by the balance at a single point in time.</td><td>Low.</td></tr>
         <tr><td>Operator publishing a wrong or self-serving ranking</td><td>Formula, computation code and data are public so anyone can reproduce it; 7-day challenge period; the contract rejects a root whose allocations exceed each league's available pool; the team cannot take part.</td><td>Errors nobody challenges in time.</td></tr>
@@ -465,7 +466,7 @@
   <h2 class="section-title">10. Regulatory compliance</h2>
   <ul>
     <li><strong>No randomness, not gambling:</strong> the leagues have no element of chance and require no payment to take part. Any distribution would follow a deterministic ranking with a public formula.</li>
-    <li><strong>Source of the surplus:</strong> the surplus is not paid by the stablecoin issuer: it would come from placing balances in other assets (over-collateralised lending through DeFindex and, later, tokenised Treasury bills) and would be split to each saver in proportion to their balance. Only the distribution of the 30% league pool would depend on consistency and the other scoring factors (new savings and streak). A legal opinion on how the product fits MiCA, including its Article 50, and on whether it constitutes an investment service would be commissioned in the first month after the award (section 12); no real deposits would be accepted until it is received.</li>
+    <li><strong>Source of the surplus:</strong> the surplus is not paid by the stablecoin issuer: it would come from placing balances in other assets (over-collateralised lending through DeFindex and, later, tokenised Treasury bills) and would be split to each saver in proportion to their balance. Only the distribution of the 30% league pool would depend on consistency and the other scoring factors (improvement and streak). A legal opinion on how the product fits MiCA, including its Article 50, and on whether it constitutes an investment service would be commissioned in the first month after the award (section 12); no real deposits would be accepted until it is received.</li>
     <li><strong>N0Loss as an entity:</strong> being incorporated in Spain; it has prepared its application to the Spanish Regulatory Sandbox (Law 7/2020), to which it has not yet been admitted. In Latin America, licences are being identified country by country.</li>
     <li><strong>KYC/AML:</strong> provider, requirements and process remain to be defined; onboarding and user verification are not available.</li>
     <li>No real deposits are accepted until these points are closed.</li>
@@ -487,21 +488,21 @@
 <!-- ══ 12 ══ -->
 <section id="s12">
   <h2 class="section-title">12. Roadmap</h2>
-  <p>The website and waitlist are available; financial contracts and operations are not. The timeline below is a planning scenario, not a commitment or an SCF-approved plan. The project intends to submit a proposal; funding has not been awarded.</p>
+  <p>The 30-day challenge already runs on Stellar testnet with the DemoVault and LeaguePool contracts; the production contracts and real-money operations do not exist yet. The project is funded with its own resources and sponsorship, without depending on grants or external programmes. The timeline is a planning scenario, not a commitment.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Stage</th><th>Indicative duration</th><th>What gets closed</th></tr></thead>
+      <thead><tr><th>Stage</th><th>When (indicative)</th><th>What gets closed</th></tr></thead>
       <tbody>
-        <tr><td>Kick-off</td><td>Month 0–1</td><td>Company incorporated, legal opinion commissioned, public repository, full threat model and contract specification.</td></tr>
-        <tr><td>Tranche 2: testnet</td><td>Months 1–3</td><td>Contracts and DeFindex integration on testnet, ranking service, app demo as a 30-day challenge (section 5.8) and audit request to the SCF Audit Bank.</td></tr>
-        <tr><td>Between tranches</td><td>Months 3–5</td><td>Audit and fixes, legal opinion received, agreement with MoneyGram, final rules and terms, and regulatory sandbox application.</td></tr>
-        <tr><td>Tranche 3: mainnet beta</td><td>Months 5–9</td><td>1,000–2,000 users by invitation, €1,000 cap, one league with 20% of participants qualifying and weekly metrics.</td></tr>
-        <tr><td>Recalibration</td><td>Months 9–10</td><td>Parameter adjustments, higher caps and more leagues, first sponsors and B2B2C pilots.</td></tr>
+        <tr><td>Challenge on testnet</td><td>From November 2026</td><td>30-day challenge open, every close verifiable on-chain, Founder Pot funded by real rewarded videos, guides and experiment metrics.</td></tr>
+        <tr><td>Growth and legal groundwork</td><td>Months 1–3</td><td>More challenge participants, first sponsors, company incorporated, legal opinion commissioned, full threat model and production contract specification.</td></tr>
+        <tr><td>Production contracts</td><td>Months 3–6</td><td>Passkey accounts and DeFindex integration on testnet, external audit and fixes, legal opinion received, agreement with MoneyGram, final rules and terms, and regulatory sandbox application.</td></tr>
+        <tr><td>Mainnet beta</td><td>From month 6</td><td>1,000–2,000 users by invitation, €1,000 cap, one league with 20% of participants qualifying, weekly metrics and the Founder Pot paid out in the first real league.</td></tr>
+        <tr><td>Recalibration</td><td>Months 9–10</td><td>Parameter adjustments, higher caps and more leagues, more sponsors and B2B2C pilots.</td></tr>
         <tr><td>Later</td><td>—</td><td>Spiko as a second strategy, dollar vault and Latin America.</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="caption">What could delay the plan the most: the legal opinion (if the EU fit is not favourable) and the MoneyGram agreement. That is why both start in the first month.</p>
+  <p class="caption">What could delay the plan the most: the legal opinion (if the EU fit is not favourable), the MoneyGram agreement and the audit. That is why all three start as soon as the company exists, and no real funds are accepted without an audit.</p>
 </section>
 
 <!-- ══ 13 ══ -->
@@ -525,7 +526,7 @@
 </main>
 
 <footer>
-  <p>© 2026 N0Loss — Whitepaper v4.2 (English). <a href="/whitepaper" hreflang="es" lang="es">Leer en español</a></p>
+  <p>© 2026 N0Loss — Whitepaper v4.3 (English). <a href="/whitepaper" hreflang="es" lang="es">Leer en español</a></p>
   <p><a class="wp-btn" href="/">← Back to the website (Spanish)</a></p>
 </footer>
 

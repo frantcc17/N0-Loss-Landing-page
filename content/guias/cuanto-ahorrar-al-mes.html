@@ -10,7 +10,6 @@
   "crumb": "Cuánto ahorrar al mes",
   "published": "2026-10-25",
   "updated": "2026-10-25",
-  "cta": "N0Loss estudia un modelo que reconoce el progreso de ahorro; está en pre-lanzamiento, no acepta depósitos y no tiene ligas operativas.",
   "faq": [
     {
       "q": "¿Qué porcentaje del sueldo hay que ahorrar?",
@@ -81,6 +80,31 @@
   <li><strong>Mira lo que te queda</strong> y decide qué parte va al ahorro antes de gastar en lo demás.</li>
   <li><strong>Pon un objetivo con fecha.</strong> Por ejemplo, con 1.500 € de gastos esenciales al mes, un colchón de 3 meses son 4.500 €. Ahorrando 300 € al mes, lo tendrías en 15 meses.</li>
 </ol>
+
+<section class="savings-calc" id="calculadora" aria-labelledby="calculadora-titulo" data-savings-calc>
+  <h3 id="calculadora-titulo">Calculadora: cuánto ahorrar al mes</h3>
+  <p class="savings-calc-lead">Escribe tus cifras: el cálculo se hace en tu navegador y no se envía a ningún sitio.</p>
+  <div class="savings-calc-fields">
+    <label>Ingresos netos al mes (€)
+      <input class="inp-light" type="number" name="income" min="0" step="10" inputmode="numeric" value="1800">
+    </label>
+    <label>Gastos esenciales al mes (€)
+      <input class="inp-light" type="number" name="essentials" min="0" step="10" inputmode="numeric" value="1000">
+    </label>
+    <label>Colchón que quieres tener
+      <select class="inp-light" name="months">
+        <option value="3">3 meses de gastos esenciales</option>
+        <option value="6">6 meses de gastos esenciales</option>
+      </select>
+    </label>
+  </div>
+  <dl class="savings-calc-out" aria-live="polite">
+    <div><dt>Ahorro recomendado al mes</dt><dd data-out="range">180 € – 360 €</dd></div>
+    <div><dt>Regla 50/30/20</dt><dd data-out="rule">900 € necesidades · 540 € personales · 360 € ahorro</dd></div>
+    <div><dt>Tu colchón</dt><dd data-out="cushion">3.000 €, en 9 meses ahorrando 360 € al mes</dd></div>
+  </dl>
+  <p class="savings-calc-note" data-out="note" hidden></p>
+</section>
 
 <h2>¿Y si no llego a ahorrar nada?</h2>
 <p>Empieza con poco: 20 o 30 € al mes ya crean el hábito, y el hábito es lo difícil. Revisa suscripciones y gastos pequeños que se repiten, y cada vez que te suban el sueldo o termines de pagar algo, destina una parte al ahorro. Te explicamos por qué funciona en <a href="/guias/incentivos-al-ahorro">incentivos al ahorro</a>.</p>

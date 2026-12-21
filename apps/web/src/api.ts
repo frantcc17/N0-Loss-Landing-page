@@ -26,6 +26,8 @@ export interface Rules {
   maxAdsPerDay: number;
   adPoolCents: number;
   adSeconds: number;
+  /** Real rewarded ads (Ad Manager) when configured; null: the ad is simulated. */
+  adProvider?: { kind: 'ad_manager'; unitPath: string; cmpPublisherId: string | null } | null;
   participantsPerLeague: number;
   claimWindowDays: number;
   /** Share of active participants that win each month. */
@@ -85,10 +87,23 @@ export interface DemoState {
   eventResolved: boolean;
   // League group only.
   adsRemaining?: number;
+  /** Bote fundador (both groups). */
+  founderPot?: FounderPot | null;
   provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean; maintenance?: boolean } | null;
   emblems?: Partial<Record<EmblemSource, number>>;
   achievements?: string[];
   chain?: ChainView;
+}
+
+export interface FounderPot {
+  amountCents: number | null;
+  asOf: string | null;
+  note: string | null;
+  totalViews: number;
+  myViews: number;
+  activeDays: number;
+  requiredActiveDays: number;
+  eligible: boolean;
 }
 
 export interface Points { constancy: number; improvement: number; streak: number; total: number }
