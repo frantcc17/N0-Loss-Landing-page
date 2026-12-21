@@ -162,9 +162,9 @@ const GUIDE_ROADMAP = [
 const read = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
 // Parámetros de la liga (CLAUDE.md: ningún número de la liga se escribe a mano). Se usa la versión
-// vigente de la demo (CURRENT_PARAMS_VERSION) mezclada campo a campo sobre v1, como en el motor.
-// En el contenido: {{param:score.streakMax}}, {{param:prizes.cutBps|pct}} o
-// {{param:caps.minObjectiveCents|eur}}. Una clave que no existe rompe el build.
+// vigente de la demo (CURRENT_PARAMS_VERSION); v2 se mezcla campo a campo sobre v1 y v3 va completo.
+// En el contenido: {{param:quarterly.rungs.0.fromMonths}}, {{param:leagues.0.slotsBps|pct}} o
+// {{param:caps.minObjectiveCents|eur}}; con |raw, el número sin formato. Una clave que no existe rompe el build.
 const PARAMS = (() => {
   const merge = (a, b) => {
     if (!b || typeof b !== 'object' || Array.isArray(b)) return b;
@@ -175,12 +175,19 @@ const PARAMS = (() => {
   const version = /CURRENT_PARAMS_VERSION\s*=\s*'(v\d+)'/.exec(read(path.join(ROOT, 'apps', 'api', 'src', 'demo', 'params.ts')))?.[1];
   if (!version) throw new Error('No encuentro CURRENT_PARAMS_VERSION');
   const v1 = JSON.parse(read(path.join(ROOT, 'config', 'params.v1.json')));
-  return version === 'v1' ? v1 : merge(v1, JSON.parse(read(path.join(ROOT, 'config', `params.${version}.json`))));
+  if (version === 'v1') return v1;
+  const current = JSON.parse(read(path.join(ROOT, 'config', `params.${version}.json`)));
+  // v3 (modelo trimestral) es un archivo completo: no hereda puntos, emblemas ni cadena de v1.
+  return current.model === 'quarterly' ? current : merge(v1, current);
 })();
 const fmtNum = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
-const withParams = html => html.replace(/\{\{param:([\w.]+)(?:\|(pct|eur))?\}\}/g, (_m, key, fmt) => {
+const withParams = html => html.replace(/\{\{param:([\w.]+)(?:\|(pct|eur|raw|mult))?\}\}/g, (_m, key, fmt) => {
   const value = key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), PARAMS);
   if (typeof value !== 'number') throw new Error(`Parámetro desconocido en el contenido: ${key}`);
+  // raw: el número tal cual, para atributos data-* que lee el script de la web.
+  if (fmt === 'raw') return String(value);
+  // mult: puntos básicos como multiplicador (12500 → «1,25»).
+  if (fmt === 'mult') return fmtNum(value / 10000);
   if (fmt === 'pct') return `${fmtNum(value / 100)}%`;
   if (fmt === 'eur') return `${fmtNum(value / 100)} €`;
   return fmtNum(value);

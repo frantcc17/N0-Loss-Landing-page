@@ -85,14 +85,15 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
       await tx.query(
         `update participants t set shares = x.shares, streak = x.streak, best_avg3_cents = x.best_avg3, max_savings_cents = x.max_savings,
                 achievements = x.achievements, complied_history = x.complied_history,
-                streak_grace_quarter = x.streak_grace_quarter, comeback_quarter = x.comeback_quarter,
+                streak_grace_quarter = x.streak_grace_quarter, comeback_quarter = x.comeback_quarter, quarter_state = x.quarter_state,
                 net_history_cents = case when x.net is null then t.net_history_cents else array_append(t.net_history_cents, x.net) end
            from jsonb_to_recordset($1::jsonb) as x(id uuid, shares numeric, streak int, best_avg3 numeric, max_savings numeric, achievements text[], net int,
-                complied_history boolean[], streak_grace_quarter int, comeback_quarter int)
+                complied_history boolean[], streak_grace_quarter int, comeback_quarter int, quarter_state jsonb)
           where t.id = x.id`,
         [JSON.stringify(states.map(({ p, net }) => ({
           id: p.id, shares: p.shares, streak: p.streak, best_avg3: p.bestAvg3Cents, max_savings: p.maxSavingsCents, achievements: p.achievements, net,
           complied_history: p.compliedHistory ?? [], streak_grace_quarter: p.streakGraceQuarter ?? null, comeback_quarter: p.comebackQuarter ?? null,
+          quarter_state: p.quarter ?? null,
         })))],
       );
 
@@ -105,36 +106,39 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
           completion_at: completionAt(r), pts_constancy: r.ptsConstancy, pts_improvement: r.ptsImprovement, pts_streak: r.ptsStreak,
           pts_total: r.ptsTotal, rank: r.rank, tier: r.tier, winner: r.winner, prize_cents: r.prizeCents, emblems: r.emblems,
           achievements: r.newAchievements, challenge_done: r.challengeDone, in_league: r.inLeague, maintenance: r.maintenance, queued: r.queued, chain: r.chain,
+          quarter: r.quarter ?? null, stars: r.stars ?? null,
         })),
         ...control.results.map(r => ({
           participant_id: r.participantId, net_cents: r.netCents, savings_cents: r.savingsCents, complied: r.complied,
           completion_at: null, pts_constancy: 0, pts_improvement: 0, pts_streak: 0, pts_total: 0, rank: null, tier: null,
           winner: false, prize_cents: 0, emblems: {}, achievements: [], challenge_done: false, in_league: true, maintenance: false, queued: false, chain: null,
+          quarter: null, stars: null,
         })),
       ];
       await tx.query(
         `insert into month_results (participant_id, day, net_cents, savings_cents, complied, completion_at, pts_constancy, pts_improvement,
                                     pts_streak, pts_total, rank, tier, winner, prize_cents, emblems, achievements, challenge_done,
-                                    in_league, maintenance, queued, chain)
+                                    in_league, maintenance, queued, chain, quarter, stars)
          select x.participant_id, $1, x.net_cents, x.savings_cents, x.complied, x.completion_at, x.pts_constancy, x.pts_improvement,
                 x.pts_streak, x.pts_total, x.rank, x.tier, x.winner, x.prize_cents, x.emblems, x.achievements, x.challenge_done,
-                x.in_league, x.maintenance, x.queued, x.chain
+                x.in_league, x.maintenance, x.queued, x.chain, x.quarter, x.stars
            from jsonb_to_recordset($2::jsonb) as x(participant_id uuid, net_cents int, savings_cents numeric, complied boolean,
                 completion_at timestamptz, pts_constancy numeric, pts_improvement numeric, pts_streak numeric, pts_total numeric,
                 rank int, tier int, winner boolean, prize_cents int, emblems jsonb, achievements text[], challenge_done boolean,
-                in_league boolean, maintenance boolean, queued boolean, chain jsonb)`,
+                in_league boolean, maintenance boolean, queued boolean, chain jsonb, quarter jsonb, stars jsonb)`,
         [day, JSON.stringify(resultRows)],
       );
 
       const epoch = cohort.seq * EPOCH_DAYS + day;
       await tx.query(
         `insert into pools (cohort_id, group_name, day, yield_cents, ads_cents, sponsor_cents, carry_in_cents, total_cents,
-                            distributed_cents, carry_out_cents, treasury_cents, loss_cents, epoch, chains_cents, chain_leftover_cents)
-         values ($1, 'league', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $16, $17),
-                ($1, 'control', $2, $13, 0, 0, 0, $13, 0, $13, $14, $15, null, 0, 0)`,
+                            distributed_cents, carry_out_cents, treasury_cents, loss_cents, epoch, chains_cents, chain_leftover_cents, quarter)
+         values ($1, 'league', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $16, $17, $18),
+                ($1, 'control', $2, $13, 0, 0, 0, $13, 0, $13, $14, $15, null, 0, 0, null)`,
         [cohort.id, day, league.pool.yieldCents, league.pool.adsCents, league.pool.sponsorCents, league.pool.carryInCents,
           league.pool.totalCents, league.pool.distributedCents, league.pool.carryOutCents, league.treasuryCents, league.lossCents, epoch,
-          control.unsharedPoolCents, control.treasuryCents, control.lossCents, league.pool.chainsCents, league.pool.chainLeftoverCents],
+          control.unsharedPoolCents, control.treasuryCents, control.lossCents, league.pool.chainsCents, league.pool.chainLeftoverCents,
+          league.pool.quarter ? JSON.stringify(league.pool.quarter) : null],
       );
       // v2: chains and queue as the engine leaves them (Infinity hours are stored as null).
       await tx.query('insert into cohort_chain_state (cohort_id, day, chains, queue) values ($1, $2, $3, $4)', [

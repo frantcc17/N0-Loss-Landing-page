@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { closeMonth, createSimulatedParticipants, perParticipantRng, STROOPS_PER_CENT } from '../src/close-month.js';
 import type { CloseMonthInput, DayActivity, MonthResult, ParticipantState } from '../src/close-month.js';
-import type { Params } from '../src/params.js';
+import type { MonthlyParams as Params } from '../src/params.js';
 import { emptyVault } from '../src/vault.js';
 import type { VaultState } from '../src/vault.js';
 import { loadParams } from './helpers.js';

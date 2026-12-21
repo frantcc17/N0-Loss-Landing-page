@@ -121,7 +121,7 @@ describe('the app with real ads', () => {
   }
 
   it('shows the videos and the Bote fundador to the control group too', () => {
-    expect(root.querySelector('.card.ads')?.textContent).toContain('Cada vídeo aporta al Bote fundador. No da puntos.');
+    expect(root.querySelector('.card.ads')?.textContent).toContain('Cada vídeo aporta al Bote fundador. No da estrellas.');
     expect(root.querySelector('[data-card="founder-pot"]')?.textContent).toContain('Se publicará cuando cobremos a los anunciantes');
     expect(root.querySelector('[data-card="founder-pot"]')?.textContent).toContain('Para optar, entra en el reto al menos 7 días');
   });

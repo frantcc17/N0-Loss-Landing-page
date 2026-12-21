@@ -2,14 +2,15 @@
 // renders it. Every figure comes from the API; the control group never sees the league.
 
 import { ApiError } from './api.js';
-import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Rules } from './api.js';
+import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
 import { adDots, confetti, countdownRing, dayTrack, progressRing, savingsJar } from './widgets.js';
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
-  ACHIEVEMENT_LABELS, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, SURVEYS, chainNotice, howItWorksNotice, yieldNotice,
+  ACHIEVEMENT_LABELS, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_LABELS, STARS_NOTICE, SURVEYS, chainNotice,
+  howItWorksNotice, prizesNotice, quarterlyHowto, starRules, yieldNotice,
 } from './texts.js';
 
 export interface AppDeps {
@@ -255,6 +256,7 @@ export class DemoApp {
   private async resultScreen(day: number): Promise<HTMLElement> {
     const s = this.requireState();
     const r = await this.deps.api.results(day);
+    if (s.rules.quarterly) return this.quarterResultScreen(day, r, s.rules.quarterly);
     const emblems = Object.entries(r.emblems ?? {}).filter(([, v]) => Number(v) > 0);
     const total = emblems.reduce((sum, [, v]) => sum + Number(v), 0);
     if (total > 0) this.deps.events.track('emblem_earned', { day, emblems: Math.round(total * 100) / 100 });
@@ -279,17 +281,7 @@ export class DemoApp {
               : h('p', {}, r.chain.turn !== null ? `Tu turno es el mes ${r.chain.turn}.` : 'Tu turno se asigna en el primer cierre de la cadena.'),
       ) : null,
       (r.prizeCents ?? 0) > 0 ? h('section', { class: 'card prize' }, h('h2', {}, `Premio: ${nEUR(r.prizeCents ?? 0)}`)) : null,
-      r.claim ? h('section', { class: 'card claim' },
-        h('h2', {}, `Para cobrar: ${nEUR(r.claim.amountCents)}`),
-        r.claim.source === 'both' ? h('p', {}, 'Incluye tu premio de la liga y el bote de tu cadena.') : null,
-        r.claim.claimed
-          ? h('p', { class: 'ok' }, 'Cobrado en tu Cuenta.', r.claim.txHash ? h('span', {}, ' ', h('a', { href: `https://stellar.expert/explorer/testnet/tx/${r.claim.txHash}`, target: '_blank', rel: 'noopener', 'data-action': 'claim-tx' }, 'Ver la transacción')) : null)
-          : this.button('Reclamar', 'claim', () => void this.act(async () => {
-            const res = await this.deps.api.claim(day);
-            return `Has cobrado ${nEUR(res.amountCents)} en tu Cuenta.`;
-          })),
-        h('p', { class: 'help' }, `Tienes ${s.rules.claimWindowDays} días para reclamarlo. El cobro se registra en Stellar testnet.`),
-      ) : null,
+      this.claimSection(day, r, s.rules),
       emblems.length ? h('section', { class: 'card' },
         h('h2', {}, 'Emblemas del mes'),
         h('ul', {}, ...emblems.map(([k, v]) => h('li', {}, `${EMBLEM_LABELS[k] ?? k}: ${num(Number(v))}`))),
@@ -302,6 +294,72 @@ export class DemoApp {
       r.pool ? h('p', { class: 'help' }, `Bolsa del mes: ${nEUR(r.pool.totalCents)} (rendimiento ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null,
       h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
       h('p', { class: 'help' }, PRIZES_NOTICE),
+      this.button('Continuar', 'result-continue', () => {
+        this.markSeen(`result-${day}`);
+        void this.refresh();
+      }),
+    );
+  }
+
+  /** The prize to claim of a closed day, if any. */
+  private claimSection(day: number, r: DayResult, rules: Rules): HTMLElement | null {
+    if (!r.claim) return null;
+    return h('section', { class: 'card claim' },
+      h('h2', {}, `Para cobrar: ${nEUR(r.claim.amountCents)}`),
+      r.claim.source === 'both' ? h('p', {}, 'Incluye tu premio de la liga y el bote de tu cadena.') : null,
+      r.claim.claimed
+        ? h('p', { class: 'ok' }, 'Cobrado en tu Cuenta.', r.claim.txHash ? h('span', {}, ' ', h('a', { href: `https://stellar.expert/explorer/testnet/tx/${r.claim.txHash}`, target: '_blank', rel: 'noopener', 'data-action': 'claim-tx' }, 'Ver la transacción')) : null)
+        : this.button('Reclamar', 'claim', () => void this.act(async () => {
+          const res = await this.deps.api.claim(day);
+          return `Has cobrado ${nEUR(res.amountCents)} en tu Cuenta.`;
+        })),
+      h('p', { class: 'help' }, `Tienes ${rules.claimWindowDays} días para reclamarlo. El cobro se registra en Stellar testnet.`),
+    );
+  }
+
+  /** v3: the month's result inside its quarter; on the quarter's last day, who collects. */
+  private quarterResultScreen(day: number, r: DayResult, qr: QuarterlyRules): HTMLElement {
+    const s = this.requireState();
+    const q = r.quarter ?? null;
+    const stars = Object.entries(r.stars ?? {}).filter(([, v]) => Number(v) > 0);
+    const total = stars.reduce((sum, [, v]) => sum + Number(v), 0);
+    if (total > 0) this.deps.events.track('emblem_earned', { day, stars: total });
+    for (const a of r.achievements ?? []) this.deps.events.track('achievement_earned', { day, achievement: a });
+    const closeDay = q ? q.quarter * qr.monthsPerQuarter : day;
+    const qp = r.pool?.quarter ?? null;
+    let closeText: HTMLElement | null = null;
+    if (q?.close) {
+      closeText = h('section', { class: q.aspirant && (r.prizeCents ?? 0) > 0 ? 'card prize quarter-close' : 'card quarter-close', 'data-card': 'quarter-close' },
+        h('h2', {}, `Cierre del trimestre ${q.quarter}`),
+        (r.prizeCents ?? 0) > 0
+          ? h('p', {}, `Te ha tocado premio este trimestre: ${nEUR(r.prizeCents ?? 0)}.`)
+          : q.aspirant
+            ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${q.quartersWithoutPrize + 1 === 1 ? '1 trimestre' : `${num(q.quartersWithoutPrize + 1, 0)} trimestres`} sin premio). Te llevas tus estrellas de Órbita.`)
+            : h('p', {}, `Este trimestre no has sido aspirante: hace falta cumplir los ${num(qr.monthsPerQuarter, 0)} meses, llevar racha de al menos ${num(qr.rungs[0]?.fromMonths ?? 0, 0)} y tener ${nEUR(s.rules.minBalanceForPrizeCents)} en el Ahorro.`),
+        qp ? h('p', { class: 'help' }, `${num(qp.aspirants, 0)} aspirantes; han cobrado ${num(qp.winners, 0)}: ${num(qp.baseSlots, 0)} plazas de la liga${qp.extraSlots ? ` y ${num(qp.extraSlots, 0)} que ha comprado el patrocinador` : ''}.`) : null,
+      );
+    }
+    return this.frame('result', true,
+      h('h1', {}, `Resultado de ${this.monthLabel(day)} (día ${day})`),
+      h('p', {}, r.complied ? 'Cumpliste tu objetivo.' : 'Este mes no llegaste a tu objetivo.'),
+      q ? h('dl', { class: 'figures' },
+        h('dt', {}, 'Trimestre'), h('dd', {}, `${num(q.quarter, 0)} · mes ${num(q.month, 0)} de ${num(qr.monthsPerQuarter, 0)}`),
+        h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(q.compliedMonths, 0)} de ${num(q.month, 0)}`),
+        h('dt', {}, 'Escalón de racha'), h('dd', {}, q.rung > 0 ? `${num(q.rung, 0)} de ${num(qr.rungs.length, 0)}` : 'Aún sin escalón'),
+        h('dt', {}, 'Ahorro nuevo que cuenta'), h('dd', {}, nEUR(q.countedCents)),
+        q.recycledCents > 0 ? h('dt', {}, 'Pendiente de devolver') : null, q.recycledCents > 0 ? h('dd', {}, nEUR(q.recycledCents)) : null,
+      ) : null,
+      closeText ?? (q ? h('p', { class: 'help' }, q.compliedMonths === q.month
+        ? `Vas cumpliendo todos los meses del trimestre. La bolsa se reparte en el cierre del día ${closeDay}.`
+        : `Este trimestre ya no puedes aspirar al premio, pero tu racha y tus estrellas siguen contando. La bolsa se reparte en el cierre del día ${closeDay}.`) : null),
+      this.claimSection(day, r, s.rules),
+      stars.length ? h('section', { class: 'card' },
+        h('h2', {}, 'Estrellas de este cierre'),
+        h('ul', {}, ...stars.map(([k, v]) => h('li', {}, `${STAR_LABELS[k] ?? k}: ${num(Number(v), 0)}`))),
+      ) : null,
+      r.pool ? h('p', { class: 'help' }, `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null,
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+      h('p', { class: 'help' }, STARS_NOTICE),
       this.button('Continuar', 'result-continue', () => {
         this.markSeen(`result-${day}`);
         void this.refresh();
@@ -322,7 +380,8 @@ export class DemoApp {
     const contributed = results.reduce((sum, r) => sum + r.netCents, 0);
     const savings = Math.floor(results[results.length - 1]?.savingsCents ?? s.savings.valueCents);
     const prizes = results.reduce((sum, r) => sum + (r.prizeCents ?? 0), 0);
-    const emblems = results.reduce((sum, r) => sum + Object.values(r.emblems ?? {}).reduce((a, v) => a + Number(v), 0), 0);
+    const quarterly = s.rules.model === 'quarterly';
+    const emblems = results.reduce((sum, r) => sum + Object.values((quarterly ? r.stars : r.emblems) ?? {}).reduce((a, v) => a + Number(v), 0), 0);
     const fund = fundValue(results.map(r => r.netCents), s.rules);
     const complied = results.filter(r => r.complied).length;
     return this.frame('final', true,
@@ -333,14 +392,14 @@ export class DemoApp {
         h('dt', {}, 'Tu Ahorro final'), h('dd', {}, nEUR(savings)),
         h('dt', {}, 'Rendimiento simulado'), h('dd', {}, nEUR(savings - contributed)),
         s.group === 'league' ? h('dt', {}, 'Premios') : null, s.group === 'league' ? h('dd', {}, nEUR(prizes)) : null,
-        s.group === 'league' ? h('dt', {}, 'Emblemas') : null, s.group === 'league' ? h('dd', {}, num(emblems)) : null,
+        s.group === 'league' ? h('dt', {}, quarterly ? 'Estrellas' : 'Emblemas') : null, s.group === 'league' ? h('dd', {}, num(emblems, quarterly ? 0 : 2)) : null,
       ),
       h('section', { class: 'card' },
         h('h2', {}, `Comparado con un fondo al ${pct(s.rules.annualYieldBps).replace(' %', '%')}`),
         h('p', {}, `Con los mismos ingresos y retiradas, un fondo que rinde un ${pct(s.rules.annualYieldBps).replace(' %', '%')} anual sin comisiones valdría ${nEUR(Math.floor(fund))} (simulado). En N0Loss, tu Ahorro vale ${nEUR(savings)}${s.group === 'league' ? ` y has ganado ${nEUR(prizes)} en premios` : ''} (simulado).`),
       ),
       h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
-      s.group === 'league' ? h('p', { class: 'help' }, PRIZES_NOTICE) : null,
+      s.group === 'league' ? h('p', { class: 'help' }, prizesNotice(s.rules)) : null,
       s.pendingSurveys.includes(s.rules.days) ? this.surveyScreen(s.rules.days) : null,
       h('section', { class: 'card' },
         h('h2', {}, '¿Probarías N0Loss con dinero real?'),
@@ -358,7 +417,7 @@ export class DemoApp {
   private async mainScreen(): Promise<HTMLElement> {
     const s = this.requireState();
     const tabs: [Tab, string][] = s.group === 'league'
-      ? [['today', 'Hoy'], ['league', 'Liga'], ['emblems', 'Emblemas'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']]
+      ? [['today', 'Hoy'], ['league', 'Liga'], ['emblems', s.rules.model === 'quarterly' ? 'Estrellas' : 'Emblemas'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']]
       : [['today', 'Hoy'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']];
     if (!tabs.some(([t]) => t === this.tab)) this.tab = 'today';
     const nav = h('nav', { class: 'tabs', 'aria-label': 'Secciones' }, ...tabs.map(([t, label]) =>
@@ -439,7 +498,8 @@ export class DemoApp {
       h('label', { class: 'field' }, 'Motivo de la retirada (opcional)', reason),
       s.chain?.status === 'member'
         ? h('p', { class: 'help warn' }, 'Si retiras cualquier importe, sales de la cadena del tope y vuelves a la liga. Si aún no has cobrado tu turno, lo pierdes.')
-        : league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
+        : league && r.quarterly ? h('p', { class: 'help warn' }, 'Si retiras, ese dinero queda pendiente: lo que vuelvas a ingresar lo devuelve primero y no cuenta como ahorro nuevo. Si no cumples el mes, tu racha baja un escalón.')
+          : league ? h('p', { class: 'help warn' }, 'Si retiras, tu ahorro neto de hoy baja: puedes dejar de cumplir tu objetivo, romper la racha y perder el reto de calendario.') : null,
       this.button('Retirar', 'withdraw', () => {
         const cents = readAmount();
         if (cents !== null) void this.act(async () => {
@@ -455,7 +515,8 @@ export class DemoApp {
         h('h1', {}, `Día ${s.day} de ${r.days} · ${this.monthLabel(s.day)}`),
         dayTrack(s.day, r.days),
       ),
-      league && s.calendarChallenge ? h('p', { class: 'challenge' },
+      league && r.quarterly ? this.quarterStrip(s, r.quarterly) : null,
+      league && !r.quarterly && s.calendarChallenge ? h('p', { class: 'challenge' },
         `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
         r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
       h('section', { class: 'card wallet' },
@@ -511,8 +572,8 @@ export class DemoApp {
         h('div', { class: 'ads-head' },
           h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
           h('div', {}, h('h2', {}, 'Vídeos para el Bote fundador'), h('p', { class: 'help' }, league
-            ? `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador y suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. No da puntos.`
-            : `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador. No da puntos.`)),
+            ? `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador y suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
+            : `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`)),
         ),
         adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
         (s.adsRemaining ?? 0) > 0
@@ -537,6 +598,113 @@ export class DemoApp {
           });
         }, 'secondary'),
       ),
+    );
+  }
+
+  /** v3: where today stands in the quarter, on the Hoy tab. */
+  private quarterStrip(s: DemoState, qr: QuarterlyRules): HTMLElement {
+    const q = s.provisional?.quarter ?? null;
+    const month = ((s.day - 1) % qr.monthsPerQuarter) + 1;
+    const quarter = Math.floor((s.day - 1) / qr.monthsPerQuarter) + 1;
+    const closeDay = quarter * qr.monthsPerQuarter;
+    const done = q?.compliedMonths ?? 0;
+    return h('p', { class: 'challenge quarter-strip', 'data-card': 'quarter' },
+      `Trimestre ${num(quarter, 0)}, mes ${num(month, 0)} de ${num(qr.monthsPerQuarter, 0)}. `,
+      done === month
+        ? (month === qr.monthsPerQuarter ? 'Si cumples hoy, aspiras al premio de esta noche.' : `Vas cumpliendo todos los meses: la bolsa se reparte el día ${closeDay}.`)
+        : month === 1 ? 'Cumple tu objetivo hoy para empezar bien el trimestre.' : `Este trimestre ya no aspiras al premio, pero tu racha y tus estrellas siguen contando hasta el día ${closeDay}.`,
+    );
+  }
+
+  /** v3: the league tab, the quarter as it stands with today's provisional close. */
+  private quarterLeagueTab(s: DemoState, view: QuarterLeagueView, qr: QuarterlyRules): HTMLElement {
+    const you = view.you;
+    const monthsText = (n: number): string => (n === 1 ? '1 mes' : `${num(n, 0)} meses`);
+    let headline = 'Este trimestre ya no puedes aspirar';
+    if (you?.winner) headline = `Cobras en este cierre: ${nEUR(you.prizeCents)} (provisional)`;
+    else if (you?.onTrack && you.positionInRung !== null && you.projectedRungSlots !== null) {
+      headline = you.positionInRung <= you.projectedRungSlots ? 'Vas en plaza de premio' : 'Vas como aspirante';
+    }
+    const rungRows = view.projection.rungs.map(r => {
+      const next = view.projection.rungs[r.rung];
+      const mine = you?.rungAtClose === r.rung;
+      return h('tr', { class: mine ? 'you' : undefined },
+        h('td', {}, mine ? `${num(r.rung, 0)} (el tuyo)` : num(r.rung, 0)),
+        h('td', {}, next ? `${num(r.fromMonths, 0)}-${num(next.fromMonths - 1, 0)}` : `${num(r.fromMonths, 0)}+`),
+        h('td', {}, `×${num(r.weight, 0)}`),
+        h('td', {}, num(r.onTrack, 0)),
+        h('td', {}, num(r.projectedSlots, 0)));
+    });
+    const last = view.lastQuarter;
+    return h('div', { class: 'league' },
+      h('h1', {}, 'Tu liga'),
+      h('p', { class: 'help' }, `${view.league.name} · trimestre ${num(view.quarter, 0)}, mes ${num(view.monthInQuarter, 0)} de ${num(view.monthsPerQuarter, 0)}. La bolsa se reparte en el cierre del día ${num(view.closeDay, 0)} y cobra el ${pct(view.league.slotsBps)} de la liga.`),
+      you ? h('section', { class: 'card', 'data-card': 'quarter-you' },
+        h('h2', {}, headline),
+        h('dl', { class: 'figures' },
+          h('dt', {}, 'Racha'), h('dd', {}, monthsText(you.streak)),
+          h('dt', {}, 'Escalón'), h('dd', {}, you.rung > 0 ? `${num(you.rung, 0)} de ${num(qr.rungs.length, 0)}` : 'Aún sin escalón'),
+          h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(you.compliedMonths, 0)} de ${num(view.monthInQuarter, 0)}`),
+          h('dt', {}, 'Trimestres sin premio (tu turno)'), h('dd', {}, num(you.quartersWithoutPrize, 0)),
+        ),
+        you.onTrack && you.positionInRung !== null
+          ? h('p', {}, `En tu escalón vas el ${num(you.positionInRung, 0)} de ${num(you.rungCandidates ?? 0, 0)}, y con los datos de hoy le tocarían ${num(you.projectedRungSlots ?? 0, 0)} plazas${you.slotsIncludeSponsor ? ', contando las que compra el patrocinador' : ', sin contar las que compra el patrocinador'}.`)
+          : h('p', {}, 'Sigue cumpliendo: tu racha y tus estrellas siguen contando, y el próximo trimestre vuelves a aspirar.'),
+        you.recycledCents > 0 ? h('p', { class: 'help warn' }, `Tienes ${nEUR(you.recycledCents)} pendientes de devolver de una retirada: lo que ingreses los devuelve primero y no cuenta como ahorro nuevo.`) : null,
+        you.liston.targetCents !== null
+          ? h('p', { class: 'help' }, you.liston.objectiveCents >= you.liston.targetCents
+            ? `Listón: tu objetivo de ${nEUR(you.liston.objectiveCents)} supera en un ${pct(qr.listonRaiseBps)} el del trimestre pasado. Si lo cumples todo el trimestre, tu premio pesa más.`
+            : `Listón: con un objetivo de al menos ${nEUR(you.liston.targetCents)} todo el trimestre, tu premio pesaría más y sumarías ${num(qr.stars.liston, 0)} estrellas.`)
+          : null,
+      ) : null,
+      h('section', { class: 'card' },
+        h('h2', {}, 'Escalones de racha'),
+        h('table', { class: 'ranking rungs' }, h('caption', {}, 'Aspirantes en camino y plazas previstas con los datos de hoy'),
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Escalón'), h('th', { scope: 'col' }, 'Meses'), h('th', { scope: 'col' }, 'Peso'), h('th', { scope: 'col' }, 'En camino'), h('th', { scope: 'col' }, 'Plazas'))),
+          h('tbody', {}, ...rungRows)),
+        h('p', { class: 'help' }, 'Dentro de cada escalón cobra primero quien lleva más trimestres sin premio. Sin azar.'),
+      ),
+      h('section', { class: 'card' },
+        h('h2', {}, `Bolsa del trimestre: ${nEUR(view.pool.totalCents)}`),
+        h('ul', {},
+          view.pool.carryInCents ? h('li', {}, `Acumulado de los cierres anteriores: ${nEUR(view.pool.carryInCents)}`) : null,
+          h('li', {}, `Rendimiento de este mes (${pct(s.rules.split.poolBps)} de lo generado): ${nEUR(view.pool.yieldCents)}`),
+          h('li', {}, `Anuncios: ${nEUR(view.pool.adsCents)}`),
+          h('li', {}, `Patrocinio: ${nEUR(view.pool.sponsorCents)}`),
+        ),
+      ),
+      last ? h('section', { class: 'card' },
+        h('h2', {}, `Trimestre ${num(last.quarter, 0)}`),
+        h('p', {}, `${num(last.aspirants, 0)} aspirantes; cobraron ${num(last.winners, 0)} (${num(last.baseSlots, 0)} plazas de la liga y ${num(last.extraSlots, 0)} del patrocinador)${last.winners ? `, ${nEUR(Math.floor(last.distributedCents / last.winners))} de media` : ''}.`),
+      ) : null,
+      view.sponsor ? h('section', { class: 'card sponsor' },
+        h('h2', {}, view.sponsor.name),
+        h('p', {}, view.sponsor.buysSlots ? 'Compra plazas extra de premio en tu liga cada trimestre.' : 'Patrocina la bolsa de tu liga.'),
+        this.button('Conocer al patrocinador', 'sponsor', () => {
+          this.deps.events.track('sponsor_clicked');
+          void this.act(async () => 'Gracias por tu interés. El patrocinador es de prueba en esta demo.');
+        }, 'secondary'),
+      ) : null,
+      h('p', { class: 'help' }, STARS_NOTICE),
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+    );
+  }
+
+  /** v3: stars by source and how each one is earned. */
+  private starsTab(s: DemoState, qr: QuarterlyRules): HTMLElement {
+    this.deps.events.track('emblems_viewed');
+    const totals = s.stars ?? {};
+    const total = Object.values(totals).reduce((sum, v) => sum + Number(v ?? 0), 0);
+    return h('div', { class: 'emblems stars' },
+      h('h1', {}, 'Tus estrellas'),
+      h('p', { 'data-figure': 'stars-total' }, h('strong', {}, num(total, 0)), ' estrellas'),
+      h('dl', { class: 'figures' }, ...Object.entries(STAR_LABELS).flatMap(([k, label]) => [h('dt', {}, label), h('dd', {}, num(Number(totals[k as keyof typeof totals] ?? 0), 0))])),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Cómo se consiguen'),
+        h('ul', {}, ...starRules(qr).map(([k, text]) => h('li', {}, h('strong', {}, `${STAR_LABELS[k] ?? k}. `), text))),
+      ),
+      h('p', { class: 'help' }, 'En la demo no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
+      h('p', { class: 'help' }, STARS_NOTICE),
     );
   }
 
@@ -697,8 +865,10 @@ export class DemoApp {
 
   private async leagueTab(): Promise<HTMLElement> {
     const s = this.requireState();
-    const view: LeagueView = await this.deps.api.league();
-    if (view.sponsor) this.deps.events.track('sponsor_viewed');
+    const fetched = await this.deps.api.league();
+    if (fetched.sponsor) this.deps.events.track('sponsor_viewed');
+    if ('model' in fetched && s.rules.quarterly) return this.quarterLeagueTab(s, fetched, s.rules.quarterly);
+    const view = fetched as LeagueView;
     const row = (r: LeagueRow) => h('tr', { class: r.you ? 'you' : undefined }, h('td', {}, r.rank ?? '—'), h('td', {}, r.you ? `${r.alias} (tú)` : r.alias), h('td', {}, num(r.pointsTotal)));
     const table = (rows: LeagueRow[], caption: string) => h('table', { class: 'ranking' }, h('caption', {}, caption),
       h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Puesto'), h('th', { scope: 'col' }, 'Alias'), h('th', { scope: 'col' }, 'Puntos'))),
@@ -748,6 +918,7 @@ export class DemoApp {
 
   private emblemsTab(): HTMLElement {
     const s = this.requireState();
+    if (s.rules.quarterly) return this.starsTab(s, s.rules.quarterly);
     this.deps.events.track('emblems_viewed');
     const totals = s.emblems ?? {};
     const earned = new Set(s.achievements ?? []);
@@ -794,14 +965,15 @@ export class DemoApp {
         h('li', {}, `Cada día real es un mes. Al entrar cobras una nómina de prueba de ${nEUR(r.payrollCents)} en tu Cuenta.`),
         h('li', {}, `Pasas a tu Ahorro lo que quieras, hasta ${nEUR(r.capCents)}. Tu objetivo mínimo es de ${nEUR(r.minObjectiveCents)} al mes.`),
         h('li', {}, `Lo que genera el Ahorro se reparte así: ${pct(r.split.userBps)} para ti, ${pct(r.split.poolBps)} para la bolsa de la liga y ${pct(r.split.treasuryBps)} para N0Loss.`),
-        s.group === 'league' ? h('li', {}, `En la liga sumas puntos por constancia, mejora y racha. Cada mes cobra el mejor ${pct(r.cutBps)}, según su puesto.`) : null,
-        s.group === 'league' ? h('li', {}, 'Un mes sin cumplir por trimestre no rompe tu racha: solo la congela. Y si se rompe, volver a cumplir te da emblemas de regreso.') : null,
-        s.group === 'league' ? h('li', {}, 'Si empatas a puntos con otras personas, os repartís a partes iguales el premio de los puestos que ocupáis: no importa a qué hora cumpliste.') : null,
+        ...(s.group === 'league' && r.quarterly ? quarterlyHowto(r.quarterly).map(text => h('li', {}, text)) : []),
+        s.group === 'league' && !r.quarterly ? h('li', {}, `En la liga sumas puntos por constancia, mejora y racha. Cada mes cobra el mejor ${pct(r.cutBps ?? 0)}, según su puesto.`) : null,
+        s.group === 'league' && !r.quarterly ? h('li', {}, 'Un mes sin cumplir por trimestre no rompe tu racha: solo la congela. Y si se rompe, volver a cumplir te da emblemas de regreso.') : null,
+        s.group === 'league' && !r.quarterly ? h('li', {}, 'Si empatas a puntos con otras personas, os repartís a partes iguales el premio de los puestos que ocupáis: no importa a qué hora cumpliste.') : null,
         s.group === 'league' && r.chain ? h('li', {}, chainNotice(r.chain)) : null,
       ),
       h('p', {}, howItWorksNotice(r)),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
-      s.group === 'league' ? h('p', { class: 'help' }, PRIZES_NOTICE) : null,
+      s.group === 'league' ? h('p', { class: 'help' }, prizesNotice(r)) : null,
       this.deleteDataSection(),
       verifyDay >= 1 ? h('p', {}, 'Puedes comprobar cada reparto: ',
         h('a', { href: `/reto/verificar?cohorte=${s.cohortSeq}&dia=${verifyDay}`, 'data-action': 'verify' }, `verifica el cierre del día ${verifyDay}`), '.') : null,

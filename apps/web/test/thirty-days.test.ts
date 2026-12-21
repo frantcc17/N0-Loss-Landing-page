@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Api } from '../src/api.js';
 import { DemoApp } from '../src/app.js';
 import { EventQueue } from '../src/events.js';
-import { MONEY_HEADER, PRIZES_NOTICE, SLOGAN, howItWorksNotice, yieldNotice } from '../src/texts.js';
+import { MONEY_HEADER, SLOGAN, STARS_NOTICE, howItWorksNotice, yieldNotice } from '../src/texts.js';
 import type { Rules } from '../src/api.js';
 
 const START = '2026-11-16';
@@ -193,17 +193,21 @@ describe('30 days through the web app, accelerated clock', () => {
     for (const s of ['welcome', 'survey-1', 'today', 'invite', 'howto', 'loss', 'final']) expect(control?.screens, s).toContain(s);
     for (const s of ['league', 'emblems', 'ad', 'result']) expect(control?.screens, s).not.toContain(s);
     const controlText = control?.seenText.join('\n') ?? '';
-    for (const word of ['Liga', 'Emblemas', 'Anuncio', 'Premio', 'Reto de ', 'bolsa de tu liga', 'Puesto']) expect(controlText, word).not.toContain(word);
+    for (const word of ['Liga', 'Emblemas', 'Estrellas', 'Trimestre', 'Anuncio', 'Premio', 'Reto de ', 'bolsa de tu liga', 'Puesto']) expect(controlText, word).not.toContain(word);
   });
 
   it('shows the mandatory texts where SPEC requires them', () => {
     const all = players.flatMap(p => p.seenText).join('\n');
     expect(all).toContain(MONEY_HEADER);
     expect(all).toContain(yieldNotice(rules));
-    expect(all).toContain('Rendimiento simulado del 4,5% anual.');
+    expect(all).toContain('Rendimiento simulado del 3% anual.');
     expect(all).toContain(SLOGAN);
     expect(all).toContain(howItWorksNotice(rules));
-    expect(all).toContain(PRIZES_NOTICE);
+    expect(all).toContain(STARS_NOTICE);
+    // params v3: the quarter strip, a quarter close and the stars tab.
+    expect(all).toContain('Trimestre 1, mes 1 de 3.');
+    expect(all).toContain('Cierre del trimestre 9');
+    expect(all).toContain('Tus estrellas');
     // Every screen carries the slogan, and every money screen the money header.
     for (const p of players) for (const text of p.seenText) expect(text).toContain(SLOGAN);
   });
@@ -223,6 +227,6 @@ describe('30 days through the web app, accelerated clock', () => {
   });
 
   it('shows the fund comparison as simulated', () => {
-    for (const p of players) expect(p.root.textContent).toMatch(/Comparado con un fondo al 4,5%[\s\S]*\(simulado\)/);
+    for (const p of players) expect(p.root.textContent).toMatch(/Comparado con un fondo al 3%[\s\S]*\(simulado\)/);
   });
 });

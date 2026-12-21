@@ -198,8 +198,8 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
   const eventCount = (g: GroupName, name: string) => byGroup(g).reduce((s, u) => s + eventsOf(u).filter(e => e.event === name).length, 0);
 
   // Concentration and tie-break entries, over the whole league of the selected cohorts (real and simulated).
-  const league = cohortIds.size ? await db.query<{ cohort_id: string; participant_id: string; day: number; pts_total: number; rank: number | null; winner: boolean; prize_cents: number }>(
-    `select p.cohort_id, r.participant_id, r.day, r.pts_total::float as pts_total, r.rank, r.winner, r.prize_cents
+  const league = cohortIds.size ? await db.query<{ cohort_id: string; participant_id: string; day: number; pts_total: number; rank: number | null; winner: boolean; prize_cents: number; quarterly: boolean }>(
+    `select p.cohort_id, r.participant_id, r.day, r.pts_total::float as pts_total, r.rank, r.winner, r.prize_cents, r.quarter is not null as quarterly
        from month_results r join participants p on p.id = r.participant_id
       where p.group_name = 'league' and p.cohort_id = any($1::uuid[])`, [[...cohortIds]],
   ) : [];
@@ -212,7 +212,8 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
   let winners = 0;
   let tieEntries = 0;
   const byDay = new Map<string, typeof league>();
-  for (const r of league) {
+  // v3 has no points: prizes go by rung and turn, so there is no tie-break to measure.
+  for (const r of league.filter(x => !x.quarterly)) {
     const key = `${String(r.cohort_id)}:${Number(r.day)}`;
     byDay.set(key, [...(byDay.get(key) ?? []), r]);
   }

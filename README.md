@@ -58,8 +58,8 @@ El keeper da 5 XLM a cada cuenta nueva para comisiones; con los 10.000 de friend
 
 Cada noche, el cierre publica en LeaguePool la raíz de Merkle de los premios reales del día (época = número de la liga × 100 + día).
 
-- **En la web:** `/reto/verificar?cohorte=N&dia=D` descarga los datos públicos del cierre, recalcula la raíz en tu navegador y la compara con la publicada. Enlaza la transacción de publicación y la de cada cobro en el explorador, y muestra la clasificación anonimizada del mes, con los participantes simulados marcados.
-- **Los datos:** `GET /api/verify/N/D` devuelve los parámetros, el hash de la semilla (la semilla, cuando la liga ha terminado), la bolsa, las hojas (índice, cuenta de testnet e importe) y la clasificación anonimizada.
+- **En la web:** `/reto/verificar?cohorte=N&dia=D` descarga los datos públicos del cierre, recalcula la raíz en tu navegador y la compara con la publicada. Enlaza la transacción de publicación y la de cada cobro en el explorador, y muestra la clasificación anonimizada del cierre (en params v3, el reparto del trimestre con escalón y turno de cada participante), con los participantes simulados marcados.
+- **Los datos:** `GET /api/verify/N/D` devuelve los parámetros, el hash de la semilla (la semilla, cuando la liga ha terminado), la bolsa, las hojas (índice, cuenta de testnet e importe) y la clasificación anonimizada (en v3, además, el trimestre y las estrellas de cada participante).
 - **Por tu cuenta:** cada hoja es el SHA-256 del XDR de `Leaf { index, account, amount }`, con el importe en unidades de 7 decimales (1 céntimo = 100.000), y los pares se combinan ordenados. `packages/merkle` lo implementa (`buildTree`), igual que el contrato. Con la semilla y los parámetros de `config/` se repiten todos los cierres con el motor (`packages/league-engine`).
 - **En la cadena:** `epoch_info(época)` de LeaguePool devuelve la raíz, el total, lo financiado y lo cobrado.
 

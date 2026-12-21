@@ -7,7 +7,10 @@
 
 import { activeChainMembers, assignTurns, byArrival, chainEnabled, chainMonthsAt, chainReentry, proportionalShares } from './chain.js';
 import type { ChainPayout, ChainState, QueueEntry } from './chain.js';
+import { isQuarterly } from './params.js';
 import type { Params } from './params.js';
+import { closeQuarterMonth } from './quarterly.js';
+import type { QuarterPool, QuarterResult, QuarterState, StarsBySource } from './quarterly.js';
 import { DEFAULT_COMPLETION_WINDOW_HOURS, EARLY_WINDOW_HOURS, getProfile, intendedFlowCents, profileCounts, roundHalfEven } from './profiles.js';
 import type { ProfileId } from './profiles.js';
 import { Pcg64, parseSeed } from './rng.js';
@@ -29,7 +32,9 @@ const TIER_EPSILON = 1e-12;
 export type LeagueAchievementId = 'firstMonth' | 'streak3' | 'streak6' | 'streak12' | 'firstMaxImprovement' | 'firstTier1';
 /** v2: achievements of the chain for participants at the cap. */
 export type ChainAchievementId = 'chainTurn' | 'chainComplete';
-export type AchievementId = LeagueAchievementId | ChainAchievementId;
+/** v3: the Fundador stars, once, for real participants of the challenge. */
+export type QuarterlyAchievementId = 'founder';
+export type AchievementId = LeagueAchievementId | ChainAchievementId | QuarterlyAchievementId;
 
 /** Random stream of the chain draws (turns of simulated members), apart from any participant's. */
 const CHAIN_STREAM_KEY = 1_000_000;
@@ -59,6 +64,8 @@ export interface ParticipantState {
   streakGraceQuarter?: number | null;
   /** v2: simulated quarter in which the comeback emblems were given. */
   comebackQuarter?: number | null;
+  /** v3: the quarter in progress, the turn and the money still to be put back. */
+  quarter?: QuarterState;
 }
 
 /** What a real participant did during the day (already applied to their Cuenta by the API). */
@@ -127,6 +134,10 @@ export interface MonthResult {
   maintenance: boolean;
   queued: boolean;
   chain: ChainResult | null;
+  /** v3: the participant's quarter (rung, aspirant, turn...); absent in v1/v2. */
+  quarter?: QuarterResult | null;
+  /** v3: stars earned on this close, by source; absent in v1/v2 (they earn emblems). */
+  stars?: StarsBySource | null;
 }
 
 export interface PoolBreakdown {
@@ -142,6 +153,8 @@ export interface PoolBreakdown {
   chainsCents: number;
   /** v2: pot left by chains that finished today; included in carryOutCents. */
   chainLeftoverCents: number;
+  /** v3: the quarter's slots and divisions (decided on its last close). */
+  quarter?: QuarterPool;
 }
 
 export interface MerkleLeafInput {
@@ -275,6 +288,8 @@ interface Working {
 
 export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
   const { params, cohort } = input;
+  // v3: quarterly prize by streak rung and turn (SPEC.md, "Modelo trimestral").
+  if (isQuarterly(params)) return closeQuarterMonth({ ...input, params });
   const day = cohort.day;
   const rng = input.rng ?? perParticipantRng(cohort.seed, day);
   const windowHours = input.completionWindowHours ?? DEFAULT_COMPLETION_WINDOW_HOURS;
@@ -573,7 +588,7 @@ export function closeMonth(input: CloseMonthInput): CloseMonthOutput {
 
   // 13. Achievements, once each.
   const topWeight = params.prizes.tiers[0]?.weight ?? 0;
-  const award = (w: Working, id: AchievementId, condition: boolean): void => {
+  const award = (w: Working, id: LeagueAchievementId | ChainAchievementId, condition: boolean): void => {
     if (!condition || w.state.achievements.includes(id)) return;
     w.state.achievements.push(id);
     w.newAchievements.push(id);

@@ -24,14 +24,14 @@
       <div class="sec-head">
         <div class="eyebrow">La liga</div>
         <h2 id="league-title">Gana quien cumple, <span class="hl-green">no quien más tiene</span></h2>
-        <p class="lead">Cada mes se ordena a quienes participan con una puntuación que sale de tu hábito, no de tu dinero ni de un sorteo:</p>
+        <p class="lead">Cada trimestre se reparte la bolsa entre quienes han cumplido su plan. Decide tu hábito, no tu dinero ni un sorteo:</p>
       </div>
       <div class="score-grid">
-        <div class="score-card"><span class="score-weight">{{param:score.constancyMax}}%</span><h3>Constancia</h3><p>Cumplir cada mes el objetivo de ahorro que eliges tú, en neto.</p></div>
-        <div class="score-card"><span class="score-weight">{{param:score.improvementMax}}%</span><h3>Mejora</h3><p>Ahorrar más que tu mejor media reciente. Compites contra tu propio historial.</p></div>
-        <div class="score-card"><span class="score-weight">{{param:score.streakMax}}%</span><h3>Racha</h3><p>Meses seguidos cumpliendo, hasta {{param:score.streakCapMonths}}.</p></div>
+        <div class="score-card"><span class="score-weight">{{param:quarterly.monthsPerQuarter}} meses</span><h3>Cumple el trimestre</h3><p>Llega cada mes al objetivo de ahorro que eliges tú, con ahorro nuevo. Así aspiras al premio.</p></div>
+        <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.0.weight}} a ×{{param:quarterly.rungs.3.weight}}</span><h3>Sube la escalera</h3><p>Tu racha te coloca en un escalón, y cuanto más alto, más pesa tu premio. Si fallas un mes, bajas un escalón, no a cero.</p></div>
+        <div class="score-card"><span class="score-weight">Sin azar</span><h3>Espera tu turno</h3><p>En la liga inicial cobra el {{param:leagues.0.slotsBps|pct}} cada trimestre. Dentro de tu escalón, primero quien lleva más tiempo sin premio.</p></div>
       </div>
-      <p class="home-note">Clasifica el {{param:prizes.cutBps|pct}} con mejor puntuación de cada liga, y los primeros puestos reciben más. Si llegas al tope y no retiras, el mes cuenta como cumplido. <a href="/ligas">Todas las reglas de las ligas</a></p>
+      <p class="home-note">Quien cumple y no cobra suma estrellas, y todo lo que cumples forma tu historial de ahorro. Si llegas al tope y no retiras, el mes cuenta como cumplido. <a href="/ligas">Todas las reglas de las ligas</a></p>
     </section>
 
 <section class="sec" id="contrast" aria-labelledby="contrast-title">

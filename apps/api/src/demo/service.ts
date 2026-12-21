@@ -6,7 +6,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { encryptSecret } from '@n0loss/stellar-client';
 import { accountJobs, claimJob, cohortJobs, enqueue, movementJob } from './chain.js';
 import type { ChainDeps, NewJob } from './chain.js';
-import { Pcg64, byArrival, chainEnabled, closeMonth, parseSeed } from '@n0loss/league-engine';
+import { Pcg64, byArrival, chainEnabled, closeMonth, isQuarterly, parseSeed } from '@n0loss/league-engine';
 import type { CloseMonthOutput, MonthResult, Params } from '@n0loss/league-engine';
 import type { Db } from './db.js';
 import { loadParams, CURRENT_PARAMS_VERSION } from './params.js';
@@ -16,6 +16,7 @@ import {
 } from './store.js';
 import type { Cohort, DemoProfile, Group } from './store.js';
 import { computeMetrics, eventsCsv } from './metrics.js';
+import { quarterlyLeagueView, quarterlyRules, starTotals } from './quarterly.js';
 import type { MetricsFilter } from './metrics.js';
 import { localDate } from './time.js';
 
@@ -75,6 +76,8 @@ export interface DemoDeps {
   teamEmails?: readonly string[];
   /** Real rewarded ads for the Bote fundador; without it, ads are simulated. */
   adProvider?: AdProvider;
+  /** Params version of new cohorts; CURRENT_PARAMS_VERSION by default. Tests of earlier versions set it. */
+  paramsVersion?: string;
 }
 
 /** Is this email one of the team's (admins included)? */
@@ -138,14 +141,15 @@ export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'u
 
 export async function startDemo(deps: DemoDeps, userId: number, input: StartInput, email?: string): Promise<{ group: Group; cohortId: string; day: number }> {
   if (deps.startEnabled === false) throw new DemoError(403, 'demo_closed', 'La demo todavía no está abierta.');
-  const params = loadParams(CURRENT_PARAMS_VERSION);
+  const version = deps.paramsVersion ?? CURRENT_PARAMS_VERSION;
+  const params = loadParams(version);
   if (!isPositiveCents(input.objectiveCents) || input.objectiveCents < params.caps.minObjectiveCents) {
     throw new DemoError(422, 'objective', `El objetivo mínimo es de ${params.caps.minObjectiveCents / 100} nEUR al mes.`);
   }
   if (typeof input.consentMetrics !== 'boolean') throw new DemoError(422, 'consent', 'Indica si aceptas las métricas de uso.');
   if (await getDemoProfile(deps.db, userId)) throw new DemoError(409, 'already_started', 'Ya has empezado la demo.');
   const now = deps.now();
-  const cohort = await getOrCreateCohort(deps.db, localDate(now, params.demo.timezone), CURRENT_PARAMS_VERSION, deps.newSeed ?? newSeed);
+  const cohort = await getOrCreateCohort(deps.db, localDate(now, params.demo.timezone), version, deps.newSeed ?? newSeed);
   const group = assignGroup(cohort.seed, userId, params);
   const alias = aliasFromNumber(randomBytes(4).readUInt32BE(0));
   const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
@@ -564,11 +568,18 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
       adProvider: deps.adProvider ?? null,
       participantsPerLeague: params.demo.participantsPerLeague,
       claimWindowDays: params.prizes.claimWindowDays,
-      cutBps: params.prizes.cutBps,
-      calendarChallengeEmblems: params.emblems.calendarChallenge,
-      doubleEmblemDays: params.emblems.doubleDays,
       shocks: params.events.shocks,
-      chain: params.chain?.enabled ? { size: params.chain.size, months: params.chain.months, minMonths: params.chain.minMonths, achievements: params.chain.achievements } : null,
+      // v1/v2: monthly ranking by points; v3: quarterly prize by streak rung and turn.
+      model: isQuarterly(params) ? 'quarterly' : 'monthly',
+      ...(isQuarterly(params)
+        ? { cutBps: null, calendarChallengeEmblems: 0, doubleEmblemDays: [], chain: null, quarterly: quarterlyRules(params) }
+        : {
+          cutBps: params.prizes.cutBps,
+          calendarChallengeEmblems: params.emblems.calendarChallenge,
+          doubleEmblemDays: params.emblems.doubleDays,
+          chain: params.chain?.enabled ? { size: params.chain.size, months: params.chain.months, minMonths: params.chain.minMonths, achievements: params.chain.achievements } : null,
+          quarterly: null,
+        }),
     },
     pendingSurveys,
     surveyQuestions: SURVEY_QUESTIONS,
@@ -603,6 +614,16 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     const emblems: Record<string, number> = {};
     for (const row of totals) for (const [k, v] of Object.entries(row.emblems ?? {})) emblems[k] = (emblems[k] ?? 0) + Number(v);
     const achievements = await deps.db.query<{ achievements: string[] }>('select achievements from participants where id = $1', [profile.participantId]);
+    if (isQuarterly(params)) {
+      Object.assign(state, {
+        provisional: mine ? { complied: mine.complied, prizeCents: mine.prizeCents, winner: mine.winner, quarter: mine.quarter ?? null } : null,
+        stars: await starTotals(deps.db, profile.participantId),
+        emblems: {},
+        achievements: achievements[0]?.achievements ?? [],
+        chain: { status: 'off' },
+      });
+      return state;
+    }
     Object.assign(state, {
       provisional: mine ? { rank: mine.rank, tier: mine.tier, pointsTotal: mine.ptsTotal, prizeCents: mine.prizeCents, complied: mine.complied, maintenance: mine.maintenance } : null,
       emblems,
@@ -618,6 +639,10 @@ export async function getLeague(deps: DemoDeps, userId: number): Promise<Record<
   requireLeague(ctx);
   const { profile, cohort, params } = ctx;
   const preview = await previewLeague(deps, cohort);
+  if (isQuarterly(params)) {
+    await recordEvent(deps, ctx, 'league_viewed');
+    return quarterlyLeagueView(deps.db, params, cohort, profile.participantId, preview);
+  }
   const ranked = preview.results.filter(r => r.rank !== null).sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
   const row = (r: MonthResult) => ({
     rank: r.rank, alias: preview.aliases.get(r.participantId) ?? '', pointsTotal: r.ptsTotal, tier: r.tier, prizeCents: r.prizeCents, you: r.participantId === profile.participantId,
@@ -669,9 +694,13 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
     emblems: r.emblems,
     achievements: r.achievements,
     challengeDone: Boolean(r.challenge_done),
+    // v3: the quarter (rung, aspirant, turn...) and the stars of this close; null in v1/v2.
+    quarter: r.quarter ?? null,
+    stars: r.stars ?? null,
     pool: pool ? {
       yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents), carryInCents: Number(pool.carry_in_cents),
-      totalCents: Number(pool.total_cents), chainsCents: Number(pool.chains_cents ?? 0),
+      totalCents: Number(pool.total_cents), chainsCents: Number(pool.chains_cents ?? 0), distributedCents: Number(pool.distributed_cents),
+      carryOutCents: Number(pool.carry_out_cents), quarter: pool.quarter ?? null,
     } : null,
   };
 }
@@ -685,7 +714,7 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
   const pool = (await deps.db.query("select * from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day]))[0];
   const rows = await deps.db.query(
     `select p.alias, p.sim_profile is not null as simulated, r.net_cents, r.savings_cents, r.complied, r.pts_constancy, r.pts_improvement,
-            r.pts_streak, r.pts_total, r.rank, r.tier, r.prize_cents, r.emblems
+            r.pts_streak, r.pts_total, r.rank, r.tier, r.prize_cents, r.emblems, r.quarter, r.stars
        from month_results r join participants p on p.id = r.participant_id
       where p.cohort_id = $1 and p.group_name = 'league' and r.day = $2
       order by r.rank nulls last, p.alias`,
@@ -703,7 +732,7 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
       yieldCents: Number(pool.yield_cents), adsCents: Number(pool.ads_cents), sponsorCents: Number(pool.sponsor_cents),
       carryInCents: Number(pool.carry_in_cents), totalCents: Number(pool.total_cents), distributedCents: Number(pool.distributed_cents),
       carryOutCents: Number(pool.carry_out_cents), epoch: pool.epoch === null ? null : Number(pool.epoch), merkleRoot: pool.merkle_root ?? null,
-      publishTx: pool.publish_tx ?? null,
+      publishTx: pool.publish_tx ?? null, quarter: pool.quarter ?? null,
     } : null,
     // The real leaves of the published tree (testnet accounts, never emails): anyone can rebuild the root.
     leaves: (await deps.db.query(
@@ -715,6 +744,7 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
       alias: r.alias, simulated: Boolean(r.simulated), netCents: Number(r.net_cents), savingsCents: Number(r.savings_cents), complied: Boolean(r.complied),
       points: { constancy: Number(r.pts_constancy), improvement: Number(r.pts_improvement), streak: Number(r.pts_streak), total: Number(r.pts_total) },
       rank: r.rank === null ? null : Number(r.rank), tier: r.tier === null ? null : Number(r.tier), prizeCents: Number(r.prize_cents), emblems: r.emblems,
+      quarter: r.quarter ?? null, stars: r.stars ?? null,
     })),
   };
 }

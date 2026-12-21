@@ -655,23 +655,15 @@ function initCollabForm() {
 
 /* =======================================================
    ESTIMADOR DE LA BOLSA DE LA LIGA (/ligas#calculadora-premios)
-   Es la única calculadora de la web: la bolsa es el 30% de lo que genera
-   el ahorro de todos más lo que aporten los patrocinadores cada mes. Usa las mismas reglas
-   que la demo (config/params.v2.json): 90% invertido, clasifica el 20% y los puestos pesan
-   5, 3, 2 y 1 según su percentil; los empatados se reparten a partes iguales. Testnet y beta: clasifica el 20% con mejor puntuación
-   de la liga única; los empatados se reparten el peso de sus puestos.
+   Es la única calculadora de la web. Modelo trimestral (config/params.v3.json): la bolsa de un
+   trimestre es el 30% de lo que genera el ahorro de todos; cobra una parte de la liga; lo que
+   aportan los patrocinadores compra plazas extra al premio medio, y el premio de cada persona
+   pesa según su escalón de racha. Las reglas llegan en los data-* del bloque, que escribe
+   scripts/build-pages.js desde los parámetros: aquí no se escribe ningún número de la liga.
    ======================================================= */
 
-// Parámetros del modelo, en un único sitio.
-const CFG = {
-  userShare: 0.60, poolShare: 0.30, opsShare: 0.10, investedRatio: 0.90,
-  betaWinnerShare: 0.20,
-  // Peso de cada puesto según su percentil (puesto / participantes), como prizes.tiers.
-  tiers: [{ upTo: 0.01, weight: 5 }, { upTo: 0.05, weight: 3 }, { upTo: 0.10, weight: 2 }, { upTo: 0.20, weight: 1 }],
-  capBeta: 1000,
-  minBalance: 50,                      // saldo mínimo para competir en las ligas
-  leagues: [{ name: 'Liga inicial', max: 1000, share: 1, avg: 500 }],
-};
+// Tope que muestran los textos [data-cap] de la web.
+const CFG = { capBeta: 1000 };
 
 const fmtEur = (n, d = 0) =>
   `${n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' })} €`;
@@ -721,20 +713,45 @@ function initSavingsCalculator() {
   render();
 }
 
-// sponsorMonthly: euros al mes que los patrocinadores aportan a la bolsa (se suman enteros).
-function computeLeaguePrizes({ APR, leagues, sponsorMonthly = 0 }) {
-  const totalUsers = leagues.reduce((sum, league) => sum + league.users, 0);
-  const totalBalance = leagues.reduce((sum, league) => sum + league.users * league.average, 0);
-  const totalYieldPool = totalBalance * APR * CFG.investedRatio / 12 * CFG.poolShare;
-  const sponsorPool = totalUsers ? sponsorMonthly : 0;
-  const totalPool = totalYieldPool + sponsorPool;
-  const results = leagues.map(league => {
-    const balance = league.users * league.average;
-    const pool = totalUsers ? totalPool * league.users / totalUsers : 0;
-    const winners = league.users ? roundHalfEven(league.users * CFG.betaWinnerShare) : 0;
-    return { ...league, balance, pool, winners };
-  });
-  return { totalUsers, totalBalance, totalYieldPool, sponsorPool, totalPool, leagues: results };
+// Reglas del estimador, de los data-* del bloque (puntos básicos como en los parámetros).
+function quarterRules(root) {
+  const n = key => Number(root.dataset[key]);
+  return {
+    invested: n('investedBps') / 10000,
+    poolShare: n('poolBps') / 10000,
+    months: n('months'),
+    slots: n('slotsBps') / 10000,
+    sponsorShare: n('sponsorBps') / 10000,
+    liston: n('listonBps') / 10000,
+    weights: String(root.dataset.weights || '').split(',').map(Number).filter(w => w > 0),
+  };
+}
+
+// Un trimestre de la liga inicial, como el motor: plazas de la liga (redondeo a la par), plazas
+// extra que compra el patrocinador al premio medio y lo que se reparte de verdad.
+function computeQuarter(rules, { APR, users, average, aspirantShare, sponsorQuarter = 0 }) {
+  const balance = users * average;
+  const yieldPool = balance * APR * rules.invested / 12 * rules.poolShare * rules.months;
+  const sponsorPool = users ? sponsorQuarter * rules.sponsorShare : 0;
+  const aspirants = Math.round(users * aspirantShare);
+  const baseWinners = Math.min(roundHalfEven(users * rules.slots), aspirants);
+  const average_ = baseWinners > 0 ? yieldPool / baseWinners : 0;
+  const extra = average_ > 0 ? Math.floor(sponsorPool / average_) : 0;
+  const winners = Math.min(aspirants, baseWinners + extra);
+  const extraUsed = winners - baseWinners;
+  const paid = baseWinners === 0 ? 0 : extraUsed === extra ? yieldPool + sponsorPool : yieldPool + extraUsed * average_;
+  return {
+    balance, yieldPool, sponsorPool, totalPool: yieldPool + sponsorPool, aspirants, baseWinners, extraSlots: extraUsed, winners,
+    averagePrize: winners > 0 ? paid / winners : 0,
+    // Cada cuántos trimestres le toca a un aspirante, con la rotación por turnos.
+    turn: winners > 0 ? aspirants / winners : null,
+  };
+}
+
+// Premio de un premiado de cada escalón si los premiados se reparten a partes iguales entre escalones.
+function prizeByRung(rules, averagePrize) {
+  const mean = rules.weights.reduce((a, b) => a + b, 0) / rules.weights.length;
+  return rules.weights.map(w => ({ weight: w, prize: mean > 0 ? averagePrize * w / mean : 0, liston: mean > 0 ? averagePrize * w * rules.liston / mean : 0 }));
 }
 
 // Redondeo a la par, como el motor de la liga (roundHalfEven).
@@ -744,37 +761,6 @@ function roundHalfEven(x) {
   if (diff > 0.5 + 1e-12) return floor + 1;
   if (diff < 0.5 - 1e-12) return floor;
   return floor % 2 === 0 ? floor : floor + 1;
-}
-
-// Peso del puesto `rank` entre `users` participantes; 0 fuera de los niveles.
-function tierWeight(rank, users) {
-  const pct = rank / users;
-  const tier = CFG.tiers.find(t => pct <= t.upTo + 1e-12);
-  return tier ? tier.weight : 0;
-}
-
-function totalWeight(users, qualifiers) {
-  let sum = 0;
-  for (let rank = 1; rank <= qualifiers; rank += 1) sum += tierWeight(rank, users);
-  return sum;
-}
-
-function estimatedPrizeByPosition(pool, qualifiers, position, users) {
-  if (qualifiers < 1 || position < 1 || position > qualifiers) return 0;
-  const sum = totalWeight(users, qualifiers);
-  return sum > 0 ? pool * tierWeight(position, users) / sum : 0;
-}
-
-// Empates: las personas empatadas desde `position` se reparten a partes iguales
-// el peso de los puestos que ocupan. Los puestos fuera del corte pesan 0, así que
-// un empate que cruza el corte comparte solo el peso de los puestos que quedaban dentro.
-function estimatedTiedPrize(pool, qualifiers, position, tied, users) {
-  if (qualifiers < 1 || position < 1 || position > qualifiers || tied < 1) return 0;
-  let share = 0;
-  for (let rank = position; rank < position + tied; rank += 1) {
-    share += estimatedPrizeByPosition(pool, qualifiers, rank, users);
-  }
-  return share / tied;
 }
 
 // Rellena cualquier texto que muestre el tope ([data-cap]) desde CFG.
@@ -794,133 +780,77 @@ function safeNextPath(next) {
 function initLeaguePrizeCalculator() {
   const root = document.getElementById('prize-calculator');
   if (!root) return;
-  const rate = document.getElementById('prize-apr');
-  const sponsor = document.getElementById('prize-sponsor');
-  const yieldPool = document.getElementById('prize-yield-pool');
-  const sponsorPool = document.getElementById('prize-sponsor-pool');
-  const status = document.getElementById('prize-calculator-status');
-  const results = document.getElementById('prize-calculator-results');
-  const totalBalance = document.getElementById('prize-total-balance');
-  const totalPool = document.getElementById('prize-total-pool');
-  const positionInput = document.getElementById('prize-position');
-  const tiedInput = document.getElementById('prize-tied');
-  const positionResult = document.getElementById('prize-position-result');
-  const positionExamples = document.getElementById('prize-position-examples');
-  const labels = ['Liga única'];
+  const rules = quarterRules(root);
+  const field = id => document.getElementById(id);
+  const rate = field('prize-apr');
+  const sponsor = field('prize-sponsor');
+  const usersInput = field('prize-users-0');
+  const averageInput = field('prize-average-0');
+  const aspirantsInput = field('prize-aspirants');
+  const status = field('prize-calculator-status');
+  const results = field('prize-calculator-results');
+  const turn = field('prize-turn');
+  const rungs = field('prize-rung-examples');
+  const out = { balance: field('prize-total-balance'), yield: field('prize-yield-pool'), sponsor: field('prize-sponsor-pool'), total: field('prize-total-pool') };
   const eur = value => fmtEur(value, 2);
   const integer = value => Math.round(value).toLocaleString('es-ES');
+  const row = cells => {
+    const tr = document.createElement('tr');
+    for (const value of cells) {
+      const td = document.createElement('td');
+      td.textContent = value;
+      tr.append(td);
+    }
+    return tr;
+  };
 
   function renderError(message) {
     status.textContent = message;
     status.hidden = false;
-    totalBalance.textContent = '—';
-    totalPool.textContent = '—';
-    if (yieldPool) yieldPool.textContent = '—';
-    if (sponsorPool) sponsorPool.textContent = '—';
-    positionResult.textContent = '—';
-    positionExamples.replaceChildren();
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = 4;
-    cell.textContent = 'Revisa los parámetros para estimar la distribución de la bolsa.';
-    row.append(cell);
-    results.replaceChildren(row);
+    for (const el of Object.values(out)) if (el) el.textContent = '—';
+    turn.textContent = '—';
+    rungs.replaceChildren();
+    const tr = row(['Revisa los parámetros para estimar la bolsa.']);
+    tr.firstChild.colSpan = 4;
+    results.replaceChildren(tr);
   }
 
   function render() {
     const apr = Number(rate.value);
-    if (!rate.value.trim() || !Number.isFinite(apr) || apr < 0 || apr > 100) {
-      renderError('Introduce una rentabilidad anual entre 0 % y 100 %.');
-      return;
+    if (!rate.value.trim() || !Number.isFinite(apr) || apr < 0 || apr > 100) return renderError('Introduce una rentabilidad anual entre 0 % y 100 %.');
+    const sponsorQuarter = sponsor.value.trim() ? Number(sponsor.value) : 0;
+    if (!Number.isFinite(sponsorQuarter) || sponsorQuarter < 0 || sponsorQuarter > 1000000) {
+      return renderError('Introduce una aportación de patrocinadores entre 0 € y 1.000.000 € por trimestre.');
     }
-    const sponsorMonthly = sponsor && sponsor.value.trim() ? Number(sponsor.value) : 0;
-    if (!Number.isFinite(sponsorMonthly) || sponsorMonthly < 0 || sponsorMonthly > 1000000) {
-      renderError('Introduce una aportación mensual de patrocinadores entre 0 € y 1.000.000 €.');
-      return;
+    const users = Number(usersInput.value);
+    if (!usersInput.value.trim() || !Number.isInteger(users) || users < 0 || users > 1000000) {
+      return renderError('Introduce un número entero de usuarios entre 0 y 1.000.000.');
     }
-
-    const leagues = [];
-    for (let i = 0; i < labels.length; i++) {
-      const usersInput = document.getElementById(`prize-users-${i}`);
-      const averageInput = document.getElementById(`prize-average-${i}`);
-      const users = Number(usersInput.value);
-      const average = Number(averageInput.value);
-      if (!usersInput.value.trim() || !Number.isInteger(users) || users < 0 || users > 1000000) {
-        renderError(`Introduce un número entero de usuarios entre 0 y 1.000.000 para ${labels[i]}.`);
-        return;
-      }
-      if (!averageInput.value.trim() || !Number.isFinite(average)
-        || average < Number(averageInput.min) || average > Number(averageInput.max)) {
-        renderError(`El saldo medio de ${labels[i]} debe estar dentro del tramo de esa liga.`);
-        return;
-      }
-      leagues.push({ name: labels[i], users, average });
+    const average = Number(averageInput.value);
+    if (!averageInput.value.trim() || !Number.isFinite(average) || average < Number(averageInput.min) || average > Number(averageInput.max)) {
+      return renderError('El saldo medio debe estar dentro del tramo de la liga inicial.');
+    }
+    const share = Number(aspirantsInput.value);
+    if (!aspirantsInput.value.trim() || !Number.isFinite(share) || share < 1 || share > 100) {
+      return renderError('Introduce qué parte de la liga cumple el trimestre, entre 1 % y 100 %.');
     }
 
     status.hidden = true;
-    const estimate = computeLeaguePrizes({ APR: apr / 100, leagues, sponsorMonthly });
-    totalBalance.textContent = eur(estimate.totalBalance);
-    if (yieldPool) yieldPool.textContent = eur(estimate.totalYieldPool);
-    if (sponsorPool) sponsorPool.textContent = eur(estimate.sponsorPool);
-    totalPool.textContent = eur(estimate.totalPool);
-    results.replaceChildren(...estimate.leagues.map(league => {
-      const row = document.createElement('tr');
-      const cells = [
-      league.name,
-      integer(league.users),
-      eur(league.pool),
-      integer(league.winners),
-      ];
-      cells.forEach(value => {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      });
-      return row;
-    }));
-
-    const league = estimate.leagues[0];
-    positionInput.max = String(Math.max(league.winners, 1));
-    positionInput.disabled = league.winners === 0;
-    if (league.winners === 0) {
-      positionInput.value = '1';
-      positionResult.textContent = 'No hay participantes que clasifiquen con estos valores.';
-      positionExamples.replaceChildren();
-      return;
-    }
-
-    let position = Number(positionInput.value);
-    if (!Number.isInteger(position) || position < 1 || position > league.winners) {
-      position = Math.min(Math.max(Math.round(position) || 1, 1), league.winners);
-      positionInput.value = String(position);
-    }
-    let tied = Number(tiedInput.value);
-    if (!Number.isInteger(tied) || tied < 1 || tied > league.users) {
-      tied = Math.min(Math.max(Math.round(tied) || 1, 1), Math.max(league.users, 1));
-      tiedInput.value = String(tied);
-    }
-    tiedInput.max = String(Math.max(league.users, 1));
-    const selectedAllocation = estimatedTiedPrize(league.pool, league.winners, position, tied, league.users);
-    const lastRank = position + tied - 1;
-    const tieNote = tied === 1
-      ? 'Sin empate en tu puesto.'
-      : `Empate de ${integer(tied)} personas en los puestos ${integer(position)}–${integer(lastRank)}: se reparten a partes iguales su peso${lastRank > league.winners ? '; el empate cruza el corte, así que entran todas y comparten solo el peso de los puestos que quedaban dentro' : ''}.`;
-    positionResult.textContent = `Puesto ${integer(position)} de ${integer(league.winners)} · asignación estimada: ${eur(selectedAllocation)}. ${tieNote}`;
-
-    const examplePositions = [...new Set([1, Math.ceil(league.winners / 2), league.winners])];
-    positionExamples.replaceChildren(...examplePositions.map(rank => {
-      const row = document.createElement('tr');
-      const values = [
-        `Puesto ${integer(rank)} de ${integer(league.winners)}`,
-        eur(estimatedPrizeByPosition(league.pool, league.winners, rank, league.users)),
-      ];
-      values.forEach(value => {
-        const cell = document.createElement('td');
-        cell.textContent = value;
-        row.append(cell);
-      });
-      return row;
-    }));
+    const q = computeQuarter(rules, { APR: apr / 100, users, average, aspirantShare: share / 100, sponsorQuarter });
+    out.balance.textContent = eur(q.balance);
+    out.yield.textContent = eur(q.yieldPool);
+    out.sponsor.textContent = eur(q.sponsorPool);
+    out.total.textContent = eur(q.totalPool);
+    results.replaceChildren(row([
+      'Liga inicial',
+      integer(q.aspirants),
+      q.extraSlots ? `${integer(q.winners)} (${integer(q.extraSlots)} del patrocinador)` : integer(q.winners),
+      eur(q.averagePrize),
+    ]));
+    turn.textContent = q.turn === null
+      ? 'Con estos valores nadie cobra este trimestre.'
+      : `Cobran ${integer(q.winners)} de ${integer(q.aspirants)} aspirantes: con los turnos, a quien cumple siempre le toca cada ${q.turn.toLocaleString('es-ES', { maximumFractionDigits: 1 })} trimestres.`;
+    rungs.replaceChildren(...prizeByRung(rules, q.averagePrize).map((r, i) => row([`Escalón ${i + 1} (×${r.weight})`, eur(r.prize), eur(r.liston)])));
   }
 
   root.querySelectorAll('input, select').forEach(input => input.addEventListener('input', render));

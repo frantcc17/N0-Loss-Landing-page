@@ -2,7 +2,7 @@
 
 Nov 12, 2026 · @fran
 
-Este documento basta para construir la demo de N0Loss con Claude Code: una simulación de 30 meses de ahorro en 30 días, con liga, eventos, métricas, grupo de control y dos contratos mínimos en Stellar testnet. Recoge los parámetros cerrados el 12 de noviembre de 2026; si algo aquí contradice otro documento, manda este.
+Este documento basta para construir la demo de N0Loss con Claude Code: una simulación de 30 meses de ahorro en 30 días, con liga, eventos, métricas, grupo de control y dos contratos mínimos en Stellar testnet. Recoge los parámetros cerrados el 12 de noviembre de 2026 y el cambio de modelo del 21 de diciembre de 2026 (premio trimestral por escalera de rachas, params v3); si algo aquí contradice otro documento, manda este.
 
 ## Cómo usar este documento en Claude Code
 
@@ -200,6 +200,100 @@ Un solo archivo, `config/params.v1.json`. Cada cohorte guarda la versión con la
 
 Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se aplican solo a las cohortes pares; las impares los llevan desactivados, como en v1. Los demás valores de `antiAttack` valen para todas las cohortes: en v2, la mejora contra tu máximo (`improvementVsHighWater`) está activa siempre, porque sin ella, con la racha flexible, fallar a propósito un día de cada cuatro cobraba seis veces más que cumplir siempre. El reparto a partes iguales en los empates tampoco forma parte del experimento: va en `prizes.tieBreak` y se aplica a todas las cohortes v2.
 
+**params v3** (`config/params.v3.json`, 21 de diciembre de 2026) es un archivo completo, no una mezcla sobre v1: cambia el modelo de la liga (`"model": "quarterly"`) y deja de usar los bloques `score`, `prizes` (salvo el plazo para reclamar), `emblems`, `antiAttack` y `chain`. Las cohortes nuevas usan v3; las que empezaron con v1 o v2 terminan con su versión. Las reglas están en la sección «Modelo trimestral (params v3)».
+
+```json
+{
+  "version": "v3",
+  "model": "quarterly",
+  "demo": {
+    "days": 30,
+    "firstSimulatedMonth": 1,
+    "timezone": "Europe/Madrid",
+    "closeHourLocal": 0,
+    "payrollCents": 10000,
+    "sessionExpiryDays": 30,
+    "participantsPerLeague": 1000,
+    "cohortCadence": "daily",
+    "controlShareBps": 5000
+  },
+  "yield": {
+    "annualBps": 300,
+    "investedBps": 9000,
+    "splitUserBps": 6000,
+    "splitPoolBps": 3000,
+    "splitTreasuryBps": 1000,
+    "minUserBps": 6000
+  },
+  "caps": {
+    "perAccountCents": 100000,
+    "vaultTotalCents": 75000000,
+    "minObjectiveCents": 3000,
+    "minBalanceForPrizeCents": 5000
+  },
+  "ads": {
+    "maxPerDay": 3,
+    "poolCentsPerDemoAd": 27,
+    "realValueCentsPerView": 1,
+    "poolShareBps": 9000
+  },
+  "founderPot": {
+    "requiredActiveDays": 7
+  },
+  "sponsor": {
+    "enabled": true,
+    "name": "Patrocinador de prueba",
+    "monthlyCents": 15000,
+    "poolShareBps": 8500
+  },
+  "prizes": {
+    "claimWindowDays": 7
+  },
+  "quarterly": {
+    "monthsPerQuarter": 3,
+    "league": "inicial",
+    "rungs": [
+      { "fromMonths": 3, "weight": 1 },
+      { "fromMonths": 6, "weight": 2 },
+      { "fromMonths": 9, "weight": 4 },
+      { "fromMonths": 12, "weight": 8 }
+    ],
+    "listonRaiseBps": 1000,
+    "listonWeightBps": 12500,
+    "weeklyMinBps": 2500,
+    "sponsorBuysSlots": true
+  },
+  "leagues": [
+    { "id": "inicial", "name": "Liga inicial", "fromCents": 0, "upToCents": 100000, "slotsBps": 3000 },
+    { "id": "liga1", "name": "Liga 1", "fromCents": 100000, "upToCents": 300000, "slotsBps": 1500 },
+    { "id": "liga2", "name": "Liga 2", "fromCents": 300000, "upToCents": 600000, "slotsBps": 1000 }
+  ],
+  "stars": {
+    "orbita": 1,
+    "puntoPartida": 5,
+    "constelacion": [
+      { "months": 3, "stars": 5 },
+      { "months": 6, "stars": 10 },
+      { "months": 12, "stars": 20 }
+    ],
+    "liston": 5,
+    "regreso": 5,
+    "regresoEveryMonths": 12,
+    "fundador": 10
+  },
+  "events": {
+    "shocks": [
+      { "day": 8, "type": "expense", "cents": -6000, "label": "Avería del coche" },
+      { "day": 15, "type": "bonus", "cents": 10000, "label": "Paga extra" },
+      { "day": 22, "type": "vault_loss", "bps": 500, "label": "La estrategia pierde un 5%" }
+    ],
+    "calendar": ["Cuesta de enero", "Rebajas", "Colchón de un mes", "Declaración de la renta", "Bodas y comuniones", "Verano", "Rebajas de verano", "Vacaciones", "Vuelta al cole", "Día Mundial del Ahorro", "Black Friday", "Navidad"]
+  }
+}
+```
+
+Respecto a v2 cambian también dos valores del mundo de la demo: el rendimiento supuesto baja al 3% anual (`yield.annualBps`), el del modelo económico, y el patrocinador de prueba aporta 150 nEUR al mes en lugar de 500 (`sponsor.monthlyCents`). Con 500 nEUR, el patrocinador compraba tantas plazas extra que cobraban casi todos los aspirantes y el reto no enseñaba la rotación.
+
 ## Mundo de la demo
 
 Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entra la nómina y se pagan los gastos, y el **Ahorro**, que son sus participaciones en DemoVault.
@@ -231,6 +325,8 @@ Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entr
 
 ### Cadena del tope (params v2)
 
+Solo en las cohortes v2. En v3 no hay cadena: quien tiene el Ahorro en el tope cumple si no retira, y para sumar Órbita ese mes tiene que entrar (cobrar la nómina) o ahorrar.
+
 Con las reglas v1, quien tiene el Ahorro en el tope cumple sin entrar y puntúa igual que quien ahorra su objetivo, así que ocupa plazas de premio sin hacer lo que la liga promueve. En v2, quien llega al tope entra en una **cadena**: un grupo de 12 que funciona como una tanda. Cada mes el bote de la cadena va a un miembro distinto, según el turno que eligió al entrar, y en 12 meses cobran los 12. Además sigue en la liga con la **regla de mantenimiento**: cumple si entra y no retira, y no puntúa mejora, así que compite por detrás de quien todavía construye su ahorro.
 
 | Elemento | Regla |
@@ -257,6 +353,8 @@ El grupo de control no tiene cadenas. Las cadenas no necesitan cambios en los co
 
 ### Protección del hábito (params v2)
 
+Solo en las cohortes v2. En v3 la escalera de rachas sustituye a la racha flexible: un mes fallido te baja un escalón, no a cero.
+
 Para no castigar a quien está construyendo el hábito y falla de vez en cuando:
 
 | Elemento | Regla |
@@ -281,6 +379,55 @@ Decisión del fundador (23 de noviembre de 2026): los anuncios del reto pasan a 
 | Configuración | `AD_MANAGER_REWARDED_UNIT` (ruta de la unidad bonificada) y `AD_MANAGER_CMP_PUBLISHER_ID` (identificador del mensaje de consentimiento) |
 
 **Semilla.** Al crear la cohorte se publica el hash SHA-256 de su semilla; la semilla solo se publica en `/verify` cuando la cohorte ha terminado. Así nadie puede calcular durante la demo lo que harán los participantes simulados, y al final cualquiera puede comprobar que la semilla coincide con el hash y repetir todos los cierres.
+
+## Modelo trimestral (params v3)
+
+Decisión del fundador (21 de diciembre de 2026). El objetivo es premiar el hábito, no ganar a los demás: pocos cobran dinero cada trimestre, y nunca por suerte; quien cumple y no cobra suma estrellas canjeables; y todo resultado forma un historial que se puede enseñar a una entidad. Sustituye al ranking mensual por puntos, a los emblemas por premiado y a la cadena del tope.
+
+En el reto, cada día sigue siendo un mes y un trimestre son 3 días: 30 días son 10 trimestres.
+
+| Elemento | Regla |
+| --- | --- |
+| Cumplir el mes | El ahorro nuevo del mes llega al objetivo. Ahorro nuevo = ingresos − retiradas, sin contar lo que solo devuelve dinero retirado antes: cada retirada queda pendiente y los ingresos siguientes la devuelven primero. También cumple quien tiene el Ahorro en el tope y ese mes no retira nada |
+| Racha | +1 cada mes cumplido. Un mes sin cumplir la baja al principio del escalón inferior: de 12 o más a 9, de 9-11 a 6, de 6-8 a 3 y de 3-5 a 0 |
+| Escalones | Racha de 3 a 5 meses: escalón 1, peso 1. De 6 a 8: escalón 2, peso 2. De 9 a 11: escalón 3, peso 4. De 12 en adelante: escalón 4, peso 8 (`quarterly.rungs`) |
+| Bolsa | Cada cierre suma el 30% del rendimiento, los anuncios y el patrocinador, como en v1. No se reparte hasta el último mes del trimestre; lo que queda pasa al siguiente |
+| Aspirantes | Al cierre del trimestre: cumplió sus 3 meses, tiene racha de al menos 3 (escalón 1) y al menos 50 nEUR en el Ahorro. Las cuentas del equipo nunca aspiran |
+| Plazas | El 30% de los participantes activos de la liga (`leagues[].slotsBps` de la Liga inicial), redondeo al par, como mucho tantas como aspirantes |
+| Divisiones | Las plazas se reparten entre escalones en proporción a sus aspirantes, por el mayor resto; los empates de resto van al escalón más alto |
+| Orden dentro del escalón | Primero quien lleva más trimestres sin premio (turno), después quien entró antes en la liga, después el orden estable de la cohorte. Sin azar y sin hora de cumplimiento |
+| Premio | Bolsa × peso / suma de pesos de los premiados, redondeado a céntimos hacia abajo. Peso = peso del escalón × 1,25 si cumple el listón |
+| Listón | Subir el objetivo al menos un 10% sobre el que tenías al cerrar el trimestre anterior y mantenerlo los 3 meses, cumpliéndolos. Da 5 estrellas y multiplica el peso por 1,25. El primer trimestre no hay listón |
+| Patrocinador | Su parte de la bolsa del trimestre (85% de lo que aporta) compra plazas extra al premio medio de la liga: premio medio = (bolsa − parte del patrocinador) / plazas cubiertas. Las plazas extra se reparten entre escalones como las demás. Si no hay aspirantes para llenarlas, su dinero pasa al trimestre siguiente. El 15% va a N0Loss |
+| Turno | Quien cobra vuelve a 0 trimestres sin premio; el resto de activos suma uno |
+| Ligas | Liga inicial hasta 1.000 € (30% de plazas), Liga 1 de 1.000 a 3.000 € (15%) y Liga 2 de 3.000 a 6.000 € (10%). Ninguna liga paga los premios de otra. Con un tope de 1.000 nEUR, el reto solo juega la Liga inicial; las otras dos se explican en la web como el modelo real |
+| Semanas | En el producto real, una semana cuenta si ingresas al menos el 25% del objetivo del mes, o si estás en el tope sin retirar (`quarterly.weeklyMinBps`), y las semanas cumplidas ordenan dentro del escalón antes que el turno. En el reto un mes dura un día, así que no hay semanas |
+| Una persona, una cuenta | En el reto, una cuenta por email verificado. En el producto real, con verificación de identidad |
+
+**Estrellas.** Sustituyen a los emblemas en v3. No se transfieren ni se cambian por dinero; en el producto real se canjean en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias. En el reto no se pueden canjear.
+
+| Estrella | Cuándo | Cuántas |
+| --- | --- | --- |
+| Punto de partida | Primer mes cumplido, una vez | 5 |
+| Órbita | Cada mes cumplido del trimestre, al cierre del trimestre, salvo si ese trimestre cobras premio. En el tope, solo los meses en que entraste (cobraste la nómina) o ahorraste | 1 por mes |
+| Constelación | Rachas de 3, 6 y 12 meses, una vez cada una | 5, 10 y 20 |
+| Listón | Trimestre con el listón cumplido | 5 |
+| Regreso | Cumplir el mes después de uno fallido, como mucho una vez cada 12 meses | 5 |
+| Fundador | Primer mes cumplido de un participante real del reto, una vez | 10 |
+
+**Historial.** Cada cierre guarda meses cumplidos, racha, escalón, trimestres de aspirante y premios. Es la base del certificado de hábito; las ofertas de socios, el mini-préstamo con garantía del ahorro y el préstamo pignorado quedan fuera del reto y del repositorio. N0Loss no presta: el crédito lo dan entidades autorizadas.
+
+**Atajos que cierra.** Simulados en el modelo económico: fallar a propósito para cobrar Regreso (una vez al año), sacar y volver a meter el mismo dinero (no cuenta), varias cuentas (una persona, una cuenta), microdepósitos semanales (mínimo del 25%, solo en el producto real) y quedarse en el tope sin entrar (Órbita pide una acción).
+
+### Cierre con params v3
+
+`closeMonth` llama a `closeQuarterMonth` (`packages/league-engine/src/quarterly.ts`) cuando `params.model` es `quarterly`. Recibe y devuelve lo mismo que en v1; cada participante lleva además su estado del trimestre (`quarter`: trimestres sin premio, dinero pendiente de devolver, meses cumplidos y meses de Órbita del trimestre, objetivo mínimo del trimestre y objetivo al cerrar el anterior, último Regreso y premios cobrados), y cada resultado su trimestre (`quarter`) y sus estrellas por origen (`stars`). Los puntos, el nivel, los emblemas y el reto de calendario quedan a 0. Debe reproducir `reference/sim_reference_v3.py` al céntimo (`test/golden-v3.test.ts`).
+
+1. Rendimiento, pérdida guionizada y movimientos, como en v1. Cada participante simulado usa su propio generador: `SeedSequence(semilla, spawn_key=(día, índice))`.
+2. Cumplimiento, racha y estrellas del mes: Punto de partida, Constelación, Regreso y Fundador.
+3. Bolsa del mes: 30% del rendimiento + anuncios + patrocinador + lo que viene del cierre anterior.
+4. Si el día cierra el trimestre (día 3, 6… 30): aspirantes, plazas, plazas del patrocinador, divisiones, orden, premios, turnos, Órbita y Listón; el trimestre siguiente empieza de cero.
+5. Hojas de Merkle: una por premiado real con cuenta en testnet, solo en los cierres de trimestre. Los cobros siguen el mismo camino que en v1 (`claims`, `source = league`).
 
 ## Motor de liga
 
@@ -481,6 +628,8 @@ create table close_runs (
 );
 ```
 
+**params v3** (migración `006_quarterly.sql`): `participants.quarter_state` guarda el estado del trimestre de cada participante tal como lo deja el motor; `month_results.quarter` y `month_results.stars`, el trimestre y las estrellas de cada cierre; y `pools.quarter`, las plazas, las plazas del patrocinador y las divisiones del trimestre en su cierre. Las cohortes v1 y v2 los dejan a `null`.
+
 ## API
 
 Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo comprueban que la sesión tiene perfil de demo y que la cohorte no está cerrando (si `close_runs` está en `running`, devuelven 409 y la web muestra «Cerrando el mes»). Cada ruta que cambia algo registra su evento de métricas.
@@ -524,6 +673,19 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 | Invitar | Enlace personal y estado de cada invitación | invite\_sent, invite\_valid |
 | Cómo funciona | Reglas, reparto 60/30/10, que la liga se completa con participantes simulados, enlace a la verificación | howto\_viewed |
 | Final, día 30 | Resumen: ahorrado, rendimiento, premios, emblemas; comparación con un fondo al 4,5%; encuesta final e intención de depósito real | demo\_finished, survey\_answered, beta\_intent |
+
+**Con params v3** cambian estas pantallas; las demás siguen igual:
+
+| Pantalla | Contenido con params v3 |
+| --- | --- |
+| Hoy | Franja del trimestre (mes 1, 2 o 3, si vas cumpliendo todos y cuándo se reparte la bolsa) en lugar del reto de calendario. El aviso de retirada explica que el dinero retirado queda pendiente y que un mes sin cumplir baja un escalón |
+| Liga (solo liga) | Trimestre y mes, tu racha, tu escalón, meses cumplidos del trimestre y tu turno; si vas en camino, tu puesto en tu escalón y las plazas que le tocarían con los datos de hoy (sin las del patrocinador); el listón; tabla de escalones con aspirantes en camino y plazas previstas; bolsa acumulada del trimestre; resumen del trimestre anterior; patrocinador que compra plazas |
+| Resultado del mes (solo liga) | Trimestre, meses cumplidos, escalón, ahorro nuevo que contó y dinero pendiente de devolver. En el cierre del trimestre: si cobras, si eras aspirante y te toca esperar, o por qué no aspiraste, con aspirantes y plazas de la liga. Estrellas de ese cierre |
+| Estrellas (solo liga) | Sustituye a Emblemas: estrellas por origen, cómo se consigue cada una y que en la demo no se canjean |
+| Cómo funciona | Reglas del trimestre, la escalera, el turno, el listón, el ahorro nuevo y las estrellas, con las cifras de los parámetros |
+| Final, día 30 | Estrellas en lugar de emblemas; comparación con un fondo al 3% |
+
+La página pública de verificación muestra en los cierres de trimestre los aspirantes, las plazas de la liga y del patrocinador y, por participante, su escalón, sus trimestres sin premio y si aspiraba.
 
 En el resultado y en la pantalla final, cada cifra de rendimiento dice «simulado». La comparación con el fondo usa la misma fórmula que el panel de simulación.
 
@@ -702,10 +864,11 @@ Asignación 50/50 al empezar, con semilla guardada. Con unas 360 personas por gr
 | Dónde | Texto |
 | --- | --- |
 | Cabecera de toda pantalla con dinero | Demo con dinero de prueba (nEUR) sin valor. No es un producto financiero ni acepta depósitos reales. |
-| Junto a todo rendimiento | Rendimiento simulado del 4,5% anual. En la realidad es variable y no está garantizado; puedes perder parte de lo ahorrado. |
+| Junto a todo rendimiento | Rendimiento simulado del 4,5% anual (3% con params v3; la cifra sale de `yield.annualBps`). En la realidad es variable y no está garantizado; puedes perder parte de lo ahorrado. |
 | Lema | N0Loss: no pierdas el hábito. |
 | Cómo funciona | La liga se completa con participantes simulados hasta 1.000. Tus movimientos se registran en Stellar testnet en una cuenta que gestiona N0Loss por ti. |
-| Premios y emblemas | Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo. |
+| Premios y emblemas (v1, v2) | Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo. |
+| Premios y estrellas (v3) | Los premios son nEUR de prueba. Las estrellas no son dinero, no se transfieren y no se pueden canjear en la demo. |
 
 La interfaz habla de ahorro, constancia y recompensa; nunca de lotería, sorteo ni apuesta.
 
@@ -832,5 +995,10 @@ Con 10.000, la aportación anual a la bolsa bajaría de unos 121 a unos 47 y el 
 | Web de la demo | Dentro del repositorio actual; puede ir dentro del frontend existente o como app aparte | Socio técnico |
 | Módulo de bóveda de OpenZeppelin | Se usa si está en la versión estable; si no, contabilidad propia con la misma interfaz | Socio técnico |
 | Valor del anuncio en la demo | 27 céntimos por anuncio, como un mes viendo uno al día | Cerrado |
+| Modelo trimestral (v3) | Plazas del 30% en la liga inicial, escalones 3/6/9/12 con pesos 1/2/4/8, listón del 10% (×1,25), turno por trimestres sin premio. Cerrado el 21 de diciembre de 2026 | Fundador |
+| Desempate final dentro del escalón | En el reto, tras el turno y la antigüedad, el orden estable de la cohorte (simulados por índice, después los reales). En el producto lo ordenan antes las semanas cumplidas. Por confirmar si el reto necesita otro criterio | Fundador |
+| Patrocinador de prueba en v3 | 150 nEUR al mes, para que sus plazas extra no lleguen a casi todos los aspirantes | Fundador |
+| Semanas | El mínimo semanal del 25% solo aplica al producto: en el reto un mes dura un día | Cerrado |
+| Estrellas | Sin canje en el reto. Catálogo, valor y socios por definir; revisión legal pendiente (programa de fidelización, MiCA art. 50) | Fundador y asesoría |
 
 Fuentes de esta especificación: el [registro de decisiones](https://claude.ai/artifact/CFNrDHAdEafm6rmNH7Vb5A), la [arquitectura](https://claude.ai/artifact/BC29Q8Wms9exwmVkRUZxVn), la [auditoría](https://claude.ai/artifact/QzgFZ96dHT7KiVS3tVkc5z) y el [panel de simulación](https://claude.ai/artifact/Pv462kDug6Ssip1PjR2t7M).

@@ -70,13 +70,13 @@ describe('panel indicators', () => {
     expect(report.funnel.byChannel).toEqual([{ channel: 'simulation', campaign: null, started: 3, firstPayroll: 3, firstDeposit: 3, day7: 3, day30: 3, betaIntent: 0 }]);
   });
 
-  it('measures prize concentration and tie-break entries over the whole league', () => {
+  it('measures prize concentration over the whole league; no tie-break entries without points (v3)', () => {
     const concentration = indicator('concentration').values.league ?? -1;
     expect(concentration).toBeGreaterThan(0);
     expect(concentration).toBeLessThanOrEqual(1);
-    const ties = indicator('tie_entries').values.league ?? -1;
-    expect(ties).toBeGreaterThanOrEqual(0);
-    expect(['green', 'red']).toContain(indicator('tie_entries').status);
+    // The simulated cohort plays params v3: prizes go by rung and turn, so there is no tie-break to measure.
+    expect(indicator('tie_entries').values.league).toBeNull();
+    expect(indicator('tie_entries').status).not.toBe('red');
   });
 
   it('filters by cohort and channel', async () => {

@@ -2,7 +2,7 @@
 // chain card, picks the first turn and, after the close, sees the pot collected.
 import type { AddressInfo } from 'node:net';
 import express from 'express';
-import { CURRENT_PARAMS_VERSION, addDays, assignGroup, createDemoRouter, loadParams, localMidnight } from '@n0loss/api/demo';
+import { addDays, assignGroup, createDemoRouter, loadParams, localMidnight } from '@n0loss/api/demo';
 import type { Db } from '@n0loss/api/demo';
 import { runNightlyClose } from '@n0loss/keeper/src/close.js';
 import { createAccounts, createTestDatabase } from '@n0loss/keeper/src/simulate.js';
@@ -49,13 +49,13 @@ async function open(): Promise<void> {
 beforeAll(async () => {
   db = await createTestDatabase();
   const [userId] = await createAccounts(db, 1);
-  const params = loadParams(CURRENT_PARAMS_VERSION);
+  const params = loadParams('v2');
   let seed = 1;
   while (assignGroup(String(seed), userId ?? 0, params) !== 'league') seed += 1;
   const express_ = express();
   express_.get('/account/me', (_req, res) => { res.json({ ok: true, authenticated: true, email: null, ref_code: 'X', challenge_days_required: 7 }); });
   express_.use(createDemoRouter({
-    db, now: () => now, eventSalt: 'web-chain', adminEmails: [], newSeed: () => String(seed), startEnabled: true,
+    db, now: () => now, eventSalt: 'web-chain', adminEmails: [], newSeed: () => String(seed), startEnabled: true, paramsVersion: 'v2',
     authenticate: async () => ({ userId: userId ?? 0, email: 'chain@example.com' }),
   }));
   server = express_.listen(0);

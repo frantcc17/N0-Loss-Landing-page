@@ -2,7 +2,8 @@
 // the league and join a chain of 12 that works like a rotating savings group. Each month
 // the chain's pot goes to the member holding that turn. Pure helpers; closeMonth drives them.
 
-import type { Params } from './params.js';
+import { isQuarterly } from './params.js';
+import type { MonthlyParams, Params } from './params.js';
 import type { Rng } from './rng.js';
 
 /** Where a participant stands in the arrival order to the cap: earlier day, hour, then index. */
@@ -49,16 +50,16 @@ export interface ChainPayout {
   topUpCents: number;
 }
 
-export type ChainParams = NonNullable<Params['chain']>;
+export type ChainParams = NonNullable<MonthlyParams['chain']>;
 
-export function chainEnabled(params: Params): params is Params & { chain: ChainParams } {
-  return params.chain?.enabled === true;
+export function chainEnabled(params: Params): params is MonthlyParams & { chain: ChainParams } {
+  return !isQuarterly(params) && params.chain?.enabled === true;
 }
 
 export const byArrival = (a: Arrival, b: Arrival): number => a.day - b.day || a.hour - b.hour || a.order - b.order;
 
 /** Months of a chain formed at the close of `day`: the configured length, cut to the days left. Null if not even the minimum fits. */
-export function chainMonthsAt(params: Params & { chain: ChainParams }, day: number): number | null {
+export function chainMonthsAt(params: MonthlyParams & { chain: ChainParams }, day: number): number | null {
   const months = Math.min(params.chain.months, params.demo.days - day);
   return months >= params.chain.minMonths ? months : null;
 }

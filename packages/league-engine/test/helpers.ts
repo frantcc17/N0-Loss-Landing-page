@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { closeMonth, createSimulatedParticipants, sharedRng } from '../src/close-month.js';
 import type { EmblemsBySource, MonthResult, ParticipantState } from '../src/close-month.js';
 import { parseParams } from '../src/params.js';
-import type { Params } from '../src/params.js';
+import type { MonthlyParams as Params } from '../src/params.js';
 import { getProfile } from '../src/profiles.js';
 import { Pcg64 } from '../src/rng.js';
 import { emptyVault, sharePrice } from '../src/vault.js';
@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 
 /** The versioned parameters, read from config/params.v1.json. */
 export function loadParams(): Params {
-  return parseParams(JSON.parse(readFileSync(`${root}config/params.v1.json`, 'utf8')));
+  return parseParams(JSON.parse(readFileSync(`${root}config/params.v1.json`, 'utf8'))) as Params;
 }
 
 /** Parameters as the reference uses them: no sponsor and no scripted loss. */

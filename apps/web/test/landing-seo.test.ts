@@ -12,8 +12,12 @@ const guides = readdirSync(join(root, 'frontend', 'guias')).filter(n => n.endsWi
 const article = (html: string): string => html.slice(html.indexOf('<article'), html.indexOf('</article>'));
 
 type Plan = { low: number; high: number; rule: { needs: number; personal: number; savings: number }; cushion: number; monthsToCushion: number | null; essentialsOverHalf: boolean; noMargin: boolean };
-type Score = { constancyMax: number; improvementMax: number; streakMax: number; streakCapMonths: number };
 type Split = { splitUserBps: number; splitPoolBps: number; splitTreasuryBps: number };
+type Quarterly = {
+  yield: Split;
+  quarterly: { monthsPerQuarter: number; listonWeightBps: number; rungs: { fromMonths: number; weight: number }[] };
+  leagues: { id: string; name: string; slotsBps: number }[];
+};
 const script = readFileSync(join(root, 'frontend', 'script.js'), 'utf8');
 const { savingsPlan, initSavingsCalculator } = new Function(`${script}\nreturn { savingsPlan, initSavingsCalculator };`)() as {
   savingsPlan: (i: { income: unknown; essentials: unknown; months: unknown }) => Plan;
@@ -41,7 +45,7 @@ describe('demo CTAs in the guides', () => {
   it('incentivos-al-ahorro opens with the reto and explains the leagues', () => {
     const body = article(page('guias/incentivos-al-ahorro.html'));
     expect(body.indexOf('data-cta="reto"')).toBeLessThan(body.indexOf('<h2>'));
-    expect(body).toContain('Constancia (50%)');
+    expect(body).toContain('La escalera de rachas');
     expect(body).toContain('href="/ligas"');
   });
 });
@@ -130,12 +134,11 @@ describe('savings calculator', () => {
   });
 });
 
-describe('league numbers on the landing come from config/params', () => {
-  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Score; prizes: { cutBps: number }; yield: Split };
-  const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as Partial<typeof v1>;
-  const score = { ...v1.score, ...v2.score };
-  const cut = (v2.prizes ?? v1.prizes).cutBps / 100;
-  const split = { ...v1.yield, ...v2.yield };
+describe('league numbers on the landing come from config/params (v3, quarterly model)', () => {
+  const v3 = JSON.parse(readFileSync(join(root, 'config', 'params.v3.json'), 'utf8')) as Quarterly;
+  const rungs = v3.quarterly.rungs;
+  const slots = (i: number): string => `${(v3.leagues[i]?.slotsBps ?? 0) / 100}%`;
+  const split = v3.yield;
 
   it('no page keeps an unresolved {{param:…}}', () => {
     for (const name of [...readdirSync(join(root, 'frontend')).filter(n => n.endsWith('.html')), ...guides.map(g => `guias/${g}`)]) {
@@ -143,23 +146,29 @@ describe('league numbers on the landing come from config/params', () => {
     }
   });
 
-  it('ligas, como-funciona and the incentives guide show the score weights and the streak cap of the params', () => {
-    for (const name of ['ligas.html', 'como-funciona.html']) {
-      const html = page(name);
-      expect(html, name).toContain(`<span class="score-weight">${score.constancyMax}%</span><h3>Constancia</h3>`);
-      expect(html, name).toContain(`<span class="score-weight">${score.improvementMax}%</span><h3>Mejora</h3>`);
-      expect(html, name).toContain(`<span class="score-weight">${score.streakMax}%</span><h3>Racha</h3>`);
-    }
-    expect(page('ligas.html')).toContain(`<td>Racha máxima que puntúa</td><td>${score.streakCapMonths} meses</td>`);
-    expect(page('guias/incentivos-al-ahorro.html')).toContain(`Racha (${score.streakMax}%)`);
-    expect(page('faq.html')).toContain(`<strong>racha</strong> (hasta ${score.streakMax})`);
+  it('ligas shows every rung with its weight, the quarter and the share of each league', () => {
+    const html = page('ligas.html');
+    rungs.forEach((r, i) => expect(html, `rung ${i + 1}`).toContain(`<span class="score-weight">×${r.weight}</span><h3>Escalón ${i + 1}</h3>`));
+    expect(html).toContain(`<td>Trimestre: reparto de la bolsa</td><td>${v3.quarterly.monthsPerQuarter} meses</td>`);
+    for (let i = 0; i < v3.leagues.length; i += 1) expect(html, v3.leagues[i]?.name).toContain(`<b>${slots(i)}</b>`);
+    // The estimator reads the rules from data attributes written from the params.
+    expect(html).toContain(`data-slots-bps="${v3.leagues[0]?.slotsBps}"`);
+    expect(html).toContain(`data-weights="${rungs.map(r => r.weight).join(',')}"`);
   });
 
-  it('como-funciona explains the product first, with the split and the qualifying share of the params', () => {
+  it('como-funciona, the FAQ and the incentives guide describe the ladder with the params', () => {
+    const como = page('como-funciona.html');
+    expect(como).toContain(`×${rungs[0]?.weight} a ×${rungs[rungs.length - 1]?.weight}`);
+    expect(como).toContain(`En la liga inicial cobra el ${slots(0)} cada trimestre`);
+    const faq = page('faq.html');
+    for (const r of rungs.slice(1)) expect(faq).toContain(`desde ${r.fromMonths} ×${r.weight}`);
+    expect(page('guias/incentivos-al-ahorro.html')).toContain(`de ×${rungs[0]?.weight} a ×${rungs[rungs.length - 1]?.weight}`);
+  });
+
+  it('como-funciona explains the product first, with the split of the params', () => {
     const html = page('como-funciona.html');
     expect(html).toContain('Lo que aportas no se reparte nunca.');
     expect(html).toContain(`El ${split.splitUserBps / 100}% va a ti, el ${split.splitPoolBps / 100}% a la bolsa de la liga y el ${split.splitTreasuryBps / 100}% a N0Loss`);
-    expect(html).toContain(`Clasifica el ${cut}% con mejor puntuación`);
     expect(html.indexOf('id="liga"')).toBeLessThan(html.indexOf('id="contrast"'));
     expect(html.indexOf('id="contrast"')).toBeLessThan(html.indexOf('id="how"'));
   });
@@ -187,10 +196,8 @@ describe('roadmap without external funding programmes', () => {
   });
 });
 
-describe('the whole site describes the reto as running and the score of the engine', () => {
-  const v1 = JSON.parse(readFileSync(join(root, 'config', 'params.v1.json'), 'utf8')) as { score: Score };
-  const v2 = JSON.parse(readFileSync(join(root, 'config', 'params.v2.json'), 'utf8')) as { score?: Partial<Score> };
-  const score = { ...v1.score, ...v2.score };
+describe('the whole site describes the reto as running and the quarterly model of the engine', () => {
+  const v3 = JSON.parse(readFileSync(join(root, 'config', 'params.v3.json'), 'utf8')) as Quarterly;
   const pages = [
     ...readdirSync(join(root, 'frontend')).filter(n => n.endsWith('.html')),
     ...guides.map(g => `guias/${g}`),
@@ -201,20 +208,17 @@ describe('the whole site describes the reto as running and the score of the engi
     expect(pages.filter(p => stale.test(page(p)))).toEqual([]);
   });
 
-  it('nobody describes the old score (35/15, streak up to 24 months, "ahorro nuevo")', () => {
-    const old = /ahorro nuevo \(35|0,35 × A|0\.35 × A|racha \(15|streak \(R, 15|mín\(racha, 24\)|min\(streak_i, 24\)/i;
+  it('nobody describes an old score: neither 35/15 nor the monthly ranking by points of v1/v2', () => {
+    const old = /0,35 × A|0\.35 × A|racha \(15|streak \(R, 15|mín\(racha, 24\)|min\(streak_i, 24\)|Puntuación = C \+ M \+ R|Score_i = C_i|clasifica el 20%|top 20%|Constancia 50 · mejora 30/i;
     expect(pages.filter(p => old.test(page(p)))).toEqual([]);
   });
 
-  it('whitepaper (ES and EN) and bases state the weights and streak cap of the params', () => {
-    for (const name of ['whitepaper.html', 'bases.html']) {
+  it('whitepaper (ES and EN) and bases state the rungs, their weights and the share of each league of the params', () => {
+    for (const name of ['whitepaper.html', 'whitepaper-en.html', 'bases.html']) {
       const html = page(name);
-      expect(html, name).toContain(`${score.constancyMax} × mín(N`);
-      expect(html, name).toContain(`${score.improvementMax} × recorte(`);
-      expect(html, name).toContain(`${score.streakMax} × mín(racha`);
-      expect(html, name).toContain(`, ${score.streakCapMonths}) / ${score.streakCapMonths}`);
+      v3.quarterly.rungs.forEach((r, i) => expect(html, `${name} rung ${i + 1}`).toMatch(new RegExp(`<tr><td>${i + 1}</td><td>${r.fromMonths} [^<]*</td><td>${r.weight}</td>`)));
+      for (const league of v3.leagues) expect(html, `${name} ${league.id}`).toContain(`${league.slotsBps / 100}%`);
     }
-    const en = page('whitepaper-en.html');
-    expect(en).toContain(`R_i = ${score.streakMax} × min(streak_i, ${score.streakCapMonths}) / ${score.streakCapMonths}`);
+    expect(page('bases.html')).toContain(`multiplica su peso por ${String(v3.quarterly.listonWeightBps / 10_000).replace('.', ',')}`);
   });
 });

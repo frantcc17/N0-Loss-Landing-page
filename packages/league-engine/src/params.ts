@@ -1,4 +1,4 @@
-// Typed view of config/params.v1.json. Amounts are in nEUR cents and
+// Typed view of config/params.v*.json. Amounts are in nEUR cents and
 // percentages in basis points (10_000 = 100%), as in SPEC.md.
 
 export interface PrizeTier {
@@ -17,7 +17,8 @@ export interface Shock {
   label: string;
 }
 
-export interface Params {
+/** Blocks every params version shares: the demo world, money, ads, sponsor and events. */
+export interface BaseParams {
   version: string;
   demo: {
     days: number;
@@ -61,6 +62,15 @@ export interface Params {
     monthlyCents: number;
     poolShareBps: number;
   };
+  events: {
+    shocks: Shock[];
+    calendar: string[];
+  };
+}
+
+/** v1 and v2: monthly ranking by points, emblems per winner and, in v2, the chain at the cap. */
+export interface MonthlyParams extends BaseParams {
+  model?: 'monthly';
   score: {
     constancyMax: number;
     improvementMax: number;
@@ -99,10 +109,6 @@ export interface Params {
       firstTier1: number;
     };
   };
-  events: {
-    shocks: Shock[];
-    calendar: string[];
-  };
   antiAttack: {
     tieBreakEqualSplit: boolean;
     objectiveFloorOfAvgBps: number;
@@ -129,6 +135,64 @@ export interface Params {
   };
 }
 
+/** A rung of the streak ladder: from `fromMonths` of streak, prizes weigh `weight`. */
+export interface Rung {
+  fromMonths: number;
+  weight: number;
+}
+
+/** A league by savings: the share of the league that collects each quarter. */
+export interface LeagueDefinition {
+  id: string;
+  name: string;
+  fromCents: number;
+  upToCents: number;
+  slotsBps: number;
+}
+
+/** v3: quarterly prize by streak rung and turn, stars for everyone who complies (SPEC.md, "Modelo trimestral"). */
+export interface QuarterlyParams extends BaseParams {
+  model: 'quarterly';
+  prizes: { claimWindowDays: number };
+  quarterly: {
+    monthsPerQuarter: number;
+    /** League the challenge plays (its cap keeps everyone in it). */
+    league: string;
+    rungs: Rung[];
+    /** Raising the objective at least this much over the last quarter's ("el listón")... */
+    listonRaiseBps: number;
+    /** ...and keeping it all quarter multiplies the prize weight by this. */
+    listonWeightBps: number;
+    /** Real product only: a week counts with a deposit of this share of the monthly objective. A month is a day in the challenge. */
+    weeklyMinBps: number;
+    /** The sponsor's pool share buys extra prize slots at the league's average prize. */
+    sponsorBuysSlots: boolean;
+  };
+  leagues: LeagueDefinition[];
+  stars: {
+    orbita: number;
+    puntoPartida: number;
+    constelacion: { months: number; stars: number }[];
+    liston: number;
+    regreso: number;
+    regresoEveryMonths: number;
+    fundador: number;
+  };
+}
+
+export type Params = MonthlyParams | QuarterlyParams;
+
+export function isQuarterly(params: Params): params is QuarterlyParams {
+  return params.model === 'quarterly';
+}
+
+/** The league a quarterly cohort plays. */
+export function playedLeague(params: QuarterlyParams): LeagueDefinition {
+  const league = params.leagues.find(l => l.id === params.quarterly.league);
+  if (!league) throw new RangeError(`Unknown league ${params.quarterly.league}`);
+  return league;
+}
+
 export type AntiAttackFix = 'tieBreakEqualSplit' | 'objectiveFloorOfAvgBps' | 'improvementVsHighWater';
 
 /** antiAttack with every fix off, as in v1. */
@@ -139,6 +203,8 @@ export const ANTI_ATTACK_OFF = { tieBreakEqualSplit: false, objectiveFloorOfAvgB
  * anti-attack fixes apply to even cohort numbers and odd ones run without them.
  */
 export function paramsForCohort(params: Params, cohortNumber: number): { params: Params; antiAttack: boolean } {
+  // v3 has no anti-attack experiment: its fixes are part of the rules for every cohort.
+  if (isQuarterly(params)) return { params, antiAttack: false };
   const a = params.antiAttack;
   const on = (fix: AntiAttackFix): boolean => (fix === 'objectiveFloorOfAvgBps' ? a.objectiveFloorOfAvgBps > 0 : a[fix]);
   const fixes: AntiAttackFix[] = a.experiment ?? ['tieBreakEqualSplit', 'objectiveFloorOfAvgBps', 'improvementVsHighWater'];
@@ -163,6 +229,7 @@ export function parseParams(raw: unknown): Params {
     throw new RangeError('Yield split must add up to 10000 bps');
   }
   if (splitUserBps < minUserBps) throw new RangeError('Saver share is below the minimum');
+  if (isQuarterly(params)) return parseQuarterly(params);
   const tiers = params.prizes.tiers;
   if (tiers.length === 0) throw new RangeError('At least one prize tier is required');
   for (let i = 1; i < tiers.length; i += 1) {
@@ -180,6 +247,28 @@ export function parseParams(raw: unknown): Params {
     if (!Number.isInteger(chain.minMonths) || chain.minMonths < 2) throw new RangeError('A chain needs at least 2 months');
     if (chain.months !== chain.size) throw new RangeError('A chain has one month per member');
     if (chain.months < chain.minMonths) throw new RangeError('Chain months must reach the minimum');
+  }
+  return params;
+}
+
+function parseQuarterly(params: QuarterlyParams): QuarterlyParams {
+  const q = params.quarterly;
+  if (!Number.isInteger(q.monthsPerQuarter) || q.monthsPerQuarter < 1) throw new RangeError('A quarter needs at least one month');
+  if (params.demo.days % q.monthsPerQuarter !== 0) throw new RangeError('The challenge must end on a quarter close');
+  if (q.rungs.length === 0) throw new RangeError('At least one rung is required');
+  for (let i = 1; i < q.rungs.length; i += 1) {
+    const prev = q.rungs[i - 1];
+    const rung = q.rungs[i];
+    if (!prev || !rung || rung.fromMonths <= prev.fromMonths || rung.weight <= prev.weight) throw new RangeError('Rungs must increase in months and weight');
+  }
+  if ((q.rungs[0]?.fromMonths ?? 0) < q.monthsPerQuarter) throw new RangeError('The first rung needs at least a quarter of streak');
+  if (q.listonWeightBps < BPS) throw new RangeError('The listón cannot lower the weight');
+  const league = playedLeague(params);
+  if (league.slotsBps <= 0 || league.slotsBps > BPS) throw new RangeError('League slots must be between 0 and 100%');
+  if (params.caps.perAccountCents > league.upToCents) throw new RangeError('The cap must keep everyone in the played league');
+  const stars = params.stars;
+  for (let i = 1; i < stars.constelacion.length; i += 1) {
+    if ((stars.constelacion[i]?.months ?? 0) <= (stars.constelacion[i - 1]?.months ?? 0)) throw new RangeError('Constelación milestones must increase');
   }
   return params;
 }

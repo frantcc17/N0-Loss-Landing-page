@@ -2,7 +2,7 @@
 // to Postgres first and mirrored on testnet through the queue, with retries and no duplicates.
 import { randomBytes } from 'node:crypto';
 import {
-  CURRENT_PARAMS_VERSION, assignGroup, claimPayroll, claimPrize, getDemoProfile, loadParams, localMidnight, makeDeposit, makeWithdrawal,
+  assignGroup, claimPayroll, claimPrize, getDemoProfile, loadParams, localMidnight, makeDeposit, makeWithdrawal,
   processChainJobs, startDemo,
 } from '@n0loss/api/demo';
 import type { ChainDeps, Db, DemoDeps } from '@n0loss/api/demo';
@@ -29,12 +29,12 @@ const jobs = () => db.query<{ kind: string; status: string; attempts: number; tx
 beforeAll(async () => {
   db = await createTestDatabase();
   [userId = 0] = await createAccounts(db, 1);
-  const params = loadParams(CURRENT_PARAMS_VERSION);
+  const params = loadParams('v2');
   let seed = 1;
   while (assignGroup(String(seed), userId, params) !== 'league') seed += 1;
   gateway = new FakeGateway({ now: () => Math.floor(now.getTime() / 1000) });
   chain = { gateway, encryptionKey: randomBytes(32) };
-  deps = { db, now: () => now, eventSalt: 's', adminEmails: [], newSeed: () => String(seed), chain };
+  deps = { db, now: () => now, eventSalt: 's', adminEmails: [], newSeed: () => String(seed), paramsVersion: 'v2', chain };
 }, 60_000);
 
 describe('testnet behind Postgres', () => {

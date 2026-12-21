@@ -30,13 +30,104 @@ export interface Rules {
   adProvider?: { kind: 'ad_manager'; unitPath: string; cmpPublisherId: string | null } | null;
   participantsPerLeague: number;
   claimWindowDays: number;
-  /** Share of active participants that win each month. */
-  cutBps: number;
+  /** v1/v2: monthly ranking by points; v3: quarterly prize by streak rung and turn. */
+  model?: 'monthly' | 'quarterly';
+  /** v1/v2: share of active participants that win each month; null in v3. */
+  cutBps: number | null;
   calendarChallengeEmblems: number;
   doubleEmblemDays: number[];
   shocks: Shock[];
   /** params v2: the chain for those at the cap; null when the cohort plays v1. */
   chain?: { size: number; months: number; minMonths: number; achievements: { chainTurn: number; chainComplete: number } } | null;
+  /** params v3: the quarterly model; null in v1/v2. */
+  quarterly?: QuarterlyRules | null;
+}
+
+export interface QuarterlyRules {
+  monthsPerQuarter: number;
+  league: { id: string; name: string; slotsBps: number; upToCents: number };
+  leagues: { id: string; name: string; fromCents: number; upToCents: number; slotsBps: number }[];
+  rungs: { fromMonths: number; weight: number }[];
+  listonRaiseBps: number;
+  listonWeightBps: number;
+  weeklyMinBps: number;
+  sponsorBuysSlots: boolean;
+  stars: {
+    orbita: number;
+    puntoPartida: number;
+    constelacion: { months: number; stars: number }[];
+    liston: number;
+    regreso: number;
+    regresoEveryMonths: number;
+    fundador: number;
+  };
+}
+
+export type StarSource = 'orbita' | 'puntoPartida' | 'constelacion' | 'liston' | 'regreso' | 'fundador';
+
+/** Your quarter on a close (params v3). */
+export interface QuarterResult {
+  quarter: number;
+  month: number;
+  close: boolean;
+  rung: number;
+  compliedMonths: number;
+  countedCents: number;
+  recycledCents: number;
+  orbitaMonths: number;
+  aspirant: boolean;
+  liston: boolean;
+  quartersWithoutPrize: number;
+  weight: number;
+  orderInRung: number | null;
+}
+
+export interface QuarterPool {
+  quarter: number;
+  close: boolean;
+  aspirants: number;
+  baseSlots: number;
+  extraSlots: number;
+  winners: number;
+  sponsorQuarterCents: number;
+  averagePrizeCents: number;
+  divisions: { rung: number; aspirants: number; slots: number }[];
+}
+
+/** The league tab in v3: the quarter as it stands with today's provisional close. */
+export interface QuarterLeagueView {
+  model: 'quarterly';
+  day: number;
+  quarter: number;
+  monthInQuarter: number;
+  monthsPerQuarter: number;
+  closeDay: number;
+  league: { name: string; slotsBps: number };
+  you: {
+    complied: boolean;
+    streak: number;
+    rung: number;
+    rungAtClose: number | null;
+    compliedMonths: number;
+    onTrack: boolean;
+    quartersWithoutPrize: number;
+    positionInRung: number | null;
+    rungCandidates: number | null;
+    projectedRungSlots: number | null;
+    /** On the quarter's last day the slots are the engine's, sponsor's included. */
+    slotsIncludeSponsor?: boolean;
+    recycledCents: number;
+    liston: { baseObjectiveCents: number | null; targetCents: number | null; objectiveCents: number };
+    aspirant: boolean | null;
+    winner: boolean | null;
+    prizeCents: number;
+    orbitaMonths: number;
+  } | null;
+  projection: { active: number; onTrack: number; baseSlots: number; rungs: { rung: number; fromMonths: number; weight: number; onTrack: number; projectedSlots: number }[] };
+  quarterPool: QuarterPool | null;
+  pool: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number };
+  lastQuarter: (QuarterPool & { day: number; distributedCents: number }) | null;
+  sponsor: { name: string; monthlyCents: number; buysSlots: boolean } | null;
 }
 
 /** Your place in the chain at the cap (params v2). */
@@ -89,8 +180,14 @@ export interface DemoState {
   adsRemaining?: number;
   /** Bote fundador (both groups). */
   founderPot?: FounderPot | null;
-  provisional?: { rank: number | null; tier: number | null; pointsTotal: number; prizeCents: number; complied: boolean; maintenance?: boolean } | null;
+  provisional?: {
+    rank?: number | null; tier?: number | null; pointsTotal?: number; prizeCents: number; complied: boolean; maintenance?: boolean;
+    /** v3. */
+    winner?: boolean; quarter?: QuarterResult | null;
+  } | null;
   emblems?: Partial<Record<EmblemSource, number>>;
+  /** v3: stars earned so far, by source. */
+  stars?: Partial<Record<StarSource, number>>;
   achievements?: string[];
   chain?: ChainView;
 }
@@ -136,7 +233,10 @@ export interface DayResult {
   emblems?: Partial<Record<EmblemSource, number>>;
   achievements?: string[];
   challengeDone?: boolean;
-  pool?: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number } | null;
+  /** v3: the quarter and the stars of this close. */
+  quarter?: QuarterResult | null;
+  stars?: Partial<Record<StarSource, number>> | null;
+  pool?: { yieldCents: number; adsCents: number; sponsorCents: number; carryInCents: number; totalCents: number; distributedCents?: number; carryOutCents?: number; quarter?: QuarterPool | null } | null;
 }
 
 export interface Account { authenticated: boolean; email: string | null; ref_code: string | null; challenge_days_required?: number }
@@ -183,7 +283,7 @@ export class Api {
   adStart = (adId: string) => this.request<{ viewId: string; minSeconds: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/start`);
   adComplete = (adId: string) => this.request<{ adsRemaining: number; poolCents: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/complete`);
   resolveShock = (fromSavingsCents: number) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/shock/resolve', { fromSavingsCents });
-  league = (): Promise<LeagueView> => this.request('GET', '/demo/league');
+  league = (): Promise<LeagueView | QuarterLeagueView> => this.request('GET', '/demo/league');
   claim = (day: number) => this.request<{ day: number; amountCents: number; claimed: true; txHash: string | null }>('POST', `/demo/claims/${day}`);
   chainTurn = (turn: number) => this.request<{ chainId: string; turn: number }>('POST', '/demo/chain/turn', { turn });
   results = (day: number): Promise<DayResult> => this.request('GET', `/demo/results/${day}`);
