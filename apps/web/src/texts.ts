@@ -3,7 +3,7 @@
 // never about lottery, draws or bets.
 
 import { num, pct } from './dom.js';
-import type { Rules } from './api.js';
+import type { QuarterlyRules, Rules } from './api.js';
 
 /** Header of every screen with money. */
 export const MONEY_HEADER = 'Demo con dinero de prueba (nEUR) sin valor. No es un producto financiero ni acepta depósitos reales.';
@@ -24,8 +24,54 @@ export const FOUNDER_POT_NOTICE =
   'Se repartirá en la primera liga real de N0Loss, con sus reglas de constancia y sin azar, y solo podrán optar quienes cumplan el requisito del reto. ' +
   'Los nEUR de la demo siguen sin valor y no se cambian por euros.';
 
-/** Prizes and emblems. */
+/** Prizes and emblems (v1/v2). */
 export const PRIZES_NOTICE = 'Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo.';
+
+/** Prizes and stars (v3). */
+export const STARS_NOTICE = 'Los premios son nEUR de prueba. Las estrellas no son dinero, no se transfieren y no se pueden canjear en la demo.';
+
+/** The notice of prizes and rewards for the cohort's model. */
+export const prizesNotice = (rules: Rules): string => (rules.model === 'quarterly' ? STARS_NOTICE : PRIZES_NOTICE);
+
+export const STAR_LABELS: Record<string, string> = {
+  puntoPartida: 'Punto de partida',
+  orbita: 'Órbita',
+  constelacion: 'Constelación',
+  liston: 'Listón',
+  regreso: 'Regreso',
+  fundador: 'Fundador',
+};
+
+const pctText = (bps: number): string => pct(bps).replace(' %', '%');
+const months = (n: number): string => (n === 1 ? '1 mes' : `${num(n, 0)} meses`);
+
+/** What earns each star (v3), with the amounts of the params. */
+export const starRules = (q: QuarterlyRules): [string, string][] => [
+  ['puntoPartida', `${num(q.stars.puntoPartida, 0)} estrellas por tu primer mes cumplido.`],
+  ['orbita', `${num(q.stars.orbita, 0)} por cada mes cumplido del trimestre, al cerrarlo, si ese trimestre no cobras premio. En el tope, cuenta el mes si entras o ahorras.`],
+  ['constelacion', q.stars.constelacion.map(c => `${num(c.stars, 0)} al llegar a ${months(c.months)} de racha`).join(', ') + '.'],
+  ['liston', `${num(q.stars.liston, 0)} cada trimestre que subes tu objetivo un ${pctText(q.listonRaiseBps)} y lo cumples.`],
+  ['regreso', `${num(q.stars.regreso, 0)} al volver a cumplir después de un mes fallido, como mucho una vez cada ${months(q.stars.regresoEveryMonths)}.`],
+  ['fundador', `${num(q.stars.fundador, 0)} por cumplir tu primer mes en el reto.`],
+];
+
+/** How the quarterly league works (v3), for "Cómo funciona". Numbers come from the rules. */
+export const quarterlyHowto = (q: QuarterlyRules): string[] => {
+  const rungs = q.rungs.map((r, i) => {
+    const next = q.rungs[i + 1];
+    return `${next ? `de ${r.fromMonths} a ${next.fromMonths - 1}` : `${r.fromMonths} o más`} meses, peso ${num(r.weight, 0)}`;
+  });
+  return [
+    `Cada ${months(q.monthsPerQuarter)} (un trimestre) se reparte la bolsa. Aspiras si cumples tu objetivo todos los meses del trimestre, llevas al menos ${months(q.rungs[0]?.fromMonths ?? 0)} de racha y tienes el mínimo en el Ahorro.`,
+    `En la ${q.league.name} cobra cada trimestre el ${pctText(q.league.slotsBps)} de la liga. Las plazas se reparten entre los escalones de racha según cuántos aspirantes hay en cada uno: ${rungs.join('; ')}.`,
+    'Dentro de tu escalón, cobra primero quien lleva más trimestres sin premio. Sin azar: tarde o temprano te toca si sigues cumpliendo.',
+    'Si un mes no cumples, tu racha baja al principio del escalón anterior. No vuelves a cero.',
+    `Si subes tu objetivo un ${pctText(q.listonRaiseBps)} y lo mantienes todo el trimestre, tu premio pesa un ${pctText(q.listonWeightBps - 10_000)} más.`,
+    'Lo que vuelves a ingresar después de una retirada la devuelve primero: no cuenta como ahorro nuevo.',
+    q.sponsorBuysSlots ? 'El patrocinador no paga más a los mismos: su aportación añade plazas al premio medio de la liga.' : 'El patrocinador aporta a la bolsa de la liga.',
+    'Quien cumple y no cobra suma estrellas. Todos tus meses cumplidos forman tu historial de ahorro.',
+  ];
+};
 
 export const EMBLEM_LABELS: Record<string, string> = {
   aspirant: 'Aspirante',
