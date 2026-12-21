@@ -114,6 +114,8 @@ export interface QuarterLeagueView {
     positionInRung: number | null;
     rungCandidates: number | null;
     projectedRungSlots: number | null;
+    /** On the quarter's last day the slots are the engine's, sponsor's included. */
+    slotsIncludeSponsor?: boolean;
     recycledCents: number;
     liston: { baseObjectiveCents: number | null; targetCents: number | null; objectiveCents: number };
     aspirant: boolean | null;

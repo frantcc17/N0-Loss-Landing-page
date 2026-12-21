@@ -334,7 +334,7 @@ export class DemoApp {
         (r.prizeCents ?? 0) > 0
           ? h('p', {}, `Te ha tocado premio este trimestre: ${nEUR(r.prizeCents ?? 0)}.`)
           : q.aspirant
-            ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${num(q.quartersWithoutPrize + 1, 0)} trimestres sin premio). Te llevas tus estrellas de Órbita.`)
+            ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${q.quartersWithoutPrize + 1 === 1 ? '1 trimestre' : `${num(q.quartersWithoutPrize + 1, 0)} trimestres`} sin premio). Te llevas tus estrellas de Órbita.`)
             : h('p', {}, `Este trimestre no has sido aspirante: hace falta cumplir los ${num(qr.monthsPerQuarter, 0)} meses, llevar racha de al menos ${num(qr.rungs[0]?.fromMonths ?? 0, 0)} y tener ${nEUR(s.rules.minBalanceForPrizeCents)} en el Ahorro.`),
         qp ? h('p', { class: 'help' }, `${num(qp.aspirants, 0)} aspirantes; han cobrado ${num(qp.winners, 0)}: ${num(qp.baseSlots, 0)} plazas de la liga${qp.extraSlots ? ` y ${num(qp.extraSlots, 0)} que ha comprado el patrocinador` : ''}.`) : null,
       );
@@ -648,7 +648,7 @@ export class DemoApp {
           h('dt', {}, 'Trimestres sin premio (tu turno)'), h('dd', {}, num(you.quartersWithoutPrize, 0)),
         ),
         you.onTrack && you.positionInRung !== null
-          ? h('p', {}, `En tu escalón vas el ${num(you.positionInRung, 0)} de ${num(you.rungCandidates ?? 0, 0)}, y con los datos de hoy le tocarían ${num(you.projectedRungSlots ?? 0, 0)} plazas, sin contar las que compra el patrocinador.`)
+          ? h('p', {}, `En tu escalón vas el ${num(you.positionInRung, 0)} de ${num(you.rungCandidates ?? 0, 0)}, y con los datos de hoy le tocarían ${num(you.projectedRungSlots ?? 0, 0)} plazas${you.slotsIncludeSponsor ? ', contando las que compra el patrocinador' : ', sin contar las que compra el patrocinador'}.`)
           : h('p', {}, 'Sigue cumpliendo: tu racha y tus estrellas siguen contando, y el próximo trimestre vuelves a aspirar.'),
         you.recycledCents > 0 ? h('p', { class: 'help warn' }, `Tienes ${nEUR(you.recycledCents)} pendientes de devolver de una retirada: lo que ingreses los devuelve primero y no cuenta como ahorro nuevo.`) : null,
         you.liston.targetCents !== null

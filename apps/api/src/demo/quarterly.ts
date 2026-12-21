@@ -63,20 +63,24 @@ export async function quarterlyLeagueView(db: Db, params: QuarterlyParams, cohor
   };
   // The rung a participant on track will have at the close if they keep complying.
   const rungAtClose = (p: ParticipantState): number => Math.max(1, rungOf(p.streak + left, q.rungs));
-  const turnOf = (p: ParticipantState): number => p.quarter?.quartersWithoutPrize ?? 0;
+  // The turn before today's close: on a quarter's last day the preview has already moved it.
+  const results = new Map(out.results.map(r => [r.participantId, r]));
+  const turnOf = (p: ParticipantState): number => results.get(p.id)?.quarter?.quartersWithoutPrize ?? p.quarter?.quartersWithoutPrize ?? 0;
   const candidates = states.filter(onTrack);
   const byRung = Array.from({ length: rungCount }, (_, i) => candidates
     .filter(p => rungAtClose(p) === i + 1)
     .sort((a, b) => turnOf(b) - turnOf(a) || a.joinedDay - b.joinedDay || states.indexOf(a) - states.indexOf(b)));
   const baseSlots = roundHalfEven((states.length * league.slotsBps) / BPS);
-  const projected = divideSlots(Math.min(baseSlots, candidates.length), byRung.map(g => g.length));
+  // On the quarter's last day the engine has decided the divisions (sponsor slots included).
+  const closeDivisions = out.pool.quarter?.close ? out.pool.quarter.divisions : null;
+  const projected = closeDivisions ? closeDivisions.map(d => d.slots) : divideSlots(Math.min(baseSlots, candidates.length), byRung.map(g => g.length));
 
   let you: Record<string, unknown> | null = null;
   if (mine && myState) {
     const track = onTrack(myState);
     const rung = track ? rungAtClose(myState) : rungOf(myState.streak, q.rungs);
     const group = byRung[rung - 1] ?? [];
-    const position = track ? group.findIndex(p => p.id === me) + 1 : null;
+    const position = track ? (mine.quarter?.close ? mine.quarter.orderInRung : group.findIndex(p => p.id === me) + 1) : null;
     const qs = myState.quarter;
     you = {
       complied: mine.complied,
@@ -89,6 +93,7 @@ export async function quarterlyLeagueView(db: Db, params: QuarterlyParams, cohor
       positionInRung: position,
       rungCandidates: track ? group.length : null,
       projectedRungSlots: track ? (projected[rung - 1] ?? 0) : null,
+      slotsIncludeSponsor: closeDivisions !== null,
       recycledCents: mine.quarter?.recycledCents ?? 0,
       liston: {
         baseObjectiveCents: qs?.baseObjectiveCents ?? null,

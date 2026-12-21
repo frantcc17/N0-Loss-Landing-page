@@ -23,10 +23,10 @@
 
   <h2 class="block-title" id="escalera">La escalera de rachas</h2>
   <div class="score-grid">
-    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.0.weight}}</span><h3>Escalón 1</h3><p>De {{param:quarterly.rungs.0.fromMonths}} a {{param:quarterly.rungs.1.fromMonths}} meses de racha, sin contar el último.</p></div>
-    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.1.weight}}</span><h3>Escalón 2</h3><p>De {{param:quarterly.rungs.1.fromMonths}} a {{param:quarterly.rungs.2.fromMonths}} meses, sin contar el último.</p></div>
-    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.2.weight}}</span><h3>Escalón 3</h3><p>De {{param:quarterly.rungs.2.fromMonths}} a {{param:quarterly.rungs.3.fromMonths}} meses, sin contar el último.</p></div>
-    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.3.weight}}</span><h3>Escalón 4</h3><p>{{param:quarterly.rungs.3.fromMonths}} meses de racha o más.</p></div>
+    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.0.weight}}</span><h3>Escalón 1</h3><p>Desde {{param:quarterly.rungs.0.fromMonths}} meses de racha.</p></div>
+    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.1.weight}}</span><h3>Escalón 2</h3><p>Desde {{param:quarterly.rungs.1.fromMonths}} meses de racha.</p></div>
+    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.2.weight}}</span><h3>Escalón 3</h3><p>Desde {{param:quarterly.rungs.2.fromMonths}} meses de racha.</p></div>
+    <div class="score-card"><span class="score-weight">×{{param:quarterly.rungs.3.weight}}</span><h3>Escalón 4</h3><p>Desde {{param:quarterly.rungs.3.fromMonths}} meses de racha, sin límite.</p></div>
   </div>
   <p class="block-note"><strong>El peso multiplica tu parte de la bolsa:</strong> con la misma bolsa, quien lleva {{param:quarterly.rungs.3.fromMonths}} meses cumpliendo cobra ×{{param:quarterly.rungs.3.weight}} lo que cobra quien empieza. <strong>Si un mes no cumples, bajas un escalón, no a cero:</strong> con 7 meses de racha, un mal mes te deja en {{param:quarterly.rungs.0.fromMonths}}; con 12, en {{param:quarterly.rungs.2.fromMonths}}. Un imprevisto no borra un año de constancia.</p>
   <p class="block-note"><strong>El listón:</strong> si subes tu objetivo al menos un {{param:quarterly.listonRaiseBps|pct}} sobre el del trimestre anterior y lo cumples todo el trimestre, tu premio pesa ×{{param:quarterly.listonWeightBps|mult}} y sumas {{param:stars.liston}} estrellas.</p>
