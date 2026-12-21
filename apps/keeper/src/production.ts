@@ -89,7 +89,7 @@ export function createDemoApp(options: ProductionOptions): Router {
     eventSalt: env.DEMO_EVENT_SALT ?? env.CRON_SECRET ?? 'n0loss-demo',
     adminEmails: list(env.ADMIN_EMAILS),
     teamEmails: list(env.TEAM_EMAILS),
-    // Real rewarded ads for the Bote fundador, once the Ad Manager unit is set; simulated otherwise.
+    // Real rewarded ads (N0Loss income), once the Ad Manager unit is set; simulated otherwise.
     ...(env.AD_MANAGER_REWARDED_UNIT ? { adProvider: { kind: 'ad_manager' as const, unitPath: env.AD_MANAGER_REWARDED_UNIT, cmpPublisherId: env.AD_MANAGER_CMP_PUBLISHER_ID ?? null } } : {}),
     startEnabled: env.DEMO_ENABLED === 'true',
     ...(chain ? { chain } : {}),

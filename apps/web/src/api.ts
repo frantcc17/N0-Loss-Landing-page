@@ -178,7 +178,7 @@ export interface DemoState {
   eventResolved: boolean;
   // League group only.
   adsRemaining?: number;
-  /** Bote fundador (both groups). */
+  /** Premio fundador (both groups): announced amount and progress to qualify. */
   founderPot?: FounderPot | null;
   provisional?: {
     rank?: number | null; tier?: number | null; pointsTotal?: number; prizeCents: number; complied: boolean; maintenance?: boolean;

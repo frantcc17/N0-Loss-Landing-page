@@ -51,7 +51,7 @@ export interface BaseParams {
     realValueCentsPerView: number;
     poolShareBps: number;
   };
-  /** v2: the Bote fundador, funded by real rewarded ads; who qualifies for the first real league. */
+  /** v2: the Premio fundador, which N0Loss funds at least once a year; who qualifies for it. */
   founderPot?: {
     /** Real days with activity in the challenge needed to qualify. */
     requiredActiveDays: number;

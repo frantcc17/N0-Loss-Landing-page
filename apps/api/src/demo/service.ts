@@ -74,7 +74,7 @@ export interface DemoDeps {
   chain?: ChainDeps;
   /** Team accounts (TEAM_EMAILS, plus ADMIN_EMAILS): they take part but never collect prizes (SPEC.md, "Seguridad"). */
   teamEmails?: readonly string[];
-  /** Real rewarded ads for the Bote fundador; without it, ads are simulated. */
+  /** Real rewarded ads (N0Loss income); without it, ads are simulated. */
   adProvider?: AdProvider;
   /** Params version of new cohorts; CURRENT_PARAMS_VERSION by default. Tests of earlier versions set it. */
   paramsVersion?: string;
@@ -371,14 +371,14 @@ export async function completeAd(deps: DemoDeps, userId: number, adId: string): 
   }
   await deps.db.query('update ad_views set completed = true, completed_at = $2 where id = $1', [view.id, now]);
   await recordEvent(deps, ctx, 'ad_completed', { adId, real: deps.adProvider !== undefined });
-  // In the league the ad also adds to its test pool; in control it only counts for the Bote fundador.
+  // In the league the ad also adds to its test pool; in control it only counts as activity in the challenge.
   return { adsRemaining: params.ads.maxPerDay - done - 1, poolCents: profile.group === 'league' ? params.ads.poolCentsPerDemoAd : 0 };
 }
 
-// ---------------------------------------------------------------- Bote fundador
+// ---------------------------------------------------------------- Premio fundador (founderPot)
 
 export interface FounderPotView {
-  /** Last amount published by an admin (what the ad network paid); null until the first one. */
+  /** Amount of the next prize announced by an admin (N0Loss funds it); null until the first one. */
   amountCents: number | null;
   asOf: string | null;
   note: string | null;
@@ -418,7 +418,7 @@ export async function founderPotView(deps: DemoDeps, ctx: DemoContext): Promise<
   return { ...pot, totalViews: Number(views?.total ?? 0), myViews: Number(views?.mine ?? 0), activeDays, requiredActiveDays: required, eligible: activeDays >= required };
 }
 
-/** Admin: publishes the amount of the Bote fundador (from the ad network's payments). */
+/** Admin: announces the amount of the next Premio fundador, which N0Loss pays from its own funds. */
 export async function setFounderPot(deps: DemoDeps, email: string, input: { amountCents?: unknown; asOf?: unknown; note?: unknown }): Promise<{ amountCents: number; asOf: string }> {
   requireAdmin(deps, email);
   const amount = input.amountCents;
@@ -603,7 +603,7 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
       ? (await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'expense'", [profile.participantId, day])).length > 0
       : false,
   };
-  // Ads and the Bote fundador are for both groups of the experiment.
+  // Ads and the Premio fundador are for both groups of the experiment.
   const adsDone = await completedAdsToday(deps.db, profile.participantId, day);
   state.adsRemaining = Math.max(0, params.ads.maxPerDay - adsDone);
   state.founderPot = await founderPotView(deps, ctx);
@@ -766,7 +766,7 @@ export async function getAdminMetrics(deps: DemoDeps, email: string, filter: { c
     `select count(*) filter (where status in ('pending','running'))::int as pending, count(*) filter (where status = 'failed')::int as failed,
             min(created_at) filter (where status in ('pending','running'))::text as oldest from chain_jobs`,
   ))[0];
-  // Bote fundador: last amount published, ads completed and who qualifies so far.
+  // Premio fundador: last amount announced, ads completed and who qualifies so far.
   const params = loadParams(CURRENT_PARAMS_VERSION);
   const required = params.founderPot?.requiredActiveDays ?? 0;
   const qualified = (await deps.db.query<{ n: number }>(

@@ -192,7 +192,8 @@ describe('30 days through the web app, accelerated clock', () => {
     for (const s of ['welcome', 'survey-1', 'today', 'league', 'emblems', 'invite', 'howto', 'ad', 'result', 'loss', 'final']) expect(league?.screens, s).toContain(s);
     for (const s of ['welcome', 'survey-1', 'today', 'invite', 'howto', 'loss', 'final']) expect(control?.screens, s).toContain(s);
     for (const s of ['league', 'emblems', 'ad', 'result']) expect(control?.screens, s).not.toContain(s);
-    const controlText = control?.seenText.join('\n') ?? '';
+    // The Premio fundador is for both groups of the experiment (SPEC.md); everything else of the league is hidden.
+    const controlText = (control?.seenText.join('\n') ?? '').replaceAll('Premio fundador', '');
     for (const word of ['Liga', 'Emblemas', 'Estrellas', 'Trimestre', 'Anuncio', 'Premio', 'Reto de ', 'bolsa de tu liga', 'Puesto']) expect(controlText, word).not.toContain(word);
   });
 

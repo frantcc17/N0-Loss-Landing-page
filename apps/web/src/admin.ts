@@ -20,7 +20,7 @@ export interface AdminReport {
   cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean; antiAttack?: boolean }[];
   channels: string[];
   closeRunsPendingOrFailed: number;
-  /** Bote fundador: last amount published, completed ads and who qualifies. */
+  /** Premio fundador (founderPot): last amount announced, completed ads and who qualifies. */
   founderPot?: { amountCents: number | null; asOf: string | null; note: string | null; totalViews: number; qualified: number; requiredActiveDays: number };
   /** Testnet queue (phase 6). */
   chainJobs?: { pending: number; failed: number; oldestPendingAt: string | null };
@@ -40,16 +40,17 @@ export function formatValue(id: string, value: number | null | undefined): strin
   return num(value, 2);
 }
 
-/** Bote fundador: what has been published and a form to publish what the ad network paid. */
+/** Premio fundador: what has been announced and a form to announce the next prize, which N0Loss funds. */
 function founderPotSection(pot: NonNullable<AdminReport['founderPot']>, onPublish?: (input: { amountCents: number; asOf: string; note: string }) => void): HTMLElement {
-  const amount = h('input', { type: 'text', inputmode: 'decimal', name: 'pot-amount', 'aria-label': 'Importe del bote en euros' });
+  const amount = h('input', { type: 'text', inputmode: 'decimal', name: 'pot-amount', 'aria-label': 'Importe del premio en euros' });
   const asOf = h('input', { type: 'date', name: 'pot-date', 'aria-label': 'Fecha del importe' });
   const note = h('input', { type: 'text', name: 'pot-note', maxlength: 300, 'aria-label': 'Nota (opcional)' });
   return h('section', { class: 'card founder-pot-admin', 'data-section': 'founder-pot' },
-    h('h2', {}, 'Bote fundador'),
+    h('h2', {}, 'Premio fundador'),
+    h('p', {}, 'Lo paga N0Loss con sus fondos, al menos una vez al año. Los ingresos de los vídeos son de N0Loss: anuncia aquí el importe del próximo premio.'),
     h('p', {}, pot.amountCents === null
-      ? 'Todavía no se ha publicado ningún importe.'
-      : `Publicado: ${num(pot.amountCents / 100, 2)} € a ${pot.asOf ?? '—'}${pot.note ? ` (${pot.note})` : ''}.`),
+      ? 'Todavía no se ha anunciado ningún importe.'
+      : `Anunciado: ${num(pot.amountCents / 100, 2)} € a ${pot.asOf ?? '—'}${pot.note ? ` (${pot.note})` : ''}.`),
     h('p', { class: 'help' }, `Vídeos completados en el reto: ${num(pot.totalViews, 0)}. Personas que ya cumplen el requisito (${pot.requiredActiveDays} días activos, sin cuentas del equipo): ${num(pot.qualified, 0)}.`),
     onPublish ? h('form', { class: 'shortcuts', onsubmit: (e: Event) => {
       e.preventDefault();
@@ -57,10 +58,10 @@ function founderPotSection(pot: NonNullable<AdminReport['founderPot']>, onPublis
       if (!Number.isFinite(cents) || cents < 0) return;
       onPublish({ amountCents: cents, asOf: asOf.value, note: note.value });
     } },
-    h('label', { class: 'field' }, 'Importe cobrado de los anunciantes (€)', amount),
-    h('label', { class: 'field' }, 'A fecha de', asOf),
+    h('label', { class: 'field' }, 'Importe del próximo premio (€)', amount),
+    h('label', { class: 'field' }, 'Fecha del anuncio', asOf),
     h('label', { class: 'field' }, 'Nota', note),
-    h('button', { type: 'submit', class: 'btn btn-primary', 'data-action': 'publish-pot' }, 'Publicar importe')) : null,
+    h('button', { type: 'submit', class: 'btn btn-primary', 'data-action': 'publish-pot' }, 'Anunciar importe')) : null,
   );
 }
 
