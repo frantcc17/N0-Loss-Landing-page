@@ -6,10 +6,11 @@ import { parseParams } from '@n0loss/league-engine';
 import type { Params } from '@n0loss/league-engine';
 import paramsV1 from '../../../../config/params.v1.json' with { type: 'json' };
 import paramsV2 from '../../../../config/params.v2.json' with { type: 'json' };
+import paramsV3 from '../../../../config/params.v3.json' with { type: 'json' };
 
-/** New cohorts start with v2 (chain at the cap, anti-attack experiment); v1 cohorts finish with v1. */
-export const CURRENT_PARAMS_VERSION = 'v2';
-const VERSIONS: Readonly<Record<string, unknown>> = { v1: paramsV1, v2: paramsV2 };
+/** New cohorts start with v3 (quarterly prize by streak rung and turn); v1 and v2 cohorts finish with their version. */
+export const CURRENT_PARAMS_VERSION = 'v3';
+const VERSIONS: Readonly<Record<string, unknown>> = { v1: paramsV1, v2: paramsV2, v3: paramsV3 };
 const cache = new Map<string, Params>();
 
 export function loadParams(version: string = CURRENT_PARAMS_VERSION): Params {

@@ -5,7 +5,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Pcg64, createSimulatedParticipants, paramsForCohort, parseSeed, sharePrice } from '@n0loss/league-engine';
 import type {
-  ChainState, CloseControlMonthInput, CloseMonthInput, DayActivity, Params, ParticipantState, ProfileId, QueueEntry, VaultState,
+  ChainState, CloseControlMonthInput, CloseMonthInput, DayActivity, Params, ParticipantState, ProfileId, QuarterState, QueueEntry, VaultState,
 } from '@n0loss/league-engine';
 import type { Db, Row } from './db.js';
 import { loadParams } from './params.js';
@@ -171,6 +171,7 @@ function toParticipant(r: Row, stellarAccount: string | null): ParticipantRow {
     compliedHistory: (r.complied_history as boolean[] | null | undefined ?? []).map(Boolean),
     streakGraceQuarter: r.streak_grace_quarter === null || r.streak_grace_quarter === undefined ? null : num(r.streak_grace_quarter),
     comebackQuarter: r.comeback_quarter === null || r.comeback_quarter === undefined ? null : num(r.comeback_quarter),
+    ...(r.quarter_state ? { quarter: r.quarter_state as QuarterState } : {}),
     alias: String(r.alias),
     userId: r.user_id === null ? null : num(r.user_id),
   };

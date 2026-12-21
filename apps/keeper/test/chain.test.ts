@@ -1,7 +1,7 @@
 // "Cadena del tope" end to end (params v2): reaching the cap, the nightly close forming the
 // chain with new simulated participants, choosing a turn through the API and collecting it.
 import {
-  CURRENT_PARAMS_VERSION, DemoError, assignGroup, chooseChainTurn, claimPayroll, getOrCreateCohort, getResults, getState, loadParams,
+  DemoError, assignGroup, chooseChainTurn, claimPayroll, getOrCreateCohort, getResults, getState, loadParams,
   localMidnight, makeDeposit, startDemo,
 } from '@n0loss/api/demo';
 import type { Db, DemoDeps } from '@n0loss/api/demo';
@@ -13,7 +13,7 @@ const START = '2026-11-16';
 const TZ = 'Europe/Madrid';
 const HOUR = 3_600_000;
 const dayAt = (day: number, hours: number): Date => new Date(localMidnight(START, TZ).getTime() + (day - 1) * 24 * HOUR + hours * HOUR);
-const CAP = loadParams(CURRENT_PARAMS_VERSION).caps.perAccountCents;
+const CAP = loadParams('v2').caps.perAccountCents;
 
 interface World {
   db: Db;
@@ -26,11 +26,11 @@ interface World {
 async function world(): Promise<World> {
   const db = await createTestDatabase();
   const ids = await createAccounts(db, 2);
-  const params = loadParams(CURRENT_PARAMS_VERSION);
+  const params = loadParams('v2');
   let seed = 1;
   while (!ids.every(id => assignGroup(String(seed), id, params) === 'league')) seed += 1;
   let now = dayAt(1, 9);
-  const deps: DemoDeps = { db, now: () => now, eventSalt: 's', adminEmails: [], newSeed: () => String(seed) };
+  const deps: DemoDeps = { db, now: () => now, eventSalt: 's', adminEmails: [], newSeed: () => String(seed), paramsVersion: 'v2' };
   const users: [number, number] = [ids[0] ?? 0, ids[1] ?? 0];
   for (const [i, userId] of users.entries()) {
     now = dayAt(1, 23.5 + 0.2 * i);
@@ -109,8 +109,8 @@ describe('chain at the cap, end to end', () => {
   });
 
   it('stores the anti-attack variant of each cohort: odd without the fixes, even with them', async () => {
-    const odd = await getOrCreateCohort(w.db, START, CURRENT_PARAMS_VERSION);
-    const even = await getOrCreateCohort(w.db, '2026-11-17', CURRENT_PARAMS_VERSION);
+    const odd = await getOrCreateCohort(w.db, START, 'v2');
+    const even = await getOrCreateCohort(w.db, '2026-11-17', 'v2');
     expect([odd.seq % 2, odd.antiAttack]).toEqual([1, false]);
     expect([even.seq % 2, even.antiAttack]).toEqual([0, true]);
   });

@@ -124,17 +124,20 @@ describe('demo routes', () => {
     expect(state.json).not.toHaveProperty('emblems');
   });
 
-  it('shows the provisional league with aliases only', async () => {
+  it('shows the provisional quarter of the league (params v3) without anyone\'s email', async () => {
     const res = await call('GET', '/demo/league', league);
     expect(res.status).toBe(200);
-    const top = res.json.top as { alias: string; you: boolean }[];
-    expect(top.length).toBe(20);
-    expect(top.every(r => /^Ahorrador\/a-[0-9A-F]{8}$/.test(r.alias))).toBe(true);
-    expect(res.json.sponsor).toMatchObject({ name: 'Patrocinador de prueba' });
+    expect(res.json).toMatchObject({ model: 'quarterly', day: 1, quarter: 1, monthInQuarter: 1, monthsPerQuarter: 3, closeDay: 3, league: { name: 'Liga inicial', slotsBps: 3000 } });
+    // The 100 simulated participants of «Llega en el mes 13» are not active yet: 30% of 900.
+    expect(res.json.projection).toMatchObject({ active: 900, baseSlots: 270 });
+    expect((res.json.projection as { rungs: unknown[] }).rungs).toHaveLength(4);
+    expect(res.json.you).toMatchObject({ streak: expect.any(Number), quartersWithoutPrize: 0 });
+    expect(res.json.sponsor).toMatchObject({ name: 'Patrocinador de prueba', buysSlots: true });
     expect(JSON.stringify(res.json)).not.toContain('@example.com');
     const state = await call('GET', '/demo/state', league);
-    expect(state.json).toMatchObject({ day: 1, payrollClaimed: true, adsRemaining: 0, calendarChallenge: 'Cuesta de enero', cohortSeq: 1 });
-    expect(state.json.rules).toMatchObject({ annualYieldBps: 450, payrollCents: 10000, capCents: 100000, maxAdsPerDay: 3, adSeconds: 15, participantsPerLeague: 1000 });
+    expect(state.json).toMatchObject({ day: 1, payrollClaimed: true, adsRemaining: 0, calendarChallenge: 'Cuesta de enero', cohortSeq: 1, stars: {} });
+    expect(state.json.rules).toMatchObject({ model: 'quarterly', annualYieldBps: 300, payrollCents: 10000, capCents: 100000, maxAdsPerDay: 3, adSeconds: 15, participantsPerLeague: 1000 });
+    expect((state.json.rules as { quarterly: { monthsPerQuarter: number } }).quarterly.monthsPerQuarter).toBe(3);
     expect(state.json.pendingSurveys).toEqual([1]);
   });
 
