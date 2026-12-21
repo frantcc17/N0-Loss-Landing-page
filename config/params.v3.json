@@ -1,0 +1,87 @@
+{
+  "version": "v3",
+  "model": "quarterly",
+  "demo": {
+    "days": 30,
+    "firstSimulatedMonth": 1,
+    "timezone": "Europe/Madrid",
+    "closeHourLocal": 0,
+    "payrollCents": 10000,
+    "sessionExpiryDays": 30,
+    "participantsPerLeague": 1000,
+    "cohortCadence": "daily",
+    "controlShareBps": 5000
+  },
+  "yield": {
+    "annualBps": 300,
+    "investedBps": 9000,
+    "splitUserBps": 6000,
+    "splitPoolBps": 3000,
+    "splitTreasuryBps": 1000,
+    "minUserBps": 6000
+  },
+  "caps": {
+    "perAccountCents": 100000,
+    "vaultTotalCents": 75000000,
+    "minObjectiveCents": 3000,
+    "minBalanceForPrizeCents": 5000
+  },
+  "ads": {
+    "maxPerDay": 3,
+    "poolCentsPerDemoAd": 27,
+    "realValueCentsPerView": 1,
+    "poolShareBps": 9000
+  },
+  "founderPot": {
+    "requiredActiveDays": 7
+  },
+  "sponsor": {
+    "enabled": true,
+    "name": "Patrocinador de prueba",
+    "monthlyCents": 15000,
+    "poolShareBps": 8500
+  },
+  "prizes": {
+    "claimWindowDays": 7
+  },
+  "quarterly": {
+    "monthsPerQuarter": 3,
+    "league": "inicial",
+    "rungs": [
+      { "fromMonths": 3, "weight": 1 },
+      { "fromMonths": 6, "weight": 2 },
+      { "fromMonths": 9, "weight": 4 },
+      { "fromMonths": 12, "weight": 8 }
+    ],
+    "listonRaiseBps": 1000,
+    "listonWeightBps": 12500,
+    "weeklyMinBps": 2500,
+    "sponsorBuysSlots": true
+  },
+  "leagues": [
+    { "id": "inicial", "name": "Liga inicial", "fromCents": 0, "upToCents": 100000, "slotsBps": 3000 },
+    { "id": "liga1", "name": "Liga 1", "fromCents": 100000, "upToCents": 300000, "slotsBps": 1500 },
+    { "id": "liga2", "name": "Liga 2", "fromCents": 300000, "upToCents": 600000, "slotsBps": 1000 }
+  ],
+  "stars": {
+    "orbita": 1,
+    "puntoPartida": 5,
+    "constelacion": [
+      { "months": 3, "stars": 5 },
+      { "months": 6, "stars": 10 },
+      { "months": 12, "stars": 20 }
+    ],
+    "liston": 5,
+    "regreso": 5,
+    "regresoEveryMonths": 12,
+    "fundador": 10
+  },
+  "events": {
+    "shocks": [
+      { "day": 8, "type": "expense", "cents": -6000, "label": "Avería del coche" },
+      { "day": 15, "type": "bonus", "cents": 10000, "label": "Paga extra" },
+      { "day": 22, "type": "vault_loss", "bps": 500, "label": "La estrategia pierde un 5%" }
+    ],
+    "calendar": ["Cuesta de enero", "Rebajas", "Colchón de un mes", "Declaración de la renta", "Bodas y comuniones", "Verano", "Rebajas de verano", "Vacaciones", "Vuelta al cole", "Día Mundial del Ahorro", "Black Friday", "Navidad"]
+  }
+}

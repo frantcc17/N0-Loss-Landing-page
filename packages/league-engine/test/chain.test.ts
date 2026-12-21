@@ -7,14 +7,14 @@ import type { ChainState, QueueEntry } from '../src/chain.js';
 import { closeMonth, createSimulatedParticipants, STROOPS_PER_CENT } from '../src/close-month.js';
 import type { CloseMonthOutput, DayActivity, MonthResult, ParticipantState } from '../src/close-month.js';
 import { paramsForCohort, parseParams } from '../src/params.js';
-import type { Params } from '../src/params.js';
+import type { MonthlyParams as Params } from '../src/params.js';
 import { Pcg64 } from '../src/rng.js';
 import { emptyVault } from '../src/vault.js';
 import type { VaultState } from '../src/vault.js';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const v2Text = readFileSync(`${root}config/params.v2.json`, 'utf8');
-const loadV2 = (): Params => parseParams(JSON.parse(v2Text));
+const loadV2 = (): Params => parseParams(JSON.parse(v2Text)) as Params;
 const CAP = 100_000;
 
 function quietV2(): Params {
@@ -92,7 +92,7 @@ describe('params v2', () => {
     expect(paramsForCohort(p, 3)).toMatchObject({ antiAttack: false, params: { antiAttack: { tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: true }, prizes: { tieBreak: 'equal_split' } } });
     const all = structuredClone(p);
     delete all.antiAttack.experiment;
-    expect(paramsForCohort(all, 3).params.antiAttack).toMatchObject({ tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false });
+    expect((paramsForCohort(all, 3).params as Params).antiAttack).toMatchObject({ tieBreakEqualSplit: false, objectiveFloorOfAvgBps: 0, improvementVsHighWater: false });
     const v1 = structuredClone(p);
     delete v1.antiAttack.assignment;
     v1.antiAttack.tieBreakEqualSplit = false;
@@ -105,7 +105,7 @@ describe('params v2', () => {
     const bad = (change: (p: Params) => void): (() => Params) => () => {
       const p = structuredClone(loadV2());
       change(p);
-      return parseParams(p);
+      return parseParams(p) as Params;
     };
     expect(bad(p => { if (p.chain) p.chain.minMonths = 1; })).toThrow(RangeError);
     expect(bad(p => { if (p.chain) p.chain.months = 10; })).toThrow(RangeError);

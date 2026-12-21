@@ -7,12 +7,12 @@ import type { ChainState, QueueEntry } from '../src/chain.js';
 import { closeMonth } from '../src/close-month.js';
 import type { CloseMonthOutput, DayActivity, MonthResult, ParticipantState } from '../src/close-month.js';
 import { ANTI_ATTACK_OFF, paramsForCohort, parseParams } from '../src/params.js';
-import type { Params } from '../src/params.js';
+import type { MonthlyParams as Params } from '../src/params.js';
 import { emptyVault } from '../src/vault.js';
 import type { VaultState } from '../src/vault.js';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
-const v2 = (): Params => parseParams(JSON.parse(readFileSync(`${root}config/params.v2.json`, 'utf8')));
+const v2 = (): Params => parseParams(JSON.parse(readFileSync(`${root}config/params.v2.json`, 'utf8'))) as Params;
 const CAP = 100_000;
 
 /** v2 without sponsor, shocks or anti-attack fixes, so each test controls the numbers. */
@@ -60,7 +60,8 @@ const stateOn = (outs: CloseMonthOutput[], day: number, id: string): Participant
 
 describe('equal split of ties in every v2 cohort', () => {
   it('pays tied participants the same, whatever the hour they completed, also without the anti-attack fixes', () => {
-    const { params, antiAttack } = paramsForCohort(v2(), 1);
+    const { params: cohortParams, antiAttack } = paramsForCohort(v2(), 1);
+    const params = cohortParams as Params;
     expect(antiAttack).toBe(false);
     params.sponsor.enabled = true;
     params.events.shocks = [];
