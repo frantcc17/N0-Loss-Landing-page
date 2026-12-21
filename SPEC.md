@@ -628,6 +628,8 @@ create table close_runs (
 );
 ```
 
+**params v3** (migración `006_quarterly.sql`): `participants.quarter_state` guarda el estado del trimestre de cada participante tal como lo deja el motor; `month_results.quarter` y `month_results.stars`, el trimestre y las estrellas de cada cierre; y `pools.quarter`, las plazas, las plazas del patrocinador y las divisiones del trimestre en su cierre. Las cohortes v1 y v2 los dejan a `null`.
+
 ## API
 
 Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo comprueban que la sesión tiene perfil de demo y que la cohorte no está cerrando (si `close_runs` está en `running`, devuelven 409 y la web muestra «Cerrando el mes»). Cada ruta que cambia algo registra su evento de métricas.
@@ -671,6 +673,19 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 | Invitar | Enlace personal y estado de cada invitación | invite\_sent, invite\_valid |
 | Cómo funciona | Reglas, reparto 60/30/10, que la liga se completa con participantes simulados, enlace a la verificación | howto\_viewed |
 | Final, día 30 | Resumen: ahorrado, rendimiento, premios, emblemas; comparación con un fondo al 4,5%; encuesta final e intención de depósito real | demo\_finished, survey\_answered, beta\_intent |
+
+**Con params v3** cambian estas pantallas; las demás siguen igual:
+
+| Pantalla | Contenido con params v3 |
+| --- | --- |
+| Hoy | Franja del trimestre (mes 1, 2 o 3, si vas cumpliendo todos y cuándo se reparte la bolsa) en lugar del reto de calendario. El aviso de retirada explica que el dinero retirado queda pendiente y que un mes sin cumplir baja un escalón |
+| Liga (solo liga) | Trimestre y mes, tu racha, tu escalón, meses cumplidos del trimestre y tu turno; si vas en camino, tu puesto en tu escalón y las plazas que le tocarían con los datos de hoy (sin las del patrocinador); el listón; tabla de escalones con aspirantes en camino y plazas previstas; bolsa acumulada del trimestre; resumen del trimestre anterior; patrocinador que compra plazas |
+| Resultado del mes (solo liga) | Trimestre, meses cumplidos, escalón, ahorro nuevo que contó y dinero pendiente de devolver. En el cierre del trimestre: si cobras, si eras aspirante y te toca esperar, o por qué no aspiraste, con aspirantes y plazas de la liga. Estrellas de ese cierre |
+| Estrellas (solo liga) | Sustituye a Emblemas: estrellas por origen, cómo se consigue cada una y que en la demo no se canjean |
+| Cómo funciona | Reglas del trimestre, la escalera, el turno, el listón, el ahorro nuevo y las estrellas, con las cifras de los parámetros |
+| Final, día 30 | Estrellas en lugar de emblemas; comparación con un fondo al 3% |
+
+La página pública de verificación muestra en los cierres de trimestre los aspirantes, las plazas de la liga y del patrocinador y, por participante, su escalón, sus trimestres sin premio y si aspiraba.
 
 En el resultado y en la pantalla final, cada cifra de rendimiento dice «simulado». La comparación con el fondo usa la misma fórmula que el panel de simulación.
 
@@ -849,10 +864,11 @@ Asignación 50/50 al empezar, con semilla guardada. Con unas 360 personas por gr
 | Dónde | Texto |
 | --- | --- |
 | Cabecera de toda pantalla con dinero | Demo con dinero de prueba (nEUR) sin valor. No es un producto financiero ni acepta depósitos reales. |
-| Junto a todo rendimiento | Rendimiento simulado del 4,5% anual. En la realidad es variable y no está garantizado; puedes perder parte de lo ahorrado. |
+| Junto a todo rendimiento | Rendimiento simulado del 4,5% anual (3% con params v3; la cifra sale de `yield.annualBps`). En la realidad es variable y no está garantizado; puedes perder parte de lo ahorrado. |
 | Lema | N0Loss: no pierdas el hábito. |
 | Cómo funciona | La liga se completa con participantes simulados hasta 1.000. Tus movimientos se registran en Stellar testnet en una cuenta que gestiona N0Loss por ti. |
-| Premios y emblemas | Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo. |
+| Premios y emblemas (v1, v2) | Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo. |
+| Premios y estrellas (v3) | Los premios son nEUR de prueba. Las estrellas no son dinero, no se transfieren y no se pueden canjear en la demo. |
 
 La interfaz habla de ahorro, constancia y recompensa; nunca de lotería, sorteo ni apuesta.
 
@@ -979,5 +995,10 @@ Con 10.000, la aportación anual a la bolsa bajaría de unos 121 a unos 47 y el 
 | Web de la demo | Dentro del repositorio actual; puede ir dentro del frontend existente o como app aparte | Socio técnico |
 | Módulo de bóveda de OpenZeppelin | Se usa si está en la versión estable; si no, contabilidad propia con la misma interfaz | Socio técnico |
 | Valor del anuncio en la demo | 27 céntimos por anuncio, como un mes viendo uno al día | Cerrado |
+| Modelo trimestral (v3) | Plazas del 30% en la liga inicial, escalones 3/6/9/12 con pesos 1/2/4/8, listón del 10% (×1,25), turno por trimestres sin premio. Cerrado el 21 de diciembre de 2026 | Fundador |
+| Desempate final dentro del escalón | En el reto, tras el turno y la antigüedad, el orden estable de la cohorte (simulados por índice, después los reales). En el producto lo ordenan antes las semanas cumplidas. Por confirmar si el reto necesita otro criterio | Fundador |
+| Patrocinador de prueba en v3 | 150 nEUR al mes, para que sus plazas extra no lleguen a casi todos los aspirantes | Fundador |
+| Semanas | El mínimo semanal del 25% solo aplica al producto: en el reto un mes dura un día | Cerrado |
+| Estrellas | Sin canje en el reto. Catálogo, valor y socios por definir; revisión legal pendiente (programa de fidelización, MiCA art. 50) | Fundador y asesoría |
 
 Fuentes de esta especificación: el [registro de decisiones](https://claude.ai/artifact/CFNrDHAdEafm6rmNH7Vb5A), la [arquitectura](https://claude.ai/artifact/BC29Q8Wms9exwmVkRUZxVn), la [auditoría](https://claude.ai/artifact/QzgFZ96dHT7KiVS3tVkc5z) y el [panel de simulación](https://claude.ai/artifact/Pv462kDug6Ssip1PjR2t7M).

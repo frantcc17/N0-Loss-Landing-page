@@ -81,7 +81,8 @@ describe('verification page', () => {
     const rows = [...el.querySelectorAll('.results tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent));
     expect(rows).toEqual([['1', 'Ahorrador/a-0001', 'Real', '2', '1', 'Sí', '12,34 nEUR'], ['—', 'Ahorrador/a-0002', 'Simulado', '—', '2', 'No', '—']]);
 
-    const middle = data({ pool: { ...quarterly.pool!, merkleRoot: null, quarter: { ...quarterly.pool!.quarter!, close: false } }, leaves: [] });
+    const closePool = { totalCents: 150_000, distributedCents: 0, epoch: 405, merkleRoot: null, publishTx: null };
+    const middle = data({ pool: { ...closePool, quarter: { quarter: 2, close: false, aspirants: 0, baseSlots: 0, extraSlots: 0, winners: 0 } }, leaves: [] });
     globalThis.fetch = (async () => new Response(JSON.stringify({ ok: true, ...middle }), { status: 200 })) as typeof fetch;
     const mid = document.createElement('div');
     await mountVerify(mid, '/api', '?cohorte=4&dia=5', sha256);

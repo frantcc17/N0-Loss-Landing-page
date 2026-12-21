@@ -38,7 +38,7 @@
 <header class="cover">
   <div class="cover-inner">
     <h1>REGLAS DE LAS LIGAS DE CONSTANCIA</h1>
-    <p class="tagline">Distribuciones mensuales según la constancia y el progreso, sin azar</p>
+    <p class="tagline">Premio trimestral por escalera de rachas y por turno, sin azar</p>
     <p class="meta">Estado: borrador en preparación. No hay ninguna liga activa.</p>
   </div>
 </header>
@@ -60,11 +60,11 @@
     <li><a href="#r3">Participantes</a></li>
     <li><a href="#r4">Participación gratuita y voluntaria</a></li>
     <li><a href="#r5">Ligas y asignación</a></li>
-    <li><a href="#r6">Puntuación y empates</a></li>
-    <li><a href="#r7">Clasificación y distribución</a></li>
+    <li><a href="#r6">Cumplimiento y escalera de rachas</a></li>
+    <li><a href="#r7">Aspirantes, plazas y distribución</a></li>
     <li><a href="#r8">Bolsa de las ligas y reserva</a></li>
-    <li><a href="#r9">Publicación del ranking, impugnación y cobro</a></li>
-    <li><a href="#r10">Retirada de emergencia</a></li>
+    <li><a href="#r9">Publicación del reparto, impugnación y cobro</a></li>
+    <li><a href="#r10">Retiradas, estrellas e historial</a></li>
     <li><a href="#r11">Cambios de parámetros</a></li>
     <li><a href="#r12">Fiscalidad</a></li>
     <li><a href="#r13">Protección de datos</a></li>
@@ -103,83 +103,78 @@
 
 <section id="r4">
   <h2 class="section-title">4. Participación gratuita y voluntaria</h2>
-  <p>La participación propuesta en las ligas sería gratuita y voluntaria. El diseño no contempla azar: las asignaciones se determinarían con un ranking calculado mediante una fórmula pública.</p>
+  <p>La participación propuesta en las ligas sería gratuita y voluntaria. El diseño no contempla azar: quién recibe una asignación se determina con reglas públicas (escalón de racha y turno) que cualquiera puede reproducir.</p>
   <p>El diseño propone que la participación en las ligas sea voluntaria y que no afecte al reparto individual. No hay rendimiento ni retiros disponibles; las condiciones de salida deberán definirse y validarse antes de cualquier operativa.</p>
-  <p>Puedes dejar de participar y volver desde la app, en cualquier momento. Si dejas de participar, dejas de aparecer en el ranking desde el mes siguiente; si vuelves, tu historial se conserva y compites de nuevo desde el mes siguiente.</p>
+  <p>Puedes dejar de participar y volver desde la app, en cualquier momento. Si dejas de participar, dejas de aspirar desde el trimestre siguiente; si vuelves, tu historial se conserva.</p>
 </section>
 
 <section id="r5">
   <h2 class="section-title">5. Ligas y asignación</h2>
-  <p>Hasta la fase de mainnet, el diseño prevé una sola liga en testnet y beta, con un tope individual de <strong><span data-cap>1.000 €</span></strong>. En testnet solo se usarían activos de prueba. Para competir se requiere un saldo mínimo de 50 €. El saldo medio se calcula sobre los últimos 3 meses.</p>
+  <p>Hasta la fase de mainnet, el diseño prevé una sola liga en testnet y beta, con un tope individual de <strong><span data-cap>1.000 €</span></strong>. En testnet solo se usan activos de prueba. Para aspirar se requiere un saldo mínimo de 50 €.</p>
+  <p>Las ligas son progresivas: el esfuerzo que se pide es el mismo en todas (cumplir el objetivo propio), pero cuanto más dinero hay en juego, menos personas reciben asignación cada trimestre y mayores son las asignaciones. Ninguna liga financia las asignaciones de otra.</p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Fase</th><th>Tramo de saldo medio diario</th><th>Porcentaje que clasifica</th></tr></thead>
+      <thead><tr><th>Fase</th><th>Tramo de saldo</th><th>Parte de la liga que recibe asignación cada trimestre</th></tr></thead>
       <tbody>
-        <tr><td>Testnet y beta</td><td>Liga inicial, hasta 1.000 €</td><td>20%</td></tr>
-        <tr><td>Mainnet futura · liga inicial</td><td>Saldo medio ≤ 1.000 €</td><td>20%</td></tr>
-        <tr><td>Mainnet futura · liga 1</td><td>1.000 € &lt; saldo medio ≤ 3.000 €</td><td>15%</td></tr>
-        <tr><td>Mainnet futura · liga 2</td><td>3.000 € &lt; saldo medio ≤ 6.000 €</td><td>10%</td></tr>
+        <tr><td>Testnet y beta</td><td>Liga inicial, hasta 1.000 €</td><td>30%</td></tr>
+        <tr><td>Mainnet futura · liga inicial</td><td>Hasta 1.000 €</td><td>30%</td></tr>
+        <tr><td>Mainnet futura · liga 1</td><td>Más de 1.000 € y hasta 3.000 €</td><td>15%</td></tr>
+        <tr><td>Mainnet futura · liga 2</td><td>Más de 3.000 € y hasta 6.000 €</td><td>10%</td></tr>
       </tbody>
     </table>
   </div>
-  <p>En testnet y beta, el tope individual propuesto es de <span data-cap>1.000 €</span>. Al abrir la expansión de mainnet, el tope individual previsto subiría a 10.000 € y se mantendría la liga inicial, añadiendo las ligas 1 y 2: tres ligas en total. Exactamente 1.000 € pertenecería a la liga inicial y exactamente 3.000 € a la liga 1. Los saldos medios superiores a 6.000 € y hasta 10.000 € quedarían fuera de las ligas por ahora.</p>
+  <p>Al pasar de una liga a otra se conservan la racha, el escalón y los trimestres sin asignación. Los saldos superiores a 6.000 € quedarían fuera de las ligas por ahora.</p>
 </section>
 
 <section id="r6">
-  <h2 class="section-title">6. Puntuación y empates</h2>
-  <p>La puntuación mensual de cada persona suma tres criterios, sobre 100 puntos. Todos se miden sobre el ahorro neto del mes (N) frente al objetivo mensual que elige la propia persona, de al menos 30 €:</p>
-  <ul>
-    <li><strong>Constancia (hasta 50 puntos):</strong> cumplir el objetivo del mes, en proporción a lo ahorrado. Ahorrar por encima del objetivo no da más puntos de constancia ni eleva el objetivo automáticamente.</li>
-    <li><strong>Mejora (hasta 30 puntos):</strong> ahorrar más que la mejor media de 3 meses alcanzada (o que el objetivo, si no hay historia). Solo cuenta el ahorro por encima del máximo anterior, de modo que retirar para luego «mejorar» no da puntos.</li>
-    <li><strong>Racha (hasta 20 puntos):</strong> meses seguidos cumpliendo el objetivo, hasta 12. El primer mes sin cumplir de cada trimestre congela la racha; el segundo la rompe.</li>
-  </ul>
-  <p>Fórmula:</p>
-  <div class="equation"><code>Puntuación = C + M + R</code></div>
-  <div class="equation"><code>C = 50 × mín(N / objetivo, 1) si N &gt; 0; si no, 0      objetivo = máx(objetivo elegido, 30 €)</code></div>
-  <div class="equation"><code>M = 30 × recorte((N / referencia − 0,5) / 1, 0, 1)</code></div>
-  <div class="equation"><code>R = 20 × mín(racha, 12) / 12</code></div>
-  <p><strong>Ahorro neto:</strong> aportaciones del mes menos retiradas del mes. Ingresar y retirar la misma cantidad no suma a ningún criterio.</p>
-  <p><strong>Saldo en el tope:</strong> si al cierre del mes el ahorro está en el tope individual y el ahorro neto del mes no es negativo, el mes cuenta como cumplido: constancia completa, la racha continúa y la mejora cuenta como neutra. El rendimiento o una asignación que lleven el saldo por encima del tope no excluyen de la liga única.</p>
-  <p>La clasificación reconoce el hábito de ahorro: cumplir, mejorar frente a uno mismo y mantener la racha.</p>
-  <p><strong>Empates:</strong> no hay sorteo ni desempates por orden. Las personas con la misma puntuación se reparten a partes iguales el peso de los puestos que ocupan (sección 7).</p>
+  <h2 class="section-title">6. Cumplimiento y escalera de rachas</h2>
+  <p><strong>Cumplir el mes:</strong> el ahorro nuevo del mes llega al objetivo mensual que elige la propia persona, de al menos 30 €. Ahorro nuevo = aportaciones − retiradas, sin contar las aportaciones que solo devuelven dinero retirado antes: cada retirada queda pendiente y las aportaciones siguientes la devuelven primero. También cumple quien tiene el ahorro en el tope individual y ese mes no retira nada.</p>
+  <p><strong>Semanas (producto con dinero real):</strong> una semana cuenta si la aportación es de al menos el 25% del objetivo mensual, o si el ahorro está en el tope sin retiradas. En el reto de testnet un mes dura un día y no hay semanas.</p>
+  <p><strong>Racha:</strong> meses seguidos cumpliendo. Un mes sin cumplir no la pone a cero: la baja al principio del escalón inferior.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Escalón</th><th>Racha</th><th>Peso de la asignación</th><th>Si un mes no se cumple, la racha baja a</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>3 a 5 meses</td><td>1</td><td>0</td></tr>
+        <tr><td>2</td><td>6 a 8 meses</td><td>2</td><td>3</td></tr>
+        <tr><td>3</td><td>9 a 11 meses</td><td>4</td><td>6</td></tr>
+        <tr><td>4</td><td>12 meses o más</td><td>8</td><td>9</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Listón:</strong> quien sube su objetivo al menos un 10% sobre el que tenía al cerrar el trimestre anterior y cumple los tres meses con él multiplica su peso por 1,25 ese trimestre.</p>
 </section>
 
 <section id="r7">
-  <h2 class="section-title">7. Clasificación y distribución</h2>
-  <p>Compiten quienes cumplen su objetivo del mes y tienen al menos 50 € de ahorro tras el cierre. En testnet y beta, cada mes clasifica el 20% de participantes con mejor puntuación de la liga única: <code>Q = redondeo(0,20 × N)</code>, donde N son los participantes activos. La bolsa se distribuye según la posición en el ranking, sin sorteo, en cuatro niveles según el puesto k sobre N:</p>
-  <div class="equation"><code>k/N ≤ 1%: peso 5     k/N ≤ 5%: peso 3     k/N ≤ 10%: peso 2     k/N ≤ 20%: peso 1     base_i = Bolsa × peso_i / Σ peso_j</code></div>
-  <p>Los importes se redondean al céntimo hacia abajo y el resto pasa a la bolsa del mes siguiente. En el producto con dinero real se propone además limitar la asignación por posición al saldo medio individual:</p>
-  <div class="equation"><code>asignación_i = mín(saldo_medio_i, base_i)</code></div>
-  <p><strong>Empates:</strong> si k personas empatan y ocupan los puestos p a p + k − 1, cada una recibe la media del peso de esos puestos. Los puestos posteriores a Q pesan 0: si un empate cruza el corte, entran todas las personas empatadas y comparten solo el peso de los puestos que quedaban dentro de Q.</p>
-  <div class="equation"><code>peso_empate = (Σ peso_t para t = p … p + k − 1, con peso_t = 0 si t &gt; Q) / k</code></div>
-  <p><strong>Sin cooldown:</strong> recibir una asignación no reduce la puntuación de los meses siguientes. Quien sigue cumpliendo su objetivo puede volver a clasificar. La parte que exceda el límite individual pasa a la reserva y no se redistribuye.</p>
-  <ul>
-    <li>En una fase futura de mainnet se prevé que clasifique el 15% de la liga 1, para saldos medios superiores a 1.000 € y de hasta 3.000 €.</li>
-    <li>En una fase futura de mainnet se prevé que clasifique el 10% de la liga 2, para saldos medios superiores a 3.000 € y de hasta 6.000 €.</li>
-  </ul>
-  <p>Los porcentajes de mainnet son una previsión y no están activos; sus reglas completas se publicarán antes de cada fase. Los saldos medios superiores a 6.000 € y hasta el tope individual previsto de 10.000 € quedarían fuera de las ligas por ahora. El importe individual depende de la posición, de la bolsa disponible y de lo generado; no se garantiza. La asignación se abonaría al saldo de la persona.</p>
-  <p><strong>Límite individual:</strong> por persona y mes, el saldo medio. Lo que exceda ese máximo va a la reserva (sección 8).</p>
+  <h2 class="section-title">7. Aspirantes, plazas y distribución</h2>
+  <p><strong>Aspirantes:</strong> al cierre de cada trimestre, quienes han cumplido sus tres meses, tienen una racha de al menos 3 meses y al menos 50 € de ahorro.</p>
+  <p><strong>Plazas:</strong> la parte de la liga que indica la sección 5 (en testnet y beta, el 30% de sus participantes activos), redondeada al entero par más cercano en caso de mitad exacta, y nunca más que aspirantes. Las plazas se reparten entre escalones en proporción a sus aspirantes, por el método del mayor resto; los empates de resto van al escalón más alto.</p>
+  <p><strong>Orden dentro de cada escalón:</strong> primero quien lleva más trimestres sin asignación (turno); a igualdad, quien se incorporó antes a la liga; después, un orden estable publicado con cada cierre. No hay sorteo ni desempate por hora. En el producto con dinero real, las semanas cumplidas del trimestre ordenarían antes que el turno.</p>
+  <div class="equation"><code>asignación_i = Bolsa × peso_i / Σ peso_j      peso = peso del escalón × (1,25 si cumple el listón)</code></div>
+  <p>Los importes se redondean al céntimo hacia abajo y el resto pasa a la bolsa del trimestre siguiente. Quien recibe una asignación conserva su racha y su escalón y vuelve al final del turno de su escalón. En el producto con dinero real se propone además limitar cada asignación al saldo medio individual; el exceso iría a la reserva (sección 8).</p>
+  <p>Los porcentajes de mainnet son una previsión y no están activos; sus reglas completas se publicarán antes de cada fase. El importe individual depende del escalón, de la bolsa y de lo generado; no se garantiza.</p>
 </section>
 
 <section id="r8">
-  <h2 class="section-title">8. Bolsa de las ligas y reserva</h2>
-  <p>La bolsa se nutre del <strong>30% de lo que genera el ahorro</strong> depositado en N0Loss y de las aportaciones de patrocinadores.</p>
-  <p>Durante testnet y beta hay una sola liga, por lo que la bolsa destinada a las ligas corresponde a esa liga. La distribución entre las ligas previstas para mainnet y el tratamiento de aportaciones de patrocinadores se especificarán antes de abrirlas.</p>
-  <p>Las asignaciones <strong>no se anuncian por adelantado</strong>: dependen de lo que genere realmente el ahorro en el mes y se conocen al cierre. No están garantizadas.</p>
-  <p><strong>Reserva propuesta:</strong> se guardaría el equivalente a un mes de bolsa, retenido poco a poco, para estabilizar las asignaciones en los meses flojos. Se retendría el 10% de la bolsa de cada mes hasta llenarla. Si la bolsa de un mes cae por debajo del 80% de la media de los 3 meses anteriores, la reserva la completaría hasta ese 80%, mientras tenga saldo. La parte que exceda el límite individual también se sumaría a la reserva. La política de redondeo al céntimo y el destino de los residuos no están definidos; estas reglas no son una liquidación operativa.</p>
+  <h2 class="section-title">8. Bolsa de las ligas, patrocinadores y reserva</h2>
+  <p>La bolsa de cada liga se nutre del <strong>30% de lo que genera el ahorro</strong> de esa liga durante el trimestre.</p>
+  <p><strong>Patrocinadores:</strong> sus aportaciones no aumentan las asignaciones existentes, sino el número de plazas. El 85% de cada aportación compra plazas extra al importe medio de la liga (bolsa sin patrocinio dividida entre las plazas cubiertas); el 15% cubre la operación de N0Loss. Las plazas extra se reparten entre escalones como las demás. Si no hay aspirantes suficientes para llenarlas, ese dinero pasa al trimestre siguiente.</p>
+  <p>Las asignaciones <strong>no se anuncian por adelantado</strong>: dependen de lo que genere realmente el ahorro y se conocen al cierre del trimestre. No están garantizadas.</p>
+  <p><strong>Reserva propuesta:</strong> se guardaría el equivalente a un trimestre de bolsa, retenido poco a poco, para estabilizar las asignaciones en los trimestres flojos. La política de redondeo al céntimo y el destino de los residuos con dinero real no están definidos; estas reglas no son una liquidación operativa.</p>
 </section>
 
 <section id="r9">
-  <h2 class="section-title">9. Publicación del ranking, impugnación y cobro</h2>
-  <p>El ranking se calcula fuera de la cadena con la fórmula pública. Al cierre de cada periodo se publica en la cadena una raíz de Merkle con las cantidades asignadas, y cualquiera puede recalcularla en la página de verificación. Así funciona ya en el reto de testnet.</p>
-  <p>El borrador contempla un plazo de impugnación; después, cada persona clasificada podría reclamar la cantidad asignada para abonarla a su saldo.</p>
-  <p>El plazo de impugnación es de 7 días naturales: cualquiera puede reproducir el cálculo con los datos publicados y señalar una discrepancia, desde la app o en contact@n0loss.com. Si es válida, se corrige el ranking, se publica una nueva raíz y el plazo vuelve a empezar.</p>
-  <p>Cada persona clasificada tiene 90 días para reclamar su asignación. Lo que no se reclame va a la reserva.</p>
+  <h2 class="section-title">9. Publicación del reparto, impugnación y cobro</h2>
+  <p>El reparto se calcula fuera de la cadena con reglas públicas. Al cierre de cada trimestre se publica en la cadena una raíz de Merkle con las cantidades asignadas, y cualquiera puede recalcularla en la página de verificación. Así funciona ya en el reto de testnet, donde cada día es un mes y cada tres días, un trimestre.</p>
+  <p>El plazo de impugnación propuesto es de 7 días naturales: cualquiera puede reproducir el cálculo con los datos publicados y señalar una discrepancia, desde la app o en contact@n0loss.com. Si es válida, se corrige el reparto, se publica una nueva raíz y el plazo vuelve a empezar.</p>
+  <p>Cada persona con asignación tiene 90 días para reclamarla. Lo que no se reclame va a la reserva. En el reto de testnet el plazo es de 7 días del reto.</p>
 </section>
 
 <section id="r10">
-  <h2 class="section-title">10. Retirada de emergencia</h2>
-  <p>El borrador contempla que una retirada de emergencia anual, de hasta el 25% del saldo, no rompa la constancia. Lo que se vuelva a ingresar después no cuenta para la mejora ni para la racha hasta recuperar el saldo que había antes de la retirada. El reto de testnet no tiene retirada de emergencia. No hay retiros con dinero real ni una regla implementada; esta condición deberá validarse antes de cualquier operativa.</p>
+  <h2 class="section-title">10. Retiradas, estrellas e historial</h2>
+  <p><strong>Retiradas:</strong> retirar no expulsa de la liga, pero el dinero retirado queda pendiente y lo que se vuelva a aportar lo devuelve primero, sin contar como ahorro nuevo. Si por una retirada no se cumple el mes, la racha baja un escalón.</p>
+  <p><strong>Estrellas:</strong> quien cumple y no recibe asignación suma estrellas: Órbita (1 por mes cumplido del trimestre, salvo el trimestre con asignación; en el tope, solo los meses con alguna acción), Punto de partida (5, primer mes cumplido), Constelación (5, 10 y 20 al llegar a 3, 6 y 12 meses de racha), Listón (5), Regreso (5, al volver a cumplir tras un mes fallido, como mucho una vez cada 12 meses) y Fundador (10, participantes del reto o de la beta). Las estrellas son personales, intransferibles y nunca se cambian por dinero. Un posible canje por premios, descuentos o mejoras en productos financieros de entidades socias, su catálogo y sus condiciones se publicarán antes del lanzamiento. En el reto no se pueden canjear.</p>
+  <p><strong>Historial:</strong> los meses cumplidos, la racha, los escalones y las asignaciones forman un historial de ahorro de la persona. N0Loss no concede crédito; cualquier uso del historial ante entidades autorizadas requerirá el consentimiento de la persona.</p>
 </section>
 
 <section id="r11">
@@ -187,7 +182,7 @@
   <ul>
     <li>Los parámetros y límites económicos descritos son propuestas de diseño para el dinero real. En el reto de testnet, el contrato ya impide dar al ahorrador menos del 60% de lo generado; el resto de límites no está fijado en contratos de producción.</li>
     <li>Cualquier cambio en los contratos o en los parámetros pasa por un timelock de al menos 30 días, con aviso en la app.</li>
-    <li>Los cambios no son retroactivos y las reglas del ranking cambian, como máximo, una vez por trimestre.</li>
+    <li>Los cambios no son retroactivos y las reglas del reparto cambian, como máximo, una vez por trimestre.</li>
   </ul>
 </section>
 
