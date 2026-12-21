@@ -1,4 +1,4 @@
-// Real rewarded ads (Google Ad Manager) for the Bote fundador: the player with a fake googletag,
+// Real rewarded ads (Google Ad Manager), N0Loss income, and the Premio fundador card: the player with a fake googletag,
 // and the app counting a video only when the network grants the reward.
 import type { AddressInfo } from 'node:net';
 import express from 'express';
@@ -120,9 +120,13 @@ describe('the app with real ads', () => {
     await settle();
   }
 
-  it('shows the videos and the Bote fundador to the control group too', () => {
-    expect(root.querySelector('.card.ads')?.textContent).toContain('Cada vídeo aporta al Bote fundador. No da estrellas.');
-    expect(root.querySelector('[data-card="founder-pot"]')?.textContent).toContain('Se publicará cuando cobremos a los anunciantes');
+  it('shows the videos and the Premio fundador to the control group too, without tying the prize to the videos', () => {
+    expect(root.querySelector('.card.ads')?.textContent).toContain('Lo que pagan los anunciantes es un ingreso de N0Loss. No da estrellas.');
+    const card = root.querySelector('[data-card="founder-pot"]')?.textContent ?? '';
+    expect(card).toContain('Premio fundador');
+    expect(card).toContain('N0Loss lo anunciará antes del reparto');
+    expect(card).toContain('al menos una vez al año');
+    expect(card).not.toContain('Vídeos vistos');
     expect(root.querySelector('[data-card="founder-pot"]')?.textContent).toContain('Para optar, entra en el reto al menos 7 días');
   });
 
@@ -133,7 +137,7 @@ describe('the app with real ads', () => {
     expect(root.querySelector('.ad-dots')?.getAttribute('aria-label')).toBe('0 de 3 anuncios vistos hoy');
     outcome = 'granted';
     await click('ad');
-    expect(root.textContent).toContain('Gracias: tu vídeo aporta al Bote fundador.');
+    expect(root.textContent).toContain('Gracias por apoyar N0Loss.');
     expect(root.querySelector('.ad-dots')?.getAttribute('aria-label')).toBe('1 de 3 anuncios vistos hoy');
   });
 });

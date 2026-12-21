@@ -571,9 +571,9 @@ export class DemoApp {
       h('section', { class: 'card ads' },
         h('div', { class: 'ads-head' },
           h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
-          h('div', {}, h('h2', {}, 'Vídeos para el Bote fundador'), h('p', { class: 'help' }, league
-            ? `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador y suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
-            : `Hasta ${r.maxAdsPerDay} al día. Cada vídeo aporta al Bote fundador. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`)),
+          h('div', {}, h('h2', {}, 'Vídeos que apoyan N0Loss'), h('p', { class: 'help' }, league
+            ? `Hasta ${r.maxAdsPerDay} al día. Lo que pagan los anunciantes es un ingreso de N0Loss. En el reto, cada vídeo suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
+            : `Hasta ${r.maxAdsPerDay} al día. Lo que pagan los anunciantes es un ingreso de N0Loss. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`)),
         ),
         adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
         (s.adsRemaining ?? 0) > 0
@@ -788,24 +788,22 @@ export class DemoApp {
     );
   }
 
-  /** Bote fundador: published amount, views and the participant's progress to qualify. */
+  /** Premio fundador (founderPot): the amount N0Loss announces and the participant's progress to qualify. */
   private founderPotCard(s: DemoState): HTMLElement | null {
     const pot = s.founderPot;
     if (!pot) return null;
     const progress = Math.min(1, pot.activeDays / pot.requiredActiveDays);
     return h('section', { class: 'card founder-pot', 'data-card': 'founder-pot' },
-      h('h2', {}, 'Bote fundador'),
+      h('h2', {}, 'Premio fundador'),
       h('dl', { class: 'figures' },
-        h('dt', {}, 'Importe publicado'), h('dd', { 'data-figure': 'founder-pot' }, pot.amountCents === null ? 'Se publicará cuando cobremos a los anunciantes' : `${(pot.amountCents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (a ${new Date(`${pot.asOf ?? ''}T12:00:00Z`).toLocaleDateString('es-ES')})`),
-        h('dt', {}, 'Vídeos vistos en el reto'), h('dd', {}, num(pot.totalViews, 0)),
-        h('dt', {}, 'Tus vídeos'), h('dd', {}, num(pot.myViews, 0)),
+        h('dt', {}, 'Próximo premio'), h('dd', { 'data-figure': 'founder-pot' }, pot.amountCents === null ? 'N0Loss lo anunciará antes del reparto' : `${(pot.amountCents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (anunciado el ${new Date(`${pot.asOf ?? ''}T12:00:00Z`).toLocaleDateString('es-ES')})`),
       ),
       pot.eligible
-        ? h('p', { class: 'ok' }, 'Ya cumples el requisito: podrás unirte a la primera liga real, la del Bote fundador.')
+        ? h('p', { class: 'ok' }, 'Ya cumples el requisito para optar al Premio fundador.')
         : h('p', {}, `Para optar, entra en el reto al menos ${pot.requiredActiveDays} días: llevas ${pot.activeDays}.`),
-      h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Días para optar al Bote fundador', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
+      h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Días para optar al Premio fundador', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
         h('span', { style: `width:${Math.round(progress * 100)}%` })),
-      h('p', { class: 'help' }, FOUNDER_POT_NOTICE, ' ', h('a', { href: '/bases#r15' }, 'Bases del Bote fundador'), '.'),
+      h('p', { class: 'help' }, FOUNDER_POT_NOTICE, ' ', h('a', { href: '/bases#r15' }, 'Bases del Premio fundador'), '.'),
     );
   }
 
@@ -832,7 +830,7 @@ export class DemoApp {
         h('div', { class: 'ad-creative', 'aria-hidden': 'true' }, h('span', {}, 'Tu marca aquí')),
         h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'),
         countdown.el,
-        h('p', { class: 'help' }, s.group === 'league' ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba: todavía no recauda para el Bote fundador.'),
+        h('p', { class: 'help' }, s.group === 'league' ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba: todavía no genera ingresos.'),
       ),
     ));
     for (let left = s.rules.adSeconds; left > 0; left -= 1) {
@@ -859,7 +857,7 @@ export class DemoApp {
     }
     await this.act(async () => {
       const res = await this.deps.api.adComplete(adId);
-      return res.poolCents > 0 ? `Gracias: tu vídeo aporta al Bote fundador y suma ${nEUR(res.poolCents)} a la bolsa de tu liga.` : 'Gracias: tu vídeo aporta al Bote fundador.';
+      return res.poolCents > 0 ? `Gracias por apoyar N0Loss. Tu vídeo suma ${nEUR(res.poolCents)} a la bolsa de prueba de tu liga.` : 'Gracias por apoyar N0Loss.';
     });
   }
 

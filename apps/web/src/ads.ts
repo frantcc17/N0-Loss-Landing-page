@@ -1,4 +1,4 @@
-// Real rewarded ads for the Bote fundador: Google Ad Manager's rewarded format for the web
+// Real rewarded ads (their revenue is N0Loss income; it funds the Premio fundador): Google Ad Manager's rewarded format for the web
 // (Google Publisher Tag), with Google's consent message (Privacy & messaging) loaded first.
 // Rewarding a view is allowed in this format and not in ordinary display ads.
 

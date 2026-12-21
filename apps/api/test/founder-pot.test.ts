@@ -1,4 +1,4 @@
-// Bote fundador (SPEC.md): real rewarded ads in both groups, the 7-active-day requirement and the
+// Premio fundador (SPEC.md; founderPot in the code): real rewarded ads in both groups, the 7-active-day requirement and the
 // amount published by an admin.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +43,7 @@ beforeAll(async () => {
   await startDemo(base(), control, { objectiveCents: 3000, consentMetrics: false });
 }, 60_000);
 
-describe('videos for the Bote fundador', () => {
+describe('videos of the reto (N0Loss income) and the Premio fundador', () => {
   it('the control group watches videos too; only the league adds to its test pool', async () => {
     for (const [user, pool] of [[league, 27], [control, 0]] as const) {
       await startAd(base(), user, 'v1');

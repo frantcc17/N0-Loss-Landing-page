@@ -364,18 +364,18 @@ Para no castigar a quien está construyendo el hábito y falla de vez en cuando:
 | Emblemas de regreso | 5 emblemas al cumplir después de que la racha se rompiera, como mucho una vez por trimestre. Salen aparte del reparto de emblemas de la liga |
 | Mejora por hábito | Desde el sexto mes de liga, si cumples este mes y cumpliste el anterior, y en los 3 meses previos a esos dos cumpliste como mucho uno (una mala racha), el cociente de mejora es el mayor entre el de importes y el de hábito: meses cumplidos en los 3 últimos (este incluido) entre los cumplidos en la mala racha (mínimo 1). Volver a cumplir tras una mala racha da puntos de mejora aunque el importe no crezca; alternar meses o fallar uno de vez en cuando a propósito no los da |
 
-### Bote fundador (vídeos reales, params v2)
+### Premio fundador (vídeos reales, params v2)
 
-Decisión del fundador (23 de noviembre de 2026): los anuncios del reto pasan a ser vídeos reales cuya recaudación va al **Bote fundador**, el primer bote de dinero real de N0Loss, que se repartirá en la primera liga real. Solo pueden optar quienes hayan hecho el reto.
+Decisión del fundador (23 de noviembre de 2026): los anuncios del reto pasan a ser vídeos reales. Cambio del 21 de diciembre de 2026: lo que pagan los anunciantes es un **ingreso de N0Loss**, no un bote de los participantes, y N0Loss da con sus propios fondos el **Premio fundador** (antes «Bote fundador») al menos una vez al año, según los parámetros que fije y publique antes de cada reparto. Solo pueden optar quienes hayan hecho el reto. El código mantiene el nombre interno `founderPot`.
 
 | Elemento | Regla |
 | --- | --- |
 | Vídeos | Hasta 3 al día, en los dos grupos del experimento. Anuncios bonificados de Google Ad Manager (el formato que permite recompensar la visualización; los anuncios normales de AdSense lo prohíben), con el mensaje de consentimiento de Google antes de cargarlos. Cuentan solo cuando la red concede la recompensa; el servidor rechaza los completados en menos de 5 segundos |
-| Sin Ad Manager configurado | El anuncio sigue siendo el simulado de 15 segundos y no recauda |
-| En la liga | Cada vídeo sigue sumando 0,27 nEUR a la bolsa de prueba; en control solo cuenta para el Bote fundador |
-| Importe | Lo publica un administrador desde el panel con lo cobrado de los anunciantes (`founder_pot_updates`). La web nunca promete euros por vídeo |
+| Sin Ad Manager configurado | El anuncio sigue siendo el simulado de 15 segundos y no genera ingresos |
+| En la liga | Cada vídeo sigue sumando 0,27 nEUR a la bolsa de prueba; en control solo cuenta como actividad del reto |
+| Importe | Lo decide N0Loss y lo anuncia un administrador desde el panel antes de cada reparto (`founder_pot_updates`). No depende de lo cobrado por los vídeos, y la web nunca promete euros por vídeo |
 | Requisito | Email verificado y al menos `founderPot.requiredActiveDays` (7) días reales distintos con actividad en el reto (un movimiento o un vídeo completado). Ver vídeos no da ventaja: en la web no se puede verificar desde el servidor que un vídeo se vio entero. Las cuentas del equipo no cuentan |
-| Separación | El Bote fundador es dinero real de N0Loss, aparte de la demo; los nEUR siguen sin valor. El reparto se hace en la primera liga real, sin azar, fuera de este repositorio, con las bases de la sección 15 de `/bases` revisadas por asesoría jurídica y fiscal |
+| Reparto | Al menos uno al año, sin azar, fuera de este repositorio, con los parámetros que N0Loss publique antes (importe, quién cobra y cómo) y las bases de la sección 15 de `/bases` revisadas por asesoría jurídica y fiscal. Es dinero real de N0Loss, aparte de la demo; los nEUR siguen sin valor |
 | Configuración | `AD_MANAGER_REWARDED_UNIT` (ruta de la unidad bonificada) y `AD_MANAGER_CMP_PUBLISHER_ID` (identificador del mensaje de consentimiento) |
 
 **Semilla.** Al crear la cohorte se publica el hash SHA-256 de su semilla; la semilla solo se publica en `/verify` cuando la cohorte ha terminado. Así nadie puede calcular durante la demo lo que harán los participantes simulados, y al final cualquiera puede comprobar que la semilla coincide con el hash y repetir todos los cierres.

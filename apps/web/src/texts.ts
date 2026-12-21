@@ -18,10 +18,14 @@ export const SLOGAN = 'N0Loss: no pierdas el hábito.';
 export const howItWorksNotice = (rules: Rules): string =>
   `La liga se completa con participantes simulados hasta ${num(rules.participantsPerLeague, 0)}. Tus movimientos se registran en Stellar testnet en una cuenta que gestiona N0Loss por ti.`;
 
-/** The Bote fundador: real money of N0Loss, apart from the demo's test money. */
+/**
+ * The Premio fundador (internally, founderPot): N0Loss gives it from its own funds, at least once a
+ * year. What advertisers pay for the videos is N0Loss's income, not a pot of the participants.
+ */
 export const FOUNDER_POT_NOTICE =
-  'El Bote fundador es dinero real de N0Loss, aparte de la demo: sale de lo que pagan los anunciantes por los vídeos del reto. ' +
-  'Se repartirá en la primera liga real de N0Loss, con sus reglas de constancia y sin azar, y solo podrán optar quienes cumplan el requisito del reto. ' +
+  'El Premio fundador lo da N0Loss con sus propios fondos, al menos una vez al año, a quienes cumplan el requisito del reto. ' +
+  'El importe y las reglas de cada reparto los fija y publica N0Loss antes de repartir, sin azar. ' +
+  'Lo que pagan los anunciantes por los vídeos es un ingreso de N0Loss, no un bote de los participantes, y ver vídeos no da ventaja. ' +
   'Los nEUR de la demo siguen sin valor y no se cambian por euros.';
 
 /** Prizes and emblems (v1/v2). */

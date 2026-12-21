@@ -116,7 +116,7 @@ describe('demo routes', () => {
 
   it('hides everything of the league from the control group', async () => {
     expect((await call('GET', '/demo/league', control)).status).toBe(403);
-    // Videos are for both groups: they fund the Bote fundador (SPEC.md); only the league is hidden.
+    // Videos are for both groups: they are N0Loss income and count as activity for the Premio fundador (SPEC.md); only the league is hidden.
     expect((await call('POST', '/demo/ads/a/start', control)).status).toBe(200);
     const state = await call('GET', '/demo/state', control);
     expect(state.json.group).toBe('control');
