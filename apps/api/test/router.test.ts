@@ -97,6 +97,21 @@ describe('demo routes', () => {
     expect(out.json).toMatchObject({ accountCents: 6500, savingsCents: 3500, netTodayCents: 3500 });
   });
 
+  it('lists the participant\'s own movements, newest first, for both groups', async () => {
+    expect((await call('GET', '/demo/movements', null)).status).toBe(401);
+    const res = await call('GET', '/demo/movements', league);
+    expect(res.status).toBe(200);
+    expect(res.json).toMatchObject({ ok: true, testnet: false, stellarAccount: null });
+    const moves = res.json.movements as { kind: string; cents: number; reason: string | null; day: number; txHash: string | null; occurredAt: string }[];
+    // The test clock does not move between these three operations, so only their set is fixed here.
+    expect(moves.map(m => `${m.kind}:${m.cents}`).sort()).toEqual(['deposit:4000', 'payroll:10000', 'withdrawal:500']);
+    expect(moves.find(m => m.kind === 'withdrawal')).toMatchObject({ day: 1, reason: 'Prueba', txHash: null });
+    for (const m of moves) expect(Number.isNaN(Date.parse(m.occurredAt))).toBe(false);
+    const other = await call('GET', '/demo/movements', control);
+    expect(other.status).toBe(200);
+    expect(other.json.movements).toEqual([]);
+  });
+
   it('applies objective increases now and decreases from the next day', async () => {
     expect((await call('PUT', '/demo/objective', league, { objectiveCents: 1000 })).status).toBe(422);
     expect((await call('PUT', '/demo/objective', league, { objectiveCents: 5000 })).json).toMatchObject({ objectiveCents: 5000, objectiveNextCents: null });

@@ -103,7 +103,7 @@ async function playDay(p: Player, day: number): Promise<void> {
     while (q(p, '[data-action="ad"]')) await click(p, 'ad');
   }
   if (day === 3 || day === 25) {
-    for (const tab of p.group === 'league' ? ['league', 'emblems', 'invite', 'howto'] : ['invite', 'howto']) await openTab(p, tab);
+    for (const tab of p.group === 'league' ? ['league', 'moves', 'emblems', 'invite', 'howto'] : ['moves', 'invite', 'howto']) await openTab(p, tab);
     if (p.group === 'league') {
       await openTab(p, 'league');
       if (q(p, '[data-action="sponsor"]')) await click(p, 'sponsor');
@@ -189,8 +189,8 @@ describe('30 days through the web app, accelerated clock', () => {
 
   it('the league user went through every league screen; the control user through none', () => {
     const [league, control] = players;
-    for (const s of ['welcome', 'survey-1', 'today', 'league', 'emblems', 'invite', 'howto', 'ad', 'result', 'loss', 'final']) expect(league?.screens, s).toContain(s);
-    for (const s of ['welcome', 'survey-1', 'today', 'invite', 'howto', 'loss', 'final']) expect(control?.screens, s).toContain(s);
+    for (const s of ['welcome', 'survey-1', 'today', 'league', 'moves', 'emblems', 'invite', 'howto', 'ad', 'result', 'loss', 'final']) expect(league?.screens, s).toContain(s);
+    for (const s of ['welcome', 'survey-1', 'today', 'moves', 'invite', 'howto', 'loss', 'final']) expect(control?.screens, s).toContain(s);
     for (const s of ['league', 'emblems', 'ad', 'result']) expect(control?.screens, s).not.toContain(s);
     // The Premio fundador is for both groups of the experiment (SPEC.md); everything else of the league is hidden.
     const controlText = (control?.seenText.join('\n') ?? '').replaceAll('Premio fundador', '');
@@ -211,6 +211,18 @@ describe('30 days through the web app, accelerated clock', () => {
     expect(all).toContain('Tus estrellas');
     // Every screen carries the slogan, and every money screen the money header.
     for (const p of players) for (const text of p.seenText) expect(text).toContain(SLOGAN);
+  });
+
+  it('guides the first days and lists the movements of each player', () => {
+    for (const p of players) {
+      const all = p.seenText.join('\n');
+      // The guided start before the challenge, and the checklist of the first days.
+      expect(all).toContain('Paso 1 de 4');
+      expect(all).toContain('Tus primeros pasos');
+      // Movimientos: the payroll, the savings and the day-8 expense, with no testnet in this test.
+      expect(all).toContain('Movimientos');
+      for (const text of ['Nómina', 'De Cuenta a Ahorro', 'Imprevisto: ', 'Registro en testnet en pausa']) expect(all, text).toContain(text);
+    }
   });
 
   it('never talks about lotteries, draws or bets', () => {

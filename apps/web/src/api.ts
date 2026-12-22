@@ -173,6 +173,8 @@ export interface DemoState {
   netTodayCents: number;
   withdrewToday: boolean;
   payrollClaimed: boolean;
+  /** Closed months and whether each was complied. */
+  history?: { day: number; complied: boolean }[];
   event: { type: Shock['type']; label: string; cents: number | null; bps: number | null } | null;
   /** True once the day's expense (day 8) has been paid. */
   eventResolved: boolean;
@@ -190,6 +192,26 @@ export interface DemoState {
   stars?: Partial<Record<StarSource, number>>;
   achievements?: string[];
   chain?: ChainView;
+}
+
+export type MovementKind = 'payroll' | 'deposit' | 'withdrawal' | 'expense' | 'bonus' | 'prize';
+
+/** One of your movements (GET /demo/movements), with its testnet transaction if any. */
+export interface Movement {
+  id: string;
+  day: number;
+  kind: MovementKind;
+  cents: number;
+  reason: string | null;
+  occurredAt: string;
+  txHash: string | null;
+}
+
+export interface MovementsView {
+  /** True when the demo mirrors movements on Stellar testnet. */
+  testnet: boolean;
+  stellarAccount: string | null;
+  movements: Movement[];
 }
 
 export interface FounderPot {
@@ -287,6 +309,7 @@ export class Api {
   claim = (day: number) => this.request<{ day: number; amountCents: number; claimed: true; txHash: string | null }>('POST', `/demo/claims/${day}`);
   chainTurn = (turn: number) => this.request<{ chainId: string; turn: number }>('POST', '/demo/chain/turn', { turn });
   results = (day: number): Promise<DayResult> => this.request('GET', `/demo/results/${day}`);
+  movements = (): Promise<MovementsView> => this.request('GET', '/demo/movements');
   survey = (day: number, answers: Record<string, string>) => this.request<{ saved: number }>('POST', '/demo/survey', { day, answers });
   events = (events: { event: string; props?: Record<string, unknown> }[]) => this.request<{ accepted: number }>('POST', '/events', { events });
   deleteData = () => this.request<{ deleted: true }>('POST', '/demo/delete-data');

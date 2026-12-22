@@ -598,6 +598,9 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     netTodayCents: net,
     withdrewToday: withdrew,
     payrollClaimed: payroll.length > 0,
+    /** Closed months and whether each was complied, for the 30-month dial of the web. */
+    history: (await deps.db.query('select day, complied from month_results where participant_id = $1 order by day', [profile.participantId]))
+      .map(r => ({ day: Number(r.day), complied: Boolean(r.complied) })),
     event: shock ? { type: shock.type, label: shock.label, cents: shock.cents ?? null, bps: shock.bps ?? null } : null,
     eventResolved: shock?.type === 'expense'
       ? (await deps.db.query("select 1 from movements where participant_id = $1 and day = $2 and kind = 'expense'", [profile.participantId, day])).length > 0
@@ -663,6 +666,49 @@ export async function getLeague(deps: DemoDeps, userId: number): Promise<Record<
     pool: preview.pool,
     sponsor: params.sponsor.enabled ? { name: params.sponsor.name, monthlyCents: params.sponsor.monthlyCents } : null,
   };
+}
+
+/** One line of GET /demo/movements. The kind gives the direction, as in the movements table. */
+export interface MovementView {
+  id: string;
+  day: number;
+  kind: 'payroll' | 'deposit' | 'withdrawal' | 'expense' | 'bonus' | 'prize';
+  cents: number;
+  reason: string | null;
+  occurredAt: string;
+  /** Testnet transaction of this movement; a prize takes its claim's. */
+  txHash: string | null;
+}
+
+const MOVEMENTS_LIMIT = 300;
+
+/**
+ * GET /demo/movements: the participant's own movements, newest first, with their testnet
+ * transaction when there is one. `testnet` says whether the demo mirrors them on Stellar
+ * testnet, so the web can tell "pending" from "not on testnet". Both groups see it.
+ */
+export async function getMovements(deps: DemoDeps, userId: number): Promise<{ testnet: boolean; stellarAccount: string | null; movements: MovementView[] }> {
+  const ctx = await demoContext(deps, userId);
+  const { profile } = ctx;
+  const rows = await deps.db.query(
+    `select m.id, m.day, m.kind, m.cents, m.reason, m.occurred_at, coalesce(m.tx_hash, c.tx_hash) as tx_hash
+       from movements m
+       left join claims c on m.kind = 'prize' and c.participant_id = m.participant_id and c.claimed_at = m.occurred_at
+      where m.participant_id = $1
+      order by m.occurred_at desc, m.day desc, m.id desc
+      limit ${MOVEMENTS_LIMIT}`,
+    [profile.participantId],
+  );
+  const movements = rows.map(r => ({
+    id: String(r.id),
+    day: Number(r.day),
+    kind: String(r.kind) as MovementView['kind'],
+    cents: Number(r.cents),
+    reason: r.reason === null || r.reason === undefined ? null : String(r.reason),
+    occurredAt: new Date(String(r.occurred_at instanceof Date ? r.occurred_at.toISOString() : r.occurred_at)).toISOString(),
+    txHash: r.tx_hash === null || r.tx_hash === undefined || r.tx_hash === '' ? null : String(r.tx_hash),
+  }));
+  return { testnet: Boolean(deps.chain), stellarAccount: profile.stellarAccount ?? null, movements };
 }
 
 export async function getResults(deps: DemoDeps, userId: number, day: unknown): Promise<Record<string, unknown>> {

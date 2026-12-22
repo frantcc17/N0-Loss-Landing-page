@@ -2,7 +2,7 @@
 // to Postgres first and mirrored on testnet through the queue, with retries and no duplicates.
 import { randomBytes } from 'node:crypto';
 import {
-  assignGroup, claimPayroll, claimPrize, getDemoProfile, loadParams, localMidnight, makeDeposit, makeWithdrawal,
+  assignGroup, claimPayroll, claimPrize, getDemoProfile, getMovements, loadParams, localMidnight, makeDeposit, makeWithdrawal,
   processChainJobs, startDemo,
 } from '@n0loss/api/demo';
 import type { ChainDeps, Db, DemoDeps } from '@n0loss/api/demo';
@@ -136,6 +136,14 @@ describe('testnet behind Postgres', () => {
     await run();
     expect(gateway.balanceOf(account) - before).toBeGreaterThan(centsToUnits(10_000 + 2000 - 1));
     expect((await jobs()).every(j => j.status === 'done')).toBe(true);
+  });
+
+  it('lists every movement with its testnet hash, the claimed prize included', async () => {
+    const view = await getMovements(deps, userId);
+    expect(view.testnet).toBe(true);
+    expect(view.stellarAccount).toBe((await getDemoProfile(db, userId))?.stellarAccount);
+    expect(view.movements.map(m => m.kind)).toEqual(expect.arrayContaining(['payroll', 'deposit', 'prize', 'withdrawal']));
+    for (const m of view.movements) expect(m.txHash !== null && gateway.txs.has(m.txHash), `${m.kind} on day ${m.day}`).toBe(true);
   });
 
   it('leaves a job as failed after the maximum attempts, without blocking other lanes', async () => {
