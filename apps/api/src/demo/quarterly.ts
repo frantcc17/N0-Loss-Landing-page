@@ -32,7 +32,7 @@ export async function starTotals(db: Db, participantId: string): Promise<Record<
   return totals;
 }
 
-interface Preview { out: CloseMonthOutput; aliases: Map<string, string> }
+interface Preview { out: CloseMonthOutput; aliases: Map<string, string>; before?: ParticipantState[] }
 
 /**
  * The quarter as it stands with today's provisional close. On the quarter's last day the engine
@@ -56,15 +56,29 @@ export async function quarterlyLeagueView(db: Db, params: QuarterlyParams, cohor
   // On track: every month of the quarter so far complied and, with the months left, a full rung of streak.
   const left = q.monthsPerQuarter - monthInQuarter;
   const firstRung = q.rungs[0]?.fromMonths ?? 0;
-  const onTrack = (p: ParticipantState): boolean => {
-    const history = p.compliedHistory ?? [];
-    const sofar = history.slice(-monthInQuarter);
-    return !p.excludedFromPrizes && sofar.length === monthInQuarter && sofar.every(Boolean) && p.streak + left >= firstRung;
-  };
-  // The rung a participant on track will have at the close if they keep complying.
-  const rungAtClose = (p: ParticipantState): number => Math.max(1, rungOf(p.streak + left, q.rungs));
-  // The turn before today's close: on a quarter's last day the preview has already moved it.
   const results = new Map(out.results.map(r => [r.participantId, r]));
+  // A real participant who has not complied yet today can still do it before the close: today is
+  // pending, not failed. Their state before today's provisional close is what counts for them.
+  const before = new Map((preview.before ?? []).map(p => [p.id, p]));
+  const pendingState = (p: ParticipantState): ParticipantState | null =>
+    (p.simProfile === null && results.get(p.id)?.complied === false ? (before.get(p.id) ?? null) : null);
+  const onTrack = (p: ParticipantState): boolean => {
+    if (p.excludedFromPrizes) return false;
+    const b = pendingState(p);
+    if (b) {
+      const earlier = (b.compliedHistory ?? []).slice(-(monthInQuarter - 1)).slice(0, monthInQuarter - 1);
+      const sofar = monthInQuarter === 1 ? [] : earlier;
+      return sofar.length === monthInQuarter - 1 && sofar.every(Boolean) && b.streak + 1 + left >= firstRung;
+    }
+    const sofar = (p.compliedHistory ?? []).slice(-monthInQuarter);
+    return sofar.length === monthInQuarter && sofar.every(Boolean) && p.streak + left >= firstRung;
+  };
+  // The rung a participant on track will have at the close if they keep complying (today included).
+  const rungAtClose = (p: ParticipantState): number => {
+    const b = pendingState(p);
+    return Math.max(1, rungOf(b ? b.streak + 1 + left : p.streak + left, q.rungs));
+  };
+  // The turn before today's close: on a quarter's last day the preview has already moved it.
   const turnOf = (p: ParticipantState): number => results.get(p.id)?.quarter?.quartersWithoutPrize ?? p.quarter?.quartersWithoutPrize ?? 0;
   const candidates = states.filter(onTrack);
   const byRung = Array.from({ length: rungCount }, (_, i) => candidates
@@ -77,15 +91,20 @@ export async function quarterlyLeagueView(db: Db, params: QuarterlyParams, cohor
 
   let you: Record<string, unknown> | null = null;
   if (mine && myState) {
+    const pending = pendingState(myState);
+    // Before complying today, the streak shown is the one already earned, not the one a failed day would leave.
+    const streak = pending ? pending.streak : myState.streak;
     const track = onTrack(myState);
-    const rung = track ? rungAtClose(myState) : rungOf(myState.streak, q.rungs);
+    const rung = track ? rungAtClose(myState) : rungOf(streak, q.rungs);
     const group = byRung[rung - 1] ?? [];
-    const position = track ? (mine.quarter?.close ? mine.quarter.orderInRung : group.findIndex(p => p.id === me) + 1) : null;
+    const decided = mine.quarter?.close === true && !pending;
+    const position = track ? (decided ? mine.quarter?.orderInRung ?? null : group.findIndex(p => p.id === me) + 1) : null;
     const qs = myState.quarter;
     you = {
       complied: mine.complied,
-      streak: myState.streak,
-      rung: rungOf(myState.streak, q.rungs),
+      todayPending: pending !== null,
+      streak,
+      rung: rungOf(streak, q.rungs),
       rungAtClose: track ? rung : null,
       compliedMonths: mine.quarter?.compliedMonths ?? 0,
       onTrack: track,
@@ -100,9 +119,9 @@ export async function quarterlyLeagueView(db: Db, params: QuarterlyParams, cohor
         targetCents: qs?.baseObjectiveCents ? Math.ceil((qs.baseObjectiveCents * (BPS + q.listonRaiseBps)) / BPS) : null,
         objectiveCents: myState.objectiveCents,
       },
-      // Decided by the engine on the quarter's last day.
-      aspirant: mine.quarter?.close ? mine.quarter.aspirant : null,
-      winner: mine.quarter?.close ? mine.winner : null,
+      // Decided by the engine on the quarter's last day, once today is done.
+      aspirant: decided ? mine.quarter?.aspirant ?? null : null,
+      winner: decided ? mine.winner : null,
       prizeCents: mine.prizeCents,
       orbitaMonths: mine.quarter?.orbitaMonths ?? 0,
     };

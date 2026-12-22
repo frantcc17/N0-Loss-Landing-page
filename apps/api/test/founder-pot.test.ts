@@ -89,3 +89,12 @@ describe('the published amount', () => {
     expect(report.founderPot).toMatchObject({ amountCents: 4200, totalViews: 3, qualified: 1, requiredActiveDays: 7 });
   });
 });
+
+describe('team accounts', () => {
+  it('the state says when the account is the team\'s, so the web can explain why it never aspires', async () => {
+    const boss = await account('boss@n0loss.com');
+    await startDemo(base(), boss, { objectiveCents: 3000, consentMetrics: false }, 'boss@n0loss.com');
+    expect(await getState(base(), boss)).toMatchObject({ teamAccount: true });
+    expect(await getState(base(), league)).toMatchObject({ teamAccount: false });
+  });
+});

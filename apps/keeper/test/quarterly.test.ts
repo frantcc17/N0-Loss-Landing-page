@@ -74,9 +74,13 @@ describe('quarterly model on testnet', () => {
   it('shows the quarter as it stands: on track, the rung at the close and the projected slots', async () => {
     now = at(3, 10);
     await claimPayroll(deps, userId);
+    // Before saving today, today is pending, not failed: still on track, with the streak already
+    // earned (2), and the aspirant decision waits for the close.
+    const morning = await getLeague(deps, userId);
+    expect(morning).toMatchObject({ you: { todayPending: true, onTrack: true, streak: 2, rungAtClose: 1, aspirant: null, winner: null } });
     await makeDeposit(deps, userId, 5000);
     const league = await getLeague(deps, userId);
-    expect(league).toMatchObject({ model: 'quarterly', quarter: 1, monthInQuarter: 3, closeDay: 3, you: { onTrack: true, rungAtClose: 1, compliedMonths: 3 } });
+    expect(league).toMatchObject({ model: 'quarterly', quarter: 1, monthInQuarter: 3, closeDay: 3, you: { todayPending: false, onTrack: true, rungAtClose: 1, compliedMonths: 3 } });
     const state = await getState(deps, userId);
     expect(state).toMatchObject({ stars: { puntoPartida: 5, fundador: 10 }, provisional: { complied: true, quarter: { close: true, aspirant: true } } });
   });

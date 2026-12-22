@@ -7,7 +7,7 @@ import { encryptSecret } from '@n0loss/stellar-client';
 import { accountJobs, claimJob, cohortJobs, enqueue, movementJob } from './chain.js';
 import type { ChainDeps, NewJob } from './chain.js';
 import { Pcg64, byArrival, chainEnabled, closeMonth, isQuarterly, parseSeed } from '@n0loss/league-engine';
-import type { CloseMonthOutput, MonthResult, Params } from '@n0loss/league-engine';
+import type { CloseMonthOutput, MonthResult, Params, ParticipantState } from '@n0loss/league-engine';
 import type { Db } from './db.js';
 import { loadParams, CURRENT_PARAMS_VERSION } from './params.js';
 import {
@@ -469,11 +469,11 @@ export async function recordClientEvents(deps: DemoDeps, userId: number, events:
 // ---------------------------------------------------------------- reads
 
 /** Runs today's close without saving it: the provisional ranking (league group only). */
-async function previewLeague(deps: DemoDeps, cohort: Cohort): Promise<{ results: MonthResult[]; aliases: Map<string, string>; pool: CloseMonthOutput['pool']; out: CloseMonthOutput }> {
+async function previewLeague(deps: DemoDeps, cohort: Cohort): Promise<{ results: MonthResult[]; aliases: Map<string, string>; pool: CloseMonthOutput['pool']; out: CloseMonthOutput; before: ParticipantState[] }> {
   const inputs = await buildCloseInputs(deps.db, cohort, cohort.currentDay);
   const out = closeMonth(inputs.league);
   const aliases = new Map([...inputs.meta].map(([id, m]) => [id, m.alias]));
-  return { results: out.results, aliases, pool: out.pool, out };
+  return { results: out.results, aliases, pool: out.pool, out, before: inputs.league.participants };
 }
 
 // ---------------------------------------------------------------- chain at the cap (params v2)
@@ -589,6 +589,7 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     finished: cohort.closed,
     group: profile.group,
     alias: profile.alias,
+    teamAccount: profile.excludedFromPrizes,
     /** The custodied testnet account (phase 6), to look it up in an explorer. */
     stellarAccount: profile.stellarAccount,
     accountCents: await accountBalance(deps.db, profile.participantId),

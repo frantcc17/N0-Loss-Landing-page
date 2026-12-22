@@ -110,6 +110,8 @@ export interface QuarterLeagueView {
     rungAtClose: number | null;
     compliedMonths: number;
     onTrack: boolean;
+    /** Today is not complied yet but still can be: it does not count as failed. */
+    todayPending?: boolean;
     quartersWithoutPrize: number;
     positionInRung: number | null;
     rungCandidates: number | null;
@@ -164,6 +166,8 @@ export interface DemoState {
   finished: boolean;
   group: Group;
   alias: string;
+  /** Team accounts (ADMIN_EMAILS, TEAM_EMAILS) never aspire to prizes. */
+  teamAccount?: boolean;
   /** Custodied testnet account, once created (phase 6). */
   stellarAccount?: string | null;
   accountCents: number;

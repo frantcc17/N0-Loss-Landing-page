@@ -184,9 +184,9 @@ export class DemoApp {
         monthDial({ day: 1, days: 30, monthsPerQuarter: null, history: [], progress: 0.62, center: '30', caption: 'meses' })],
       ['Tu día en tres gestos', 'Así se cumple un mes:',
         h('ol', { class: 'gestures' },
-          h('li', {}, h('strong', {}, 'Cobra tu nómina. '), 'Llega a tu Cuenta cuando entras.'),
-          h('li', {}, h('strong', {}, 'Pasa tu objetivo al Ahorro. '), 'Con eso cumples el mes.'),
-          h('li', {}, h('strong', {}, 'Vuelve mañana. '), 'Cada noche se cierra un mes y empieza el siguiente.'))],
+          h('li', {}, h('span', {}, h('strong', {}, 'Cobra tu nómina. '), 'Llega a tu Cuenta cuando entras.')),
+          h('li', {}, h('span', {}, h('strong', {}, 'Pasa tu objetivo al Ahorro. '), 'Con eso cumples el mes.')),
+          h('li', {}, h('span', {}, h('strong', {}, 'Vuelve mañana. '), 'Cada noche se cierra un mes y empieza el siguiente.')))],
       ['Como en la vida real', 'Habrá un gasto inesperado, una paga extra y un día en que la estrategia del Ahorro pierde valor. El reto entrena a reaccionar sin romper el hábito.',
         h('p', { class: 'safe-note' }, 'Usamos dinero de prueba (nEUR): no tiene valor y no puedes perder dinero real.')],
     ];
@@ -372,7 +372,9 @@ export class DemoApp {
           ? h('p', {}, `Te ha tocado premio este trimestre: ${nEUR(r.prizeCents ?? 0)}.`)
           : q.aspirant
             ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${q.quartersWithoutPrize + 1 === 1 ? '1 trimestre' : `${num(q.quartersWithoutPrize + 1, 0)} trimestres`} sin premio). Te llevas tus estrellas de Órbita.`)
-            : h('p', {}, `Este trimestre no has sido aspirante: hace falta cumplir los ${num(qr.monthsPerQuarter, 0)} meses, llevar racha de al menos ${num(qr.rungs[0]?.fromMonths ?? 0, 0)} y tener ${nEUR(s.rules.minBalanceForPrizeCents)} en el Ahorro.`),
+            : s.teamAccount
+              ? h('p', {}, 'Las cuentas del equipo de N0Loss no optan a premios: tu racha y tus estrellas se calculan igual, pero no ocupas plaza.')
+              : h('p', {}, `Este trimestre no has sido aspirante: hace falta cumplir los ${num(qr.monthsPerQuarter, 0)} meses, llevar racha de al menos ${num(qr.rungs[0]?.fromMonths ?? 0, 0)} y tener ${nEUR(s.rules.minBalanceForPrizeCents)} en el Ahorro.`),
         qp ? h('p', { class: 'help' }, `${num(qp.aspirants, 0)} aspirantes; han cobrado ${num(qp.winners, 0)}: ${num(qp.baseSlots, 0)} plazas de la liga${qp.extraSlots ? ` y ${num(qp.extraSlots, 0)} que ha comprado el patrocinador` : ''}.`) : null,
       );
     }
@@ -702,12 +704,19 @@ export class DemoApp {
     const month = ((s.day - 1) % qr.monthsPerQuarter) + 1;
     const quarter = Math.floor((s.day - 1) / qr.monthsPerQuarter) + 1;
     const closeDay = quarter * qr.monthsPerQuarter;
-    const done = q?.compliedMonths ?? 0;
+    // The provisional close counts today as failed until the objective is reached: today is pending,
+    // so what matters is whether every earlier month of the quarter was complied.
+    const compliedToday = s.provisional?.complied === true;
+    const doneBefore = (q?.compliedMonths ?? 0) - (compliedToday ? 1 : 0);
+    const last = month === qr.monthsPerQuarter;
+    let text: string;
+    if (doneBefore < month - 1) text = `Este trimestre ya no aspiras al premio, pero tu racha y tus estrellas siguen contando hasta el día ${closeDay}.`;
+    else if (compliedToday) text = last ? 'Has cumplido: aspiras al premio de esta noche.' : `Vas cumpliendo todos los meses: la bolsa se reparte el día ${closeDay}.`;
+    else if (month === 1) text = 'Cumple tu objetivo hoy para empezar bien el trimestre.';
+    else text = last ? 'Si cumples hoy, aspiras al premio de esta noche.' : `Vas cumpliendo todos los meses: cumple hoy para seguir. La bolsa se reparte el día ${closeDay}.`;
     return h('p', { class: 'challenge quarter-strip', 'data-card': 'quarter' },
       `Trimestre ${num(quarter, 0)}, mes ${num(month, 0)} de ${num(qr.monthsPerQuarter, 0)}. `,
-      done === month
-        ? (month === qr.monthsPerQuarter ? 'Si cumples hoy, aspiras al premio de esta noche.' : `Vas cumpliendo todos los meses: la bolsa se reparte el día ${closeDay}.`)
-        : month === 1 ? 'Cumple tu objetivo hoy para empezar bien el trimestre.' : `Este trimestre ya no aspiras al premio, pero tu racha y tus estrellas siguen contando hasta el día ${closeDay}.`,
+      text,
     );
   }
 
@@ -715,10 +724,11 @@ export class DemoApp {
   private quarterLeagueTab(s: DemoState, view: QuarterLeagueView, qr: QuarterlyRules): HTMLElement {
     const you = view.you;
     const monthsText = (n: number): string => (n === 1 ? '1 mes' : `${num(n, 0)} meses`);
-    let headline = 'Este trimestre ya no puedes aspirar';
+    let headline = s.teamAccount ? 'Las cuentas del equipo no optan a premios' : 'Este trimestre ya no puedes aspirar';
     if (you?.winner) headline = `Cobras en este cierre: ${nEUR(you.prizeCents)} (provisional)`;
     else if (you?.onTrack && you.positionInRung !== null && you.projectedRungSlots !== null) {
-      headline = you.positionInRung <= you.projectedRungSlots ? 'Vas en plaza de premio' : 'Vas como aspirante';
+      const standing = you.positionInRung <= you.projectedRungSlots ? 'vas en plaza de premio' : 'vas como aspirante';
+      headline = you.todayPending ? `Si cumples hoy, ${standing}` : standing.charAt(0).toUpperCase() + standing.slice(1);
     }
     const rungRows = view.projection.rungs.map(r => {
       const next = view.projection.rungs[r.rung];
