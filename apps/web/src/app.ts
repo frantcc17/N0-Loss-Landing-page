@@ -2,10 +2,10 @@
 // renders it. Every figure comes from the API; the control group never sees the league.
 
 import { ApiError } from './api.js';
-import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
+import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Movement, MovementsView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
-import { adDots, confetti, countdownRing, dayTrack, progressRing, savingsJar } from './widgets.js';
+import { adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar } from './widgets.js';
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
@@ -29,10 +29,12 @@ export interface AppDeps {
   utm?: { source?: string; campaign?: string };
 }
 
-type Tab = 'today' | 'league' | 'emblems' | 'invite' | 'howto';
+type Tab = 'today' | 'league' | 'moves' | 'emblems' | 'invite' | 'howto';
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const BPS = 10_000;
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+const TAB_ICONS: Record<Tab, string> = { today: 'today', league: 'league', moves: 'moves', emblems: 'star', invite: 'invite', howto: 'help' };
 
 export class DemoApp {
   private state: DemoState | null = null;
@@ -173,29 +175,64 @@ export class DemoApp {
     );
   }
 
+  /** Guided start: three short steps about the challenge, then the objective. */
   private welcomeScreen(): HTMLElement {
     const objective = h('input', { type: 'text', inputmode: 'decimal', name: 'objective', value: '30', 'aria-describedby': 'objective-help' });
     const consent = h('input', { type: 'checkbox', name: 'consent' });
-    return this.frame('welcome', true,
-      h('h1', {}, 'El reto de 30 días'),
-      h('p', {}, 'Cada día real es un mes de ahorro. Cobras una nómina de prueba, decides cuánto ahorrar y ves cómo crece tu hábito durante 30 meses simulados.'),
-      h('p', {}, 'Usamos dinero de prueba (nEUR): no tiene valor y no puedes perder dinero real.'),
-      h('label', { class: 'field' }, 'Tu objetivo de ahorro al mes (nEUR)', objective),
+    const steps: [string, string, Node][] = [
+      ['Cada día real es un mes', 'En 30 días vives 30 meses de ahorro. Entra una vez al día: con un minuto basta.',
+        monthDial({ day: 1, days: 30, monthsPerQuarter: null, history: [], progress: 0.62, center: '30', caption: 'meses' })],
+      ['Tu día en tres gestos', 'Así se cumple un mes:',
+        h('ol', { class: 'gestures' },
+          h('li', {}, h('strong', {}, 'Cobra tu nómina. '), 'Llega a tu Cuenta cuando entras.'),
+          h('li', {}, h('strong', {}, 'Pasa tu objetivo al Ahorro. '), 'Con eso cumples el mes.'),
+          h('li', {}, h('strong', {}, 'Vuelve mañana. '), 'Cada noche se cierra un mes y empieza el siguiente.'))],
+      ['Como en la vida real', 'Habrá un gasto inesperado, una paga extra y un día en que la estrategia del Ahorro pierde valor. El reto entrena a reaccionar sin romper el hábito.',
+        h('p', { class: 'safe-note' }, 'Usamos dinero de prueba (nEUR): no tiene valor y no puedes perder dinero real.')],
+    ];
+    const total = steps.length + 1;
+    const panels: HTMLElement[] = [];
+    const dots = h('div', { class: 'stepper-dots', 'aria-hidden': 'true' }, ...Array.from({ length: total }, () => h('span', {})));
+    const counter = h('p', { class: 'stepper-count', 'aria-live': 'polite' });
+    const go = (i: number): void => {
+      panels.forEach((p, j) => { p.hidden = j !== i; });
+      [...dots.children].forEach((d, j) => d.classList.toggle('on', j <= i));
+      counter.textContent = `Paso ${i + 1} de ${total}`;
+    };
+    steps.forEach(([title, text, visual], i) => {
+      panels.push(h('section', { class: 'step-panel', 'data-step': i + 1 },
+        h('div', { class: 'step-visual' }, visual),
+        h('h1', {}, title),
+        h('p', { class: 'lede' }, text),
+        h('div', { class: 'step-nav' },
+          i > 0 ? this.button('Atrás', `step-back-${i + 1}`, () => go(i - 1), 'secondary') : null,
+          this.button(i === steps.length - 1 ? 'Elegir mi objetivo' : 'Siguiente', `step-next-${i + 1}`, () => go(i + 1)))));
+    });
+    panels.push(h('section', { class: 'step-panel', 'data-step': total },
+      h('h1', {}, 'Elige tu objetivo'),
+      h('p', { class: 'lede' }, 'Cuánto quieres ahorrar cada mes del reto. Mejor uno que puedas mantener que uno que impresione.'),
+      h('label', { class: 'field field-big' }, 'Tu objetivo de ahorro al mes (nEUR)', objective),
       h('p', { id: 'objective-help', class: 'help' }, 'Puedes subirlo cuando quieras. Si lo bajas, el cambio cuenta desde el día siguiente.'),
       h('label', { class: 'check' }, consent, ' Acepto que se registren métricas de uso anónimas para mejorar N0Loss. La demo funciona igual si no lo aceptas.'),
-      this.button('Empezar el reto', 'start', () => {
-        const cents = parseNEUR(objective.value);
-        if (cents === null) {
-          this.notice = { text: 'Escribe un objetivo válido, por ejemplo 30.', error: true };
-          void this.refresh();
-          return;
-        }
-        void this.act(async () => {
-          await this.deps.api.start(cents, consent.checked, this.deps.utm);
-          return '¡Empieza el reto! Hoy es tu mes de enero.';
-        });
-      }),
-    );
+      h('div', { class: 'step-nav' },
+        this.button('Atrás', `step-back-${total}`, () => go(total - 2), 'secondary'),
+        this.button('Empezar el reto', 'start', () => {
+          const cents = parseNEUR(objective.value);
+          if (cents === null) {
+            this.notice = { text: 'Escribe un objetivo válido, por ejemplo 30.', error: true };
+            void this.refresh();
+            return;
+          }
+          void this.act(async () => {
+            await this.deps.api.start(cents, consent.checked, this.deps.utm);
+            return '¡Empieza el reto! Hoy es tu mes de enero.';
+          });
+        })),
+    ));
+    const screen = this.frame('welcome', true,
+      h('div', { class: 'stepper' }, h('div', { class: 'stepper-head' }, dots, counter), ...panels));
+    go(0);
+    return screen;
   }
 
   private surveyScreen(day: number): HTMLElement {
@@ -340,9 +377,12 @@ export class DemoApp {
       );
     }
     return this.frame('result', true,
-      h('h1', {}, `Resultado de ${this.monthLabel(day)} (día ${day})`),
-      h('p', {}, r.complied ? 'Cumpliste tu objetivo.' : 'Este mes no llegaste a tu objetivo.'),
-      q ? h('dl', { class: 'figures' },
+      h('section', { class: r.complied ? 'result-head ok' : 'result-head' },
+        h('span', { class: 'result-badge', 'aria-hidden': 'true' }, r.complied ? '✓' : '–'),
+        h('div', {},
+          h('h1', {}, `Resultado de ${this.monthLabel(day)} (día ${day})`),
+          h('p', {}, r.complied ? 'Cumpliste tu objetivo.' : 'Este mes no llegaste a tu objetivo.'))),
+      q ? h('dl', { class: 'figures result-figures' },
         h('dt', {}, 'Trimestre'), h('dd', {}, `${num(q.quarter, 0)} · mes ${num(q.month, 0)} de ${num(qr.monthsPerQuarter, 0)}`),
         h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(q.compliedMonths, 0)} de ${num(q.month, 0)}`),
         h('dt', {}, 'Escalón de racha'), h('dd', {}, q.rung > 0 ? `${num(q.rung, 0)} de ${num(qr.rungs.length, 0)}` : 'Aún sin escalón'),
@@ -416,22 +456,34 @@ export class DemoApp {
 
   private async mainScreen(): Promise<HTMLElement> {
     const s = this.requireState();
-    const tabs: [Tab, string][] = s.group === 'league'
-      ? [['today', 'Hoy'], ['league', 'Liga'], ['emblems', s.rules.model === 'quarterly' ? 'Estrellas' : 'Emblemas'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']]
-      : [['today', 'Hoy'], ['invite', 'Invitar'], ['howto', 'Cómo funciona']];
-    if (!tabs.some(([t]) => t === this.tab)) this.tab = 'today';
-    const nav = h('nav', { class: 'tabs', 'aria-label': 'Secciones' }, ...tabs.map(([t, label]) =>
-      h('button', { type: 'button', class: t === this.tab ? 'tab active' : 'tab', 'data-tab': t, 'aria-current': t === this.tab ? 'page' : undefined, onclick: () => {
+    const league = s.group === 'league';
+    const primary: [Tab, string][] = league
+      ? [['today', 'Hoy'], ['league', 'Liga'], ['moves', 'Movimientos'], ['emblems', s.rules.model === 'quarterly' ? 'Estrellas' : 'Emblemas']]
+      : [['today', 'Hoy'], ['moves', 'Movimientos']];
+    const secondary: [Tab, string][] = [['invite', 'Invitar'], ['howto', 'Cómo funciona']];
+    if (![...primary, ...secondary].some(([t]) => t === this.tab)) this.tab = 'today';
+    this.markSeen(`tab-${this.tab}`);
+    const tabButton = ([t, label]: [Tab, string], cls: string): HTMLButtonElement =>
+      h('button', { type: 'button', class: t === this.tab ? `${cls} active` : cls, 'data-tab': t, 'aria-current': t === this.tab ? 'page' : undefined, onclick: () => {
         this.tab = t;
         void this.refresh();
-      } }, label)));
+      } }, cls === 'tab' ? icon(TAB_ICONS[t]) : null, h('span', {}, label));
+    const head = h('header', { class: 'app-head' },
+      h('div', { class: 'app-who' },
+        h('span', { class: 'app-alias' }, s.alias),
+        h('span', { class: 'app-day' }, `${capitalize(this.monthLabel(s.day))}, mes ${num(s.day, 0)} de ${num(s.rules.days, 0)}`)),
+      h('nav', { class: 'app-links', 'aria-label': 'Más' }, ...secondary.map(t => tabButton(t, 'link-tab'))));
+    const nav = h('nav', { class: 'tabs', 'aria-label': 'Secciones' }, ...primary.map(t => tabButton(t, 'tab')));
     const content = this.tab === 'league' ? await this.leagueTab()
-      : this.tab === 'emblems' ? this.emblemsTab()
-        : this.tab === 'invite' ? await this.inviteTab()
-          : this.tab === 'howto' ? this.howtoTab()
-            : this.todayTab();
+      : this.tab === 'moves' ? await this.movementsTab()
+        : this.tab === 'emblems' ? this.emblemsTab()
+          : this.tab === 'invite' ? await this.inviteTab()
+            : this.tab === 'howto' ? this.howtoTab()
+              : this.todayTab();
     // Every tab shows amounts in nEUR, so all of them carry the money header.
-    return this.frame(this.tab, true, nav, content);
+    const screen = this.frame(this.tab, true, head, content, nav);
+    screen.classList.add('with-tabs');
+    return screen;
   }
 
   /** A figure that pulses when its value changed since the last render. */
@@ -510,32 +562,34 @@ export class DemoApp {
     );
     setMode(this.moneyMode);
 
-    return h('div', { class: 'today' },
-      h('div', { class: 'today-head' },
-        h('h1', {}, `Día ${s.day} de ${r.days} · ${this.monthLabel(s.day)}`),
-        dayTrack(s.day, r.days),
+    const history = s.history ?? [];
+    const compliedMonths = history.filter(x => x.complied).length;
+    const hero = h('section', { class: reached ? 'hero reached' : 'hero', 'data-card': 'today-goal' },
+      celebrate ? confetti() : null,
+      h('div', { class: 'hero-dial' },
+        monthDial({
+          day: s.day, days: r.days, monthsPerQuarter: league && r.quarterly ? r.quarterly.monthsPerQuarter : null, history,
+          progress, center: `${num(progress * 100, 0)} %`, caption: reached ? 'cumplido' : 'del objetivo',
+        })),
+      h('div', { class: 'hero-text' },
+        h('h1', {}, reached ? '¡Objetivo cumplido!' : 'Tu objetivo de este mes'),
+        h('p', { class: 'hero-amount' }, this.figure('net-today', nEUR(s.netTodayCents), 'strong'), ` de ${nEUR(s.objectiveCents)}`),
+        reached ? null : h('p', { class: 'hero-sub' }, `Te faltan ${nEUR(toGoal)}.`),
+        s.objectiveNextCents !== null ? h('p', { class: 'hero-sub' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
+        h('p', { class: 'hero-sub' }, `Meses cumplidos: ${num(compliedMonths, 0)} de ${num(history.length, 0)} cerrados.`),
       ),
       league && r.quarterly ? this.quarterStrip(s, r.quarterly) : null,
+    );
+
+    return h('div', { class: 'today' },
+      hero,
+      this.guideCard(s, reached),
       league && !r.quarterly && s.calendarChallenge ? h('p', { class: 'challenge' },
         `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
         r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
-      h('section', { class: 'card wallet' },
-        h('div', { class: 'pocket' },
-          h('span', { class: 'pocket-icon', 'aria-hidden': 'true' }, '€'),
-          h('span', { class: 'pocket-label' }, 'Cuenta'),
-          this.figure('account', nEUR(s.accountCents), 'strong'),
-        ),
-        h('span', { class: 'wallet-arrow', 'aria-hidden': 'true' }, '⇄'),
-        h('div', { class: 'pocket pocket-save' },
-          savingsJar(capShare),
-          h('span', { class: 'pocket-label' }, 'Ahorro'),
-          this.figure('savings', nEUR(s.savings.valueCents), 'strong'),
-          h('span', { class: 'help' }, `${num(capShare * 100, 0)} % del tope de ${nEUR(r.capCents)}`),
-        ),
-      ),
       s.payrollClaimed
         ? h('p', { class: payrollJustClaimed ? 'payroll-done coin-drop' : 'payroll-done' }, h('span', { class: 'coin', 'aria-hidden': 'true' }), 'Nómina de hoy cobrada.')
-        : h('section', { class: 'card payroll' },
+        : h('section', { class: 'card payroll', 'data-guide': 'payroll' },
           h('span', { class: 'coin bounce', 'aria-hidden': 'true' }),
           h('div', {}, h('h2', {}, 'Tu nómina de hoy'), h('p', { class: 'help' }, 'Entra cada día a cobrarla: sin nómina no hay mes.')),
           this.button(`Cobrar nómina (${nEUR(r.payrollCents)})`, 'payroll', () => void this.act(async () => {
@@ -543,26 +597,29 @@ export class DemoApp {
             return res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.';
           })),
         ),
-      h('p', { class: 'yield-notice' }, yieldNotice(r)),
-      league ? this.chainCard(s) : null,
-      h('section', { class: reached ? 'card goal reached' : 'card goal' },
-        celebrate ? confetti() : null,
-        h('h2', {}, 'Tu objetivo de este mes'),
-        h('div', { class: 'goal-body' },
-          progressRing(progress, `${num(progress * 100, 0)} %`, reached ? 'cumplido' : 'del objetivo', 'Progreso de tu objetivo de hoy'),
-          h('div', { class: 'goal-text' },
-            h('p', {}, h('strong', {}, nEUR(s.netTodayCents)), ` de ${nEUR(s.objectiveCents)}`),
-            reached ? h('p', { class: 'ok' }, '¡Objetivo cumplido!') : h('p', { class: 'help' }, `Te faltan ${nEUR(toGoal)}.`),
-            s.objectiveNextCents !== null ? h('p', { class: 'help' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
-          ),
+      h('section', { class: 'wallet' },
+        h('div', { class: 'pocket' },
+          h('span', { class: 'pocket-label' }, 'Cuenta'),
+          this.figure('account', nEUR(s.accountCents), 'strong'),
+          h('span', { class: 'help' }, 'Tu día a día: aquí llega la nómina.'),
+        ),
+        h('div', { class: 'pocket pocket-save' },
+          savingsJar(capShare),
+          h('div', {},
+            h('span', { class: 'pocket-label' }, 'Ahorro'),
+            this.figure('savings', nEUR(s.savings.valueCents), 'strong'),
+            h('span', { class: 'help' }, `${num(capShare * 100, 0)} % del tope de ${nEUR(r.capCents)}`)),
         ),
       ),
+      h('p', { class: 'yield-notice' }, yieldNotice(r)),
+      league ? this.chainCard(s) : null,
       s.event ? this.eventCard(s) : null,
-      h('section', { class: 'card money' },
+      h('section', { class: 'card money', 'data-guide': 'save' },
+        h('h2', {}, 'Mover dinero'),
         h('div', { class: 'segmented', role: 'group', 'aria-label': 'Ahorrar o retirar' }, depositTab, withdrawTab),
-        h('label', { class: 'field' }, 'Importe (nEUR)', amount),
+        h('label', { class: 'field field-big' }, 'Importe (nEUR)', amount),
         h('div', { class: 'shortcuts chips' },
-          toGoal > 0 ? this.button(`Mi objetivo (${nEUR(Math.min(toGoal, room))})`, 'fill-goal', () => { amount.value = num(Math.min(toGoal, room) / 100, 2); }, 'secondary') : null,
+          toGoal > 0 && room > 0 ? this.button(`Mi objetivo (${nEUR(Math.min(toGoal, room))})`, 'fill-goal', () => { amount.value = num(Math.min(toGoal, room) / 100, 2); }, 'secondary') : null,
           room > 0 ? this.button(`Todo (${nEUR(room)})`, 'fill-all', () => { amount.value = num(room / 100, 2); }, 'secondary') : null,
         ),
         depositPanel,
@@ -577,7 +634,7 @@ export class DemoApp {
         ),
         adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
         (s.adsRemaining ?? 0) > 0
-          ? this.button(`Ver un vídeo (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd())
+          ? this.button(`Ver un vídeo (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd(), 'secondary')
           : h('p', { class: 'help' }, 'Ya has visto los vídeos de hoy.'),
       ),
       this.founderPotCard(s),
@@ -598,6 +655,44 @@ export class DemoApp {
           });
         }, 'secondary'),
       ),
+    );
+  }
+
+  /**
+   * The guided first days: a checklist of the day's gestures and of the tabs to discover.
+   * It shows on the first days until every step is done or the participant hides it.
+   */
+  private guideCard(s: DemoState, reached: boolean): HTMLElement | null {
+    if (this.wasSeen('guide-hidden') || s.day > 3) return null;
+    const league = s.group === 'league';
+    const steps: { id: string; done: boolean; title: string; text: string; tab?: Tab }[] = [
+      { id: 'payroll', done: s.payrollClaimed, title: 'Cobra tu nómina', text: 'Llega a tu Cuenta. Sin nómina no hay mes.' },
+      { id: 'save', done: reached, title: 'Pasa tu objetivo al Ahorro', text: 'Pulsa «Mi objetivo» y luego «Ahorrar».' },
+      { id: 'moves', done: this.wasSeen('tab-moves'), title: 'Mira tus movimientos', text: 'Cada nómina y cada ahorro, con su registro.', tab: 'moves' },
+      ...(league ? [{ id: 'league', done: this.wasSeen('tab-league'), title: 'Descubre tu liga', text: 'Cómo va tu trimestre y cuántas plazas hay.', tab: 'league' as Tab }] : []),
+    ];
+    const done = steps.filter(x => x.done).length;
+    const next = steps.find(x => !x.done) ?? null;
+    if (!next && this.wasSeen('guide-complete')) return null;
+    if (!next) this.markSeen('guide-complete');
+    return h('section', { class: 'card guide', 'data-card': 'guide' },
+      h('div', { class: 'guide-head' },
+        h('h2', {}, next ? 'Tus primeros pasos' : '¡Ya sabes cómo va!'),
+        h('span', { class: 'guide-count' }, `${num(done, 0)} de ${num(steps.length, 0)}`)),
+      meter(done / steps.length, 'Pasos completados'),
+      h('ol', { class: 'guide-steps' }, ...steps.map(x => h('li', { class: x.done ? 'done' : x === next ? 'next' : undefined },
+        h('span', { class: 'guide-mark', 'aria-hidden': 'true' }, x.done ? '✓' : ''),
+        h('div', {},
+          h('strong', {}, x.title, x.done ? h('span', { class: 'sr-only' }, ' (hecho)') : null),
+          h('p', { class: 'help' }, x.text)),
+        !x.done && x.tab ? h('button', { type: 'button', class: 'btn btn-ghost', 'data-action': `guide-${x.id}`, onclick: () => {
+          this.tab = x.tab ?? 'today';
+          void this.refresh();
+        } }, 'Ver') : null))),
+      h('button', { type: 'button', class: 'btn-text', 'data-action': 'guide-hide', onclick: () => {
+        this.markSeen('guide-hidden');
+        void this.refresh();
+      } }, next ? 'Ocultar la guía' : 'Cerrar'),
     );
   }
 
@@ -647,6 +742,9 @@ export class DemoApp {
           h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(you.compliedMonths, 0)} de ${num(view.monthInQuarter, 0)}`),
           h('dt', {}, 'Trimestres sin premio (tu turno)'), h('dd', {}, num(you.quartersWithoutPrize, 0)),
         ),
+        you.onTrack && you.positionInRung !== null && you.projectedRungSlots !== null
+          ? meter(you.positionInRung <= you.projectedRungSlots ? 1 : you.projectedRungSlots / you.positionInRung, 'Cerca de una plaza de premio')
+          : null,
         you.onTrack && you.positionInRung !== null
           ? h('p', {}, `En tu escalón vas el ${num(you.positionInRung, 0)} de ${num(you.rungCandidates ?? 0, 0)}, y con los datos de hoy le tocarían ${num(you.projectedRungSlots ?? 0, 0)} plazas${you.slotsIncludeSponsor ? ', contando las que compra el patrocinador' : ', sin contar las que compra el patrocinador'}.`)
           : h('p', {}, 'Sigue cumpliendo: tu racha y tus estrellas siguen contando, y el próximo trimestre vuelves a aspirar.'),
@@ -659,6 +757,7 @@ export class DemoApp {
       ) : null,
       h('section', { class: 'card' },
         h('h2', {}, 'Escalones de racha'),
+        rungLadder(qr.rungs, you?.rungAtClose ?? you?.rung ?? 0),
         h('table', { class: 'ranking rungs' }, h('caption', {}, 'Aspirantes en camino y plazas previstas con los datos de hoy'),
           h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Escalón'), h('th', { scope: 'col' }, 'Meses'), h('th', { scope: 'col' }, 'Peso'), h('th', { scope: 'col' }, 'En camino'), h('th', { scope: 'col' }, 'Plazas'))),
           h('tbody', {}, ...rungRows)),
@@ -695,14 +794,18 @@ export class DemoApp {
     this.deps.events.track('emblems_viewed');
     const totals = s.stars ?? {};
     const total = Object.values(totals).reduce((sum, v) => sum + Number(v ?? 0), 0);
+    const rules = new Map(starRules(qr));
     return h('div', { class: 'emblems stars' },
       h('h1', {}, 'Tus estrellas'),
-      h('p', { 'data-figure': 'stars-total' }, h('strong', {}, num(total, 0)), ' estrellas'),
-      h('dl', { class: 'figures' }, ...Object.entries(STAR_LABELS).flatMap(([k, label]) => [h('dt', {}, label), h('dd', {}, num(Number(totals[k as keyof typeof totals] ?? 0), 0))])),
-      h('section', { class: 'card' },
-        h('h2', {}, 'Cómo se consiguen'),
-        h('ul', {}, ...starRules(qr).map(([k, text]) => h('li', {}, h('strong', {}, `${STAR_LABELS[k] ?? k}. `), text))),
-      ),
+      h('p', { class: 'stars-total', 'data-figure': 'stars-total' }, h('strong', {}, num(total, 0)), ' estrellas'),
+      h('ul', { class: 'star-grid' }, ...Object.entries(STAR_LABELS).map(([k, label]) => {
+        const n = Number(totals[k as keyof typeof totals] ?? 0);
+        return h('li', { class: n > 0 ? 'star-tile earned' : 'star-tile' },
+          icon('star'),
+          h('strong', {}, label),
+          h('span', { class: 'star-count' }, n > 0 ? `${num(n, 0)} estrellas` : 'Aún no'),
+          h('p', { class: 'help' }, rules.get(k) ?? ''));
+      })),
       h('p', { class: 'help' }, 'En la demo no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
       h('p', { class: 'help' }, STARS_NOTICE),
     );
@@ -795,8 +898,8 @@ export class DemoApp {
     const progress = Math.min(1, pot.activeDays / pot.requiredActiveDays);
     return h('section', { class: 'card founder-pot', 'data-card': 'founder-pot' },
       h('h2', {}, 'Premio fundador'),
-      h('dl', { class: 'figures' },
-        h('dt', {}, 'Próximo premio'), h('dd', { 'data-figure': 'founder-pot' }, pot.amountCents === null ? 'N0Loss lo anunciará antes del reparto' : `${(pot.amountCents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (anunciado el ${new Date(`${pot.asOf ?? ''}T12:00:00Z`).toLocaleDateString('es-ES')})`),
+      h('div', { class: 'founder-amount' },
+        h('span', { class: 'help' }, 'Próximo premio'), h('strong', { 'data-figure': 'founder-pot' }, pot.amountCents === null ? 'N0Loss lo anunciará antes del reparto' : `${(pot.amountCents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (anunciado el ${new Date(`${pot.asOf ?? ''}T12:00:00Z`).toLocaleDateString('es-ES')})`),
       ),
       pot.eligible
         ? h('p', { class: 'ok' }, 'Ya cumples el requisito para optar al Premio fundador.')
@@ -930,6 +1033,70 @@ export class DemoApp {
           h('li', { class: earned.has(id) ? 'earned' : 'pending' }, `${label}: ${earned.has(id) ? 'conseguido' : 'pendiente'}`))),
       ),
       h('p', { class: 'help' }, PRIZES_NOTICE),
+    );
+  }
+
+  /** Movimientos: your own movements, newest first, each with its testnet transaction. */
+  private async movementsTab(): Promise<HTMLElement> {
+    const view: MovementsView = await this.deps.api.movements();
+    const moves = view.movements;
+    const sum = (kinds: Movement['kind'][]): number => moves.filter(m => kinds.includes(m.kind)).reduce((t, m) => t + m.cents, 0);
+    const income = sum(['payroll', 'bonus', 'prize']);
+    const saved = sum(['deposit']) - sum(['withdrawal']);
+    const spent = sum(['expense']);
+    const byDay = new Map<number, Movement[]>();
+    for (const m of moves) byDay.set(m.day, [...(byDay.get(m.day) ?? []), m]);
+    const explorer = 'https://stellar.expert/explorer/testnet';
+    const onChain = moves.filter(m => m.txHash).length;
+    return h('div', { class: 'moves' },
+      h('h1', {}, 'Movimientos'),
+      h('dl', { class: 'totals' },
+        h('div', {}, h('dt', {}, 'Ha entrado'), h('dd', { 'data-figure': 'moves-income' }, nEUR(income))),
+        h('div', {}, h('dt', {}, 'Ahorrado (neto)'), h('dd', { 'data-figure': 'moves-saved' }, nEUR(saved))),
+        h('div', {}, h('dt', {}, 'Imprevistos'), h('dd', {}, nEUR(spent)))),
+      h('section', { class: view.testnet ? 'card chain-status on' : 'card chain-status', 'data-card': 'testnet' },
+        h('h2', {}, view.testnet ? 'Registrado en Stellar testnet' : 'Registro en testnet en pausa'),
+        view.testnet
+          ? h('p', {}, `${num(onChain, 0)} de ${num(moves.length, 0)} movimientos ya tienen su transacción en Stellar testnet, la red de pruebas de Stellar. Los demás se están enviando.`)
+          : h('p', {}, 'Ahora mismo la demo guarda tus movimientos solo en N0Loss. Cuando el registro en Stellar testnet esté activo, cada uno tendrá aquí el enlace a su transacción.'),
+        view.stellarAccount ? h('a', { class: 'btn btn-ghost', href: `${explorer}/account/${view.stellarAccount}`, target: '_blank', rel: 'noopener', 'data-action': 'account-explorer' },
+          icon('link'), ' Ver mi cuenta en testnet') : null),
+      moves.length === 0
+        ? h('section', { class: 'card empty' },
+          h('h2', {}, 'Aún no hay movimientos'),
+          h('p', {}, 'Cobra tu nómina de hoy y aparecerá aquí.'),
+          this.button('Ir a Hoy', 'moves-today', () => {
+            this.tab = 'today';
+            void this.refresh();
+          }))
+        : h('div', { class: 'move-days' }, ...[...byDay.entries()].map(([day, list]) => h('section', { class: 'move-day' },
+          h('h2', {}, `${capitalize(this.monthLabel(day))}, mes ${num(day, 0)}`),
+          h('ul', { class: 'move-list' }, ...list.map(m => this.movementRow(m, view.testnet, explorer)))))),
+      h('p', { class: 'help' }, 'Las cantidades son nEUR de prueba. El rendimiento del Ahorro no aparece como movimiento: se ve en el valor de tu Ahorro.'),
+    );
+  }
+
+  private movementRow(m: Movement, testnet: boolean, explorer: string): HTMLElement {
+    const kinds: Record<Movement['kind'], [string, string, '+' | '−' | '']> = {
+      payroll: ['Nómina', 'A tu Cuenta', '+'],
+      bonus: ['Paga extra', 'A tu Cuenta', '+'],
+      prize: ['Premio cobrado', 'A tu Cuenta', '+'],
+      deposit: ['Ahorro', 'De Cuenta a Ahorro', ''],
+      withdrawal: ['Retirada', 'De Ahorro a Cuenta', ''],
+      expense: ['Imprevisto', 'Sale de tu Cuenta', '−'],
+    };
+    const [title, flow, sign] = kinds[m.kind] ?? ['Movimiento', '', ''];
+    const time = new Date(m.occurredAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+    return h('li', { class: `move move-${m.kind}`, 'data-kind': m.kind },
+      icon(m.kind),
+      h('div', { class: 'move-main' },
+        h('strong', {}, m.reason && m.kind !== 'prize' ? `${title}: ${m.reason}` : title),
+        h('span', { class: 'help' }, `${flow} · ${time}`)),
+      h('div', { class: 'move-side' },
+        h('span', { class: 'move-amount' }, `${sign}${nEUR(m.cents)}`),
+        m.txHash
+          ? h('a', { class: 'tx-chip', href: `${explorer}/tx/${m.txHash}`, target: '_blank', rel: 'noopener', 'data-action': 'move-tx', title: m.txHash }, 'Ver en testnet')
+          : testnet ? h('span', { class: 'tx-chip pending' }, 'Enviando') : null),
     );
   }
 

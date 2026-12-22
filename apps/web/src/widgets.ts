@@ -78,3 +78,106 @@ export function countdownRing(total: number): { el: HTMLElement; set: (left: num
 export function confetti(): HTMLElement {
   return h('div', { class: 'confetti', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, (_, i) => h('span', { style: `--i:${i}` })));
 }
+
+// ---------------------------------------------------------------- v3 redesign widgets
+
+const polar = (cx: number, cy: number, r: number, deg: number): [number, number] => {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+};
+
+/** SVG arc path from one angle to another (degrees, 0 at the top, clockwise). */
+export function arcPath(cx: number, cy: number, r: number, from: number, to: number): string {
+  const [x1, y1] = polar(cx, cy, r, from);
+  const [x2, y2] = polar(cx, cy, r, to);
+  const large = to - from > 180 ? 1 : 0;
+  const f = (n: number): string => n.toFixed(2);
+  return `M${f(x1)} ${f(y1)}A${r} ${r} 0 ${large} 1 ${f(x2)} ${f(y2)}`;
+}
+
+export interface DialOptions {
+  day: number;
+  days: number;
+  /** Months of a quarter, to group the ticks; null keeps them evenly spaced. */
+  monthsPerQuarter: number | null;
+  /** Closed months: complied or not. */
+  history: readonly { day: number; complied: boolean }[];
+  /** Today's objective, 0 to 1. */
+  progress: number;
+  center: string;
+  caption: string;
+}
+
+/**
+ * The 30-month dial: one tick per month of the challenge around the edge, grouped by quarter,
+ * and today's objective as the inner ring. Text equivalents for screen readers.
+ */
+export function monthDial(o: DialOptions): HTMLElement {
+  const f = clamp01(o.progress);
+  const complied = new Map(o.history.map(x => [x.day, x.complied]));
+  const slot = 360 / o.days;
+  const ticks: SVGElement[] = [];
+  for (let d = 1; d <= o.days; d += 1) {
+    const q = o.monthsPerQuarter;
+    const first = q ? (d - 1) % q === 0 : false;
+    const last = q ? d % q === 0 : false;
+    const from = (d - 1) * slot + (first ? 3 : 1.1);
+    const to = d * slot - (last ? 3 : 1.1);
+    const state = d === o.day ? 'today' : complied.get(d) === true ? 'done' : complied.has(d) ? 'missed' : 'next';
+    ticks.push(svg('path', { class: `tick tick-${state}`, d: arcPath(120, 120, 108, from, to) }));
+  }
+  const done = o.history.filter(x => x.complied).length;
+  const closed = o.history.length;
+  const inner = svg('circle', { class: 'dial-fg', cx: 120, cy: 120, r: 84, pathLength: 100, 'stroke-dasharray': '100 100', 'stroke-dashoffset': 100 - f * 100 });
+  return h('div', { class: f >= 1 ? 'dial done' : 'dial' },
+    svg('svg', { viewBox: '0 0 240 240', role: 'img', 'aria-label': `Mes ${o.day} de ${o.days}. Has cumplido ${done} de ${closed} meses cerrados.` },
+      svg('g', { class: 'ticks' }, ...ticks),
+      svg('circle', { class: 'dial-bg', cx: 120, cy: 120, r: 84 }),
+      inner),
+    h('div', { class: 'dial-center', role: 'progressbar', 'aria-label': 'Progreso de tu objetivo de hoy', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(f * 100) },
+      h('strong', {}, o.center), h('span', {}, o.caption)),
+  );
+}
+
+/** The streak ladder: one step per rung, taller with its weight; yours marked. */
+export function rungLadder(rungs: readonly { fromMonths: number; weight: number }[], mine: number): HTMLElement {
+  const max = Math.max(1, ...rungs.map(r => r.weight));
+  return h('ol', { class: 'ladder', 'aria-label': 'Escalones de racha' },
+    ...rungs.map((r, i) => {
+      const rung = i + 1;
+      const label = `${r.fromMonths} meses de racha, peso ×${r.weight}${rung === mine ? ', tu escalón' : ''}`;
+      return h('li', { class: rung === mine ? 'step mine' : rung < mine ? 'step passed' : 'step', 'aria-label': label },
+        h('span', { class: 'step-weight', 'aria-hidden': 'true' }, `×${r.weight}`),
+        h('span', { class: 'step-bar', style: `height:${Math.round(24 + (76 * r.weight) / max)}%`, 'aria-hidden': 'true' }),
+        h('span', { class: 'step-label', 'aria-hidden': 'true' }, `${r.fromMonths} m`));
+    }));
+}
+
+/** A horizontal meter with a text label for screen readers. */
+export function meter(fraction: number, label: string): HTMLElement {
+  const f = clamp01(fraction);
+  return h('div', { class: 'meter', role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(f * 100) },
+    h('span', { style: `width:${Math.round(f * 100)}%` }));
+}
+
+const ICONS: Record<string, string> = {
+  payroll: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  deposit: 'M12 4v11m-4-4 4 4 4-4M5 19h14',
+  withdrawal: 'M12 15V4m-4 4 4-4 4 4M5 19h14',
+  expense: 'M13 3 5 13h6l-1 8 8-10h-6z',
+  bonus: 'M12 5v14M5 12h14',
+  prize: 'm12 4 2.4 5 5.6.6-4.2 3.8 1.2 5.5L12 16l-5 2.9 1.2-5.5L4 9.6 9.6 9z',
+  link: 'M14 5h5v5M19 5l-8 8M10 7H5v12h12v-5',
+  today: 'M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  league: 'M6 20V12M12 20V6M18 20v-4M4 20h16',
+  moves: 'M4 7h13m-3-3 3 3-3 3M20 17H7m3-3-3 3 3 3',
+  star: 'm12 4 2.4 5 5.6.6-4.2 3.8 1.2 5.5L12 16l-5 2.9 1.2-5.5L4 9.6 9.6 9z',
+  invite: 'M15 19v-1a4 4 0 0 0-8 0v1M11 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 8v6M16 11h6',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01',
+};
+
+/** A small line icon; decorative. */
+export function icon(name: keyof typeof ICONS | string): HTMLElement {
+  return h('span', { class: `icon icon-${name}`, 'aria-hidden': 'true' },
+    svg('svg', { viewBox: '0 0 24 24' }, svg('path', { d: ICONS[name] ?? ICONS.bonus ?? '' })));
+}

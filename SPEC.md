@@ -637,7 +637,7 @@ Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo c
 | Método y ruta | Qué hace | Reglas |
 | --- | --- | --- |
 | POST /demo/start | Crea el perfil, sortea el grupo, asigna la cohorte del día y crea la cuenta de testnet en segundo plano | Cuerpo: objetivo ≥ 30, consentimiento. Una vez por usuario |
-| GET /demo/state | Día, mes simulado, Cuenta, Ahorro (participaciones y valor), objetivo, neto del día, evento, anuncios restantes, posición provisional, emblemas, logros y, en v2, la cadena del tope (en cola, miembros, turnos, bote del mes) | En control no devuelve nada de liga |
+| GET /demo/state | Día, mes simulado, Cuenta, Ahorro (participaciones y valor), objetivo, neto del día, meses cerrados y si cumpliste cada uno, evento, anuncios restantes, posición provisional, emblemas, logros y, en v2, la cadena del tope (en cola, miembros, turnos, bote del mes) | En control no devuelve nada de liga |
 | POST /demo/payroll | Ingresa 100 nEUR en la Cuenta | Una vez por día |
 | POST /demo/deposit | Mueve de la Cuenta al Ahorro | Importe ≤ Cuenta; Ahorro final ≤ 1.000. Guarda la hora si alcanza el objetivo |
 | POST /demo/withdraw | Mueve del Ahorro a la Cuenta | Importe ≤ valor del Ahorro; motivo opcional |
@@ -647,6 +647,7 @@ Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo c
 | POST /demo/chain/turn | Elige el turno en la cadena del tope (v2) | Solo el primer día de la cadena; turno entre 1 y los meses de la cadena; si alguien que llegó antes al tope ya eligió ese turno, 409 |
 | GET /demo/league | Ranking provisional del día: los 20 primeros, tu puesto y los 3 de arriba y abajo | Solo grupo liga. Alias, nunca emails |
 | GET /demo/results/:day | Resultado del cierre: puntos, puesto, nivel, premio, emblemas, logros, bolsa por fuentes | Solo días cerrados |
+| GET /demo/movements | Tus movimientos, del más reciente al más antiguo (como mucho 300): tipo, importe, día, motivo, hora y hash de su transacción en testnet (un premio cobrado toma el de su reclamación). Indica si la demo está registrando en testnet y tu cuenta | Los dos grupos; solo los movimientos propios |
 | POST /demo/claims/:day | Reclama el premio en LeaguePool con la prueba guardada | Dentro de los 7 días; idempotente |
 | POST /demo/survey | Guarda respuestas | Solo en los días de encuesta |
 | POST /events | Lote de eventos de la web | Máximo 50 por llamada; lista blanca de nombres |
@@ -661,8 +662,9 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 
 | Pantalla | Contenido | Eventos |
 | --- | --- | --- |
-| Bienvenida | Qué es la demo, que es dinero de prueba, consentimiento de métricas, objetivo inicial, encuesta del día 1 | demo\_started, survey\_answered |
-| Hoy | Día y mes simulado, botón «Cobrar nómina», Cuenta y Ahorro, progreso hacia el objetivo, evento del día, acceso a ahorrar y retirar | session\_started, payroll\_claimed, event\_viewed |
+| Bienvenida | Inicio guiado en cuatro pasos: cada día es un mes, los tres gestos del día (nómina, ahorro, volver mañana), los imprevistos y que es dinero de prueba; en el último paso, objetivo inicial y consentimiento de métricas. Después, encuesta del día 1 | demo\_started, survey\_answered |
+| Hoy | Día y mes simulado; esfera de los 30 meses (cumplidos, no cumplidos, hoy y por venir, agrupados por trimestre en v3) con el progreso del objetivo de hoy en el centro; guía de los primeros días (hasta el día 3: cobrar la nómina, ahorrar el objetivo, ver Movimientos y, en la liga, ver Liga; se puede ocultar); botón «Cobrar nómina», Cuenta y Ahorro, evento del día, acceso a ahorrar y retirar | session\_started, payroll\_claimed, event\_viewed |
+| Movimientos | Tus movimientos por mes con su importe y dirección (Cuenta, Ahorro), totales de lo que ha entrado, lo ahorrado neto y los imprevistos; con testnet activo, el enlace de cada transacción al explorador de Stellar testnet y de tu cuenta; si no, que el registro en testnet está en pausa. Los dos grupos | — |
 | Ahorrar y retirar | Importe con atajos (objetivo, todo), motivo de la retirada, aviso si se rompe la racha (solo liga) | deposit\_made, withdrawal\_made |
 | Liga (solo liga) | Puesto provisional, puntos por componente, distancia al corte, bolsa del mes por fuentes, tarjeta del patrocinador | league\_viewed, sponsor\_viewed, sponsor\_clicked |
 | Anuncio | Anuncio simulado de 15 segundos con contador; al terminar, «Has sumado 0,27 nEUR a la bolsa de tu liga» | ad\_completed |
