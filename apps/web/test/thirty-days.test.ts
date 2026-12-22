@@ -32,6 +32,9 @@ interface Player {
   screens: Set<string>;
 }
 const players: Player[] = [];
+// What the league player saw: the welcome's gestures and the quarter strip at chosen moments.
+const seen: { gestureChildren: number[]; strip: Record<string, string> } = { gestureChildren: [], strip: {} };
+const stripText = (p: Player): string => q(p, '[data-card="quarter"]')?.textContent ?? '';
 
 async function settle(p: Player): Promise<void> {
   for (let i = 0; i < 2000; i += 1) {
@@ -73,6 +76,7 @@ async function playDay(p: Player, day: number): Promise<void> {
   for (let guard = 0; guard < 6; guard += 1) {
     const screen = screenOf(p);
     if (screen === 'welcome') {
+      if (p.group === 'league') seen.gestureChildren = [...p.root.querySelectorAll('.gestures li')].map(li => li.children.length);
       setValue(p, 'input[name="objective"]', '40');
       const consent = q<HTMLInputElement>(p, 'input[name="consent"]');
       if (consent) consent.checked = true;
@@ -85,6 +89,7 @@ async function playDay(p: Player, day: number): Promise<void> {
     } else break;
   }
   expect(screenOf(p), `day ${day}`).toBe('today');
+  if (p.group === 'league' && (day === 5 || day === 6)) seen.strip[`${day}-before`] = stripText(p);
   if (q(p, '[data-action="payroll"]')) await click(p, 'payroll');
   if (q(p, '[data-action="shock"]')) {
     // Pay the day-8 expense from the account (it has enough), nothing from savings.
@@ -95,6 +100,7 @@ async function playDay(p: Player, day: number): Promise<void> {
     await click(p, 'fill-goal');
     await click(p, 'deposit');
   }
+  if (p.group === 'league' && day === 6) seen.strip['6-after'] = stripText(p);
   if (day === 10) {
     setValue(p, 'input[name="amount"]', '5');
     await click(p, 'withdraw');
@@ -178,6 +184,17 @@ afterAll(() => {
 });
 
 describe('30 days through the web app, accelerated clock', () => {
+  it('the welcome lists each gesture as one block, so its text is not squeezed into the number column', () => {
+    expect(seen.gestureChildren).toEqual([1, 1, 1]);
+  });
+
+  it('before saving, today is pending: the quarter strip never says the quarter is lost', () => {
+    expect(seen.strip['5-before']).toContain('Vas cumpliendo todos los meses: cumple hoy para seguir.');
+    expect(seen.strip['6-before']).toContain('Si cumples hoy, aspiras al premio de esta noche.');
+    expect(seen.strip['6-after']).toContain('Has cumplido: aspiras al premio de esta noche.');
+    for (const text of Object.values(seen.strip)) expect(text).not.toContain('ya no aspiras');
+  });
+
   it('both users finish on the final screen with 30 closed months', async () => {
     for (const p of players) {
       expect(screenOf(p)).toBe('final');
