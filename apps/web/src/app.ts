@@ -9,14 +9,14 @@ import { adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, sa
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
-  ACHIEVEMENT_LABELS, BADGE_LABELS, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_LABELS, STARS_NOTICE, SURVEYS,
+  ACHIEVEMENT_LABELS, BADGE_LABELS, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_LABELS, STARS_NOTICE, SURVEY_QUESTIONS,
   badgeRules, chainNotice, howItWorksNotice, prizesNotice, quarterlyHowto, starKeys, starRules, yieldNotice,
 } from './texts.js';
 
 export interface AppDeps {
   api: Api;
   events: EventQueue;
-  /** Waits `ms` milliseconds (tests replace it to run the 30 days quickly). */
+  /** Waits `ms` milliseconds (tests replace it to run the whole reto quickly). */
   wait: (ms: number) => Promise<void>;
   storage: Pick<Storage, 'getItem' | 'setItem'> | null;
   /** Origin of the site, for the personal invitation link. */
@@ -187,7 +187,7 @@ export class DemoApp {
 
   private loginScreen(): HTMLElement {
     return this.frame('login', false,
-      h('h1', {}, 'El reto de 30 días'),
+      h('h1', {}, 'El reto de 21 días'),
       h('p', {}, 'Inicia sesión con tu cuenta de N0Loss para empezar o seguir con el reto.'),
       h('a', { class: 'btn btn-primary', href: this.deps.loginUrl, 'data-action': 'login' }, 'Iniciar sesión'),
     );
@@ -214,8 +214,8 @@ export class DemoApp {
     const objective = h('input', { type: 'text', inputmode: 'decimal', name: 'objective', value: '30', 'aria-describedby': 'objective-help' });
     const consent = h('input', { type: 'checkbox', name: 'consent' });
     const steps: [string, string, Node][] = [
-      ['Cada día real es un mes', 'En 30 días vives 30 meses de ahorro. Entra una vez al día: con un minuto basta.',
-        monthDial({ day: 1, days: 30, monthsPerQuarter: null, history: [], progress: 0.62, center: '30', caption: 'meses' })],
+      ['Cada día real es un mes', 'En 21 días vives 21 meses de ahorro: siete trimestres. Entra una vez al día: con un minuto basta.',
+        monthDial({ day: 1, days: 21, monthsPerQuarter: null, history: [], progress: 0.62, center: '21', caption: 'meses' })],
       ['Tu día en tres gestos', 'Así se cumple un mes:',
         h('ol', { class: 'gestures' },
           h('li', {}, h('span', {}, h('strong', {}, 'Cobra tu nómina. '), 'Llega a tu Cuenta cuando entras.')),
@@ -270,7 +270,8 @@ export class DemoApp {
   }
 
   private surveyScreen(day: number): HTMLElement {
-    const questions = SURVEYS[day] ?? [];
+    const ids = this.state?.surveyQuestions?.[String(day)] ?? [];
+    const questions = ids.map(id => SURVEY_QUESTIONS[id]).filter((q): q is NonNullable<typeof q> => q !== undefined);
     const fields = new Map<string, HTMLSelectElement | HTMLTextAreaElement>();
     const items = questions.map(q => {
       const control = q.text
@@ -447,7 +448,7 @@ export class DemoApp {
     );
   }
 
-  // ------------------------------------------------------------------ final (day 30)
+  // ------------------------------------------------------------------ final (last day)
 
   private async finalScreen(): Promise<HTMLElement> {
     const s = this.requireState();
@@ -886,7 +887,7 @@ export class DemoApp {
     const stars = Object.values(s.stars ?? {}).reduce((sum, v) => sum + Number(v ?? 0), 0);
     const markup = shareCardSvg({ streak, stars, milestone });
     const preview = h('img', { class: 'share-preview', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`, alt: `${shareSentence(streak)}. ${num(stars, 0)} estrellas.` });
-    const text = `${shareSentence(streak)}. Reto de ahorro de 30 días:`;
+    const text = `${shareSentence(streak)}. Reto de ahorro de 21 días:`;
     const url = `${this.deps.origin}/reto`;
     return h('section', { class: 'card share', 'data-card': 'share' },
       h('h2', {}, 'Compártelo'),

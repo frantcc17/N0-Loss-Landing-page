@@ -292,14 +292,14 @@ Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se
 }
 ```
 
-**params v4** (`config/params.v4.json`, 23 de diciembre de 2026) es v3 con cinco cambios y nada más: las estrellas pasan a ser cuatro que premian el hábito (`stars.scheme = "habit"`), llegan las insignias (`badges`), en los empates de un escalón las personas reales van antes que los participantes simulados (`quarterly.realFirstOnTies`), los vídeos dejan de sumar a la bolsa (`ads.poolCentsPerDemoAd` y `ads.poolShareBps` a 0) y quien empieza antes del 1 de enero de 2027 reserva plaza en la cohorte de ese día (`demo.scheduledStart`). Las cohortes nuevas usan v4; las de v1, v2 y v3 terminan con su versión. Las reglas están en «Estrellas e insignias (params v4)» y «Cohorte de enero (params v4)».
+**params v4** (`config/params.v4.json`, 23 de diciembre de 2026) es v3 con cinco cambios y nada más: las estrellas pasan a ser cuatro que premian el hábito (`stars.scheme = "habit"`), llegan las insignias (`badges`), en los empates de un escalón las personas reales van antes que los participantes simulados (`quarterly.realFirstOnTies`), los vídeos dejan de sumar a la bolsa (`ads.poolCentsPerDemoAd` y `ads.poolShareBps` a 0) y quien empieza antes del 1 de enero de 2027 reserva plaza en la cohorte de ese día (`demo.scheduledStart`). Además, el reto dura 21 días en lugar de 30 (`demo.days`), con los eventos en los días 7, 12 y 18 (ver «Reto de 21 días»). Las cohortes nuevas usan v4; las de v1, v2 y v3 terminan con su versión. Las reglas están en «Estrellas e insignias (params v4)» y «Cohorte de enero (params v4)».
 
 ```json
 {
   "version": "v4",
   "model": "quarterly",
   "demo": {
-    "days": 30,
+    "days": 21,
     "firstSimulatedMonth": 1,
     "timezone": "Europe/Madrid",
     "closeHourLocal": 0,
@@ -406,19 +406,19 @@ Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se
   "events": {
     "shocks": [
       {
-        "day": 8,
+        "day": 7,
         "type": "expense",
         "cents": -6000,
         "label": "Avería del coche"
       },
       {
-        "day": 15,
+        "day": 12,
         "type": "bonus",
         "cents": 10000,
         "label": "Paga extra"
       },
       {
-        "day": 22,
+        "day": 18,
         "type": "vault_loss",
         "bps": 500,
         "label": "La estrategia pierde un 5%"
@@ -537,7 +537,7 @@ Decisión del fundador (23 de noviembre de 2026): los anuncios del reto pasan a 
 
 Decisión del fundador (21 de diciembre de 2026). El objetivo es premiar el hábito, no ganar a los demás: pocos cobran dinero cada trimestre, y nunca por suerte; quien cumple y no cobra suma estrellas canjeables; y todo resultado forma un historial que se puede enseñar a una entidad. Sustituye al ranking mensual por puntos, a los emblemas por premiado y a la cadena del tope.
 
-En el reto, cada día sigue siendo un mes y un trimestre son 3 días: 30 días son 10 trimestres.
+En el reto, cada día sigue siendo un mes y un trimestre son 3 días: 30 días son 10 trimestres (21 días y 7 trimestres con params v4).
 
 | Elemento | Regla |
 | --- | --- |
@@ -609,6 +609,21 @@ Decisión del fundador (23 de diciembre de 2026). Seis estrellas eran demasiadas
 **Tarjeta para compartir.** Al ver el resultado de un mes cumplido, la web ofrece una tarjeta (PNG de 1080×1350) con «Llevo X meses de racha en N0Loss», las estrellas y, si cerraste un trimestre entero, «Trimestre N cumplido». Ninguna cantidad. Se comparte con el menú del sistema (Web Share) o se descarga.
 
 **Cierre con params v4.** `closeQuarterMonth` lee `stars.scheme`: con `habit` aplica la tabla de arriba y guarda en el estado del trimestre los objetivos de los últimos 15 meses (`objectiveHistoryCents`) para el listón. Debe reproducir `reference/sim_reference_v3.py` con `use_params("v4")` al céntimo (`test/golden-v4.test.ts`, fixture de `reference/make_golden_v4.py`).
+
+## Reto de 21 días (params v4)
+
+Decisión del fundador (23 de diciembre de 2026): el reto pasa de 30 a 21 días. Tiene que ser múltiplo de 3 para terminar en un cierre de trimestre, y 21 días son 7 trimestres («reto de 3 semanas»). Se cambia en v4 porque ninguna cohorte v4 ha empezado todavía: la primera es la del 1 de enero de 2027, con las reservas dentro. Las cohortes de v1 a v3 terminan con 30 días.
+
+| Qué | 30 días (v1 a v3) | 21 días (v4) |
+| --- | --- | --- |
+| Imprevisto de 60 nEUR | Día 8 | Día 7 |
+| Paga extra de 100 nEUR | Día 15 | Día 12 (diciembre) |
+| Pérdida guionizada del 5% y encuesta de riesgo | Día 22 | Día 18 |
+| Fin, pantalla final y encuesta final | Día 30 | Día 21 |
+| Escalón más alto de la escalera (12 meses) | Desde el día 12 | Desde el día 12 |
+
+- Los días de las encuestas salen de los parámetros de la cohorte: día 1, el día de la pérdida (`events.shocks` de tipo `vault_loss`) y el último día (`demo.days`). Las respuestas se guardan con el día real en que se contestan.
+- En el panel, «Retención D30» pasa a «Retención el último día»: para cada persona cuenta el último día de su cohorte. Igual en el embudo («Último día») y en la intención de depósito, que se lee por pregunta y no por día.
 
 ## Cohorte de enero (params v4)
 
@@ -1048,8 +1063,8 @@ Asignación 50/50 al empezar, con semilla guardada. Con unas 360 personas por gr
 | Día | Preguntas |
 | --- | --- |
 | 1 | ¿Cuánto ahorras al mes hoy? (tramos) · ¿Para qué ahorras? (opciones) |
-| 22, tras la pérdida | ¿Quién custodia tu dinero en la demo? · ¿Está garantizado el rendimiento? · ¿Puedes perder parte de lo ahorrado? (cada una con respuesta correcta) |
-| 30 | ¿Recomendarías N0Loss? (0 a 10) · ¿Cuánto pondrías con dinero real? (tramos, incluido 0) · ¿Qué te hizo volver cada día? (texto) |
+| Día de la pérdida (22 con 30 días; 18 con params v4) | ¿Quién custodia tu dinero en la demo? · ¿Está garantizado el rendimiento? · ¿Puedes perder parte de lo ahorrado? (cada una con respuesta correcta) |
+| Último día (30; 21 con params v4) | ¿Recomendarías N0Loss? (0 a 10) · ¿Cuánto pondrías con dinero real? (tramos, incluido 0) · ¿Qué te hizo volver cada día? (texto) |
 
 ## Textos obligatorios, privacidad y seguridad
 

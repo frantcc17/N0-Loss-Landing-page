@@ -1,4 +1,4 @@
-// Phase 3 acceptance (SPEC.md): one user of each group completes the 30 days through the
+// Phase 3 acceptance (SPEC.md): one user of each group completes every day of the reto (21 with params v4) through the
 // web app, against the real API and nightly close, with an accelerated clock. All the
 // mandatory texts are in place and the control group never sees anything of the league.
 import type { AddressInfo } from 'node:net';
@@ -16,6 +16,8 @@ import type { Rules } from '../src/api.js';
 
 const START = '2027-02-15';
 const TZ = 'Europe/Madrid';
+/** Days of the reto with the current params (21 with v4). */
+const DAYS = loadParams(CURRENT_PARAMS_VERSION).demo.days;
 let now = new Date(localMidnight(START, TZ).getTime() + 9 * 3_600_000);
 let db: Db;
 let server: ReturnType<express.Express['listen']>;
@@ -26,7 +28,7 @@ interface Player {
   group: 'league' | 'control';
   root: HTMLElement;
   app: DemoApp;
-  /** Every text rendered during the 30 days, to check wording. */
+  /** Every text rendered during the reto, to check wording. */
   seenText: string[];
   /** Screen ids seen. */
   screens: Set<string>;
@@ -92,7 +94,7 @@ async function playDay(p: Player, day: number): Promise<void> {
   if (p.group === 'league' && (day === 5 || day === 6)) seen.strip[`${day}-before`] = stripText(p);
   if (q(p, '[data-action="payroll"]')) await click(p, 'payroll');
   if (q(p, '[data-action="shock"]')) {
-    // Pay the day-8 expense from the account (it has enough), nothing from savings.
+    // Pay the expense (day 7 with params v4) from the account (it has enough), nothing from savings.
     setValue(p, 'input[name="from-savings"]', '0');
     await click(p, 'shock');
   }
@@ -156,7 +158,7 @@ beforeAll(async () => {
     players.push(player);
   }
 
-  for (let day = 1; day <= 30; day += 1) {
+  for (let day = 1; day <= DAYS; day += 1) {
     for (const [i, p] of players.entries()) {
       now = new Date(localMidnight(addDays(START, day - 1), TZ).getTime() + (10 + i) * 3_600_000);
       await playDay(p, day);
@@ -183,7 +185,7 @@ afterAll(() => {
   server.close();
 });
 
-describe('30 days through the web app, accelerated clock', () => {
+describe('the whole reto through the web app, accelerated clock', () => {
   it('the welcome lists each gesture as one block, so its text is not squeezed into the number column', () => {
     expect(seen.gestureChildren).toEqual([1, 1, 1]);
   });
@@ -195,13 +197,14 @@ describe('30 days through the web app, accelerated clock', () => {
     for (const text of Object.values(seen.strip)) expect(text).not.toContain('ya no aspiras');
   });
 
-  it('both users finish on the final screen with 30 closed months', async () => {
+  it('both users finish on the final screen with every month closed (21 with params v4)', async () => {
     for (const p of players) {
       expect(screenOf(p)).toBe('final');
       expect(p.root.textContent).toContain('¡Has terminado el reto!');
     }
     const results = await db.query<{ n: number }>('select count(*)::int as n from month_results r join participants p on p.id = r.participant_id where p.user_id is not null');
-    expect(results[0]?.n).toBe(60);
+    expect(DAYS).toBe(21);
+    expect(results[0]?.n).toBe(2 * DAYS);
   });
 
   it('the league user went through every league screen; the control user through none', () => {
@@ -224,7 +227,7 @@ describe('30 days through the web app, accelerated clock', () => {
     expect(all).toContain(STARS_NOTICE);
     // params v3: the quarter strip, a quarter close and the stars tab.
     expect(all).toContain('Trimestre 1, mes 1 de 3.');
-    expect(all).toContain('Cierre del trimestre 9');
+    expect(all).toContain('Cierre del trimestre 6');
     expect(all).toContain('Tus estrellas');
     // params v4: the four habit stars, the badges and the shareable card after a complied month.
     for (const label of ['Mes cumplido', 'Racha', 'Paciencia', 'Listón', 'Tus insignias', 'Fundador', 'Embajador']) expect(all, label).toContain(label);
@@ -240,7 +243,7 @@ describe('30 days through the web app, accelerated clock', () => {
       // The guided start before the challenge, and the checklist of the first days.
       expect(all).toContain('Paso 1 de 4');
       expect(all).toContain('Tus primeros pasos');
-      // Movimientos: the payroll, the savings and the day-8 expense, with no testnet in this test.
+      // Movimientos: the payroll, the savings and the expense, with no testnet in this test.
       expect(all).toContain('Movimientos');
       for (const text of ['Nómina', 'De Cuenta a Ahorro', 'Imprevisto: ', 'Registro en testnet en pausa']) expect(all, text).toContain(text);
     }

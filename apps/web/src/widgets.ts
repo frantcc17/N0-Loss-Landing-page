@@ -109,7 +109,7 @@ export interface DialOptions {
 }
 
 /**
- * The 30-month dial: one tick per month of the challenge around the edge, grouped by quarter,
+ * The month dial (21 months with params v4, 30 before): one tick per month of the challenge around the edge, grouped by quarter,
  * and today's objective as the inner ring. Text equivalents for screen readers.
  */
 export function monthDial(o: DialOptions): HTMLElement {
@@ -218,6 +218,6 @@ export function shareCardSvg(card: ShareCard): string {
 ${card.milestone ? `<text x="120" y="870" ${font} font-size="44" fill="#C9D3C4">${escXml(card.milestone)}</text>` : ''}
 ${dots}
 <text x="120" y="1150" ${font} font-size="48" font-weight="600" fill="#F2EEE5">★ ${stars} ${stars === 1 ? 'estrella' : 'estrellas'}</text>
-<text x="120" y="1230" ${font} font-size="34" fill="#8FA58A">Reto de ahorro de 30 días en n0loss.com/reto</text>
+<text x="120" y="1230" ${font} font-size="34" fill="#8FA58A">Reto de ahorro de 21 días en n0loss.com/reto</text>
 </svg>`;
 }

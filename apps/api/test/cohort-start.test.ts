@@ -56,7 +56,7 @@ describe('the joint start of 1 January', () => {
     const res = await startDemo(deps(), early, { objectiveCents: 3000, consentMetrics: true });
     expect(res).toMatchObject({ startsOn: '2027-01-01', reserved: true, day: 1 });
     const state = await getState(deps(), early);
-    expect(state).toMatchObject({ reserved: true, startsOn: '2027-01-01', objectiveCents: 3000, rules: { days: 30, model: 'quarterly' } });
+    expect(state).toMatchObject({ reserved: true, startsOn: '2027-01-01', objectiveCents: 3000, rules: { days: 21, model: 'quarterly' } });
     expect(state).not.toHaveProperty('accountCents');
   });
 

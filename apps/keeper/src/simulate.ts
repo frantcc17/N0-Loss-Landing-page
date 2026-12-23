@@ -1,4 +1,4 @@
-// Phase 2 acceptance script (SPEC.md): creates a cohort, simulates its 30 days with
+// Phase 2 acceptance script (SPEC.md): creates a cohort, simulates all its days with
 // real users acting through the demo operations, and runs the nightly close every night.
 // Runs on an in-memory Postgres (PGlite). Usage: pnpm --filter @n0loss/keeper simulate
 
@@ -102,6 +102,9 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
   const users = await Promise.all(userIds.map(async userId => ({ userId, group: (await getDemoProfile(db, userId))?.group ?? 'league' })));
   const cohortId = (await getDemoProfile(db, userIds[0] ?? 0))?.cohortId ?? '';
   const closes: CohortCloseReport[][] = [];
+  // Event days come from the params (8 and 22 with 30 days; 7 and 18 with the 21 of params v4).
+  const expenseDay = params.events.shocks.find(s => s.type === 'expense')?.day ?? 0;
+  const lossDay = params.events.shocks.find(s => s.type === 'vault_loss')?.day ?? 0;
 
   for (let day = 1; day <= params.demo.days; day += 1) {
     for (const [i, { userId, group }] of users.entries()) {
@@ -110,7 +113,7 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
       if (behaviour === 2 && (day === 5 || day === 6)) continue;
       now = at(day, 10 * i);
       await claimPayroll(deps, userId);
-      if (day === 8) {
+      if (day === expenseDay) {
         now = at(day, 10 * i + 1);
         // The car repair: paid from the account when it is enough, otherwise partly from savings.
         const profile = await getDemoProfile(db, userId);
@@ -137,7 +140,7 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
           await completeAd(deps, userId, `ad-${ad}`);
         }
       }
-      if (day === 1 || day === 22) {
+      if (day === 1 || day === lossDay) {
         const answers = day === 1 ? { monthly_savings: '50-100', saving_purpose: 'colchon' } : { custody: 'n0loss', yield_guaranteed: 'no', can_lose_savings: 'yes' };
         await answerSurvey(deps, userId, day, answers);
       }

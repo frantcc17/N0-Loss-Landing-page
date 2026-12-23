@@ -1,5 +1,5 @@
 // Phase 4 (SPEC.md): panel indicators by group, cohort and channel, CSV export and data deletion.
-import { anonId, computeMetrics, deleteMyData, eventsCsv, getDemoProfile } from '@n0loss/api/demo';
+import { anonId, computeMetrics, deleteMyData, eventsCsv, getDemoProfile, loadParams } from '@n0loss/api/demo';
 import type { Db, MetricsReport } from '@n0loss/api/demo';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTestDatabase, simulateCohort } from '../src/simulate.js';
@@ -15,13 +15,16 @@ const indicator = (id: string) => {
   return found;
 };
 
+/** Last day of the reto with the current params (21 with v4). */
+const LAST_DAY = loadParams().demo.days;
+
 beforeAll(async () => {
   db = await createTestDatabase();
   sim = await simulateCohort({ db, startDate: '2027-02-15' });
   // The web app sends session_started; the simulation drives the API directly, so add them:
-  // the league user returns on days 1, 7 and 30, the control users only on day 1.
+  // the league user returns on days 1, 7 and the last one (21), the control users only on day 1.
   for (const u of sim.users) {
-    const days = u.group === 'league' ? [1, 7, 30] : [1];
+    const days = u.group === 'league' ? [1, 7, LAST_DAY] : [1];
     for (const day of days) {
       await db.query("insert into product_events (anon_id, event, group_name, cohort_id, day) values ($1, 'session_started', $2, $3, $4)", [anonId(SALT, u.userId), u.group, sim.cohortId, day]);
     }
@@ -131,7 +134,7 @@ describe('CSV export and data deletion', () => {
     const kept = await db.query<{ user_id: number | null; n: number }>(
       'select p.user_id, count(r.*)::int as n from participants p join month_results r on r.participant_id = p.id where p.id = $1 group by p.user_id', [profile?.participantId],
     );
-    expect(kept).toEqual([{ user_id: null, n: 30 }]);
+    expect(kept).toEqual([{ user_id: null, n: LAST_DAY }]);
     await expect(deleteMyData(deps, user.userId)).rejects.toMatchObject({ status: 404 });
   });
 });
