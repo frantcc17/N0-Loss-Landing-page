@@ -30,6 +30,11 @@ export interface BaseParams {
     participantsPerLeague: number;
     cohortCadence: string;
     controlShareBps: number;
+    /**
+     * v4: Madrid date (YYYY-MM-DD) of a joint start. Who starts before it reserves a place in the
+     * cohort of that date; from that date on, everyone starts the same day (SPEC.md, "Cohorte de enero").
+     */
+    scheduledStart?: string;
   };
   yield: {
     annualBps: number;
@@ -167,17 +172,42 @@ export interface QuarterlyParams extends BaseParams {
     weeklyMinBps: number;
     /** The sponsor's pool share buys extra prize slots at the league's average prize. */
     sponsorBuysSlots: boolean;
+    /** v4: within a rung and the same turn, a real participant goes before a simulated one. */
+    realFirstOnTies?: boolean;
   };
   leagues: LeagueDefinition[];
-  stars: {
-    orbita: number;
-    puntoPartida: number;
-    constelacion: { months: number; stars: number }[];
-    liston: number;
-    regreso: number;
-    regresoEveryMonths: number;
-    fundador: number;
-  };
+  stars: StarsV3 | HabitStars;
+  /** v4: badges that are shown but never redeemed (SPEC.md, "Estrellas e insignias"). */
+  badges?: { embajadorMonths: number };
+}
+
+/** v3 stars: Órbita, Punto de partida, Constelación, Listón, Regreso and Fundador. */
+export interface StarsV3 {
+  orbita: number;
+  puntoPartida: number;
+  constelacion: { months: number; stars: number }[];
+  liston: number;
+  regreso: number;
+  regresoEveryMonths: number;
+  fundador: number;
+}
+
+/**
+ * v4 stars, only for complied months and bounded in time so they cannot be farmed: Mes cumplido,
+ * Racha (each multiple of everyMonths of streak), Paciencia (an aspirant with no slot) and Listón
+ * (against the highest objective of the last listonLookbackMonths months).
+ */
+export interface HabitStars {
+  scheme: 'habit';
+  mesCumplido: number;
+  racha: { everyMonths: number; stars: number };
+  paciencia: number;
+  liston: number;
+  listonLookbackMonths: number;
+}
+
+export function isHabitStars(stars: StarsV3 | HabitStars): stars is HabitStars {
+  return (stars as HabitStars).scheme === 'habit';
 }
 
 export type Params = MonthlyParams | QuarterlyParams;
@@ -266,9 +296,24 @@ function parseQuarterly(params: QuarterlyParams): QuarterlyParams {
   const league = playedLeague(params);
   if (league.slotsBps <= 0 || league.slotsBps > BPS) throw new RangeError('League slots must be between 0 and 100%');
   if (params.caps.perAccountCents > league.upToCents) throw new RangeError('The cap must keep everyone in the played league');
+  const start = params.demo.scheduledStart;
+  if (start !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(start) || Number.isNaN(Date.parse(`${start}T00:00:00Z`)))) {
+    throw new RangeError('scheduledStart must be a YYYY-MM-DD date');
+  }
+  if (params.badges && (!Number.isInteger(params.badges.embajadorMonths) || params.badges.embajadorMonths < 1)) {
+    throw new RangeError('Embajador needs at least one complied month');
+  }
   const stars = params.stars;
-  for (let i = 1; i < stars.constelacion.length; i += 1) {
-    if ((stars.constelacion[i]?.months ?? 0) <= (stars.constelacion[i - 1]?.months ?? 0)) throw new RangeError('Constelación milestones must increase');
+  if (isHabitStars(stars)) {
+    if (!Number.isInteger(stars.racha.everyMonths) || stars.racha.everyMonths < 1) throw new RangeError('Racha needs a whole number of months');
+    if (!Number.isInteger(stars.listonLookbackMonths) || stars.listonLookbackMonths < 1) throw new RangeError('The listón needs a lookback of at least a month');
+    for (const v of [stars.mesCumplido, stars.racha.stars, stars.paciencia, stars.liston]) {
+      if (!Number.isInteger(v) || v < 0) throw new RangeError('Stars must be whole and not negative');
+    }
+  } else {
+    for (let i = 1; i < stars.constelacion.length; i += 1) {
+      if ((stars.constelacion[i]?.months ?? 0) <= (stars.constelacion[i - 1]?.months ?? 0)) throw new RangeError('Constelación milestones must increase');
+    }
   }
   return params;
 }

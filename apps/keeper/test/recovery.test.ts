@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { closeCohortDay, isDayOver, runNightlyClose } from '../src/close.js';
 import { createAccounts, createTestDatabase } from '../src/simulate.js';
 
-const START = '2026-11-16';
+const START = '2027-02-15';
 const morning = localMidnight(START, 'Europe/Madrid').getTime() + 10 * 3_600_000;
-const nextNight = new Date(localMidnight('2026-11-17', 'Europe/Madrid').getTime() + 60_000);
+const nextNight = new Date(localMidnight('2027-02-16', 'Europe/Madrid').getTime() + 60_000);
 
 async function oneUserCohort(): Promise<{ db: Db; cohortId: string }> {
   const db = await createTestDatabase();

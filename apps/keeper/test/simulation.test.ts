@@ -22,7 +22,7 @@ beforeAll(async () => {
   db = await createTestDatabase();
   sim = await simulateCohort({
     db,
-    startDate: '2026-11-16',
+    startDate: '2027-02-15',
     beforeClose: async day => {
       const cohort = (await db.query<{ id: string }>('select id from cohorts'))[0];
       const c = cohort ? await getCohort(db, cohort.id) : null;

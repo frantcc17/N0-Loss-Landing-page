@@ -194,7 +194,7 @@ async function runJob(db: Db, chain: ChainDeps, job: Job, now: () => Date): Prom
       }
       await db.query('update chain_jobs set tx_hash = null, submitted_at = null where id = $1', [job.id]);
     }
-    const { hash, result } = await execute(db, chain, job, onSubmitted);
+    const { hash, result } = await execute(db, chain, job, onSubmitted, now);
     await afterSuccess(db, job, hash, result);
     await markDone(db, job, now);
     return 'done';
@@ -257,7 +257,7 @@ async function leavesTotalUnits(db: Db, cohortId: string, day: number): Promise<
   return centsToUnits(num(rows[0]?.cents));
 }
 
-async function execute(db: Db, chain: ChainDeps, job: Job, onSubmitted: (hash: string) => Promise<void>): Promise<{ hash: string; result: unknown }> {
+async function execute(db: Db, chain: ChainDeps, job: Job, onSubmitted: (hash: string) => Promise<void>, now: () => Date = () => new Date()): Promise<{ hash: string; result: unknown }> {
   const g = chain.gateway;
   const p = job.payload;
   const one = async (hash: Promise<string>): Promise<{ hash: string; result: unknown }> => ({ hash: await hash, result: null });
@@ -333,7 +333,8 @@ async function execute(db: Db, chain: ChainDeps, job: Job, onSubmitted: (hash: s
       const params = cohortParams(cohort);
       const pool = (await db.query("select merkle_root from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, num(p.day)]))[0];
       if (!pool?.merkle_root) return { hash: '', result: null };
-      const expiresAt = Math.floor(Date.now() / 1000) + params.prizes.claimWindowDays * 86_400;
+      // The queue's clock, not the machine's, so the claim window follows the injected time.
+      const expiresAt = Math.floor(now().getTime() / 1000) + params.prizes.claimWindowDays * 86_400;
       return one(g.publishRoot(epochOf(cohort.seq, num(p.day)), str(pool.merkle_root), await leavesTotalUnits(db, cohort.id, num(p.day)), expiresAt, onSubmitted));
     }
     case 'close_done':

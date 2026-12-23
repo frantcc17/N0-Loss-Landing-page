@@ -3,7 +3,8 @@
 // never about lottery, draws or bets.
 
 import { num, pct } from './dom.js';
-import type { QuarterlyRules, Rules } from './api.js';
+import { isHabitStars } from './api.js';
+import type { QuarterlyRules, Rules, StarsV3 } from './api.js';
 
 /** Header of every screen with money. */
 export const MONEY_HEADER = 'Demo con dinero de prueba (nEUR) sin valor. No es un producto financiero ni acepta depósitos reales.';
@@ -37,26 +38,57 @@ export const STARS_NOTICE = 'Los premios son nEUR de prueba. Las estrellas no so
 /** The notice of prizes and rewards for the cohort's model. */
 export const prizesNotice = (rules: Rules): string => (rules.model === 'quarterly' ? STARS_NOTICE : PRIZES_NOTICE);
 
+/** Star names of params v4 (habit) and v3, in the order they are shown. */
 export const STAR_LABELS: Record<string, string> = {
+  mesCumplido: 'Mes cumplido',
+  racha: 'Racha',
+  paciencia: 'Paciencia',
+  liston: 'Listón',
   puntoPartida: 'Punto de partida',
   orbita: 'Órbita',
   constelacion: 'Constelación',
-  liston: 'Listón',
   regreso: 'Regreso',
   fundador: 'Fundador',
 };
 
+/** The star sources of a cohort's scheme, in display order. */
+export const starKeys = (q: QuarterlyRules): string[] =>
+  isHabitStars(q.stars) ? ['mesCumplido', 'racha', 'paciencia', 'liston'] : ['puntoPartida', 'orbita', 'constelacion', 'liston', 'regreso', 'fundador'];
+
+export const BADGE_LABELS = { fundador: 'Fundador', embajador: 'Embajador' } as const;
+
+/** What earns each badge (params v4). Badges are shown, never redeemed. */
+export const badgeRules = (q: QuarterlyRules): [keyof typeof BADGE_LABELS, string][] => [
+  ['fundador', 'Por cumplir tu primer mes en el reto. Es de quienes empezáis N0Loss.'],
+  ['embajador', `Cuando alguien que invitaste cumple ${months(q.badges?.embajadorMonths ?? 3)}. Una por cada persona.`],
+];
+
+export const BADGES_NOTICE = 'Las insignias no son dinero ni se canjean: dicen quién eres en N0Loss.';
+
 const pctText = (bps: number): string => pct(bps).replace(' %', '%');
 const months = (n: number): string => (n === 1 ? '1 mes' : `${num(n, 0)} meses`);
 
-/** What earns each star (v3), with the amounts of the params. */
-export const starRules = (q: QuarterlyRules): [string, string][] => [
-  ['puntoPartida', `${num(q.stars.puntoPartida, 0)} estrellas por tu primer mes cumplido.`],
-  ['orbita', `${num(q.stars.orbita, 0)} por cada mes cumplido del trimestre, al cerrarlo, si ese trimestre no cobras premio. En el tope, cuenta el mes si entras o ahorras.`],
-  ['constelacion', q.stars.constelacion.map(c => `${num(c.stars, 0)} al llegar a ${months(c.months)} de racha`).join(', ') + '.'],
-  ['liston', `${num(q.stars.liston, 0)} cada trimestre que subes tu objetivo un ${pctText(q.listonRaiseBps)} y lo cumples.`],
-  ['regreso', `${num(q.stars.regreso, 0)} al volver a cumplir después de un mes fallido, como mucho una vez cada ${months(q.stars.regresoEveryMonths)}.`],
-  ['fundador', `${num(q.stars.fundador, 0)} por cumplir tu primer mes en el reto.`],
+/** What earns each star, with the amounts of the params. */
+export const starRules = (q: QuarterlyRules): [string, string][] => {
+  const stars = q.stars;
+  if (isHabitStars(stars)) {
+    return [
+      ['mesCumplido', `${num(stars.mesCumplido, 0)} por cada mes que cumples tu objetivo. En el tope, cuenta el mes si entras o ahorras.`],
+      ['racha', `${num(stars.racha.stars, 0)} cada vez que tu racha llega a un múltiplo de ${months(stars.racha.everyMonths)}.`],
+      ['paciencia', `${num(stars.paciencia, 0)} cada trimestre que aspiras al premio y todavía no te toca.`],
+      ['liston', `${num(stars.liston, 0)} cada trimestre que tu objetivo más bajo supera en un ${pctText(q.listonRaiseBps)} el más alto de los ${months(stars.listonLookbackMonths)} anteriores.`],
+    ];
+  }
+  return starRulesV3(q, stars);
+};
+
+const starRulesV3 = (q: QuarterlyRules, stars: StarsV3): [string, string][] => [
+  ['puntoPartida', `${num(stars.puntoPartida, 0)} estrellas por tu primer mes cumplido.`],
+  ['orbita', `${num(stars.orbita, 0)} por cada mes cumplido del trimestre, al cerrarlo, si ese trimestre no cobras premio. En el tope, cuenta el mes si entras o ahorras.`],
+  ['constelacion', stars.constelacion.map(c => `${num(c.stars, 0)} al llegar a ${months(c.months)} de racha`).join(', ') + '.'],
+  ['liston', `${num(stars.liston, 0)} cada trimestre que subes tu objetivo un ${pctText(q.listonRaiseBps)} y lo cumples.`],
+  ['regreso', `${num(stars.regreso, 0)} al volver a cumplir después de un mes fallido, como mucho una vez cada ${months(stars.regresoEveryMonths)}.`],
+  ['fundador', `${num(stars.fundador, 0)} por cumplir tu primer mes en el reto.`],
 ];
 
 /** How the quarterly league works (v3), for "Cómo funciona". Numbers come from the rules. */
@@ -68,9 +100,13 @@ export const quarterlyHowto = (q: QuarterlyRules): string[] => {
   return [
     `Cada ${months(q.monthsPerQuarter)} (un trimestre) se reparte la bolsa. Aspiras si cumples tu objetivo todos los meses del trimestre, llevas al menos ${months(q.rungs[0]?.fromMonths ?? 0)} de racha y tienes el mínimo en el Ahorro.`,
     `En la ${q.league.name} cobra cada trimestre el ${pctText(q.league.slotsBps)} de la liga. Las plazas se reparten entre los escalones de racha según cuántos aspirantes hay en cada uno: ${rungs.join('; ')}.`,
-    'Dentro de tu escalón, cobra primero quien lleva más trimestres sin premio. Sin azar: tarde o temprano te toca si sigues cumpliendo.',
+    isHabitStars(q.stars)
+      ? 'Dentro de tu escalón, cobra primero quien lleva más trimestres sin premio; si empatáis, las personas reales van antes que los participantes simulados. Sin azar: tarde o temprano te toca si sigues cumpliendo.'
+      : 'Dentro de tu escalón, cobra primero quien lleva más trimestres sin premio. Sin azar: tarde o temprano te toca si sigues cumpliendo.',
     'Si un mes no cumples, tu racha baja al principio del escalón anterior. No vuelves a cero.',
-    `Si subes tu objetivo un ${pctText(q.listonRaiseBps)} y lo mantienes todo el trimestre, tu premio pesa un ${pctText(q.listonWeightBps - 10_000)} más.`,
+    isHabitStars(q.stars)
+      ? `Si tu objetivo del trimestre supera en un ${pctText(q.listonRaiseBps)} el más alto de los ${months(q.stars.listonLookbackMonths)} anteriores y lo cumples, tu premio pesa un ${pctText(q.listonWeightBps - 10_000)} más.`
+      : `Si subes tu objetivo un ${pctText(q.listonRaiseBps)} y lo mantienes todo el trimestre, tu premio pesa un ${pctText(q.listonWeightBps - 10_000)} más.`,
     'Lo que vuelves a ingresar después de una retirada la devuelve primero: no cuenta como ahorro nuevo.',
     q.sponsorBuysSlots ? 'El patrocinador no paga más a los mismos: su aportación añade plazas al premio medio de la liga.' : 'El patrocinador aporta a la bolsa de la liga.',
     'Quien cumple y no cobra suma estrellas. Todos tus meses cumplidos forman tu historial de ahorro.',

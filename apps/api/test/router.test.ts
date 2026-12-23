@@ -13,7 +13,7 @@ import { assignGroup } from '../src/demo/service.js';
 import { localMidnight } from '../src/demo/time.js';
 
 const TZ = 'Europe/Madrid';
-let now = new Date(localMidnight('2026-11-16', TZ).getTime() + 10 * 3_600_000);
+let now = new Date(localMidnight('2027-02-15', TZ).getTime() + 10 * 3_600_000);
 let db: Db;
 let base = '';
 let server: ReturnType<express.Express['listen']>;
@@ -71,6 +71,10 @@ afterAll(() => {
 });
 
 describe('demo routes', () => {
+  it('answers the public reservations counter without a session (nothing to count after 1 January)', async () => {
+    expect((await call('GET', '/demo/reservations', null)).json).toEqual({ ok: true, startsOn: null, count: 0 });
+  });
+
   it('requires a session and a started demo', async () => {
     expect((await call('GET', '/demo/state', null)).status).toBe(401);
     expect((await call('GET', '/demo/state', league)).json.code).toBe('no_demo');
@@ -124,7 +128,8 @@ describe('demo routes', () => {
       await call('POST', `/demo/ads/a${i}/start`, league);
       expect((await call('POST', `/demo/ads/a${i}/complete`, league)).json.code).toBe('ad_too_short');
       now = new Date(now.getTime() + 15_000);
-      expect((await call('POST', `/demo/ads/a${i}/complete`, league)).json).toMatchObject({ ok: true, adsRemaining: 2 - i, poolCents: 27 });
+      // params v4: videos are N0Loss income and add nothing to the test pool.
+      expect((await call('POST', `/demo/ads/a${i}/complete`, league)).json).toMatchObject({ ok: true, adsRemaining: 2 - i, poolCents: 0 });
     }
     expect((await call('POST', '/demo/ads/a9/start', league)).json.code).toBe('ads_limit');
   });

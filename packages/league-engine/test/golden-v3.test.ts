@@ -9,7 +9,7 @@ import type { CloseMonthOutput, ParticipantState } from '../src/close-month.js';
 import { parseParams } from '../src/params.js';
 import type { QuarterlyParams } from '../src/params.js';
 import { getProfile } from '../src/profiles.js';
-import type { StarsBySource } from '../src/quarterly.js';
+import type { StarKey, StarsBySource } from '../src/quarterly.js';
 import { emptyVault, sharePrice } from '../src/vault.js';
 
 interface GoldenAgent { profile: string; prizeCents: number; quartersWon: number; streak: number; balanceCents: number; stars: StarsBySource }
@@ -77,7 +77,7 @@ describe('golden v3: reference/sim_reference_v3.py, seed 7, 30 days, 1,000 parti
         const p = prizes.get(r.participantId) ?? { cents: 0, won: 0, stars: { orbita: 0, puntoPartida: 0, constelacion: 0, liston: 0, regreso: 0, fundador: 0 } };
         p.cents += r.prizeCents;
         p.won += r.winner ? 1 : 0;
-        for (const [k, v] of Object.entries(r.stars ?? {})) p.stars[k as keyof StarsBySource] += v;
+        for (const [k, v] of Object.entries(r.stars ?? {})) p.stars[k as StarKey] = (p.stars[k as StarKey] ?? 0) + (v ?? 0);
         prizes.set(r.participantId, p);
       }
     }

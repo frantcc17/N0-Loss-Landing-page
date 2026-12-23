@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { runNightlyClose } from '../src/close.js';
 import { createAccounts, createTestDatabase } from '../src/simulate.js';
 
-const START = '2026-11-16';
+const START = '2027-02-15';
 const TZ = 'Europe/Madrid';
 const HOUR = 3_600_000;
 const at = (day: number, hours: number): Date => new Date(localMidnight(START, TZ).getTime() + (day - 1) * 24 * HOUR + hours * HOUR);

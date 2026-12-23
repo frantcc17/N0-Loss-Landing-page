@@ -216,6 +216,31 @@ N0Loss está en fase de pre-lanzamiento: no acepta depósitos reales ni cuenta t
   return { subject, html, text };
 }
 
+// El 1 de enero (o el primer día de una cohorte con fecha común), a quien reservó plaza.
+function retoStartEmail() {
+  const link = `${SITE}/reto`;
+  const subject = 'Hoy empieza tu reto';
+  const html = layout({
+    preheader: 'Tu reto de 30 días en N0Loss empieza hoy. Cobra tu nómina de prueba y ahorra tu objetivo.',
+    title: subject,
+    bodyHtml: `
+      <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">Hoy empieza tu reto</h1>
+      <p style="margin:0 0 14px">Reservaste plaza y hoy arranca. Durante 30 días, cada día es un mes: cobra tu nómina de prueba, mueve tu objetivo al Ahorro y mantén la racha.</p>
+      <p style="margin:0 0 14px">Empiezas a la vez que el resto de tu cohorte, así que todos jugáis con las mismas reglas desde el primer día.</p>
+      ${button(link, 'Empezar mi reto')}
+      <p style="margin:0;font-size:14px;color:#62665C">El reto usa nEUR de prueba en la testnet de Stellar: no mueve dinero real. Los premios y las estrellas no son dinero.</p>`,
+  });
+  const text = `Hoy empieza tu reto
+
+Reservaste plaza y hoy arranca. Durante 30 días, cada día es un mes: cobra tu nómina de prueba, mueve tu objetivo al Ahorro y mantén la racha.
+
+Empieza aquí: ${link}
+
+El reto usa nEUR de prueba en la testnet de Stellar: no mueve dinero real. Los premios y las estrellas no son dinero.
+Dudas: ${REPLY_TO}`;
+  return { subject, html, text };
+}
+
 function affiliateCodeEmail(code) {
   const subject = 'Tu código de afiliado de N0Loss';
   const link = inviteLink(code);
@@ -241,4 +266,4 @@ Dudas: ${REPLY_TO}`;
   return { subject, html, text };
 }
 
-module.exports = { sendEmail, sendBatch, confirmationEmail, accountConfirmationEmail, accountWelcomeEmail, reminderEmail, welcomeEmail, affiliateCodeEmail };
+module.exports = { sendEmail, sendBatch, confirmationEmail, accountConfirmationEmail, accountWelcomeEmail, reminderEmail, welcomeEmail, affiliateCodeEmail, retoStartEmail };

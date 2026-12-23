@@ -22,7 +22,7 @@ beforeAll(async () => {
   await pg.exec(readFileSync(join(import.meta.dirname, '..', 'schema.sql'), 'utf8'));
   db = pgliteDb(pg);
   await applyMigrations(db);
-  const now = new Date(localMidnight('2026-11-16', 'Europe/Madrid').getTime() + 10 * 3_600_000);
+  const now = new Date(localMidnight('2027-02-15', 'Europe/Madrid').getTime() + 10 * 3_600_000);
   deps = { db, now: () => now, eventSalt: 's', adminEmails: ['Boss@N0loss.com'], teamEmails: ['dev@n0loss.com'], newSeed: () => '1' };
 }, 60_000);
 

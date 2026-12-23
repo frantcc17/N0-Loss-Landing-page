@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { runNightlyClose } from '../src/close.js';
 import { createAccounts, createTestDatabase } from '../src/simulate.js';
 
-const START = '2026-11-16';
+const START = '2027-02-15';
 const TZ = 'Europe/Madrid';
 const HOUR = 3_600_000;
 const dayAt = (day: number, hours: number): Date => new Date(localMidnight(START, TZ).getTime() + (day - 1) * 24 * HOUR + hours * HOUR);
@@ -110,7 +110,7 @@ describe('chain at the cap, end to end', () => {
 
   it('stores the anti-attack variant of each cohort: odd without the fixes, even with them', async () => {
     const odd = await getOrCreateCohort(w.db, START, 'v2');
-    const even = await getOrCreateCohort(w.db, '2026-11-17', 'v2');
+    const even = await getOrCreateCohort(w.db, '2027-02-16', 'v2');
     expect([odd.seq % 2, odd.antiAttack]).toEqual([1, false]);
     expect([even.seq % 2, even.antiAttack]).toEqual([0, true]);
   });

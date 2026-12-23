@@ -21,6 +21,7 @@ export function quarterlyRules(params: QuarterlyParams): Record<string, unknown>
     weeklyMinBps: params.quarterly.weeklyMinBps,
     sponsorBuysSlots: params.quarterly.sponsorBuysSlots,
     stars: params.stars,
+    badges: params.badges ?? null,
   };
 }
 

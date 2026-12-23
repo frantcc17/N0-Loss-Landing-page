@@ -11,7 +11,7 @@ import { Api } from '../src/api.js';
 import { DemoApp } from '../src/app.js';
 import { EventQueue } from '../src/events.js';
 
-const START = '2026-11-16';
+const START = '2027-02-15';
 const TZ = 'Europe/Madrid';
 let now = new Date(localMidnight(START, TZ).getTime() + 9 * 3_600_000);
 let db: Db;

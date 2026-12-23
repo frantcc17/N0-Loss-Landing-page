@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { closeMonth } from '../src/close-month.js';
 import type { CloseMonthOutput, DayActivity, MonthResult, ParticipantState } from '../src/close-month.js';
 import { parseParams } from '../src/params.js';
-import type { QuarterlyParams } from '../src/params.js';
+import type { QuarterlyParams, StarsV3 } from '../src/params.js';
 import { divideSlots, rungOf, streakAfterFailure } from '../src/quarterly.js';
 import { emptyVault } from '../src/vault.js';
 import type { VaultState } from '../src/vault.js';
@@ -14,6 +14,7 @@ import type { VaultState } from '../src/vault.js';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const v3Text = readFileSync(`${root}config/params.v3.json`, 'utf8');
 const loadV3 = (): QuarterlyParams => parseParams(JSON.parse(v3Text)) as QuarterlyParams;
+const v3Stars = (): StarsV3 => loadV3().stars as StarsV3;
 
 function quiet(): QuarterlyParams {
   const p = loadV3();
@@ -163,7 +164,7 @@ describe('closed shortcuts', () => {
   it('gives Regreso at most once every 12 months, however often you fail on purpose', () => {
     const r = run(quiet(), [real('a')], 24, day => ({ a: act(day % 2 === 0 ? 0 : 5000) }));
     const regreso = r.outputs.map(o => result(o, 'a').stars?.regreso ?? 0);
-    expect(regreso.reduce((a, b) => a + b, 0)).toBe(2 * loadV3().stars.regreso);
+    expect(regreso.reduce((a, b) => a + b, 0)).toBe(2 * v3Stars().regreso);
   });
 });
 
@@ -171,7 +172,7 @@ describe('stars', () => {
   it('Punto de partida, Constelación and Fundador come once; Fundador only for real participants', () => {
     const r = run(quiet(), [real('a')], 6, () => ({ a: act(5000) }));
     const total = (key: 'puntoPartida' | 'constelacion' | 'fundador') => r.outputs.reduce((s, o) => s + (result(o, 'a').stars?.[key] ?? 0), 0);
-    const stars = loadV3().stars;
+    const stars = v3Stars();
     expect(total('puntoPartida')).toBe(stars.puntoPartida);
     expect(total('fundador')).toBe(stars.fundador);
     expect(total('constelacion')).toBe((stars.constelacion[0]?.stars ?? 0) + (stars.constelacion[1]?.stars ?? 0));
@@ -183,7 +184,7 @@ describe('stars', () => {
     const close = r.outputs[2];
     for (const id of ids) {
       const x = result(close, id);
-      expect(x.stars?.orbita).toBe(x.winner ? 0 : 3 * loadV3().stars.orbita);
+      expect(x.stars?.orbita).toBe(x.winner ? 0 : 3 * v3Stars().orbita);
     }
     expect(result(r.outputs[1], 'a').stars?.orbita).toBe(0);
   });
@@ -196,7 +197,7 @@ describe('stars', () => {
     const a = result(second.outputs[5], 'a');
     // Rung 2 after six months: weight 2, times 1.25.
     expect(a.quarter).toMatchObject({ liston: true, rung: 2, weight: 2.5 });
-    expect(a.stars?.liston).toBe(loadV3().stars.liston);
+    expect(a.stars?.liston).toBe(v3Stars().liston);
     expect(result(second.outputs[5], 'b').quarter?.liston).toBe(false);
   });
 });

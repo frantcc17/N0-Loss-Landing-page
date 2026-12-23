@@ -2,15 +2,15 @@
 // renders it. Every figure comes from the API; the control group never sees the league.
 
 import { ApiError } from './api.js';
-import type { Api, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Movement, MovementsView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
+import type { Api, Badges, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Movement, MovementsView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
-import { adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar } from './widgets.js';
+import { adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar, shareCardSvg, shareSentence } from './widgets.js';
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
-  ACHIEVEMENT_LABELS, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_LABELS, STARS_NOTICE, SURVEYS, chainNotice,
-  howItWorksNotice, prizesNotice, quarterlyHowto, starRules, yieldNotice,
+  ACHIEVEMENT_LABELS, BADGE_LABELS, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_LABELS, STARS_NOTICE, SURVEYS,
+  badgeRules, chainNotice, howItWorksNotice, prizesNotice, quarterlyHowto, starKeys, starRules, yieldNotice,
 } from './texts.js';
 
 export interface AppDeps {
@@ -34,6 +34,39 @@ type Tab = 'today' | 'league' | 'moves' | 'emblems' | 'invite' | 'howto';
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const BPS = 10_000;
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "1 de enero" from 2027-01-01. */
+const spanishDay = (date: string): string => {
+  const [, m, d] = date.split('-').map(Number);
+  return `${d ?? 1} de ${MONTHS[(m ?? 1) - 1] ?? ''}`;
+};
+
+/** Midnight of a date in Madrid, as epoch milliseconds (the offset comes from the browser's own rules). */
+function madridMidnight(date: string): number {
+  const utc = Date.parse(`${date}T00:00:00Z`);
+  if (Number.isNaN(utc)) return Date.now();
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(utc));
+  const get = (t: string): number => Number(parts.find(p => p.type === t)?.value ?? 0);
+  return utc - (get('hour') * 60 + get('minute')) * 60_000;
+}
+
+/** Draws the share card to a 1080×1350 PNG. */
+function svgToPng(markup: string): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('No canvas'));
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('No PNG'))), 'image/png');
+    };
+    img.onerror = () => reject(new Error('SVG not drawn'));
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  });
+}
 const TAB_ICONS: Record<Tab, string> = { today: 'today', league: 'league', moves: 'moves', emblems: 'star', invite: 'invite', howto: 'help' };
 
 export class DemoApp {
@@ -78,6 +111,7 @@ export class DemoApp {
       return this.show(this.errorScreen(err));
     }
     const s = this.state;
+    if (s.reserved) return this.show(this.reservedScreen(s));
     if (!this.sessionTracked) {
       this.sessionTracked = true;
       this.deps.events.track('session_started', { day: s.day });
@@ -188,7 +222,7 @@ export class DemoApp {
           h('li', {}, h('span', {}, h('strong', {}, 'Pasa tu objetivo al Ahorro. '), 'Con eso cumples el mes.')),
           h('li', {}, h('span', {}, h('strong', {}, 'Vuelve mañana. '), 'Cada noche se cierra un mes y empieza el siguiente.')))],
       ['Como en la vida real', 'Habrá un gasto inesperado, una paga extra y un día en que la estrategia del Ahorro pierde valor. El reto entrena a reaccionar sin romper el hábito.',
-        h('p', { class: 'safe-note' }, 'Usamos dinero de prueba (nEUR): no tiene valor y no puedes perder dinero real.')],
+        h('p', { class: 'safe-note' }, 'Usamos dinero de prueba (nEUR): no tiene valor y no hay dinero real en juego.')],
     ];
     const total = steps.length + 1;
     const panels: HTMLElement[] = [];
@@ -224,8 +258,8 @@ export class DemoApp {
             return;
           }
           void this.act(async () => {
-            await this.deps.api.start(cents, consent.checked, this.deps.utm);
-            return '¡Empieza el reto! Hoy es tu mes de enero.';
+            const res = await this.deps.api.start(cents, consent.checked, this.deps.utm);
+            return res.reserved && res.startsOn ? `Plaza reservada. Tu reto empieza el ${spanishDay(res.startsOn)}.` : '¡Empieza el reto! Hoy es tu mes de enero.';
           });
         })),
     ));
@@ -364,6 +398,7 @@ export class DemoApp {
     for (const a of r.achievements ?? []) this.deps.events.track('achievement_earned', { day, achievement: a });
     const closeDay = q ? q.quarter * qr.monthsPerQuarter : day;
     const qp = r.pool?.quarter ?? null;
+    const isHabit = qr.stars.scheme === 'habit';
     let closeText: HTMLElement | null = null;
     if (q?.close) {
       closeText = h('section', { class: q.aspirant && (r.prizeCents ?? 0) > 0 ? 'card prize quarter-close' : 'card quarter-close', 'data-card': 'quarter-close' },
@@ -371,7 +406,7 @@ export class DemoApp {
         (r.prizeCents ?? 0) > 0
           ? h('p', {}, `Te ha tocado premio este trimestre: ${nEUR(r.prizeCents ?? 0)}.`)
           : q.aspirant
-            ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${q.quartersWithoutPrize + 1 === 1 ? '1 trimestre' : `${num(q.quartersWithoutPrize + 1, 0)} trimestres`} sin premio). Te llevas tus estrellas de Órbita.`)
+            ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${q.quartersWithoutPrize + 1 === 1 ? '1 trimestre' : `${num(q.quartersWithoutPrize + 1, 0)} trimestres`} sin premio). ${isHabit ? 'Sumas tus estrellas de Paciencia.' : 'Te llevas tus estrellas de Órbita.'}`)
             : s.teamAccount
               ? h('p', {}, 'Las cuentas del equipo de N0Loss no optan a premios: tu racha y tus estrellas se calculan igual, pero no ocupas plaza.')
               : h('p', {}, `Este trimestre no has sido aspirante: hace falta cumplir los ${num(qr.monthsPerQuarter, 0)} meses, llevar racha de al menos ${num(qr.rungs[0]?.fromMonths ?? 0, 0)} y tener ${nEUR(s.rules.minBalanceForPrizeCents)} en el Ahorro.`),
@@ -399,7 +434,10 @@ export class DemoApp {
         h('h2', {}, 'Estrellas de este cierre'),
         h('ul', {}, ...stars.map(([k, v]) => h('li', {}, `${STAR_LABELS[k] ?? k}: ${num(Number(v), 0)}`))),
       ) : null,
-      r.pool ? h('p', { class: 'help' }, `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null,
+      r.complied ? this.shareSection(s, q?.close && q.compliedMonths === qr.monthsPerQuarter ? `Trimestre ${num(q.quarter, 0)} cumplido` : null) : null,
+      r.pool ? h('p', { class: 'help' }, r.pool.adsCents > 0
+        ? `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`
+        : `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null,
       h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
       h('p', { class: 'help' }, STARS_NOTICE),
       this.button('Continuar', 'result-continue', () => {
@@ -630,9 +668,9 @@ export class DemoApp {
       h('section', { class: 'card ads' },
         h('div', { class: 'ads-head' },
           h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
-          h('div', {}, h('h2', {}, 'Vídeos que apoyan N0Loss'), h('p', { class: 'help' }, league
+          h('div', {}, h('h2', {}, 'Vídeos que apoyan N0Loss'), h('p', { class: 'help' }, league && r.adPoolCents > 0
             ? `Hasta ${r.maxAdsPerDay} al día. Lo que pagan los anunciantes es un ingreso de N0Loss. En el reto, cada vídeo suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
-            : `Hasta ${r.maxAdsPerDay} al día. Lo que pagan los anunciantes es un ingreso de N0Loss. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`)),
+            : `Hasta ${r.maxAdsPerDay} al día. Solo sirven para apoyar a N0Loss: lo que pagan los anunciantes es un ingreso del proyecto. No suman a la bolsa ni dan ${r.quarterly ? 'estrellas' : 'puntos'}.`)),
         ),
         adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
         (s.adsRemaining ?? 0) > 0
@@ -808,7 +846,8 @@ export class DemoApp {
     return h('div', { class: 'emblems stars' },
       h('h1', {}, 'Tus estrellas'),
       h('p', { class: 'stars-total', 'data-figure': 'stars-total' }, h('strong', {}, num(total, 0)), ' estrellas'),
-      h('ul', { class: 'star-grid' }, ...Object.entries(STAR_LABELS).map(([k, label]) => {
+      h('ul', { class: 'star-grid' }, ...starKeys(qr).map(k => {
+        const label = STAR_LABELS[k] ?? k;
         const n = Number(totals[k as keyof typeof totals] ?? 0);
         return h('li', { class: n > 0 ? 'star-tile earned' : 'star-tile' },
           icon('star'),
@@ -817,7 +856,107 @@ export class DemoApp {
           h('p', { class: 'help' }, rules.get(k) ?? ''));
       })),
       h('p', { class: 'help' }, 'En la demo no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
+      qr.badges ? this.badgesSection(s.badges ?? { fundador: false, embajador: 0 }, qr) : null,
       h('p', { class: 'help' }, STARS_NOTICE),
+    );
+  }
+
+  /** params v4: Fundador and Embajador, shown and never redeemed. */
+  private badgesSection(badges: Badges, qr: QuarterlyRules): HTMLElement {
+    const rules = new Map(badgeRules(qr));
+    const tile = (key: keyof typeof BADGE_LABELS, earned: boolean, count: string): HTMLElement =>
+      h('li', { class: earned ? 'badge-tile earned' : 'badge-tile', 'data-badge': key },
+        h('span', { class: 'badge-mark', 'aria-hidden': 'true' }, key === 'fundador' ? 'F' : 'E'),
+        h('strong', {}, BADGE_LABELS[key]),
+        h('span', { class: 'star-count' }, count),
+        h('p', { class: 'help' }, rules.get(key) ?? ''));
+    return h('section', { class: 'badges', 'data-card': 'badges' },
+      h('h2', {}, 'Tus insignias'),
+      h('ul', { class: 'badge-grid' },
+        tile('fundador', badges.fundador, badges.fundador ? 'La tienes' : 'Aún no'),
+        tile('embajador', badges.embajador > 0, badges.embajador > 0 ? (badges.embajador === 1 ? '1 persona' : `${num(badges.embajador, 0)} personas`) : 'Aún no')),
+      h('p', { class: 'help' }, BADGES_NOTICE));
+  }
+
+  /** params v4: a card with your streak and stars (no amounts) to share or download. */
+  private shareSection(s: DemoState, milestone: string | null): HTMLElement | null {
+    if (s.rules.quarterly?.stars.scheme !== 'habit') return null;
+    const streak = s.streak ?? 0;
+    if (streak <= 0) return null;
+    const stars = Object.values(s.stars ?? {}).reduce((sum, v) => sum + Number(v ?? 0), 0);
+    const markup = shareCardSvg({ streak, stars, milestone });
+    const preview = h('img', { class: 'share-preview', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`, alt: `${shareSentence(streak)}. ${num(stars, 0)} estrellas.` });
+    const text = `${shareSentence(streak)}. Reto de ahorro de 30 días:`;
+    const url = `${this.deps.origin}/reto`;
+    return h('section', { class: 'card share', 'data-card': 'share' },
+      h('h2', {}, 'Compártelo'),
+      preview,
+      h('p', { class: 'help' }, 'La tarjeta enseña tu racha y tus estrellas. Ninguna cantidad.'),
+      h('div', { class: 'share-actions' },
+        this.button('Compartir', 'share-card', () => void this.shareCard(markup, text, url)),
+        this.button('Descargar imagen', 'share-download', () => void this.downloadCard(markup), 'secondary')),
+    );
+  }
+
+  private async shareCard(markup: string, text: string, url: string): Promise<void> {
+    this.deps.events.track('card_shared', { via: 'share' });
+    const png = await svgToPng(markup).catch(() => null);
+    const file = png ? new File([png], 'n0loss-racha.png', { type: 'image/png' }) : null;
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text, url });
+      else if (typeof navigator.share === 'function') await navigator.share({ text, url });
+      else await this.downloadCard(markup);
+    } catch {
+      // Closing the share sheet is not an error.
+    }
+  }
+
+  private async downloadCard(markup: string): Promise<void> {
+    this.deps.events.track('card_shared', { via: 'download' });
+    const png = await svgToPng(markup).catch(() => null);
+    const blob = png ?? new Blob([markup], { type: 'image/svg+xml' });
+    const link = h('a', { href: URL.createObjectURL(blob), download: png ? 'n0loss-racha.png' : 'n0loss-racha.svg' });
+    document.body.append(link);
+    link.click();
+    link.remove();
+  }
+
+  /** params v4: a place reserved for the joint start, with the countdown to it. */
+  private reservedScreen(s: DemoState): HTMLElement {
+    const startsOn = s.startsOn ?? '';
+    const target = madridMidnight(startsOn);
+    const daysEl = h('strong', { 'data-figure': 'days-left' });
+    const hoursEl = h('strong', { 'data-figure': 'hours-left' });
+    const tick = (): void => {
+      const left = Math.max(0, target - Date.now());
+      daysEl.textContent = String(Math.floor(left / 86_400_000));
+      hoursEl.textContent = String(Math.floor((left % 86_400_000) / 3_600_000));
+      if (left === 0 && timer !== null) {
+        clearInterval(timer);
+        void this.refresh();
+      }
+    };
+    const timer: ReturnType<typeof setInterval> | null = typeof setInterval === 'function' ? setInterval(() => { if (!daysEl.isConnected) { if (timer !== null) clearInterval(timer); return; } tick(); }, 60_000) : null;
+    tick();
+    return this.frame('reserved', true,
+      h('section', { class: 'reserved-hero' },
+        h('p', { class: 'reserved-kicker' }, 'Plaza reservada'),
+        h('h1', {}, `Tu reto empieza el ${spanishDay(startsOn)}`),
+        h('div', { class: 'reserved-count', role: 'timer', 'aria-label': 'Tiempo hasta el inicio' },
+          h('div', {}, daysEl, h('span', {}, 'días')),
+          h('div', {}, hoursEl, h('span', {}, 'horas'))),
+        h('p', { class: 'lede' }, `Empiezas a la vez que el resto de tu cohorte. Ese día te escribimos para que cobres tu primera nómina de prueba.`)),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Lo que ya tienes'),
+        h('ul', { class: 'reserved-list' },
+          h('li', {}, `Tu objetivo: ${nEUR(s.objectiveCents)} al mes.`),
+          h('li', {}, `${num(s.rules.days, 0)} días, uno por mes, con la nómina de prueba de ${nEUR(s.rules.payrollCents)}.`),
+          h('li', {}, 'Ya estás en la lista de espera de N0Loss.'))),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Mientras tanto'),
+        h('p', {}, 'Invita a alguien con tu enlace. Si cumple tres meses del reto, ganas la insignia Embajador.'),
+        h('p', {}, h('a', { href: '/cuenta', 'data-action': 'reserved-invite' }, 'Ver mi enlace de invitación'))),
+      h('p', { class: 'help' }, MONEY_HEADER),
     );
   }
 
@@ -943,7 +1082,7 @@ export class DemoApp {
         h('div', { class: 'ad-creative', 'aria-hidden': 'true' }, h('span', {}, 'Tu marca aquí')),
         h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'),
         countdown.el,
-        h('p', { class: 'help' }, s.group === 'league' ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba: todavía no genera ingresos.'),
+        h('p', { class: 'help' }, s.group === 'league' && s.rules.adPoolCents > 0 ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba: apoya a N0Loss y no suma a la bolsa.'),
       ),
     ));
     for (let left = s.rules.adSeconds; left > 0; left -= 1) {

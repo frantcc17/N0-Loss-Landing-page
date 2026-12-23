@@ -72,7 +72,7 @@ describe('the app with real ads', () => {
   let root: HTMLElement;
   let outcome: AdOutcome = 'granted';
   let minutes = 0; // a minute passes while each video plays
-  const now = new Date(localMidnight('2026-11-16', 'Europe/Madrid').getTime() + 10 * 3_600_000);
+  const now = new Date(localMidnight('2027-02-15', 'Europe/Madrid').getTime() + 10 * 3_600_000);
 
   beforeAll(async () => {
     db = await createTestDatabase();
@@ -121,7 +121,7 @@ describe('the app with real ads', () => {
   }
 
   it('shows the videos and the Premio fundador to the control group too, without tying the prize to the videos', () => {
-    expect(root.querySelector('.card.ads')?.textContent).toContain('Lo que pagan los anunciantes es un ingreso de N0Loss. No da estrellas.');
+    expect(root.querySelector('.card.ads')?.textContent).toContain('Solo sirven para apoyar a N0Loss: lo que pagan los anunciantes es un ingreso del proyecto. No suman a la bolsa ni dan estrellas.');
     const card = root.querySelector('[data-card="founder-pot"]')?.textContent ?? '';
     expect(card).toContain('Premio fundador');
     expect(card).toContain('N0Loss lo anunciará antes del reparto');

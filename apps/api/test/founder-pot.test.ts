@@ -12,7 +12,7 @@ import type { DemoDeps } from '../src/demo/service.js';
 import { localMidnight } from '../src/demo/time.js';
 
 let db: Db;
-let now = new Date(localMidnight('2026-11-16', 'Europe/Madrid').getTime() + 10 * 3_600_000);
+let now = new Date(localMidnight('2027-02-15', 'Europe/Madrid').getTime() + 10 * 3_600_000);
 let league = 0;
 let control = 0;
 let seed = '1';
@@ -44,8 +44,8 @@ beforeAll(async () => {
 }, 60_000);
 
 describe('videos of the reto (N0Loss income) and the Premio fundador', () => {
-  it('the control group watches videos too; only the league adds to its test pool', async () => {
-    for (const [user, pool] of [[league, 27], [control, 0]] as const) {
+  it('the control group watches videos too; with params v4 no video adds to the test pool', async () => {
+    for (const [user, pool] of [[league, 0], [control, 0]] as const) {
       await startAd(base(), user, 'v1');
       now = new Date(now.getTime() + 16_000);
       expect(await completeAd(base(), user, 'v1')).toMatchObject({ poolCents: pool });
@@ -82,9 +82,9 @@ describe('the published amount', () => {
   it('only admins publish it, it must be valid, and the latest one is shown', async () => {
     await expect(setFounderPot(base(), 'l@example.com', { amountCents: 100 })).rejects.toMatchObject({ status: 403 });
     await expect(setFounderPot(base(), 'boss@n0loss.com', { amountCents: -1 })).rejects.toMatchObject({ code: 'amount' });
-    await setFounderPot(base(), 'boss@n0loss.com', { amountCents: 1500, asOf: '2026-11-20', note: 'Primer pago' });
-    await setFounderPot(base(), 'boss@n0loss.com', { amountCents: 4200, asOf: '2026-11-30' });
-    expect(await founderPotView(base(), await demoContext(base(), league))).toMatchObject({ amountCents: 4200, asOf: '2026-11-30', note: null });
+    await setFounderPot(base(), 'boss@n0loss.com', { amountCents: 1500, asOf: '2027-02-19', note: 'Primer pago' });
+    await setFounderPot(base(), 'boss@n0loss.com', { amountCents: 4200, asOf: '2027-03-01' });
+    expect(await founderPotView(base(), await demoContext(base(), league))).toMatchObject({ amountCents: 4200, asOf: '2027-03-01', note: null });
     const report = await getAdminMetrics(base(), 'boss@n0loss.com');
     expect(report.founderPot).toMatchObject({ amountCents: 4200, totalViews: 3, qualified: 1, requiredActiveDays: 7 });
   });

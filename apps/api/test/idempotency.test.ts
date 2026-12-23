@@ -16,7 +16,7 @@ let db: Db;
 let base = '';
 let server: ReturnType<express.Express['listen']>;
 let user = 0;
-const now = new Date(localMidnight('2026-11-16', 'Europe/Madrid').getTime() + 10 * 3_600_000);
+const now = new Date(localMidnight('2027-02-15', 'Europe/Madrid').getTime() + 10 * 3_600_000);
 
 async function call(method: string, path: string, key: string | null, body?: unknown): Promise<{ status: number; json: Record<string, unknown> }> {
   const res = await fetch(base + path, {

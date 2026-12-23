@@ -18,6 +18,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 P = json.loads((ROOT / "config" / "params.v3.json").read_text())
+
+
+def use_params(version):
+    """Cambia los parámetros de la referencia (v3 por defecto; v4 para el test dorado v4)."""
+    global P
+    P = json.loads((ROOT / "config" / f"params.{version}.json").read_text())
 BPS = 10_000
 DAYS_PER_MONTH = 30
 CAP_TOL = 1
@@ -167,6 +173,7 @@ def divide_slots(total, counts):
 def run(seed, total=1000):
     q = P["quarterly"]
     stars_p = P["stars"]
+    habit = stars_p.get("scheme") == "habit"
     cap = P["caps"]["perAccountCents"]
     league = next(l for l in P["leagues"] if l["id"] == q["league"])
     agents = []
@@ -176,7 +183,9 @@ def run(seed, total=1000):
                 profile=profile, idx=len(agents), joined=profile[5], obj=profile[3], shares=0.0, streak=0,
                 history=[], achievements=set(), qwp=0, recycled=0, cm=0, om=0, minobj=None, baseobj=None,
                 last_regreso=None, prizes=0, prize_cents=0,
-                stars=dict(orbita=0, puntoPartida=0, constelacion=0, liston=0, regreso=0, fundador=0),
+                objhist=[],
+                stars=(dict(mesCumplido=0, racha=0, paciencia=0, liston=0) if habit
+                       else dict(orbita=0, puntoPartida=0, constelacion=0, liston=0, regreso=0, fundador=0)),
             ))
     vault = Vault()
     carry = 0
@@ -220,7 +229,15 @@ def run(seed, total=1000):
             a["cm"] += 1 if complied else 0
             a["om"] += 1 if orbita else 0
             a["minobj"] = a["obj"] if a["minobj"] is None else min(a["minobj"], a["obj"])
-            if complied:
+            if habit:
+                a["objhist"] = (a["objhist"] + [a["obj"]])[-(stars_p["listonLookbackMonths"] + q["monthsPerQuarter"]):]
+            if complied and habit:
+                complied_n += 1
+                if orbita:
+                    a["stars"]["mesCumplido"] += stars_p["mesCumplido"]
+                if a["streak"] % stars_p["racha"]["everyMonths"] == 0:
+                    a["stars"]["racha"] += stars_p["racha"]["stars"]
+            elif complied:
                 complied_n += 1
                 if "firstMonth" not in a["achievements"]:
                     a["achievements"].add("firstMonth")
@@ -246,10 +263,16 @@ def run(seed, total=1000):
         if day % q["monthsPerQuarter"] == 0:
             aspirants = []
             for a in active:
-                a["liston"] = (a["cm"] == q["monthsPerQuarter"] and a["baseobj"] is not None and a["minobj"] is not None
-                               and a["minobj"] * BPS >= a["baseobj"] * (BPS + q["listonRaiseBps"]))
+                if habit:
+                    before = a["objhist"][:-q["monthsPerQuarter"]][-stars_p["listonLookbackMonths"]:]
+                    base = max(before) if before else None
+                else:
+                    base = a["baseobj"]
+                a["liston"] = (a["cm"] == q["monthsPerQuarter"] and base is not None and a["minobj"] is not None
+                               and a["minobj"] * BPS >= base * (BPS + q["listonRaiseBps"]))
                 if a["cm"] == q["monthsPerQuarter"] and rung_of(a["streak"]) >= 1 and work[a["idx"]]["sav"] >= P["caps"]["minBalanceForPrizeCents"]:
                     aspirants.append(a)
+            asp_ids = {a["idx"] for a in aspirants}
             by_rung = [[a for a in aspirants if rung_of(a["streak"]) == i + 1] for i in range(len(q["rungs"]))]
             for g in by_rung:
                 g.sort(key=lambda a: (-a["qwp"], a["joined"], a["idx"]))
@@ -283,7 +306,11 @@ def run(seed, total=1000):
                     a["prizes"] += 1
                 else:
                     a["qwp"] += 1
-                    a["stars"]["orbita"] += a["om"] * stars_p["orbita"]
+                    if habit:
+                        if a["idx"] in asp_ids:
+                            a["stars"]["paciencia"] += stars_p["paciencia"]
+                    else:
+                        a["stars"]["orbita"] += a["om"] * stars_p["orbita"]
                 if a["liston"]:
                     a["stars"]["liston"] += stars_p["liston"]
                 a["cm"] = 0

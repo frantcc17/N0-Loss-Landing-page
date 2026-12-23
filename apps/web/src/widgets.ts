@@ -181,3 +181,43 @@ export function icon(name: keyof typeof ICONS | string): HTMLElement {
   return h('span', { class: `icon icon-${name}`, 'aria-hidden': 'true' },
     svg('svg', { viewBox: '0 0 24 24' }, svg('path', { d: ICONS[name] ?? ICONS.bonus ?? '' })));
 }
+
+/** What the shareable card says (params v4): streak and stars, never an amount. */
+export interface ShareCard {
+  streak: number;
+  stars: number;
+  /** Optional second line, e.g. "Trimestre 2 cumplido". */
+  milestone?: string | null;
+}
+
+const escXml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** The sentence of the card: "Llevo 6 meses de racha en N0Loss". */
+export const shareSentence = (streak: number): string => `Llevo ${streak === 1 ? '1 mes' : `${streak} meses`} de racha en N0Loss`;
+
+/**
+ * The shareable card as a self-contained SVG (1080×1350, the 4:5 of social feeds). It is drawn
+ * to a canvas to download or share as PNG, so it uses system fonts and no external images.
+ */
+export function shareCardSvg(card: ShareCard): string {
+  const streak = Math.max(0, Math.floor(card.streak));
+  const stars = Math.max(0, Math.floor(card.stars));
+  const dots = Array.from({ length: 12 }, (_, i) => {
+    const x = 120 + i * 72;
+    const on = i < Math.min(streak, 12);
+    return `<circle cx="${x}" cy="1010" r="22" fill="${on ? '#4ADE80' : 'none'}" stroke="${on ? '#4ADE80' : '#3E5A47'}" stroke-width="4"/>`;
+  }).join('');
+  const font = "font-family=\"Geist, 'Helvetica Neue', Arial, sans-serif\"";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<rect width="1080" height="1350" fill="#10160F"/>
+<rect x="48" y="48" width="984" height="1254" rx="56" fill="#17301F"/>
+<text x="120" y="190" ${font} font-size="56" font-weight="700" fill="#F2EEE5"><tspan fill="#4ADE80">N0</tspan>Loss</text>
+<text x="120" y="600" ${font} font-size="380" font-weight="800" fill="#4ADE80" letter-spacing="-12">${streak}</text>
+<text x="120" y="700" ${font} font-size="64" font-weight="600" fill="#F2EEE5">${streak === 1 ? 'mes' : 'meses'} de racha</text>
+<text x="120" y="800" ${font} font-size="44" fill="#C9D3C4">${escXml(shareSentence(streak))}</text>
+${card.milestone ? `<text x="120" y="870" ${font} font-size="44" fill="#C9D3C4">${escXml(card.milestone)}</text>` : ''}
+${dots}
+<text x="120" y="1150" ${font} font-size="48" font-weight="600" fill="#F2EEE5">★ ${stars} ${stars === 1 ? 'estrella' : 'estrellas'}</text>
+<text x="120" y="1230" ${font} font-size="34" fill="#8FA58A">Reto de ahorro de 30 días en n0loss.com/reto</text>
+</svg>`;
+}

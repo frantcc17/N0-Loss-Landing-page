@@ -14,7 +14,7 @@ import { EventQueue } from '../src/events.js';
 import { MONEY_HEADER, SLOGAN, STARS_NOTICE, howItWorksNotice, yieldNotice } from '../src/texts.js';
 import type { Rules } from '../src/api.js';
 
-const START = '2026-11-16';
+const START = '2027-02-15';
 const TZ = 'Europe/Madrid';
 let now = new Date(localMidnight(START, TZ).getTime() + 9 * 3_600_000);
 let db: Db;
@@ -226,6 +226,10 @@ describe('30 days through the web app, accelerated clock', () => {
     expect(all).toContain('Trimestre 1, mes 1 de 3.');
     expect(all).toContain('Cierre del trimestre 9');
     expect(all).toContain('Tus estrellas');
+    // params v4: the four habit stars, the badges and the shareable card after a complied month.
+    for (const label of ['Mes cumplido', 'Racha', 'Paciencia', 'Listón', 'Tus insignias', 'Fundador', 'Embajador']) expect(all, label).toContain(label);
+    for (const old of ['Órbita', 'Punto de partida', 'Constelación']) expect(all, old).not.toContain(old);
+    expect(all).toContain('La tarjeta enseña tu racha y tus estrellas. Ninguna cantidad.');
     // Every screen carries the slogan, and every money screen the money header.
     for (const p of players) for (const text of p.seenText) expect(text).toContain(SLOGAN);
   });
