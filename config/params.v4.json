@@ -2,7 +2,7 @@
   "version": "v4",
   "model": "quarterly",
   "demo": {
-    "days": 30,
+    "days": 21,
     "firstSimulatedMonth": 1,
     "timezone": "Europe/Madrid",
     "closeHourLocal": 0,
@@ -109,19 +109,19 @@
   "events": {
     "shocks": [
       {
-        "day": 8,
+        "day": 7,
         "type": "expense",
         "cents": -6000,
         "label": "Avería del coche"
       },
       {
-        "day": 15,
+        "day": 12,
         "type": "bonus",
         "cents": 10000,
         "label": "Paga extra"
       },
       {
-        "day": 22,
+        "day": 18,
         "type": "vault_loss",
         "bps": 500,
         "label": "La estrategia pierde un 5%"

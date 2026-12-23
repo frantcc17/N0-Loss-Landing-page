@@ -146,20 +146,19 @@ export const MAINTENANCE_NOTICE =
   'Tu Ahorro está en el tope: sigues en la liga con la regla de mantenimiento. Cumples cada mes si entras (cobras la nómina) y no retiras nada; ' +
   'sumas constancia y racha, pero no mejora, así que compites por detrás de quien todavía está construyendo su ahorro.';
 
-/** Survey questions and options (SPEC.md, "Encuestas"); the stored value is the option key. */
-export const SURVEYS: Record<number, { id: string; label: string; options?: [string, string][]; text?: boolean }[]> = {
-  1: [
-    { id: 'monthly_savings', label: '¿Cuánto ahorras al mes hoy?', options: [['0', 'Nada'], ['1-50', 'Hasta 50 €'], ['51-100', 'De 51 a 100 €'], ['101-300', 'De 101 a 300 €'], ['300+', 'Más de 300 €']] },
-    { id: 'saving_purpose', label: '¿Para qué ahorras?', options: [['emergency', 'Un colchón para imprevistos'], ['goal', 'Un objetivo concreto'], ['retirement', 'La jubilación'], ['none', 'Ahora mismo no ahorro'], ['other', 'Otra cosa']] },
-  ],
-  22: [
-    { id: 'custody', label: '¿Quién custodia tu dinero en la demo?', options: [['n0loss', 'N0Loss, en una cuenta de prueba que gestiona por mí'], ['me', 'Yo, en mi propia wallet'], ['bank', 'Mi banco']] },
-    { id: 'yield_guaranteed', label: '¿Está garantizado el rendimiento?', options: [['yes', 'Sí'], ['no', 'No']] },
-    { id: 'can_lose_savings', label: '¿Puedes perder parte de lo ahorrado?', options: [['yes', 'Sí'], ['no', 'No']] },
-  ],
-  30: [
-    { id: 'recommend_nps', label: '¿Recomendarías N0Loss? (0 = nada, 10 = seguro)', options: Array.from({ length: 11 }, (_, i): [string, string] => [String(i), String(i)]) },
-    { id: 'real_deposit_band', label: '¿Cuánto pondrías con dinero real?', options: [['0', 'Nada'], ['1-100', 'Hasta 100 €'], ['101-300', 'De 101 a 300 €'], ['301-1000', 'De 301 a 1.000 €'], ['1000+', 'Más de 1.000 €']] },
-    { id: 'why_return', label: '¿Qué te hizo volver cada día?', text: true },
-  ],
+export interface SurveyQuestion { id: string; label: string; options?: [string, string][]; text?: boolean }
+
+/**
+ * Survey questions and options (SPEC.md, "Encuestas"); the stored value is the option key. Which
+ * questions go on which day comes from the API (day 1, the loss day and the last day).
+ */
+export const SURVEY_QUESTIONS: Record<string, SurveyQuestion> = {
+  monthly_savings: { id: 'monthly_savings', label: '¿Cuánto ahorras al mes hoy?', options: [['0', 'Nada'], ['1-50', 'Hasta 50 €'], ['51-100', 'De 51 a 100 €'], ['101-300', 'De 101 a 300 €'], ['300+', 'Más de 300 €']] },
+  saving_purpose: { id: 'saving_purpose', label: '¿Para qué ahorras?', options: [['emergency', 'Un colchón para imprevistos'], ['goal', 'Un objetivo concreto'], ['retirement', 'La jubilación'], ['none', 'Ahora mismo no ahorro'], ['other', 'Otra cosa']] },
+  custody: { id: 'custody', label: '¿Quién custodia tu dinero en la demo?', options: [['n0loss', 'N0Loss, en una cuenta de prueba que gestiona por mí'], ['me', 'Yo, en mi propia wallet'], ['bank', 'Mi banco']] },
+  yield_guaranteed: { id: 'yield_guaranteed', label: '¿Está garantizado el rendimiento?', options: [['yes', 'Sí'], ['no', 'No']] },
+  can_lose_savings: { id: 'can_lose_savings', label: '¿Puedes perder parte de lo ahorrado?', options: [['yes', 'Sí'], ['no', 'No']] },
+  recommend_nps: { id: 'recommend_nps', label: '¿Recomendarías N0Loss? (0 = nada, 10 = seguro)', options: Array.from({ length: 11 }, (_, i): [string, string] => [String(i), String(i)]) },
+  real_deposit_band: { id: 'real_deposit_band', label: '¿Cuánto pondrías con dinero real?', options: [['0', 'Nada'], ['1-100', 'Hasta 100 €'], ['101-300', 'De 101 a 300 €'], ['301-1000', 'De 301 a 1.000 €'], ['1000+', 'Más de 1.000 €']] },
+  why_return: { id: 'why_return', label: '¿Qué te hizo volver cada día?', text: true },
 };

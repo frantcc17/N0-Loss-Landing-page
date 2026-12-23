@@ -95,7 +95,7 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
     h('h2', {}, 'Embudo por canal y campaña'),
     h('p', { class: 'help' }, `Lista de espera confirmada: ${report.funnel.confirmedWaitlist}. Las visitas están en Vercel Analytics.`),
     h('table', { class: 'ranking funnel' },
-      h('thead', {}, h('tr', {}, ...['Canal', 'Campaña', 'Inicio', 'Primera nómina', 'Primer ahorro', 'Día 7', 'Día 30', 'Intención de beta'].map(t => h('th', { scope: 'col' }, t)))),
+      h('thead', {}, h('tr', {}, ...['Canal', 'Campaña', 'Inicio', 'Primera nómina', 'Primer ahorro', 'Día 7', 'Último día', 'Intención de beta'].map(t => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, ...report.funnel.byChannel.map(r => h('tr', {},
         h('td', {}, r.channel), h('td', {}, r.campaign ?? '—'), h('td', {}, r.started), h('td', {}, r.firstPayroll),
         h('td', {}, r.firstDeposit), h('td', {}, r.day7), h('td', {}, r.day30), h('td', {}, r.betaIntent)))),

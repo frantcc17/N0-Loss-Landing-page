@@ -65,7 +65,7 @@
 
 <div class="abstract-box">
   <h2>Abstract</h2>
-  <p>N0Loss es un <strong>proyecto de aplicación de ahorro</strong> que propone una experiencia gamificada sobre <strong>Stellar/Soroban</strong> para ayudar a crear hábitos de ahorro. El modelo estudia explorar proveedores de conversión a EURC o USDC y una posible integración con bóvedas de DeFindex, pero todavía no hay integraciones, cuentas ni fondos con dinero real. Lo que ya funciona es el reto de 30 días en Stellar testnet, con sus propios contratos y euros de prueba sin valor.</p>
+  <p>N0Loss es un <strong>proyecto de aplicación de ahorro</strong> que propone una experiencia gamificada sobre <strong>Stellar/Soroban</strong> para ayudar a crear hábitos de ahorro. El modelo estudia explorar proveedores de conversión a EURC o USDC y una posible integración con bóvedas de DeFindex, pero todavía no hay integraciones, cuentas ni fondos con dinero real. Lo que ya funciona es el reto de 21 días en Stellar testnet, con sus propios contratos y euros de prueba sin valor.</p>
   <p>El modelo económico propone asignar el <strong>60%</strong> de lo generado al usuario, el <strong>30%</strong> a una bolsa de ligas y el <strong>10%</strong> a N0Loss. Son parámetros de diseño pendientes de validación e implementación: no existe rendimiento actual, derecho de cobro ni contrato que garantice esos porcentajes.</p>
   <div class="legal-notice">
     <strong>Aviso legal</strong>
@@ -255,8 +255,8 @@
   </ol>
   <p>Cada usuario puede comprobar su propia posición. El equipo de N0Loss no puede participar en las ligas.</p>
 
-  <h3 class="subsection-title">5.8 Reto de testnet: 30 días, un mes por día</h3>
-  <p>El reto de 30 días funciona en Stellar testnet con un token de prueba sin valor (nEUR) y los contratos DemoVault y LeaguePool. Cada día equivale a un mes de estas reglas, de modo que el reto recorre 30 cierres de liga. Cada cohorte empieza un día y su liga se completa con participantes simulados hasta 1.000. Diferencias con el producto:</p>
+  <h3 class="subsection-title">5.8 Reto de testnet: 21 días, un mes por día</h3>
+  <p>El reto de 21 días funciona en Stellar testnet con un token de prueba sin valor (nEUR) y los contratos DemoVault y LeaguePool. Cada día equivale a un mes de estas reglas, de modo que el reto recorre 21 cierres de liga, siete trimestres. Cada cohorte empieza un día y su liga se completa con participantes simulados hasta 1.000. Diferencias con el producto:</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Regla</th><th>Producto</th><th>Reto de testnet</th></tr></thead>
@@ -266,13 +266,13 @@
         <tr><td>Impugnación</td><td>7 días naturales</td><td>No hay: cada cierre se puede verificar en la página pública del reto</td></tr>
         <tr><td>Reclamación</td><td>90 días</td><td>7 días del reto desde cada cierre</td></tr>
         <tr><td>Objetivo</td><td>Cambio como mucho cada 7 meses</td><td>Se puede subir cuando se quiera; bajarlo vale desde el día siguiente</td></tr>
-        <tr><td>Ingresos</td><td>Los del usuario</td><td>Nómina de prueba de 100 nEUR cada día que la persona entra; si no entra, no la recibe. Imprevisto de 60 nEUR el día 8 y paga extra el día 15</td></tr>
-        <tr><td>Rendimiento</td><td>El de la estrategia</td><td>Simulado: el 4,5% anual sobre el 90% invertido, que se ingresa en el DemoVault en cada cierre; el día 22, una pérdida guionizada del 5%</td></tr>
+        <tr><td>Ingresos</td><td>Los del usuario</td><td>Nómina de prueba de 100 nEUR cada día que la persona entra; si no entra, no la recibe. Imprevisto de 60 nEUR el día 7 y paga extra el día 12</td></tr>
+        <tr><td>Rendimiento</td><td>El de la estrategia</td><td>Simulado: el 4,5% anual sobre el 90% invertido, que se ingresa en el DemoVault en cada cierre; el día 18, una pérdida guionizada del 5%</td></tr>
         <tr><td>Identidad</td><td>KYC</td><td>Una cuenta por email verificado, con una cuenta de Stellar testnet que gestiona N0Loss, sin KYC</td></tr>
       </tbody>
     </table>
   </div>
-  <p>El reto mide la activación, la retención diaria (D1, D7, D30), el porcentaje de días con el objetivo cumplido, la tasa de ahorro sobre la nómina, el uso de retiradas y las reclamaciones. La mitad de las personas, por sorteo con semilla, va a un grupo de control sin liga visible, para medir el efecto propio de las ligas; como los activos de prueba no tienen valor, este sorteo es solo un diseño experimental de la demo y no se trasladaría al producto. En la liga se conceden emblemas a quien cumple sin cobrar (por quedar cerca del corte, por cumplir, por mejorar y por la racha), logros y un reto de calendario diario. Los emblemas son personales e intransferibles, no son dinero y nunca se podrán canjear por dinero.</p>
+  <p>El reto mide la activación, la retención diaria (D1, D7 y el último día), el porcentaje de días con el objetivo cumplido, la tasa de ahorro sobre la nómina, el uso de retiradas y las reclamaciones. La mitad de las personas, por sorteo con semilla, va a un grupo de control sin liga visible, para medir el efecto propio de las ligas; como los activos de prueba no tienen valor, este sorteo es solo un diseño experimental de la demo y no se trasladaría al producto. En la liga se conceden emblemas a quien cumple sin cobrar (por quedar cerca del corte, por cumplir, por mejorar y por la racha), logros y un reto de calendario diario. Los emblemas son personales e intransferibles, no son dinero y nunca se podrán canjear por dinero.</p>
 </section>
 
 <!-- ══ 6 ══ -->
@@ -492,12 +492,12 @@
 <!-- ══ 12 ══ -->
 <section id="s12">
   <h2 class="section-title">12. Hoja de ruta</h2>
-  <p>El reto de 30 días ya funciona en Stellar testnet con los contratos DemoVault y LeaguePool; los contratos de producción y la operativa con dinero real todavía no. El proyecto se financia con recursos propios y patrocinios, sin depender de subvenciones ni de programas externos. El calendario es un escenario de planificación, no un compromiso.</p>
+  <p>El reto de 21 días ya funciona en Stellar testnet con los contratos DemoVault y LeaguePool; los contratos de producción y la operativa con dinero real todavía no. El proyecto se financia con recursos propios y patrocinios, sin depender de subvenciones ni de programas externos. El calendario es un escenario de planificación, no un compromiso.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Etapa</th><th>Cuándo (orientativo)</th><th>Qué se cierra</th></tr></thead>
       <tbody>
-        <tr><td>Reto en testnet</td><td>Desde noviembre de 2026</td><td>Reto de 30 días abierto, con cada cierre verificable en la cadena, vídeos reales, Premio fundador anual, guías y métricas del experimento.</td></tr>
+        <tr><td>Reto en testnet</td><td>Desde noviembre de 2026</td><td>Reto de 21 días abierto, con cada cierre verificable en la cadena, vídeos reales, Premio fundador anual, guías y métricas del experimento.</td></tr>
         <tr><td>Crecimiento y base legal</td><td>Meses 1–3</td><td>Más participantes en el reto, primeros patrocinadores, sociedad constituida, encargo de la opinión legal, modelo de amenazas completo y especificación de los contratos de producción.</td></tr>
         <tr><td>Contratos de producción</td><td>Meses 3–6</td><td>Cuentas con passkey e integración con DeFindex en testnet, auditoría externa y correcciones, opinión legal recibida, acuerdo con MoneyGram, reglas y condiciones definitivas, y solicitud al sandbox regulatorio.</td></tr>
         <tr><td>Beta en mainnet</td><td>Desde el mes 6</td><td>1.000–2.000 usuarios por invitación, tope de 1.000 €, una liga en la que cada trimestre recibe asignación el 30% de participantes, métricas semanales y Premio fundador al menos una vez al año.</td></tr>

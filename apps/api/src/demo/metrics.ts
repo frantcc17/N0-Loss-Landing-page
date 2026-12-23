@@ -5,7 +5,8 @@
 // metrics, since without consent no event is recorded (SPEC.md, "Privacidad").
 
 import type { Db } from './db.js';
-import { anonId } from './service.js';
+import { loadParams } from './params.js';
+import { anonId, SURVEYS_BY_KIND } from './service.js';
 
 export type Status = 'green' | 'red' | 'na';
 export type GroupName = 'league' | 'control';
@@ -63,7 +64,7 @@ export interface MetricsReport {
 
 export const DIRECT_CHANNEL = '(directo)';
 
-/** Correct answers of the day-22 risk survey (SPEC.md, "Encuestas"). */
+/** Correct answers of the risk survey, asked on the loss day (SPEC.md, "Encuestas"). */
 export const RISK_ANSWERS: Readonly<Record<string, string>> = { custody: 'n0loss', yield_guaranteed: 'no', can_lose_savings: 'yes' };
 
 /** Midpoint in euros of each "how much would you put with real money" band. */
@@ -89,6 +90,8 @@ interface UserRow {
   group: GroupName;
   cohortId: string;
   participantId: string;
+  /** Last day of the user's cohort (30 with params v1-v3, 21 with v4). */
+  lastDay: number;
   consent: boolean;
   channel: string;
   campaign: string | null;
@@ -107,9 +110,11 @@ function median(values: number[]): number | null {
 }
 
 export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter = {}): Promise<MetricsReport> {
-  const cohorts = (await db.query<{ id: string; seq: number; start_date: string; current_day: number; closed: boolean; anti_attack: boolean }>(
-    'select id, seq, start_date::text as start_date, current_day, closed, anti_attack from cohorts order by seq',
-  )).map(c => ({ id: String(c.id), seq: Number(c.seq), startDate: String(c.start_date), currentDay: Number(c.current_day), closed: Boolean(c.closed), antiAttack: Boolean(c.anti_attack) }));
+  const cohortRows = await db.query<{ id: string; seq: number; start_date: string; current_day: number; closed: boolean; anti_attack: boolean; params_version: string }>(
+    'select id, seq, start_date::text as start_date, current_day, closed, anti_attack, params_version from cohorts order by seq',
+  );
+  const lastDayOf = new Map(cohortRows.map(c => [String(c.id), loadParams(c.params_version).demo.days]));
+  const cohorts = cohortRows.map(c => ({ id: String(c.id), seq: Number(c.seq), startDate: String(c.start_date), currentDay: Number(c.current_day), closed: Boolean(c.closed), antiAttack: Boolean(c.anti_attack) }));
   const cohortIds = new Set(cohorts.filter(c => (filter.cohort === undefined || c.seq === filter.cohort) && (filter.antiAttack === undefined || c.antiAttack === filter.antiAttack)).map(c => c.id));
 
   const allUsers = (await db.query<{ user_id: number; experiment_group: string; cohort_id: string; participant_id: string; consent_metrics: boolean; utm_source: string | null; utm_campaign: string | null }>(
@@ -117,7 +122,7 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
        from demo_profiles d join participants p on p.cohort_id = d.cohort_id and p.user_id = d.user_id`,
   )).map((r): UserRow => ({
     userId: Number(r.user_id), group: r.experiment_group === 'control' ? 'control' : 'league', cohortId: String(r.cohort_id),
-    participantId: String(r.participant_id), consent: Boolean(r.consent_metrics), channel: r.utm_source ?? DIRECT_CHANNEL,
+    participantId: String(r.participant_id), lastDay: lastDayOf.get(String(r.cohort_id)) ?? 30, consent: Boolean(r.consent_metrics), channel: r.utm_source ?? DIRECT_CHANNEL,
     campaign: r.utm_campaign, anon: anonId(salt, Number(r.user_id)),
   }));
   const channels = [...new Set(allUsers.map(u => u.channel))].sort();
@@ -155,13 +160,18 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
   const eventsOf = (u: UserRow) => events.filter(e => e.anon_id === u.anon);
   const resultsOf = (u: UserRow) => results.filter(r => String(r.participant_id) === u.participantId);
   const movesOf = (u: UserRow) => moves.filter(m => String(m.participant_id) === u.participantId);
-  const answersOf = (u: UserRow, day: number) => answers.filter(a => Number(a.user_id) === u.userId && Number(a.day) === day);
+  // By survey, not by day: the risk and final surveys move with the length of the cohort.
+  const answersOf = (u: UserRow, kind: 'risk' | 'final') => {
+    const questions: readonly string[] = SURVEYS_BY_KIND[kind];
+    return answers.filter(a => Number(a.user_id) === u.userId && questions.includes(a.question));
+  };
   void anonOf;
 
   // Retention Dn: consenting users with session_started on day n / consenting users who started.
-  const retention = (g: GroupName, n: number): number | null => {
+  // 'last' is each user's last day of the reto (30 or 21, by cohort).
+  const retention = (g: GroupName, n: number | 'last'): number | null => {
     const consenting = byGroup(g).filter(u => u.consent);
-    return ratio(consenting.filter(u => eventsOf(u).some(e => e.event === 'session_started' && Number(e.day) === n)).length, consenting.length);
+    return ratio(consenting.filter(u => eventsOf(u).some(e => e.event === 'session_started' && Number(e.day) === (n === 'last' ? u.lastDay : n))).length, consenting.length);
   };
   const compliedShare = (g: GroupName): number | null => {
     const rs = byGroup(g).flatMap(resultsOf);
@@ -174,7 +184,7 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
     return ratio(net, income);
   };
   const riskShare = (g: GroupName): number | null => {
-    const answered = byGroup(g).map(u => answersOf(u, 22)).filter(a => a.length > 0);
+    const answered = byGroup(g).map(u => answersOf(u, 'risk')).filter(a => a.length > 0);
     const correct = answered.filter(a => Object.entries(RISK_ANSWERS).every(([q, ok]) => a.find(x => x.question === q)?.answer === ok));
     return ratio(correct.length, answered.length);
   };
@@ -191,7 +201,7 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
     return ratio(completed, userDays);
   };
   const depositIntent = (g: GroupName): { share: number | null; medianEuros: number | null } => {
-    const bands = byGroup(g).map(u => answersOf(u, 30).find(a => a.question === 'real_deposit_band')?.answer).filter((b): b is string => b !== undefined);
+    const bands = byGroup(g).map(u => answersOf(u, 'final').find(a => a.question === 'real_deposit_band')?.answer).filter((b): b is string => b !== undefined);
     const withIntent = bands.filter(b => (DEPOSIT_BAND_EUROS[b] ?? 0) > 0);
     return { share: ratio(withIntent.length, bands.length), medianEuros: median(withIntent.map(b => DEPOSIT_BAND_EUROS[b] ?? 0)) };
   };
@@ -228,16 +238,16 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
 
   const both = (f: (g: GroupName) => number | null) => ({ league: f('league'), control: f('control') });
   const gap = (v: { league: number | null; control: number | null }) => (v.league === null || v.control === null ? null : v.league - v.control);
-  const d30 = both(g => retention(g, 30));
+  const d30 = both(g => retention(g, 'last'));
   const complied = both(compliedShare);
   const started = users.length;
   const firstDeposit = users.filter(u => movesOf(u).some(m => m.kind === 'deposit')).length;
   const intentLeague = depositIntent('league');
   const intentControl = depositIntent('control');
   const intentAll = { share: ratio(
-    users.filter(u => (DEPOSIT_BAND_EUROS[answersOf(u, 30).find(a => a.question === 'real_deposit_band')?.answer ?? '0'] ?? 0) > 0).length,
-    users.filter(u => answersOf(u, 30).some(a => a.question === 'real_deposit_band')).length,
-  ), medianEuros: median(users.map(u => answersOf(u, 30).find(a => a.question === 'real_deposit_band')?.answer).filter((b): b is string => b !== undefined && (DEPOSIT_BAND_EUROS[b] ?? 0) > 0).map(b => DEPOSIT_BAND_EUROS[b] ?? 0)) };
+    users.filter(u => (DEPOSIT_BAND_EUROS[answersOf(u, 'final').find(a => a.question === 'real_deposit_band')?.answer ?? '0'] ?? 0) > 0).length,
+    users.filter(u => answersOf(u, 'final').some(a => a.question === 'real_deposit_band')).length,
+  ), medianEuros: median(users.map(u => answersOf(u, 'final').find(a => a.question === 'real_deposit_band')?.answer).filter((b): b is string => b !== undefined && (DEPOSIT_BAND_EUROS[b] ?? 0) > 0).map(b => DEPOSIT_BAND_EUROS[b] ?? 0)) };
 
   // Chain at the cap (params v2): real users who were in a chain, and what they collected.
   const chainMembers = byGroup('league').filter(u => resultsOf(u).some(r => r.chain !== null)).length;
@@ -247,7 +257,7 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
     { id: 'retention_d1', label: 'Retención D1', values: both(g => retention(g, 1)), threshold: 'Comparativa', status: 'na' },
     { id: 'retention_d7', label: 'Retención D7', values: both(g => retention(g, 7)), threshold: 'Comparativa', status: 'na' },
     {
-      id: 'retention_d30', label: 'Retención D30', values: d30,
+      id: 'retention_d30', label: 'Retención el último día', values: d30,
       threshold: `Liga ${pctPoints(THRESHOLDS.retentionD30GapPoints)} o más por encima de control`,
       status: statusOf(gap(d30) === null ? null : (gap(d30) ?? 0) >= THRESHOLDS.retentionD30GapPoints - 1e-9),
     },
@@ -266,9 +276,9 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
       threshold: '60 % o más', status: statusOf(started ? firstDeposit / started >= THRESHOLDS.startToFirstDeposit : null),
     },
     {
-      id: 'risk_understanding', label: 'Comprensión del riesgo (aciertan las 3 del día 22)', values: both(riskShare),
+      id: 'risk_understanding', label: 'Comprensión del riesgo (aciertan las 3 del día de la pérdida)', values: both(riskShare),
       threshold: '80 % o más', status: statusOf(((): boolean | null => {
-        const all = [...byGroup('league'), ...byGroup('control')].map(u => answersOf(u, 22)).filter(a => a.length > 0);
+        const all = [...byGroup('league'), ...byGroup('control')].map(u => answersOf(u, 'risk')).filter(a => a.length > 0);
         if (all.length === 0) return null;
         return all.filter(a => Object.entries(RISK_ANSWERS).every(([q, ok]) => a.find(x => x.question === q)?.answer === ok)).length / all.length >= THRESHOLDS.riskUnderstanding;
       })()),
@@ -319,8 +329,8 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
       firstPayroll: us.filter(u => movesOf(u).some(m => m.kind === 'payroll')).length,
       firstDeposit: us.filter(u => movesOf(u).some(m => m.kind === 'deposit')).length,
       day7: us.filter(u => activeOn(u, 7)).length,
-      day30: us.filter(u => activeOn(u, 30)).length,
-      betaIntent: us.filter(u => eventsOf(u).some(e => e.event === 'beta_intent') || (DEPOSIT_BAND_EUROS[answersOf(u, 30).find(a => a.question === 'real_deposit_band')?.answer ?? '0'] ?? 0) > 0).length,
+      day30: us.filter(u => activeOn(u, u.lastDay)).length,
+      betaIntent: us.filter(u => eventsOf(u).some(e => e.event === 'beta_intent') || (DEPOSIT_BAND_EUROS[answersOf(u, 'final').find(a => a.question === 'real_deposit_band')?.answer ?? '0'] ?? 0) > 0).length,
     };
   }).sort((a, b) => b.started - a.started || a.channel.localeCompare(b.channel));
 

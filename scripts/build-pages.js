@@ -102,14 +102,14 @@ const PAGES = [
   },
 ];
 
-// Llamada a la acción de las guías: el reto de 30 días (registro solo con email, sin código).
+// Llamada a la acción de las guías: el reto de 21 días (registro solo con email, sin código).
 const DEMO_CTA_HREF = '/cuenta?next=/reto';
 const DEMO_CTA_MICRO = 'Gratis y sin dinero real: usa euros de prueba sin valor en Stellar testnet. Solo necesitas un email, sin código de invitación.';
 const DEMO_CTA_TEXT = {
-  'euro-digital': 'Mientras se decide el euro digital, puedes probar ya cómo es ahorrar en euros digitales: el reto de N0Loss dura 30 días y cada día equivale a un mes de ahorro.',
-  stablecoins: '¿Quieres ver un euro tokenizado funcionando sin arriesgar nada? En el reto de N0Loss ahorras con euros de prueba durante 30 días, y cada día equivale a un mes.',
-  ahorro: 'Pon a prueba tu plan de ahorro: en el reto de N0Loss cada día equivale a un mes, y en 30 días ves cómo responde tu constancia.',
-  habitos: 'Convierte esta guía en hábito: el reto de N0Loss dura 30 días, cada día equivale a un mes de ahorro y la constancia se premia sin sorteos.',
+  'euro-digital': 'Mientras se decide el euro digital, puedes probar ya cómo es ahorrar en euros digitales: el reto de N0Loss dura 21 días y cada día equivale a un mes de ahorro.',
+  stablecoins: '¿Quieres ver un euro tokenizado funcionando sin arriesgar nada? En el reto de N0Loss ahorras con euros de prueba durante 21 días, y cada día equivale a un mes.',
+  ahorro: 'Pon a prueba tu plan de ahorro: en el reto de N0Loss cada día equivale a un mes, y en 21 días ves cómo responde tu constancia.',
+  habitos: 'Convierte esta guía en hábito: el reto de N0Loss dura 21 días, cada día equivale a un mes de ahorro y la constancia se premia sin sorteos.',
   'tecnologia-financiera': 'Míralo funcionando: el reto de N0Loss usa contratos inteligentes en Stellar testnet con euros de prueba, y cada cierre se puede verificar en la cadena.',
 };
 
@@ -440,13 +440,13 @@ for (const g of GUIDES) {
 ${g.faq.map(f => `  <div class="guide-faq-item">\n    <h3>${esc(f.q)}</h3>\n    <p>${esc(f.a)}</p>\n  </div>`).join('\n')}
 </section>` : '';
 
-  // Llamada a la acción: el reto de 30 días, con un texto según el tema de la guía. Va en mitad
+  // Llamada a la acción: el reto de 21 días, con un texto según el tema de la guía. Va en mitad
   // del artículo (antes del apartado más cercano a la mitad), al final y, si la guía lo pide
   // («ctaTop»), también tras la respuesta corta.
   const demoCtaHtml = () => `
 <aside class="guide-cta-box" aria-label="Prueba el reto de ahorro de N0Loss">
   <p class="guide-cta-text">${esc(g.ctaDemo || DEMO_CTA_TEXT[g.block] || DEMO_CTA_TEXT.ahorro)}</p>
-  <a class="btn" href="${DEMO_CTA_HREF}" data-cta="reto" data-source="guia:${g.slug}">Probar el reto de 30 días</a>
+  <a class="btn" href="${DEMO_CTA_HREF}" data-cta="reto" data-source="guia:${g.slug}">Probar el reto de 21 días</a>
   <p class="guide-cta-micro">${esc(DEMO_CTA_MICRO)}</p>
 </aside>`.trim();
   const withDemoCtas = html => {

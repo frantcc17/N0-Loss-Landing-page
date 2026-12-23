@@ -161,11 +161,11 @@ describe('demo routes', () => {
     expect(state.json.pendingSurveys).toEqual([1]);
   });
 
-  it('only covers the day-8 expense on day 8, once, from Cuenta and Ahorro', async () => {
+  it('only covers the expense on its day (day 7 with params v4), once, from Cuenta and Ahorro', async () => {
     expect((await call('POST', '/demo/shock/resolve', league, { fromSavingsCents: 0 })).json.code).toBe('no_shock');
-    await db.query('update cohorts set current_day = 8');
+    await db.query('update cohorts set current_day = 7');
     expect((await call('POST', '/demo/shock/resolve', league, { fromSavingsCents: 999999 })).status).toBe(422);
-    // Jumping straight to day 8 leaves no closed savings, so the account pays all 60 nEUR.
+    // Jumping straight to day 7 leaves no closed savings, so the account pays all 60 nEUR.
     const ok = await call('POST', '/demo/shock/resolve', league, { fromSavingsCents: 0 });
     expect(ok.json).toMatchObject({ accountCents: 6500 - 6000 });
     expect((await call('POST', '/demo/shock/resolve', league, { fromSavingsCents: 0 })).json.code).toBe('shock_resolved');
@@ -181,7 +181,9 @@ describe('demo routes', () => {
 
   it('accepts surveys only on survey days that have arrived', async () => {
     expect((await call('POST', '/demo/survey', league, { day: 2, answers: { x: 'y' } })).json.code).toBe('survey_day');
-    expect((await call('POST', '/demo/survey', league, { day: 22, answers: { custody: 'n0loss' } })).json.code).toBe('survey_not_open');
+    expect((await call('POST', '/demo/survey', league, { day: 18, answers: { custody: 'n0loss' } })).json.code).toBe('survey_not_open');
+    // Day 22 was the risk survey with 30 days; with 21 days (params v4) there is none that day.
+    expect((await call('POST', '/demo/survey', league, { day: 22, answers: { custody: 'n0loss' } })).json.code).toBe('survey_day');
     expect((await call('POST', '/demo/survey', league, { day: 1, answers: { monthly_savings: '0-50', nope: 'x' } })).json).toMatchObject({ saved: 1 });
   });
 

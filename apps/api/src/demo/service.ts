@@ -47,12 +47,22 @@ export const ALLOWED_EVENTS = new Set([
   'demo_finished', 'beta_intent', 'chain_turn_chosen', 'chain_viewed', 'card_shared',
 ]);
 
-/** Survey questions per day (SPEC.md, "Encuestas"). */
-export const SURVEY_QUESTIONS: Readonly<Record<number, readonly string[]>> = {
-  1: ['monthly_savings', 'saving_purpose'],
-  22: ['custody', 'yield_guaranteed', 'can_lose_savings'],
-  30: ['recommend_nps', 'real_deposit_band', 'why_return'],
-};
+/** The three surveys (SPEC.md, "Encuestas"): at the start, on the loss day and on the last day. */
+export const SURVEYS_BY_KIND = {
+  start: ['monthly_savings', 'saving_purpose'],
+  risk: ['custody', 'yield_guaranteed', 'can_lose_savings'],
+  final: ['recommend_nps', 'real_deposit_band', 'why_return'],
+} as const;
+
+/** Survey questions by day of a cohort: day 1, the day of the vault loss and the last day (22 and 30 with 30 days). */
+export function surveyQuestions(params: Params): Record<number, readonly string[]> {
+  const lossDay = params.events.shocks.find(s => s.type === 'vault_loss')?.day;
+  return {
+    1: SURVEYS_BY_KIND.start,
+    ...(lossDay !== undefined ? { [lossDay]: SURVEYS_BY_KIND.risk } : {}),
+    [params.demo.days]: SURVEYS_BY_KIND.final,
+  };
+}
 
 export class DemoError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -438,7 +448,7 @@ export async function setFounderPot(deps: DemoDeps, email: string, input: { amou
 
 export async function answerSurvey(deps: DemoDeps, userId: number, day: unknown, answers: unknown): Promise<{ saved: number }> {
   const ctx = await demoContext(deps, userId);
-  const questions = typeof day === 'number' ? SURVEY_QUESTIONS[day] : undefined;
+  const questions = typeof day === 'number' ? surveyQuestions(ctx.params)[day] : undefined;
   if (!questions || typeof day !== 'number') throw new DemoError(422, 'survey_day', 'No hay encuesta ese día.');
   if (day > ctx.cohort.currentDay) throw new DemoError(409, 'survey_not_open', 'Esa encuesta todavía no está disponible.');
   if (typeof answers !== 'object' || answers === null) throw new DemoError(422, 'answers', 'Faltan las respuestas.');
@@ -556,7 +566,8 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
   const lossDay = params.events.shocks.find(s => s.type === 'vault_loss')?.day ?? 0;
   // Day 1 at the start, the loss survey once the loss day is closed, the last one when the demo ends.
   const surveyOpen = (d: number): boolean => (d === 1 ? true : d === lossDay ? day > lossDay || cohort.closed : d === params.demo.days ? cohort.closed : d <= day);
-  const pendingSurveys = Object.keys(SURVEY_QUESTIONS).map(Number).filter(d => surveyOpen(d) && !answeredDays.has(d));
+  const questionsByDay = surveyQuestions(params);
+  const pendingSurveys = Object.keys(questionsByDay).map(Number).filter(d => surveyOpen(d) && !answeredDays.has(d));
   const state: Record<string, unknown> = {
     cohortSeq: cohort.seq,
     rules: {
@@ -588,7 +599,7 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
         }),
     },
     pendingSurveys,
-    surveyQuestions: SURVEY_QUESTIONS,
+    surveyQuestions: questionsByDay,
     day,
     simulatedMonth: day,
     calendarChallenge: params.events.calendar[(day - 1) % params.events.calendar.length] ?? null,
