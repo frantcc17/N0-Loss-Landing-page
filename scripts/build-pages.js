@@ -62,7 +62,7 @@ const PAGES = [
     slug: 'ligas',
     content: 'pages/ligas.html',
     title: 'Ligas de constancia | N0Loss',
-    description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 10.000 € y abrir dos ligas adicionales para un total de tres.',
+    description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 6.000 € y abrir dos ligas más, de 1.000 € a 3.000 € y de 3.000 € a 6.000 €.',
     crumb: 'Ligas',
     updated: '2026-11-23',
   },
