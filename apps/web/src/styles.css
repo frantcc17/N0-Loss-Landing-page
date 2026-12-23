@@ -298,6 +298,32 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .star-tile.earned .star-count { color: var(--green-dark); }
 .star-tile .help { font-size: 12.5px; }
 
+/* ---- Badges (params v4): a seal, not a coin ---- */
+.badges { display: grid; gap: 10px; margin-top: 6px; }
+.badge-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.badge-tile { border: 1px dashed var(--line); border-radius: var(--r-card); padding: 14px; display: grid; gap: 4px; align-content: start; background: transparent; }
+.badge-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: var(--sunk); color: var(--ink-3); transform: rotate(-6deg); }
+.badge-tile.earned { border-style: solid; border-color: var(--gold); background: var(--gold-soft); }
+.badge-tile.earned .badge-mark { background: var(--gold); color: #FFF8EC; }
+.badge-tile.earned .star-count { color: var(--gold); }
+.badge-tile .help { font-size: 12.5px; }
+
+/* ---- Shareable card (params v4) ---- */
+.share-preview { width: 100%; max-width: 280px; aspect-ratio: 4 / 5; border-radius: 18px; justify-self: center; box-shadow: 0 18px 36px -22px rgba(16, 22, 15, 0.7); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.share-actions .btn { flex: 1 1 140px; }
+
+/* ---- Reservation for the joint start (params v4) ---- */
+.reserved-hero { background: var(--forest); color: #F4F6EF; border-radius: var(--r-panel); padding: 26px 22px; display: grid; gap: 14px; }
+.reserved-hero h1 { color: #F4F6EF; margin: 0; font-size: clamp(28px, 7vw, 38px); letter-spacing: -0.03em; line-height: 1.05; }
+.reserved-hero .lede { color: var(--live-soft); }
+.reserved-kicker { margin: 0; color: var(--live); font-weight: 650; }
+.reserved-count { display: flex; gap: 12px; }
+.reserved-count > div { background: var(--forest-2); border: 1px solid var(--forest-line); border-radius: var(--r-card); padding: 12px 16px; display: grid; min-width: 96px; }
+.reserved-count strong { font-size: 46px; letter-spacing: -0.04em; line-height: 1; color: var(--live); font-variant-numeric: tabular-nums; }
+.reserved-count span { color: var(--live-soft); font-size: 14px; }
+.reserved-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
 .founder-amount { display: grid; gap: 2px; }
 .founder-amount strong { font-size: 18px; letter-spacing: -0.01em; }
 
@@ -351,3 +377,4 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) {
   .reto, .reto-top { max-width: 620px; }
 }
+[data-screen="reserved"] .card a { color: var(--green); font-weight: 650; }

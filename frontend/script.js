@@ -1082,6 +1082,7 @@ async function initPage() {
     initMotion,
     initMobileCta,
     renderWaitlistCount,
+    initCohortStart,
   ];
 
   for (const step of steps) {
@@ -1099,6 +1100,37 @@ async function initPage() {
       console.error('[N0Loss] Error en refreshWaitlistCount:', err);
     }
   }
+}
+
+/* =======================================================
+   RETO DE ENERO (params v4): antes del 1 de enero, el bloque
+   «Empezar» habla de la cohorte y enseña cuántas plazas hay
+   reservadas; desde ese día, invita a empezar sin más.
+   ======================================================= */
+function initCohortStart() {
+  const section = document.querySelector('[data-cohort-start]');
+  if (!section) return;
+  const start = section.dataset.cohortStart;
+  // Fecha de hoy en Madrid (YYYY-MM-DD): el reto cierra y arranca a las 00:00 de Madrid.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const started = today >= start;
+  section.querySelectorAll('[data-before-start]').forEach(el => { el.hidden = started; });
+  section.querySelectorAll('[data-after-start]').forEach(el => { el.hidden = !started; });
+  if (started) return;
+  const counter = section.querySelector('[data-reservations]');
+  if (!counter) return;
+  fetch(`${API_BASE}/demo/reservations`)
+    .then(response => (response.ok ? response.json() : null))
+    .then(result => {
+      if (!result || !result.startsOn || typeof result.count !== 'number' || result.count < 1) return;
+      const n = result.count.toLocaleString('es-ES');
+      counter.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = n;
+      counter.append(strong, result.count === 1 ? ' persona ya tiene plaza para el 1 de enero' : ' personas ya tienen plaza para el 1 de enero');
+      counter.hidden = false;
+    })
+    .catch(() => undefined);
 }
 
 document.addEventListener('DOMContentLoaded', initPage);

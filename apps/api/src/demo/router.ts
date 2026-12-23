@@ -8,6 +8,7 @@ import {
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
+import { reservationCount } from './cohort-start.js';
 import type { Db } from './db.js';
 
 export interface SessionUser {
@@ -105,6 +106,16 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="product_events.csv"');
       res.send(csv);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Public: the homepage counter of places reserved for the joint start (params v4).
+  router.get('/demo/reservations', async (_req, res, next) => {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.json({ ok: true, ...(await reservationCount(options.db, options.now(), options.paramsVersion)) });
     } catch (err) {
       next(err);
     }

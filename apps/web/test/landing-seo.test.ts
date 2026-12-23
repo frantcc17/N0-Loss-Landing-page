@@ -65,18 +65,17 @@ describe('titles and internal links', () => {
 
   it('the home hero says what N0Loss is and leads to the reto', () => {
     const home = page('index.html');
-    const hero = home.slice(home.indexOf('<section class="hero"'), home.indexOf('</section>', home.indexOf('<section class="hero"')));
-    expect(hero).toContain('No pierdas ni un mes');
-    expect(hero).toContain('app de ahorro que premia tu constancia, no tu saldo');
-    expect(hero).toContain('Lo que aportas no se reparte nunca');
-    const primary = /<a class="btn btn-lg" href="([^"]+)"/.exec(hero);
+    const hero = home.slice(home.indexOf('<section class="pt-hero"'), home.indexOf('</section>', home.indexOf('<section class="pt-hero"')));
+    expect(hero).toContain('Ahorra cada mes. Si cumples, ganas premios.');
+    expect(hero).toContain('Tu dinero sigue siendo tuyo y nunca se sortea');
+    const primary = /<a class="pt-btn" href="([^"]+)"/.exec(hero);
     expect(primary?.[1]).toBe('/cuenta?next=/reto');
     expect(hero).not.toContain('<form');
   });
 
   it('the home answers one question per block, in order, with the reto as the one primary action', () => {
     const home = page('index.html');
-    const ids = ['home', 'como-funciona-home', 'comparativa', 'demo', 'confianza', 'preguntas', 'guias', 'waitlist'];
+    const ids = ['home', 'como', 'comparativa', 'nosotros', 'empezar', 'preguntas', 'waitlist', 'avisos'];
     const positions = ids.map(id => home.indexOf(`id="${id}"`));
     expect(positions.every(p => p > 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
@@ -95,9 +94,19 @@ describe('titles and internal links', () => {
 
   it('the comparison never shows N0Loss as a lottery and the mock-up says it is an example', () => {
     const home = page('index.html');
-    const compare = home.slice(home.indexOf('id="comparativa"'), home.indexOf('id="demo"'));
-    expect(compare).toContain('<td data-label="N0Loss"><strong>Tu constancia</strong></td>');
-    expect(home).toContain('<figcaption>Ejemplo ilustrativo</figcaption>');
+    const compare = home.slice(home.indexOf('id="comparativa"'), home.indexOf('id="nosotros"'));
+    expect(compare).toContain('<h3>N0Loss</h3><p>Tu constancia.');
+    expect(home).toContain('<p class="pt-caption">Ejemplo ilustrativo</p>');
+  });
+
+  it('the January block counts reservations from the API and never shows a placeholder', () => {
+    const home = page('index.html');
+    expect(home).toContain('data-cohort-start="2027-01-01"');
+    expect(home).toContain('<p class="pt-cta-count" data-reservations hidden></p>');
+    // Pending texts stay out of the page: no bracketed placeholders.
+    const visible = home.replace(/<!--[^]*?-->/g, '');
+    expect(visible).not.toMatch(/\[(N|Tu historia)[^\]]*\]/);
+    expect(home).toContain('src="/img/francisco-dylan-sanchez-angulo.jpg"');
   });
 
   it('the home page is findable as NoLoss', () => {

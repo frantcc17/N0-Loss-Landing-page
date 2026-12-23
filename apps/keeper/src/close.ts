@@ -3,25 +3,27 @@
 // db_done or chain_done is skipped. With testnet on, the same transaction queues step 6 (the
 // chain jobs, run by the queue) and step 7 marks chain_done when the last of them is done.
 
-import { closeControlMonth, closeMonth } from '@n0loss/league-engine';
+import { closeControlMonth, closeMonth, isQuarterly } from '@n0loss/league-engine';
 import { buildTree } from '@n0loss/merkle';
 import type { MonthResult } from '@n0loss/league-engine';
-import { addDays, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, openCohorts, simulatedAlias, ttlJob } from '@n0loss/api/demo';
+import { addDays, awardEmbajadorBadges, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, openCohorts, simulatedAlias, ttlJob } from '@n0loss/api/demo';
 import type { Cohort, Db } from '@n0loss/api/demo';
 
 export type CloseStatus = 'closed' | 'skipped';
-
-export interface CohortCloseReport {
-  cohortId: string;
-  closedDays: number[];
-  error?: string;
-}
 
 const EPOCH_DAYS = 100;
 
 export interface CloseOptions {
   /** Testnet on: queue step 6 of the close (SPEC.md, phase 6). */
   chain?: boolean;
+}
+
+export interface CohortCloseReport {
+  cohortId: string;
+  closedDays: number[];
+  /** params v4: Embajador badges given after this night's closes. */
+  embajador?: number;
+  error?: string;
 }
 
 /** Closes `day` of a cohort. Idempotent: returns 'skipped' if it was already closed. */
@@ -247,6 +249,12 @@ export async function runNightlyClose(db: Db, now: Date, options: CloseOptions =
         const next: Cohort | null = await getCohort(db, cohort.id);
         if (!next || next.currentDay === day) break;
         cohort = next;
+      }
+      // params v4: whoever invited someone who has now complied enough months gets Embajador.
+      const params = loadParams(initial.paramsVersion);
+      if (report.closedDays.length > 0 && isQuarterly(params) && params.badges) {
+        const given = await awardEmbajadorBadges(db, initial.id, params.badges.embajadorMonths, now);
+        if (given > 0) report.embajador = given;
       }
     } catch (err) {
       report.error = err instanceof Error ? err.message : String(err);

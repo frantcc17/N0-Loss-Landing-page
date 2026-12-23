@@ -9,6 +9,7 @@ import migration003 from '../../../../db/migrations/003_chain_jobs.sql?raw';
 import migration004 from '../../../../db/migrations/004_idempotency.sql?raw';
 import migration005 from '../../../../db/migrations/005_founder_pot.sql?raw';
 import migration006 from '../../../../db/migrations/006_quarterly.sql?raw';
+import migration007 from '../../../../db/migrations/007_habit.sql?raw';
 
 export type Row = Record<string, unknown>;
 
@@ -92,6 +93,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: '004_idempotency.sql', sql: migration004 },
   { name: '005_founder_pot.sql', sql: migration005 },
   { name: '006_quarterly.sql', sql: migration006 },
+  { name: '007_habit.sql', sql: migration007 },
 ];
 
 /** Applies the migrations in name order, once each. */

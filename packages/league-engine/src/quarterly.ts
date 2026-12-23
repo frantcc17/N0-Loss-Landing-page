@@ -22,8 +22,8 @@ import type {
   ParticipantState,
 } from './close-month.js';
 import { perParticipantRng, STROOPS_PER_CENT } from './close-month.js';
-import { playedLeague } from './params.js';
-import type { QuarterlyParams, Rung } from './params.js';
+import { isHabitStars, playedLeague } from './params.js';
+import type { HabitStars, QuarterlyParams, Rung, StarsV3 } from './params.js';
 import { getProfile, intendedFlowCents, roundHalfEven } from './profiles.js';
 import { applyLoss, applyYield, deposit, sharePrice, withdraw } from './vault.js';
 
@@ -50,16 +50,13 @@ export interface QuarterState {
   /** Day of the last Regreso stars. */
   lastRegresoDay: number | null;
   prizesWon: number;
+  /** v4: objective of each closed month, newest last, as many as the listón looks back. */
+  objectiveHistoryCents?: number[];
 }
 
-export interface StarsBySource {
-  orbita: number;
-  puntoPartida: number;
-  constelacion: number;
-  liston: number;
-  regreso: number;
-  fundador: number;
-}
+/** Stars by source: the v3 sources or, with habit stars (v4), Mes cumplido, Racha, Paciencia and Listón. */
+export type StarKey = 'orbita' | 'puntoPartida' | 'constelacion' | 'liston' | 'regreso' | 'fundador' | 'mesCumplido' | 'racha' | 'paciencia';
+export type StarsBySource = Partial<Record<StarKey, number>>;
 
 /** A participant's quarter on this close. */
 export interface QuarterResult {
@@ -111,8 +108,14 @@ export interface QuarterPool {
   divisions: QuarterDivision[];
 }
 
-export const emptyStars = (): StarsBySource => ({ orbita: 0, puntoPartida: 0, constelacion: 0, liston: 0, regreso: 0, fundador: 0 });
-export const totalStars = (stars: StarsBySource): number => Object.values(stars).reduce((sum, v) => sum + v, 0);
+/** Zero for every source of the scheme: v3's six by default, v4's four with habit stars. */
+export const emptyStars = (scheme: StarsV3 | HabitStars | null = null): StarsBySource => (scheme && isHabitStars(scheme)
+  ? { mesCumplido: 0, racha: 0, paciencia: 0, liston: 0 }
+  : { orbita: 0, puntoPartida: 0, constelacion: 0, liston: 0, regreso: 0, fundador: 0 });
+export const totalStars = (stars: StarsBySource): number => Object.values(stars).reduce((sum: number, v) => sum + (v ?? 0), 0);
+const addStars = (stars: StarsBySource, key: StarKey, amount: number): void => {
+  stars[key] = (stars[key] ?? 0) + amount;
+};
 
 export function emptyQuarterState(): QuarterState {
   return { quartersWithoutPrize: 0, recycledCents: 0, compliedMonths: 0, orbitaMonths: 0, minObjectiveCents: null, baseObjectiveCents: null, lastRegresoDay: null, prizesWon: 0 };
@@ -227,7 +230,7 @@ export function closeQuarterMonth(input: CloseMonthInput & { params: QuarterlyPa
     return {
       state: copy, q, index, active: state.joinedDay <= day,
       depositsCents: 0, withdrawalsCents: 0, netCents: 0, countedCents: 0, savingsCents: 0, atCap: false, complied: false,
-      hour: Number.POSITIVE_INFINITY, stars: emptyStars(), newAchievements: [], aspirant: false, liston: false, weight: 0,
+      hour: Number.POSITIVE_INFINITY, stars: emptyStars(params.stars), newAchievements: [], aspirant: false, liston: false, weight: 0,
       orderInRung: null, rank: null, turnBefore: q.quartersWithoutPrize, winner: false, prizeCents: 0, orbitaMonths: 0,
     };
   });
@@ -274,13 +277,19 @@ export function closeQuarterMonth(input: CloseMonthInput & { params: QuarterlyPa
   // 2-4. Compliance, streak and the month's stars.
   const price = sharePrice(vault);
   const rungs = qp.rungs;
-  const award = (w: Working, id: AchievementId, amount: number, key: keyof StarsBySource): void => {
+  // An achievement is earned once; with v3 stars it brings stars of its source, with v4 none
+  // (Fundador becomes a badge and the streak pays Racha every few months instead).
+  const award = (w: Working, id: AchievementId, amount: number, key: StarKey | null): void => {
     if (w.state.achievements.includes(id)) return;
     w.state.achievements.push(id);
     w.newAchievements.push(id);
-    w.stars[key] += amount;
+    if (key) addStars(w.stars, key, amount);
   };
-  const constelacion: [AchievementId, number, number][] = stars.constelacion.map((c, i) => [(['streak3', 'streak6', 'streak12'][i] ?? `streak${c.months}`) as AchievementId, c.months, c.stars]);
+  const habit = isHabitStars(stars) ? stars : null;
+  const v3stars = isHabitStars(stars) ? null : stars;
+  const milestones: [AchievementId, number, number][] = v3stars
+    ? v3stars.constelacion.map((c, i) => [(['streak3', 'streak6', 'streak12'][i] ?? `streak${c.months}`) as AchievementId, c.months, c.stars])
+    : [['streak3', 3, 0], ['streak6', 6, 0], ['streak12', 12, 0]];
   for (const w of work) {
     if (!w.active) continue;
     const s = w.state;
@@ -308,13 +317,26 @@ export function closeQuarterMonth(input: CloseMonthInput & { params: QuarterlyPa
     q.orbitaMonths += orbita ? 1 : 0;
     q.minObjectiveCents = q.minObjectiveCents === null ? s.objectiveCents : Math.min(q.minObjectiveCents, s.objectiveCents);
 
+    if (habit) {
+      // v4: the objective of each month, for the listón's lookback.
+      q.objectiveHistoryCents = [...(q.objectiveHistoryCents ?? []), s.objectiveCents].slice(-(habit.listonLookbackMonths + qp.monthsPerQuarter));
+    }
     if (w.complied) {
-      award(w, 'firstMonth', stars.puntoPartida, 'puntoPartida');
-      for (const [id, months, amount] of constelacion) if (s.streak >= months) award(w, id, amount, 'constelacion');
-      if (s.simProfile === null) award(w, 'founder', stars.fundador, 'fundador');
-      if (failedBefore && (q.lastRegresoDay === null || day - q.lastRegresoDay >= stars.regresoEveryMonths)) {
-        q.lastRegresoDay = day;
-        w.stars.regreso += stars.regreso;
+      if (habit) {
+        award(w, 'firstMonth', 0, null);
+        for (const [id, months] of milestones) if (s.streak >= months) award(w, id, 0, null);
+        if (s.simProfile === null) award(w, 'founder', 0, null);
+        // Mes cumplido: one month, one payment (at the cap, with an action that month, as Órbita).
+        if (orbita) addStars(w.stars, 'mesCumplido', habit.mesCumplido);
+        if (s.streak % habit.racha.everyMonths === 0) addStars(w.stars, 'racha', habit.racha.stars);
+      } else if (v3stars) {
+        award(w, 'firstMonth', v3stars.puntoPartida, 'puntoPartida');
+        for (const [id, months, amount] of milestones) if (s.streak >= months) award(w, id, amount, 'constelacion');
+        if (s.simProfile === null) award(w, 'founder', v3stars.fundador, 'fundador');
+        if (failedBefore && (q.lastRegresoDay === null || day - q.lastRegresoDay >= v3stars.regresoEveryMonths)) {
+          q.lastRegresoDay = day;
+          addStars(w.stars, 'regreso', v3stars.regreso);
+        }
       }
     }
   }
@@ -352,16 +374,24 @@ export function closeQuarterMonth(input: CloseMonthInput & { params: QuarterlyPa
   if (quarterClose) {
     for (const w of activeWork) {
       const q = w.q;
-      w.liston = q.compliedMonths === qp.monthsPerQuarter && q.baseObjectiveCents !== null && q.minObjectiveCents !== null
-        && q.minObjectiveCents * BPS >= q.baseObjectiveCents * (BPS + qp.listonRaiseBps);
+      // The listón: v3 against the objective at the last quarter close; v4 against the highest
+      // objective of the months before this quarter within the lookback, so lowering and raising
+      // it again earns nothing.
+      const before = habit ? (q.objectiveHistoryCents ?? []).slice(0, -qp.monthsPerQuarter).slice(-habit.listonLookbackMonths) : [];
+      const base = habit ? (before.length > 0 ? Math.max(...before) : null) : q.baseObjectiveCents;
+      w.liston = q.compliedMonths === qp.monthsPerQuarter && base !== null && q.minObjectiveCents !== null
+        && q.minObjectiveCents * BPS >= base * (BPS + qp.listonRaiseBps);
       w.aspirant = q.compliedMonths === qp.monthsPerQuarter && rungOf(w.state.streak, rungs) >= 1
         && w.savingsCents >= params.caps.minBalanceForPrizeCents && !w.state.excludedFromPrizes;
     }
     const aspirants = activeWork.filter(w => w.aspirant);
     const byRung = rungs.map((_, i) => aspirants.filter(w => rungOf(w.state.streak, rungs) === i + 1));
-    // Inside a rung: who has waited more quarters for a prize, then who joined earlier, then the stable order.
+    // Inside a rung: who has waited more quarters for a prize, then (v4) a real participant before a
+    // simulated one, then who joined earlier, then the stable order.
+    const realFirst = qp.realFirstOnTies === true;
+    const simRank = (w: Working): number => (realFirst && w.state.simProfile !== null ? 1 : 0);
     for (const group of byRung) {
-      group.sort((a, b) => b.q.quartersWithoutPrize - a.q.quartersWithoutPrize || a.state.joinedDay - b.state.joinedDay || a.index - b.index);
+      group.sort((a, b) => b.q.quartersWithoutPrize - a.q.quartersWithoutPrize || simRank(a) - simRank(b) || a.state.joinedDay - b.state.joinedDay || a.index - b.index);
       group.forEach((w, k) => {
         w.orderInRung = k + 1;
       });
@@ -405,9 +435,11 @@ export function closeQuarterMonth(input: CloseMonthInput & { params: QuarterlyPa
         q.prizesWon += 1;
       } else {
         q.quartersWithoutPrize += 1;
-        w.stars.orbita += q.orbitaMonths * stars.orbita;
+        if (v3stars) addStars(w.stars, 'orbita', q.orbitaMonths * v3stars.orbita);
+        // v4: Paciencia for an aspirant who did everything and got no slot.
+        if (habit && w.aspirant) addStars(w.stars, 'paciencia', habit.paciencia);
       }
-      if (w.liston) w.stars.liston += stars.liston;
+      if (w.liston) addStars(w.stars, 'liston', stars.liston);
       w.orbitaMonths = q.orbitaMonths;
       q.compliedMonths = 0;
       q.orbitaMonths = 0;

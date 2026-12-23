@@ -1258,6 +1258,8 @@ try {
   router.use(createDemoApp({
     pool: db,
     env: process.env,
+    // «Hoy empieza tu reto» a quien reservó plaza para la cohorte del 1 de enero.
+    sendStartEmail: async ({ email }) => { await mail.sendEmail({ to: email, ...mail.retoStartEmail() }); },
     authenticate: async req => {
       const account = await getAccountForSession(req);
       return account ? { userId: Number(account.id), email: account.email } : null;

@@ -18,6 +18,7 @@ import type { Cohort, DemoProfile, Group } from './store.js';
 import { computeMetrics, eventsCsv } from './metrics.js';
 import { quarterlyLeagueView, quarterlyRules, starTotals } from './quarterly.js';
 import type { MetricsFilter } from './metrics.js';
+import { badgesOf, hasStarted, spanishDate, startDateFor } from './cohort-start.js';
 import { localDate } from './time.js';
 
 const BPS = 10_000;
@@ -43,7 +44,7 @@ export const ALLOWED_EVENTS = new Set([
   'demo_started', 'survey_answered', 'session_started', 'payroll_claimed', 'event_viewed', 'deposit_made', 'withdrawal_made',
   'league_viewed', 'sponsor_viewed', 'sponsor_clicked', 'ad_completed', 'result_viewed', 'prize_claimed', 'emblem_earned',
   'achievement_earned', 'emblems_viewed', 'shock_resolved', 'loss_viewed', 'invite_sent', 'invite_valid', 'howto_viewed',
-  'demo_finished', 'beta_intent', 'chain_turn_chosen', 'chain_viewed',
+  'demo_finished', 'beta_intent', 'chain_turn_chosen', 'chain_viewed', 'card_shared',
 ]);
 
 /** Survey questions per day (SPEC.md, "Encuestas"). */
@@ -121,7 +122,10 @@ export async function demoContext(deps: DemoDeps, userId: number, forWrite = fal
   if (!cohort) throw new DemoError(500, 'cohort_missing', 'No encontramos tu liga.');
   if (await isClosing(deps.db, cohort)) throw new DemoError(409, 'closing', 'Cerrando el mes. Vuelve a intentarlo en unos minutos.');
   if (forWrite && cohort.closed) throw new DemoError(409, 'finished', 'La demo ha terminado.');
-  return { profile, cohort, params: cohortParams(cohort) };
+  const params = cohortParams(cohort);
+  // A reservation (params v4): nothing moves until the cohort's first day.
+  if (forWrite && !hasStarted(cohort, params, deps.now())) throw new DemoError(409, 'not_started', `Tu reto empieza el ${spanishDate(cohort.startDate)}.`);
+  return { profile, cohort, params };
 }
 
 function requireLeague(ctx: DemoContext): void {
@@ -139,7 +143,7 @@ export function assignGroup(seed: string, userId: number, params: Params): Group
 /** Body of POST /demo/start; fields are validated in startDemo. */
 export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'utmSource' | 'utmCampaign', unknown>>;
 
-export async function startDemo(deps: DemoDeps, userId: number, input: StartInput, email?: string): Promise<{ group: Group; cohortId: string; day: number }> {
+export async function startDemo(deps: DemoDeps, userId: number, input: StartInput, email?: string): Promise<{ group: Group; cohortId: string; day: number; startsOn: string; reserved: boolean }> {
   if (deps.startEnabled === false) throw new DemoError(403, 'demo_closed', 'La demo todavía no está abierta.');
   const version = deps.paramsVersion ?? CURRENT_PARAMS_VERSION;
   const params = loadParams(version);
@@ -149,7 +153,8 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
   if (typeof input.consentMetrics !== 'boolean') throw new DemoError(422, 'consent', 'Indica si aceptas las métricas de uso.');
   if (await getDemoProfile(deps.db, userId)) throw new DemoError(409, 'already_started', 'Ya has empezado la demo.');
   const now = deps.now();
-  const cohort = await getOrCreateCohort(deps.db, localDate(now, params.demo.timezone), version, deps.newSeed ?? newSeed);
+  // Before the joint start (params v4) this reserves a place in the cohort of that date.
+  const cohort = await getOrCreateCohort(deps.db, startDateFor(params, now), version, deps.newSeed ?? newSeed);
   const group = assignGroup(cohort.seed, userId, params);
   const alias = aliasFromNumber(randomBytes(4).readUInt32BE(0));
   const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
@@ -173,7 +178,7 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
   });
   const ctx = await demoContext(deps, userId);
   await recordEvent(deps, ctx, 'demo_started', { objectiveCents: input.objectiveCents });
-  return { group, cohortId: cohort.id, day: cohort.currentDay };
+  return { group, cohortId: cohort.id, day: cohort.currentDay, startsOn: cohort.startDate, reserved: !hasStarted(cohort, params, now) };
 }
 
 // ---------------------------------------------------------------- money
@@ -540,6 +545,7 @@ export async function chooseChainTurn(deps: DemoDeps, userId: number, turn: unkn
 export async function getState(deps: DemoDeps, userId: number): Promise<Record<string, unknown>> {
   const ctx = await demoContext(deps, userId);
   const { profile, cohort, params } = ctx;
+  if (!hasStarted(cohort, params, deps.now())) return reservedState(deps, ctx);
   const day = cohort.currentDay;
   const savings = await savingsNow(deps.db, cohort, profile.group, profile.participantId);
   const { net, withdrew } = await netOnDay(deps.db, profile.participantId, day);
@@ -617,13 +623,16 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     const totals = await deps.db.query<{ emblems: Record<string, number> }>('select emblems from month_results where participant_id = $1', [profile.participantId]);
     const emblems: Record<string, number> = {};
     for (const row of totals) for (const [k, v] of Object.entries(row.emblems ?? {})) emblems[k] = (emblems[k] ?? 0) + Number(v);
-    const achievements = await deps.db.query<{ achievements: string[] }>('select achievements from participants where id = $1', [profile.participantId]);
+    const achievements = await deps.db.query<{ achievements: string[]; streak: number }>('select achievements, streak from participants where id = $1', [profile.participantId]);
     if (isQuarterly(params)) {
+      const mineAchievements = achievements[0]?.achievements ?? [];
       Object.assign(state, {
         provisional: mine ? { complied: mine.complied, prizeCents: mine.prizeCents, winner: mine.winner, quarter: mine.quarter ?? null } : null,
         stars: await starTotals(deps.db, profile.participantId),
+        badges: params.badges ? await badgesOf(deps.db, userId, mineAchievements) : null,
         emblems: {},
-        achievements: achievements[0]?.achievements ?? [],
+        achievements: mineAchievements,
+        streak: Number(achievements[0]?.streak ?? 0),
         chain: { status: 'off' },
       });
       return state;
@@ -636,6 +645,31 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     });
   }
   return state;
+}
+
+/** State of a reservation: who you are, when it starts and the rules you will play by (params v4). */
+async function reservedState(deps: DemoDeps, ctx: DemoContext): Promise<Record<string, unknown>> {
+  const { profile, cohort, params } = ctx;
+  return {
+    reserved: true,
+    startsOn: cohort.startDate,
+    cohortSeq: cohort.seq,
+    group: profile.group,
+    alias: profile.alias,
+    teamAccount: profile.excludedFromPrizes,
+    objectiveCents: profile.objectiveCents,
+    objectiveNextCents: profile.objectiveNextCents,
+    stellarAccount: profile.stellarAccount,
+    badges: isQuarterly(params) && params.badges ? await badgesOf(deps.db, profile.userId, []) : null,
+    rules: {
+      days: params.demo.days,
+      payrollCents: params.demo.payrollCents,
+      minObjectiveCents: params.caps.minObjectiveCents,
+      capCents: params.caps.perAccountCents,
+      model: isQuarterly(params) ? 'quarterly' : 'monthly',
+      quarterly: isQuarterly(params) ? quarterlyRules(params) : null,
+    },
+  };
 }
 
 export async function getLeague(deps: DemoDeps, userId: number): Promise<Record<string, unknown>> {

@@ -52,18 +52,39 @@ export interface QuarterlyRules {
   listonWeightBps: number;
   weeklyMinBps: number;
   sponsorBuysSlots: boolean;
-  stars: {
-    orbita: number;
-    puntoPartida: number;
-    constelacion: { months: number; stars: number }[];
-    liston: number;
-    regreso: number;
-    regresoEveryMonths: number;
-    fundador: number;
-  };
+  stars: StarsV3 | HabitStars;
+  /** params v4: badges shown but never redeemed. */
+  badges?: { embajadorMonths: number } | null;
 }
 
-export type StarSource = 'orbita' | 'puntoPartida' | 'constelacion' | 'liston' | 'regreso' | 'fundador';
+/** Stars of params v3. */
+export interface StarsV3 {
+  scheme?: undefined;
+  orbita: number;
+  puntoPartida: number;
+  constelacion: { months: number; stars: number }[];
+  liston: number;
+  regreso: number;
+  regresoEveryMonths: number;
+  fundador: number;
+}
+
+/** Stars of params v4: they reward the habit. */
+export interface HabitStars {
+  scheme: 'habit';
+  mesCumplido: number;
+  racha: { everyMonths: number; stars: number };
+  paciencia: number;
+  liston: number;
+  listonLookbackMonths: number;
+}
+
+export const isHabitStars = (stars: StarsV3 | HabitStars): stars is HabitStars => stars.scheme === 'habit';
+
+export type StarSource = 'orbita' | 'puntoPartida' | 'constelacion' | 'liston' | 'regreso' | 'fundador' | 'mesCumplido' | 'racha' | 'paciencia';
+
+/** Badges (params v4): Fundador and one Embajador per invited person who complies. */
+export interface Badges { fundador: boolean; embajador: number }
 
 /** Your quarter on a close (params v3). */
 export interface QuarterResult {
@@ -156,6 +177,10 @@ export type Group = 'league' | 'control';
 export type EmblemSource = 'aspirant' | 'constancy' | 'improvement' | 'streak' | 'challenge' | 'achievements';
 
 export interface DemoState {
+  /** params v4: a place reserved for the joint start; nothing moves until `startsOn`. */
+  reserved?: boolean;
+  startsOn?: string;
+  badges?: Badges | null;
   cohortSeq: number;
   rules: Rules;
   pendingSurveys: number[];
@@ -195,6 +220,8 @@ export interface DemoState {
   /** v3: stars earned so far, by source. */
   stars?: Partial<Record<StarSource, number>>;
   achievements?: string[];
+  /** v4: current streak, for the shareable card. */
+  streak?: number;
   chain?: ChainView;
 }
 
@@ -300,8 +327,10 @@ export class Api {
   }
 
   state = (): Promise<DemoState> => this.request('GET', '/demo/state');
+  /** Public: places reserved for the joint start (homepage counter). */
+  reservations = () => this.request<{ startsOn: string | null; count: number }>('GET', '/demo/reservations');
   start = (objectiveCents: number, consentMetrics: boolean, utm: { source?: string; campaign?: string } = {}) =>
-    this.request<{ group: Group; day: number }>('POST', '/demo/start', { objectiveCents, consentMetrics, utmSource: utm.source, utmCampaign: utm.campaign });
+    this.request<{ group: Group; day: number; startsOn?: string; reserved?: boolean }>('POST', '/demo/start', { objectiveCents, consentMetrics, utmSource: utm.source, utmCampaign: utm.campaign });
   payroll = () => this.request<{ accountCents: number; bonusCents: number }>('POST', '/demo/payroll');
   deposit = (amountCents: number) => this.request<{ accountCents: number; savingsCents: number; netTodayCents: number; objectiveReached: boolean }>('POST', '/demo/deposit', { amountCents });
   withdraw = (amountCents: number, reason: string) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/withdraw', { amountCents, reason });

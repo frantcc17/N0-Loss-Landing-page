@@ -17,7 +17,7 @@ let server: ReturnType<express.Express['listen']>;
 let base = '';
 let admin = 0;
 let user = 0;
-const now = new Date(localMidnight('2026-11-16', 'Europe/Madrid').getTime() + 10 * 3_600_000);
+const now = new Date(localMidnight('2027-02-15', 'Europe/Madrid').getTime() + 10 * 3_600_000);
 
 const settle = async (root: HTMLElement): Promise<void> => {
   for (let i = 0; i < 2000; i += 1) {
@@ -55,7 +55,7 @@ const sample: AdminReport = {
     { id: 'deposit_intent_median', label: 'Mediana', values: { all: null }, threshold: '300 € o más', status: 'na' },
   ],
   funnel: { confirmedWaitlist: 10, visits: null, byChannel: [{ channel: 'instagram', campaign: 'otoño', started: 5, firstPayroll: 5, firstDeposit: 4, day7: 3, day30: 1, betaIntent: 1 }] },
-  cohorts: [{ seq: 1, startDate: '2026-11-16', currentDay: 3, closed: false }],
+  cohorts: [{ seq: 1, startDate: '2027-02-15', currentDay: 3, closed: false }],
   channels: ['instagram'],
   closeRunsPendingOrFailed: 0,
   chainJobs: { pending: 2, failed: 1, oldestPendingAt: null },

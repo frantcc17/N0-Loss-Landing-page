@@ -154,7 +154,7 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
 /** CLI entry: prints a summary of a simulated cohort. */
 async function main(): Promise<void> {
   const db = await createTestDatabase();
-  const result = await simulateCohort({ db, startDate: '2026-11-16' });
+  const result = await simulateCohort({ db, startDate: '2027-02-15' });
   const summary = await db.query(
     `select p.alias, p.group_name, count(r.*)::int as days, sum(r.complied::int)::int as complied_days,
             sum(r.prize_cents)::int as prize_cents, max(r.savings_cents)::float as savings_cents

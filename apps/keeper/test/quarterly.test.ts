@@ -13,7 +13,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { runNightlyClose } from '../src/close.js';
 import { createAccounts, createTestDatabase } from '../src/simulate.js';
 
-const START = '2026-11-16';
+const START = '2027-02-15';
 const TZ = 'Europe/Madrid';
 const HOUR = 3_600_000;
 const at = (day: number, hours: number): Date => new Date(localMidnight(START, TZ).getTime() + (day - 1) * 24 * HOUR + hours * HOUR);
@@ -45,7 +45,8 @@ beforeAll(async () => {
   while (assignGroup(String(seed), userId, params) !== 'league') seed += 1;
   gateway = new FakeGateway({ now: () => Math.floor(now.getTime() / 1000) });
   chain = { gateway, encryptionKey: randomBytes(32) };
-  deps = { db, now: () => now, eventSalt: 's', adminEmails: [], newSeed: () => String(seed), chain };
+  // v3 cohorts finish with v3 after v4 became current: this file keeps checking the v3 stars.
+  deps = { db, now: () => now, eventSalt: 's', adminEmails: [], newSeed: () => String(seed), chain, paramsVersion: 'v3' };
   await startDemo(deps, userId, { objectiveCents: 3000, consentMetrics: false });
   await run();
   now = new Date(now.getTime() + 3 * 60_000);
@@ -53,8 +54,8 @@ beforeAll(async () => {
 }, 120_000);
 
 describe('quarterly model on testnet', () => {
-  it('starts new cohorts with params v3', async () => {
-    expect(CURRENT_PARAMS_VERSION).toBe('v3');
+  it('still runs a cohort with params v3 once v4 is current', async () => {
+    expect(CURRENT_PARAMS_VERSION).toBe('v4');
     expect((await db.query<{ params_version: string }>('select params_version from cohorts'))[0]?.params_version).toBe('v3');
   });
 

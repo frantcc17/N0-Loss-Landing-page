@@ -17,7 +17,7 @@ const indicator = (id: string) => {
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  sim = await simulateCohort({ db, startDate: '2026-11-16' });
+  sim = await simulateCohort({ db, startDate: '2027-02-15' });
   // The web app sends session_started; the simulation drives the API directly, so add them:
   // the league user returns on days 1, 7 and 30, the control users only on day 1.
   for (const u of sim.users) {

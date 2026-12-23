@@ -6,8 +6,8 @@
 import express from 'express';
 import type { Request, Router } from 'express';
 import { waitUntil } from '@vercel/functions';
-import { applyMigrations, createDemoRouter, pgDb, processChainJobs } from '@n0loss/api/demo';
-import type { ChainDeps, Db, SessionUser } from '@n0loss/api/demo';
+import { applyMigrations, createDemoRouter, pgDb, processChainJobs, sendStartEmails } from '@n0loss/api/demo';
+import type { ChainDeps, Db, SessionUser, StartEmail } from '@n0loss/api/demo';
 import { SorobanGateway, parseEncryptionKey, testnetConfigFromEnv } from '@n0loss/stellar-client';
 import { runNightlyClose } from './close.js';
 
@@ -21,6 +21,8 @@ export interface ProductionOptions {
   pool: PoolLike;
   authenticate: (req: Request) => Promise<SessionUser | null>;
   env: Record<string, string | undefined>;
+  /** Sends «Hoy empieza tu reto» (the landing's mail.js); without it no start email goes out. */
+  sendStartEmail?: (email: StartEmail) => Promise<void>;
 }
 
 /** Testnet settings from the environment, or null while TESTNET_ENABLED is not "true". */
@@ -74,9 +76,12 @@ export function createDemoApp(options: ProductionOptions): Router {
       return;
     }
     try {
-      const reports = await runNightlyClose(db, new Date(), { chain: chain !== null });
+      const now = new Date();
+      const reports = await runNightlyClose(db, now, { chain: chain !== null });
+      // params v4: the run of 00:05 Madrid on a cohort's first day tells its reservations it has started.
+      const startEmails = options.sendStartEmail ? await sendStartEmails(db, now, options.sendStartEmail) : null;
       // Step 6 starts right away; what does not fit in this run continues in the queue.
-      res.json({ ok: true, reports, queue: await runQueue(40_000) });
+      res.json({ ok: true, reports, startEmails, queue: await runQueue(40_000) });
     } catch (err) {
       next(err);
     }

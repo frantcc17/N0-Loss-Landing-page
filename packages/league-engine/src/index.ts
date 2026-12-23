@@ -18,12 +18,12 @@ export type {
   PoolBreakdown,
   RngProvider,
 } from './close-month.js';
-export { ANTI_ATTACK_OFF, isQuarterly, paramsForCohort, parseParams, playedLeague } from './params.js';
+export { ANTI_ATTACK_OFF, isHabitStars, isQuarterly, paramsForCohort, parseParams, playedLeague } from './params.js';
 export { closeQuarterMonth, divideSlots, emptyQuarterState, emptyStars, rungOf, streakAfterFailure, totalStars } from './quarterly.js';
-export type { QuarterDivision, QuarterPool, QuarterResult, QuarterState, StarsBySource } from './quarterly.js';
+export type { QuarterDivision, QuarterPool, QuarterResult, QuarterState, StarKey, StarsBySource } from './quarterly.js';
 export { activeChainMembers, assignTurns, byArrival, chainEnabled, chainMonthsAt, chainReentry, proportionalShares } from './chain.js';
 export type { Arrival, ChainMember, ChainParams, ChainPayout, ChainState, QueueEntry } from './chain.js';
-export type { BaseParams, LeagueDefinition, MonthlyParams, Params, PrizeTier, QuarterlyParams, Rung, Shock, TieBreak } from './params.js';
+export type { BaseParams, HabitStars, LeagueDefinition, MonthlyParams, Params, PrizeTier, QuarterlyParams, Rung, Shock, StarsV3, TieBreak } from './params.js';
 export { DEFAULT_COMPLETION_WINDOW_HOURS, EARLY_WINDOW_HOURS, PROFILES, getProfile, intendedFlowCents, profileCounts, roundHalfEven } from './profiles.js';
 export type { ProfileDefinition, ProfileId } from './profiles.js';
 export { Pcg64, parseSeed, seedSequenceState } from './rng.js';
