@@ -5,7 +5,6 @@ const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
   : '/api';
 
 const state = {
-  waitlistCount: 0,
   cookieNoticeDismissed: false,
 };
 
@@ -101,58 +100,6 @@ function initCookieBanner() {
   });
   configBtn?.addEventListener('click', () => configPanel?.classList.toggle('hidden'));
   closeConfig?.addEventListener('click', () => configPanel?.classList.add('hidden'));
-}
-
-function initWaitlistForm() {
-  const form = document.getElementById('waitlist-form');
-  if (!form) return;
-
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const submitBtn  = form.querySelector('button[type="submit"]');
-    const emailInput = form.querySelector('input[name="email"]');
-    const country    = form.querySelector('select[name="country"]');
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Enviando...';
-
-    try {
-      const result = await submitWaitlist({
-        email:   emailInput.value,
-        country: country?.value || undefined,
-        source:  'landing_waitlist',
-      });
-
-      // Doble opt-in: el alta cuenta cuando se confirma el email.
-      submitBtn.textContent = 'Revisa tu email 📩';
-      submitBtn.classList.add('btn-success');
-      showWaitlistStatus(result.message || 'Te hemos enviado un correo para confirmar tu email.', false);
-
-      form.reset();
-
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Únete →';
-        submitBtn.classList.remove('btn-success');
-      }, 4000);
-    } catch (error) {
-      submitBtn.textContent = 'Error. Reintenta';
-      showWaitlistStatus(error.message || 'No se pudo guardar tu solicitud.', true);
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Únete →';
-      }, 2500);
-    }
-  });
-}
-
-function showWaitlistStatus(message, isError) {
-  const status = document.getElementById('waitlist-status');
-  if (!status) return;
-  status.textContent = message;
-  status.classList.toggle('is-error', isError);
-  status.hidden = false;
 }
 
 /* =======================================================
@@ -442,6 +389,10 @@ function initAccountPage() {
     });
   });
 
+  // Quien llega con un enlace de invitación (?invita=CÓDIGO) lo encuentra ya escrito.
+  const linkInvite = storedInvite();
+  if (linkInvite) registerForm.elements.invite.value = linkInvite;
+
   registerForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (!registerForm.reportValidity()) return;
@@ -455,6 +406,7 @@ function initAccountPage() {
         password: registerForm.elements.password.value,
         invite: registerForm.elements.invite.value.trim(),
         privacyAccepted: registerForm.elements.privacyAccepted.checked,
+        source: withRef('account_signup'),
       });
       if (result.authenticated) enterDemo();
       else {
@@ -462,7 +414,11 @@ function initAccountPage() {
         showStatus(result.message || 'Revisa tu email para activar la cuenta.');
       }
     } catch (err) {
-      showStatus(err.message, true);
+      // Un código de enlace que no vale no debe impedir el alta: se quita y se avisa.
+      if (linkInvite && registerForm.elements.invite.value === linkInvite && /código de referido/i.test(err.message)) {
+        registerForm.elements.invite.value = '';
+        showStatus('El código de tu enlace no es válido y lo hemos quitado. Vuelve a pulsar «Crear cuenta» para seguir sin él.', true);
+      } else showStatus(err.message, true);
     } finally {
       button.disabled = false;
       button.textContent = label;
@@ -532,48 +488,6 @@ function withRef(source) {
     return ref ? `${source}|ref:${ref}` : source;
   } catch (_err) {
     return source;
-  }
-}
-
-async function submitWaitlist(data) {
-  data = { ...data, source: withRef(data.source || 'landing_waitlist'), invite: storedInvite() };
-  const response = await fetch(`${API_BASE}/waitlist`, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify(data),
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(result.message || 'No se pudo guardar tu solicitud');
-  }
-
-  return result;
-}
-
-async function refreshWaitlistCount() {
-  try {
-    const response = await fetch(`${API_BASE}/waitlist/count`);
-    const result   = await response.json().catch(() => ({}));
-    if (response.ok && typeof result.count === 'number') {
-      state.waitlistCount = result.count;
-      renderWaitlistCount();
-    }
-  } catch (_err) {
-    console.warn('[N0Loss] Backend no disponible');
-  }
-}
-
-function renderWaitlistCount() {
-  const counter = document.getElementById('waitlist-count');
-  if (!counter) return;
-  // Solo mostramos el número cuando hay tracción real que comunicar.
-  // Con 0 (o backend no disponible) mantenemos un mensaje honesto en vez de "0 personas".
-  if (state.waitlistCount > 0) {
-    counter.textContent = `⚡ ${state.waitlistCount.toLocaleString('es-ES')} personas ya están en la lista de espera`;
-  } else {
-    counter.textContent = 'Sé de los primeros en apuntarte';
   }
 }
 
@@ -951,37 +865,8 @@ function initNavToggle() {
   document.addEventListener('click', event => { if (!header.contains(event.target)) setOpen(false); });
 }
 
-// El email del hero no se envía solo: rellena el formulario completo de la
-// lista de espera (que pide también país y aportación) y lleva hasta él.
-// Formularios de un solo campo (hero y llamadas a la acción de las guías).
-// data-source indica de dónde viene el alta, para medir qué página convierte.
-function initInlineWaitlist() {
-  document.querySelectorAll('form.inline-waitlist').forEach(form => {
-    const status = form.parentElement.querySelector('.inline-status');
-    const button = form.querySelector('button[type="submit"]');
-    const label = button.textContent;
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const email = form.querySelector('input[type="email"]');
-      if (!email.checkValidity()) { email.reportValidity(); return; }
-      button.disabled = true;
-      button.textContent = 'Enviando…';
-      try {
-        const result = await submitWaitlist({ email: email.value, source: form.dataset.source || 'inline' });
-        button.textContent = 'Revisa tu email 📩';
-        if (status) { status.textContent = result.message || 'Te hemos enviado un correo para confirmar tu email.'; status.classList.remove('is-error'); status.hidden = false; }
-        form.reset();
-      } catch (error) {
-        button.textContent = 'Error. Reintenta';
-        if (status) { status.textContent = error.message || 'No se pudo guardar tu solicitud.'; status.classList.add('is-error'); status.hidden = false; }
-      }
-      setTimeout(() => { button.disabled = false; button.textContent = label; }, 4000);
-    });
-  });
-}
-
-// Botón fijo «Únete a la lista de espera» en móvil: aparece al pasar el
-// formulario del hero y se esconde cuando la lista de espera está a la vista
+// Botón fijo del reto en móvil: aparece al pasar el
+// formulario del hero y se esconde cuando el bloque final está a la vista
 // (o ya se ha pasado) y mientras se muestra el aviso de cookies.
 function initMobileCta() {
   const bar = document.getElementById('mobile-cta');
@@ -1068,20 +953,17 @@ async function initPage() {
     initScrollButtons,
     initModals,
     initCookieBanner,
-    initWaitlistForm,
     initAffiliateCodeForm,
     initAccountPage,
     initConfirmPage,
     initMyPlace,
     initReferralRanking,
-    initInlineWaitlist,
     initCollabForm,
     renderCap,
     initLeaguePrizeCalculator,
     initSavingsCalculator,
     initMotion,
     initMobileCta,
-    renderWaitlistCount,
     initCohortStart,
   ];
 
@@ -1092,14 +974,6 @@ async function initPage() {
       console.error(`[N0Loss] Error en ${step.name}:`, err);
     }
   }
-
-  if (document.getElementById('waitlist-count')) {
-    try {
-      await refreshWaitlistCount();
-    } catch (err) {
-      console.error('[N0Loss] Error en refreshWaitlistCount:', err);
-    }
-  }
 }
 
 /* =======================================================
@@ -1107,9 +981,14 @@ async function initPage() {
    «Empezar» habla de la cohorte y enseña cuántas plazas hay
    reservadas; desde ese día, invita a empezar sin más.
    ======================================================= */
+// Con pocas plazas el número resta en vez de sumar: no se enseña hasta esta cifra.
+const MIN_RESERVATIONS_SHOWN = 100;
+
 function initCohortStart() {
-  const section = document.querySelector('[data-cohort-start]');
-  if (!section) return;
+  document.querySelectorAll('[data-cohort-start]').forEach(renderCohortStart);
+}
+
+function renderCohortStart(section) {
   const start = section.dataset.cohortStart;
   // Fecha de hoy en Madrid (YYYY-MM-DD): el reto cierra y arranca a las 00:00 de Madrid.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -1122,7 +1001,7 @@ function initCohortStart() {
   fetch(`${API_BASE}/demo/reservations`)
     .then(response => (response.ok ? response.json() : null))
     .then(result => {
-      if (!result || !result.startsOn || typeof result.count !== 'number' || result.count < 1) return;
+      if (!result || !result.startsOn || typeof result.count !== 'number' || result.count < MIN_RESERVATIONS_SHOWN) return;
       const n = result.count.toLocaleString('es-ES');
       counter.textContent = '';
       const strong = document.createElement('strong');

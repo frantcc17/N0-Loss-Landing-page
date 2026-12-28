@@ -63,6 +63,16 @@ describe('account signup without an invitation code', () => {
     expect(rows).toEqual([{ source: 'account_signup', confirmed: true }]);
   });
 
+  it('keeps the channel of the link and ignores any other source', async () => {
+    const cases = [['canal@example.com', 'account_signup|ref:linkedin', 'account_signup|ref:linkedin'], ['raro@example.com', '<b>otro</b>', 'account_signup']] as const;
+    for (const [email, source, saved] of cases) {
+      const res = await post('/account/register', { email, password: 'una-clave-larga-123', privacyAccepted: true, source });
+      expect(res.status).toBeLessThan(300);
+      const { rows } = await pg.query<{ source: string }>('select source from waitlist where email = $1', [email]);
+      expect(rows).toEqual([{ source: saved }]);
+    }
+  });
+
   it('a wrong invitation code is still rejected', async () => {
     const res = await post('/account/register', { email: 'otra@example.com', password: 'una-clave-larga-123', privacyAccepted: true, invite: 'ZZZZZZ' });
     expect(res.status).toBeGreaterThanOrEqual(400);

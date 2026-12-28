@@ -10,7 +10,8 @@
 
     <div class="confirm-state" data-for="confirmed" hidden>
       <h1>Email confirmado</h1>
-      <p class="lead">Ya estás en la lista de espera. Te hemos enviado un correo de bienvenida y te escribiremos en cuanto abramos la beta.</p>
+      <p class="lead">Ya estás en la lista de espera. Te hemos enviado un correo de bienvenida y te escribiremos en cuanto abramos la beta. Mientras tanto, prueba el reto gratis de 21 días, con dinero de prueba.</p>
+      <a class="btn btn-lg" href="/cuenta?next=/reto">Apuntarme al reto</a>
       <div class="premios-links">
         <a class="see-math" href="/ligas">Cómo funcionan las ligas →</a>
         <a class="see-math" href="/guias">Ver las guías →</a>
@@ -19,14 +20,14 @@
 
     <div class="confirm-state" data-for="already" hidden>
       <h1>Tu email ya estaba confirmado</h1>
-      <p class="lead">Ya estás en la lista de espera. No tienes que hacer nada más.</p>
-      <a class="btn btn-lg" href="/">Volver al inicio</a>
+      <p class="lead">Ya estás en la lista de espera. El siguiente paso es el reto gratis de 21 días, con dinero de prueba.</p>
+      <a class="btn btn-lg" href="/cuenta?next=/reto">Apuntarme al reto</a>
     </div>
 
     <div class="confirm-state" data-for="error" hidden>
       <h1>No hemos podido confirmar tu email</h1>
       <p class="lead" id="confirm-error-msg">El enlace no es válido o ha caducado.</p>
-      <a class="btn btn-lg" href="/#waitlist">Volver a apuntarme</a>
+      <a class="btn btn-lg" href="/cuenta?next=/reto">Apuntarme al reto</a>
     </div>
 
     <div class="share-box" data-share hidden>

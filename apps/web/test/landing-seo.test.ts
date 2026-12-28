@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const page = (path: string): string => readFileSync(join(root, 'frontend', path), 'utf8');
@@ -107,6 +107,46 @@ describe('titles and internal links', () => {
     const visible = home.replace(/<!--[^]*?-->/g, '');
     expect(visible).not.toMatch(/\[(N|Tu historia)[^\]]*\]/);
     expect(home).toContain('src="/img/francisco-dylan-sanchez-angulo.jpg"');
+  });
+
+  it('the reto is the only door: no waitlist form or people counter on any page', () => {
+    for (const name of ['index.html', 'faq.html', 'ligas.html', 'guias/que-es-eurc.html']) {
+      const html = page(name);
+      expect(html, name).not.toContain('waitlist-form');
+      expect(html, name).not.toContain('waitlist-count');
+      const block = html.slice(html.indexOf('id="waitlist"'), html.indexOf('id="avisos"'));
+      expect(block, name).toContain('Primera cohorte: 1 de enero');
+      expect(block, name).toContain('href="/cuenta?next=/reto"');
+    }
+  });
+
+  it('every cohort block changes its text on 1 January, Madrid time', () => {
+    const home = page('index.html');
+    const { initCohortStart } = new Function(`${script}\nreturn { initCohortStart };`)() as { initCohortStart: () => void };
+    const start = home.indexOf('<section class="cta-sec"');
+    const block = home.slice(start, home.indexOf('</section>', start) + '</section>'.length);
+    const hidden = (sel: string): boolean[] => [...document.querySelectorAll<HTMLElement>(sel)].map(e => e.hidden);
+    vi.useFakeTimers();
+    try {
+      for (const [now, started] of [['2026-12-31T22:59:00Z', false], ['2026-12-31T23:01:00Z', true]] as const) {
+        document.body.innerHTML = block + block;
+        vi.setSystemTime(new Date(now));
+        initCohortStart();
+        expect(hidden('[data-before-start]')).toEqual([started, started, started, started]);
+        expect(hidden('[data-after-start]')).toEqual([!started, !started, !started, !started]);
+      }
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('an invitation link fills in the code of the sign-up form', () => {
+    const { initAccountPage } = new Function(`${script}\nreturn { initAccountPage };`)() as { initAccountPage: () => void };
+    vi.stubGlobal('fetch', () => Promise.resolve({ ok: true, json: () => Promise.resolve({ authenticated: false }) }));
+    try {
+      document.body.innerHTML = page('cuenta.html').replace(/[^]*<main[^>]*>/, '').replace(/<\/main>[^]*/, '');
+      sessionStorage.setItem('n0loss_invite', 'ABC123');
+      initAccountPage();
+      expect(document.querySelector<HTMLInputElement>('#account-register-form [name="invite"]')?.value).toBe('ABC123');
+    } finally { sessionStorage.clear(); vi.unstubAllGlobals(); }
   });
 
   it('the home page is findable as NoLoss', () => {

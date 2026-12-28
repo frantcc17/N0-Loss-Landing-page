@@ -630,9 +630,9 @@ Decisión del fundador (23 de diciembre de 2026): el reto pasa de 30 a 21 días.
 - Quien empieza el reto antes de `demo.scheduledStart` (2027-01-01, hora de Madrid) reserva plaza: se crea su perfil en la cohorte de esa fecha, pero nada se mueve hasta ese día. La API responde `409 not_started` («Tu reto empieza el 1 de enero.») a cualquier operación, y `GET /demo/state` devuelve `reserved: true`, `startsOn`, el objetivo y las reglas.
 - La web enseña la pantalla «Plaza reservada» con la cuenta atrás, el objetivo y el enlace para invitar.
 - El cierre nocturno de las 00:05 de Madrid del 1 de enero envía «Hoy empieza tu reto» a cada reserva, una vez (`demo_profiles.start_email_sent_at`). Si el envío falla, se reintenta en la siguiente ejecución, como mucho 2 días después.
-- `GET /demo/reservations` (público, sin sesión) devuelve `startsOn` y cuántas cuentas confirmadas tienen plaza. La portada lo enseña. Desde el 1 de enero devuelve `startsOn: null`.
+- `GET /demo/reservations` (público, sin sesión) devuelve `startsOn` y cuántas cuentas confirmadas tienen plaza. La portada lo enseña a partir de 100. Desde el 1 de enero devuelve `startsOn: null`.
 - Desde el 1 de enero, quien empieza lo hace ese mismo día, como antes.
-- Toda cuenta del reto ya está en la lista de espera: el alta de la cuenta crea su entrada (`source = 'account_signup'`) y confirmar la cuenta la confirma.
+- Toda cuenta del reto ya está en la lista de espera: el alta de la cuenta crea su entrada (`source = 'account_signup'`, o `account_signup|ref:canal` si llegó con `?ref=` o `utm_source`) y confirmar la cuenta la confirma.
 
 ## Motor de liga
 
