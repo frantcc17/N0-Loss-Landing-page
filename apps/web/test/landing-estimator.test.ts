@@ -12,9 +12,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..') + '
 function estimatorMarkup(): string {
   const page = readFileSync(`${root}frontend/ligas.html`, 'utf8');
   const start = page.indexOf('<div class="prize-calc" id="prize-calculator"');
-  const end = page.indexOf('<h2 class="block-title">Reglas clave</h2>', start);
+  const end = page.indexOf('id="estrellas"', start);
   if (start < 0 || end < 0) throw new Error('No estimator in frontend/ligas.html');
-  return page.slice(start, end);
+  return page.slice(start, page.lastIndexOf('<h2', end));
 }
 
 const text = (id: string): string => document.getElementById(id)?.textContent ?? '';

@@ -47,7 +47,7 @@ const PAGES = [
     title: 'Cómo funciona N0Loss | Ahorro y ligas de constancia',
     description: 'Cómo funciona N0Loss: ahorras, tu dinero genera y lo generado se reparte en ligas que premian la constancia, no el saldo. Reparto, reglas, comparativa y riesgos.',
     crumb: 'Cómo funciona',
-    updated: '2026-11-23',
+    updated: '2026-12-29',
     indentBlankLines: false,
   },
   {
@@ -64,7 +64,7 @@ const PAGES = [
     title: 'Ligas de constancia | N0Loss',
     description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 6.000 € y abrir dos ligas más, de 1.000 € a 3.000 € y de 3.000 € a 6.000 €.',
     crumb: 'Ligas',
-    updated: '2026-11-23',
+    updated: '2026-12-29',
   },
   {
     slug: 'nosotros',
@@ -98,7 +98,7 @@ const PAGES = [
     title: 'Colabora con N0Loss | Marcas y hábitos de ahorro',
     description: 'Conoce las colaboraciones B2B que N0Loss diseña para apoyar hábitos de ahorro con retos, ligas de constancia y un futuro catálogo de ofertas. Proyecto en pre-lanzamiento; sin depósitos ni canjes.',
     crumb: 'Patrocinadores',
-    updated: '2026-11-23',
+    updated: '2026-12-29',
   },
 ];
 
@@ -181,13 +181,17 @@ const PARAMS = (() => {
   return current.model === 'quarterly' ? current : merge(v1, current);
 })();
 const fmtNum = n => n.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: 'always' });
-const withParams = html => html.replace(/\{\{param:([\w.]+)(?:\|(pct|eur|raw|mult))?\}\}/g, (_m, key, fmt) => {
+const withParams = html => html.replace(/\{\{param:([\w.]+)(?:\|(pct|eur|raw|euros|mult10|mult))?\}\}/g, (_m, key, fmt) => {
   const value = key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), PARAMS);
   if (typeof value !== 'number') throw new Error(`Parámetro desconocido en el contenido: ${key}`);
   // raw: el número tal cual, para atributos data-* que lee el script de la web.
   if (fmt === 'raw') return String(value);
+  // euros: céntimos como número de euros sin formato, para atributos (3000 → 30).
+  if (fmt === 'euros') return String(value / 100);
   // mult: puntos básicos como multiplicador (12500 → «1,25»).
   if (fmt === 'mult') return fmtNum(value / 10000);
+  // mult10: puntos básicos aplicados a 10 (6000 → «6»), para el ejemplo de los 10 €.
+  if (fmt === 'mult10') return fmtNum(value / 1000);
   if (fmt === 'pct') return `${fmtNum(value / 100)}%`;
   if (fmt === 'eur') return `${fmtNum(value / 100)} €`;
   return fmtNum(value);
