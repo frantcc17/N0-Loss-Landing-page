@@ -1109,6 +1109,7 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .emblem-levels figcaption { font-size: 11px; font-weight: 600; color: var(--ink-2); text-align: center; max-width: 72px; line-height: 1.25; }
 .emblem-kind { display: inline-block; margin-top: 14px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--gold-soft); color: var(--gold); }
 .emblem-rules { margin-top: 16px; }
+.block-note + .emblem-grid { margin-top: 16px; }
 .referral-ranking-wrap { margin-top: 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
 .referral-ranking-table { width: 100%; min-width: 580px; border-collapse: collapse; text-align: left; }
 .referral-ranking-table th, .referral-ranking-table td { padding: 14px 18px; border-bottom: 1px solid var(--border-soft); font-size: 14px; }
@@ -1636,6 +1637,8 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .pt-card { padding: 28px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface-soft); display: flex; flex-direction: column; gap: 8px; }
 .pt-card h3 { margin: 0; font-size: 20px; }
 .pt-card p { margin: 0; color: var(--ink-2); }
+.pt-reward-imgs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.pt-rewards { padding-top: 0; }
 .pt-card-us { border: 2px solid var(--green); background: var(--green-soft); }
 .pt-card-us p { color: var(--green-dark); }
 

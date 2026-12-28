@@ -230,8 +230,8 @@ describe('the whole reto through the web app, accelerated clock', () => {
     expect(all).toContain('Cierre del trimestre 6');
     expect(all).toContain('Tus estrellas');
     // params v4: the four habit stars, the badges and the shareable card after a complied month.
-    for (const label of ['Mes cumplido', 'Racha', 'Paciencia', 'Listón', 'Tus insignias', 'Fundador', 'Embajador']) expect(all, label).toContain(label);
-    for (const old of ['Órbita', 'Punto de partida', 'Constelación']) expect(all, old).not.toContain(old);
+    for (const label of ['Mes cumplido', 'Racha', 'Paciencia', 'Listón', 'Tus emblemas', 'Punto de partida', 'Constelación 12', 'Fundador', 'Embajador', 'Tu historial: ']) expect(all, label).toContain(label);
+    for (const old of ['Órbita', 'insignia', 'apoyar']) expect(all, old).not.toContain(old);
     expect(all).toContain('La tarjeta enseña tu racha y tus estrellas. Ninguna cantidad.');
     // Every screen carries the slogan, and every money screen the money header.
     for (const p of players) for (const text of p.seenText) expect(text).toContain(SLOGAN);

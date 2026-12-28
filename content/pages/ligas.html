@@ -60,12 +60,12 @@
   <h2 class="block-title" id="patrocinadores">Patrocinadores: más premios, no premios más grandes</h2>
   <p class="block-note">Lo que aporta un patrocinador no engorda los premios de siempre: compra plazas extra de premio al premio medio de la liga. Así cobra más gente cada trimestre. N0Loss se queda una parte de su aportación para operar y el resto, el {{param:sponsor.poolShareBps|pct}}, va a esas plazas. Si no hay aspirantes para llenarlas, el dinero pasa al trimestre siguiente.</p>
 
-  <h2 class="block-title" id="emblemas">Estrellas e insignias</h2>
-  <p class="block-note">Las estrellas premian el hábito, no la suerte: son cuatro y todas se ganan cumpliendo. Son personales, no se transfieren y no se cambian por dinero. En N0Loss se podrán canjear en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias; el catálogo y sus condiciones se publicarán antes del lanzamiento. En el reto ya se ganan, pero no se pueden canjear.</p>
+  <h2 class="block-title" id="estrellas">Estrellas: lo que canjeas</h2>
+  <p class="block-note">Las estrellas son lo único que se canjea en N0Loss. Premian el hábito, no la suerte: hay cuatro formas de ganarlas y todas piden cumplir. Son personales, no se transfieren y no se cambian por dinero. En N0Loss se podrán canjear en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias; el catálogo y sus condiciones se publicarán antes del lanzamiento. En el reto ya se ganan, pero no se pueden canjear.</p>
   <div class="emblem-grid">
     <article class="emblem-card">
       <div class="emblem-levels">
-        <figure><img src="/emblemas/orbita-100.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Cada mes</figcaption></figure>
+        <figure><img src="/estrellas/mes-cumplido.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+{{param:stars.mesCumplido}}</figcaption></figure>
       </div>
       <h3>Mes cumplido</h3>
       <p>{{param:stars.mesCumplido}} estrella cada mes que cumples tu objetivo. En el tope, cuenta si ese mes entras o ahorras.</p>
@@ -73,27 +73,68 @@
     </article>
     <article class="emblem-card">
       <div class="emblem-levels">
-        <figure><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Cada {{param:stars.racha.everyMonths}} meses</figcaption></figure>
+        <figure><img src="/estrellas/racha.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+{{param:stars.racha.stars}}</figcaption></figure>
       </div>
       <h3>Racha</h3>
       <p>{{param:stars.racha.stars}} estrellas cada vez que tu racha llega a un múltiplo de {{param:stars.racha.everyMonths}} meses. Si un mal mes la baja, vuelves a sumarlas al recuperarla.</p>
       <span class="emblem-kind">Racha</span>
     </article>
     <article class="emblem-card">
+      <div class="emblem-levels">
+        <figure><img src="/estrellas/paciencia.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+{{param:stars.paciencia}}</figcaption></figure>
+      </div>
       <h3>Paciencia</h3>
       <p>{{param:stars.paciencia}} estrellas cada trimestre que aspiras al premio y todavía no te toca. Al trimestre siguiente subes en el turno de tu escalón.</p>
       <span class="emblem-kind">Trimestral</span>
     </article>
     <article class="emblem-card">
       <div class="emblem-levels">
-        <figure><img src="/emblemas/ascenso-10.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+{{param:quarterly.listonRaiseBps|pct}}</figcaption></figure>
+        <figure><img src="/estrellas/liston.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+{{param:stars.liston}}</figcaption></figure>
       </div>
       <h3>Listón</h3>
       <p>{{param:stars.liston}} estrellas por cumplir el trimestre con un objetivo al menos un {{param:quarterly.listonRaiseBps|pct}} por encima del más alto de tus {{param:stars.listonLookbackMonths}} meses anteriores. Además, tu premio pesa ×{{param:quarterly.listonWeightBps|mult}}.</p>
       <span class="emblem-kind">Trimestral</span>
     </article>
   </div>
-  <p class="block-note"><strong>Insignias.</strong> Aparte de las estrellas, y sin valor ni canje: <strong>Fundador</strong>, para quien cumple su primer mes en el reto o en la beta, y <strong>Embajador</strong>, una por cada persona que invitas y cumple {{param:badges.embajadorMonths}} meses del reto.</p>
+
+  <h2 class="block-title" id="emblemas">Emblemas: lo que te reconoce</h2>
+  <p class="block-note">Los emblemas no se canjean ni se gastan. Quedan en tu historial y cuentan lo que has conseguido. En N0Loss, algunos premios exclusivos del catálogo pedirán un emblema: el emblema te da acceso y el premio se canjea con estrellas. Qué emblema pide cada premio se publicará antes del lanzamiento.</p>
+  <div class="emblem-grid">
+    <article class="emblem-card">
+      <div class="emblem-levels">
+        <figure><img src="/emblemas/punto-de-partida.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Primer mes</figcaption></figure>
+      </div>
+      <h3>Punto de partida</h3>
+      <p>Por cumplir tu primer mes.</p>
+      <span class="emblem-kind">Una vez</span>
+    </article>
+    <article class="emblem-card">
+      <div class="emblem-levels">
+        <figure><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>3 meses</figcaption></figure>
+        <figure><img src="/emblemas/constelacion-6.svg" width="64" height="64" alt="" loading="lazy"><figcaption>6 meses</figcaption></figure>
+        <figure><img src="/emblemas/constelacion-12.svg" width="64" height="64" alt="" loading="lazy"><figcaption>12 meses</figcaption></figure>
+      </div>
+      <h3>Constelación</h3>
+      <p>Por llegar a una racha de 3, 6 y 12 meses. Si después baja, conservas el emblema.</p>
+      <span class="emblem-kind">Por niveles</span>
+    </article>
+    <article class="emblem-card">
+      <div class="emblem-levels">
+        <figure><img src="/emblemas/fundador.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Pioneros</figcaption></figure>
+      </div>
+      <h3>Fundador</h3>
+      <p>Para quien cumple su primer mes en el reto o en la beta.</p>
+      <span class="emblem-kind">Especial</span>
+    </article>
+    <article class="emblem-card">
+      <div class="emblem-levels">
+        <figure><img src="/emblemas/enlace-1.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Por persona</figcaption></figure>
+      </div>
+      <h3>Embajador</h3>
+      <p>Uno por cada persona que invitas y cumple {{param:badges.embajadorMonths}} meses del reto.</p>
+      <span class="emblem-kind">Comunidad</span>
+    </article>
+  </div>
   <p class="block-note"><strong>Empates.</strong> Dentro de un escalón cobra primero quien lleva más trimestres sin premio. Si empatáis, en el reto las personas reales van antes que los participantes simulados.</p>
 
   <h2 class="block-title" id="historial">Tu historial de ahorro</h2>

@@ -55,15 +55,37 @@ export const STAR_LABELS: Record<string, string> = {
 export const starKeys = (q: QuarterlyRules): string[] =>
   isHabitStars(q.stars) ? ['mesCumplido', 'racha', 'paciencia', 'liston'] : ['puntoPartida', 'orbita', 'constelacion', 'liston', 'regreso', 'fundador'];
 
-export const BADGE_LABELS = { fundador: 'Fundador', embajador: 'Embajador' } as const;
+/** Artwork of the habit stars (params v4), served by the landing. Stars are round, emblems square. */
+export const STAR_IMAGES: Record<string, string> = {
+  mesCumplido: '/estrellas/mes-cumplido.svg',
+  racha: '/estrellas/racha.svg',
+  paciencia: '/estrellas/paciencia.svg',
+  liston: '/estrellas/liston.svg',
+};
 
-/** What earns each badge (params v4). Badges are shown, never redeemed. */
-export const badgeRules = (q: QuarterlyRules): [keyof typeof BADGE_LABELS, string][] => [
+/**
+ * Emblems (params v4; `badges` in the code): recognition kept in the savings record, never redeemed.
+ * firstMonth and streakN are achievements of the engine; the other two come from GET /demo/state `badges`.
+ */
+export const BADGES = {
+  firstMonth: { label: 'Punto de partida', image: 'punto-de-partida', locked: 'punto-de-partida-bloqueado' },
+  streak3: { label: 'Constelación 3', image: 'constelacion-3', locked: 'constelacion-bloqueado' },
+  streak6: { label: 'Constelación 6', image: 'constelacion-6', locked: 'constelacion-bloqueado' },
+  streak12: { label: 'Constelación 12', image: 'constelacion-12', locked: 'constelacion-bloqueado' },
+  fundador: { label: 'Fundador', image: 'fundador', locked: 'fundador-bloqueado' },
+  embajador: { label: 'Embajador', image: 'enlace-1', locked: 'enlace-bloqueado' },
+} as const;
+export type BadgeKey = keyof typeof BADGES;
+
+/** What earns each emblem (params v4), in display order. */
+export const badgeRules = (q: QuarterlyRules): [BadgeKey, string][] => [
+  ['firstMonth', 'Por cumplir tu primer mes.'],
+  ...(['streak3', 'streak6', 'streak12'] as const).map((k): [BadgeKey, string] => [k, `Por llegar a una racha de ${months(Number(k.slice('streak'.length)))}.`]),
   ['fundador', 'Por cumplir tu primer mes en el reto. Es de quienes empezáis N0Loss.'],
-  ['embajador', `Cuando alguien que invitaste cumple ${months(q.badges?.embajadorMonths ?? 3)}. Una por cada persona.`],
+  ['embajador', `Cuando alguien que invitaste cumple ${months(q.badges?.embajadorMonths ?? 3)}. Uno por cada persona.`],
 ];
 
-export const BADGES_NOTICE = 'Las insignias no son dinero ni se canjean: dicen quién eres en N0Loss.';
+export const BADGES_NOTICE = 'Los emblemas no son dinero, no se canjean y no se gastan: quedan en tu historial. En N0Loss, algunos te darán acceso a premios exclusivos, que se canjearán con estrellas.';
 
 const pctText = (bps: number): string => pct(bps).replace(' %', '%');
 const months = (n: number): string => (n === 1 ? '1 mes' : `${num(n, 0)} meses`);

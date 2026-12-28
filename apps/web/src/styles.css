@@ -298,13 +298,13 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .star-tile.earned .star-count { color: var(--green-dark); }
 .star-tile .help { font-size: 12.5px; }
 
-/* ---- Badges (params v4): a seal, not a coin ---- */
+/* ---- Emblems (params v4): a seal, not a coin ---- */
 .badges { display: grid; gap: 10px; margin-top: 6px; }
 .badge-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .badge-tile { border: 1px dashed var(--line); border-radius: var(--r-card); padding: 14px; display: grid; gap: 4px; align-content: start; background: transparent; }
-.badge-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: var(--sunk); color: var(--ink-3); transform: rotate(-6deg); }
+.star-art, .badge-art { width: 64px; height: 64px; display: block; }
+.star-tile:not(.earned) .star-art { filter: grayscale(1); opacity: 0.45; }
 .badge-tile.earned { border-style: solid; border-color: var(--gold); background: var(--gold-soft); }
-.badge-tile.earned .badge-mark { background: var(--gold); color: #FFF8EC; }
 .badge-tile.earned .star-count { color: var(--gold); }
 .badge-tile .help { font-size: 12.5px; }
 
