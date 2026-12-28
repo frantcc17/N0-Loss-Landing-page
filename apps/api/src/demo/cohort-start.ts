@@ -1,4 +1,4 @@
-// Joint start and badges (params v4, SPEC.md "Cohorte de enero" and "Estrellas e insignias").
+// Joint start and badges (params v4, SPEC.md "Cohorte de enero" and "Estrellas y emblemas").
 // Who starts before `demo.scheduledStart` reserves a place in the cohort of that date: the profile
 // exists, but nothing moves until the cohort's first day. On that day the nightly close sends each
 // reservation «Hoy empieza tu reto». Embajador goes to whoever invited a participant once that

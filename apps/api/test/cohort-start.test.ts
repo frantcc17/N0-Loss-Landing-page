@@ -1,4 +1,4 @@
-// January cohort and badges (params v4, SPEC.md "Cohorte de enero" and "Estrellas e insignias").
+// January cohort and badges (params v4, SPEC.md "Cohorte de enero" and "Estrellas y emblemas").
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -9,9 +9,10 @@ import { adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, sa
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
-  ACHIEVEMENT_LABELS, BADGE_LABELS, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_LABELS, STARS_NOTICE, SURVEY_QUESTIONS,
+  ACHIEVEMENT_LABELS, BADGES, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_IMAGES, STAR_LABELS, STARS_NOTICE, SURVEY_QUESTIONS,
   badgeRules, chainNotice, howItWorksNotice, prizesNotice, quarterlyHowto, starKeys, starRules, yieldNotice,
 } from './texts.js';
+import type { BadgeKey } from './texts.js';
 
 export interface AppDeps {
   api: Api;
@@ -669,9 +670,9 @@ export class DemoApp {
       h('section', { class: 'card ads' },
         h('div', { class: 'ads-head' },
           h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
-          h('div', {}, h('h2', {}, 'Vídeos que apoyan N0Loss'), h('p', { class: 'help' }, league && r.adPoolCents > 0
-            ? `Hasta ${r.maxAdsPerDay} al día. Lo que pagan los anunciantes es un ingreso de N0Loss. En el reto, cada vídeo suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
-            : `Hasta ${r.maxAdsPerDay} al día. Solo sirven para apoyar a N0Loss: lo que pagan los anunciantes es un ingreso del proyecto. No suman a la bolsa ni dan ${r.quarterly ? 'estrellas' : 'puntos'}.`)),
+          h('div', {}, h('h2', {}, 'Vídeos de anunciantes'), h('p', { class: 'help' }, league && r.adPoolCents > 0
+            ? `Hasta ${r.maxAdsPerDay} al día, si quieres. En el reto, cada vídeo suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
+            : `Hasta ${r.maxAdsPerDay} al día, si quieres. No suman a la bolsa, no dan ${r.quarterly ? 'estrellas ni emblemas' : 'puntos'} y no cuentan para el Premio fundador.`)),
         ),
         adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
         (s.adsRemaining ?? 0) > 0
@@ -851,31 +852,37 @@ export class DemoApp {
         const label = STAR_LABELS[k] ?? k;
         const n = Number(totals[k as keyof typeof totals] ?? 0);
         return h('li', { class: n > 0 ? 'star-tile earned' : 'star-tile' },
-          icon('star'),
+          STAR_IMAGES[k] ? h('img', { class: 'star-art', src: STAR_IMAGES[k], alt: '', width: 64, height: 64 }) : icon('star'),
           h('strong', {}, label),
-          h('span', { class: 'star-count' }, n > 0 ? `${num(n, 0)} estrellas` : 'Aún no'),
+          h('span', { class: 'star-count' }, n > 0 ? `${num(n, 0)} ${n === 1 ? 'estrella' : 'estrellas'}` : 'Aún no'),
           h('p', { class: 'help' }, rules.get(k) ?? ''));
       })),
-      h('p', { class: 'help' }, 'En la demo no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
-      qr.badges ? this.badgesSection(s.badges ?? { fundador: false, embajador: 0 }, qr) : null,
+      h('p', { class: 'help' }, 'Las estrellas son lo único que se canjea. En la demo no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
+      qr.badges ? this.badgesSection(s, qr) : null,
       h('p', { class: 'help' }, STARS_NOTICE),
     );
   }
 
-  /** params v4: Fundador and Embajador, shown and never redeemed. */
-  private badgesSection(badges: Badges, qr: QuarterlyRules): HTMLElement {
-    const rules = new Map(badgeRules(qr));
-    const tile = (key: keyof typeof BADGE_LABELS, earned: boolean, count: string): HTMLElement =>
-      h('li', { class: earned ? 'badge-tile earned' : 'badge-tile', 'data-badge': key },
-        h('span', { class: 'badge-mark', 'aria-hidden': 'true' }, key === 'fundador' ? 'F' : 'E'),
-        h('strong', {}, BADGE_LABELS[key]),
-        h('span', { class: 'star-count' }, count),
-        h('p', { class: 'help' }, rules.get(key) ?? ''));
+  /** params v4: the emblems, kept in your savings record and never redeemed. */
+  private badgesSection(s: DemoState, qr: QuarterlyRules): HTMLElement {
+    const badges: Badges = s.badges ?? { fundador: false, embajador: 0 };
+    const achievements = new Set(s.achievements ?? []);
+    const complied = (s.history ?? []).filter(m => m.complied).length;
+    const earnedOf = (key: BadgeKey): boolean =>
+      key === 'fundador' ? badges.fundador : key === 'embajador' ? badges.embajador > 0 : achievements.has(key);
     return h('section', { class: 'badges', 'data-card': 'badges' },
-      h('h2', {}, 'Tus insignias'),
-      h('ul', { class: 'badge-grid' },
-        tile('fundador', badges.fundador, badges.fundador ? 'La tienes' : 'Aún no'),
-        tile('embajador', badges.embajador > 0, badges.embajador > 0 ? (badges.embajador === 1 ? '1 persona' : `${num(badges.embajador, 0)} personas`) : 'Aún no')),
+      h('h2', {}, 'Tus emblemas'),
+      h('p', { 'data-figure': 'record' }, `Tu historial: ${complied === 1 ? '1 mes cumplido' : `${num(complied, 0)} meses cumplidos`} y ${s.streak === 1 ? '1 mes' : `${num(s.streak ?? 0, 0)} meses`} de racha.`),
+      h('ul', { class: 'badge-grid' }, ...badgeRules(qr).map(([key, rule]) => {
+        const earned = earnedOf(key);
+        const art = BADGES[key];
+        const count = !earned ? 'Aún no' : key !== 'embajador' ? 'Lo tienes' : badges.embajador === 1 ? '1 persona' : `${num(badges.embajador, 0)} personas`;
+        return h('li', { class: earned ? 'badge-tile earned' : 'badge-tile', 'data-badge': key },
+          h('img', { class: 'badge-art', src: `/emblemas/${earned ? art.image : art.locked}.svg`, alt: '', width: 64, height: 64 }),
+          h('strong', {}, art.label),
+          h('span', { class: 'star-count' }, count),
+          h('p', { class: 'help' }, rule));
+      })),
       h('p', { class: 'help' }, BADGES_NOTICE));
   }
 
@@ -955,7 +962,7 @@ export class DemoApp {
           h('li', {}, 'Ya estás en la lista de espera de N0Loss.'))),
       h('section', { class: 'card' },
         h('h2', {}, 'Mientras tanto'),
-        h('p', {}, 'Invita a alguien con tu enlace. Si cumple tres meses del reto, ganas la insignia Embajador.'),
+        h('p', {}, 'Invita a alguien con tu enlace. Si cumple tres meses del reto, ganas el emblema Embajador.'),
         h('p', {}, h('a', { href: '/cuenta', 'data-action': 'reserved-invite' }, 'Ver mi enlace de invitación'))),
       h('p', { class: 'help' }, MONEY_HEADER),
     );
@@ -1053,7 +1060,7 @@ export class DemoApp {
       ),
       pot.eligible
         ? h('p', { class: 'ok' }, 'Ya cumples el requisito para optar al Premio fundador.')
-        : h('p', {}, `Para optar, entra en el reto al menos ${pot.requiredActiveDays} días: llevas ${pot.activeDays}.`),
+        : h('p', {}, `Para optar, haz algún movimiento en el reto al menos ${pot.requiredActiveDays} días distintos (ver vídeos no cuenta): llevas ${pot.activeDays}.`),
       h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Días para optar al Premio fundador', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
         h('span', { style: `width:${Math.round(progress * 100)}%` })),
       h('p', { class: 'help' }, FOUNDER_POT_NOTICE, ' ', h('a', { href: '/bases#r15' }, 'Bases del Premio fundador'), '.'),
@@ -1083,7 +1090,7 @@ export class DemoApp {
         h('div', { class: 'ad-creative', 'aria-hidden': 'true' }, h('span', {}, 'Tu marca aquí')),
         h('p', {}, 'Aquí iría el anuncio de una marca colaboradora.'),
         countdown.el,
-        h('p', { class: 'help' }, s.group === 'league' && s.rules.adPoolCents > 0 ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba: apoya a N0Loss y no suma a la bolsa.'),
+        h('p', { class: 'help' }, s.group === 'league' && s.rules.adPoolCents > 0 ? `Al terminar, suma ${nEUR(s.rules.adPoolCents)} a la bolsa de tu liga.` : 'Es un anuncio de prueba y no suma a la bolsa.'),
       ),
     ));
     for (let left = s.rules.adSeconds; left > 0; left -= 1) {
@@ -1110,7 +1117,7 @@ export class DemoApp {
     }
     await this.act(async () => {
       const res = await this.deps.api.adComplete(adId);
-      return res.poolCents > 0 ? `Gracias por apoyar N0Loss. Tu vídeo suma ${nEUR(res.poolCents)} a la bolsa de prueba de tu liga.` : 'Gracias por apoyar N0Loss.';
+      return res.poolCents > 0 ? `Tu vídeo suma ${nEUR(res.poolCents)} a la bolsa de prueba de tu liga.` : 'Vídeo completado.';
     });
   }
 

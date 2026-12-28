@@ -64,11 +64,11 @@ describe('videos of the reto (N0Loss income) and the Premio fundador', () => {
 });
 
 describe('who qualifies', () => {
-  it('needs 7 real days with activity; the state shows the progress in both groups', async () => {
+  it('needs 7 real days with a movement, and videos never count; the state shows the progress in both groups', async () => {
     const view = async (user: number) => founderPotView(base(), await demoContext(base(), user));
-    expect(await view(control)).toMatchObject({ activeDays: 1, requiredActiveDays: 7, eligible: false, myViews: 1, totalViews: 3, amountCents: null });
-    // Six more days with a payroll each: 7 distinct active days.
-    for (let day = 2; day <= 7; day += 1) {
+    expect(await view(control)).toMatchObject({ activeDays: 0, requiredActiveDays: 7, eligible: false, myViews: 1, totalViews: 3, amountCents: null });
+    // The video seen on day 1 does not count: it takes seven days with a payroll each.
+    for (let day = 2; day <= 8; day += 1) {
       await db.query('update cohorts set current_day = $1', [day]);
       now = new Date(now.getTime() + 86_400_000);
       await claimPayroll(base(), control);

@@ -527,7 +527,7 @@ Decisión del fundador (23 de noviembre de 2026): los anuncios del reto pasan a 
 | Sin Ad Manager configurado | El anuncio sigue siendo el simulado de 15 segundos y no genera ingresos |
 | En la liga | Cada vídeo sigue sumando 0,27 nEUR a la bolsa de prueba; en control solo cuenta como actividad del reto |
 | Importe | Lo decide N0Loss y lo anuncia un administrador desde el panel antes de cada reparto (`founder_pot_updates`). No depende de lo cobrado por los vídeos, y la web nunca promete euros por vídeo |
-| Requisito | Email verificado y al menos `founderPot.requiredActiveDays` (7) días reales distintos con actividad en el reto (un movimiento o un vídeo completado). Ver vídeos no da ventaja: en la web no se puede verificar desde el servidor que un vídeo se vio entero. Las cuentas del equipo no cuentan |
+| Requisito | Email verificado y al menos `founderPot.requiredActiveDays` (7) días reales distintos con actividad en el reto (un movimiento). Ver vídeos no cuenta, porque Google no permite recompensarlos con dinero, ni da ventaja: en la web no se puede verificar desde el servidor que un vídeo se vio entero. Las cuentas del equipo no cuentan |
 | Reparto | Al menos uno al año, sin azar, fuera de este repositorio, con los parámetros que N0Loss publique antes (importe, quién cobra y cómo) y las bases de la sección 15 de `/bases` revisadas por asesoría jurídica y fiscal. Es dinero real de N0Loss, aparte de la demo; los nEUR siguen sin valor |
 | Configuración | `AD_MANAGER_REWARDED_UNIT` (ruta de la unidad bonificada) y `AD_MANAGER_CMP_PUBLISHER_ID` (identificador del mensaje de consentimiento) |
 
@@ -582,9 +582,11 @@ En el reto, cada día sigue siendo un mes y un trimestre son 3 días: 30 días s
 4. Si el día cierra el trimestre (día 3, 6… 30): aspirantes, plazas, plazas del patrocinador, divisiones, orden, premios, turnos, Órbita y Listón; el trimestre siguiente empieza de cero.
 5. Hojas de Merkle: una por premiado real con cuenta en testnet, solo en los cierres de trimestre. Los cobros siguen el mismo camino que en v1 (`claims`, `source = league`).
 
-## Estrellas e insignias (params v4)
+## Estrellas y emblemas (params v4)
 
 Decisión del fundador (23 de diciembre de 2026). Seis estrellas eran demasiadas y algunas premiaban fallar (Regreso) o llegar (Punto de partida, Fundador). v4 deja cuatro, todas ligadas al hábito, y saca lo que no es hábito a insignias que no se canjean. Lo demás del modelo trimestral sigue igual.
+
+Decisión del fundador (28 de diciembre de 2026): las estrellas son lo único canjeable. Las insignias pasan a llamarse **emblemas** (`badges` en el código): son un reconocimiento que queda en el historial y, en el producto real, algunos dan acceso a premios exclusivos.
 
 | Estrella | Cuándo | Cuántas |
 | --- | --- | --- |
@@ -593,18 +595,24 @@ Decisión del fundador (23 de diciembre de 2026). Seis estrellas eran demasiadas
 | Paciencia | Al cierre de cada trimestre en que fuiste aspirante y no te tocó plaza | 3 |
 | Listón | Trimestre cumplido entero cuyo objetivo más bajo es al menos un 10% más alto que el objetivo más alto de los 12 meses anteriores al trimestre. El primer trimestre no hay listón. También multiplica el peso del premio por 1,25 | 3 |
 
-Órbita, Punto de partida, Constelación, Regreso y la estrella Fundador desaparecen en v4. El logro `founder` se sigue guardando, sin estrellas: da la insignia Fundador. Los logros de racha (`streak3`, `streak6`, `streak12`) y `firstMonth` se guardan sin estrellas.
+Órbita, Punto de partida, Constelación, Regreso y Fundador desaparecen como estrellas en v4. Los logros `founder`, `firstMonth`, `streak3`, `streak6` y `streak12` se guardan sin estrellas y dan emblemas.
 
-**Insignias.** Se enseñan en la pestaña Estrellas. No son dinero, no se transfieren y no se canjean, ni en el reto ni en el producto real.
+**Emblemas.** Se enseñan en la pestaña Estrellas, con los meses cumplidos y la racha del historial. No son dinero, no se transfieren, no se canjean y no se gastan, ni en el reto ni en el producto real. En el producto real, un premio exclusivo del catálogo pide un emblema y se canjea con estrellas. Por definir: qué premios son y qué emblema pide cada uno.
 
-| Insignia | Cuándo |
+**Imágenes.** Las estrellas son redondas y doradas (`frontend/estrellas/`); los emblemas, cuadrados (`frontend/emblemas/`), con su versión bloqueada si aún no se tienen.
+
+| Emblema | Cuándo |
 | --- | --- |
+| Punto de partida | Primer mes cumplido (logro `firstMonth`) |
+| Constelación 3, 6 y 12 | Racha de 3, 6 y 12 meses (logros `streak3`, `streak6` y `streak12`). Se conserva aunque la racha baje |
 | Fundador | Primer mes cumplido de un participante real del reto (logro `founder`) |
-| Embajador | Una por cada persona invitada (su alta en la lista lleva tu `ref_code` en `referred_by`) que cumple 3 meses del reto (`badges.embajadorMonths`). La da el cierre nocturno de la cohorte de la persona invitada |
+| Embajador | Uno por cada persona invitada (su alta en la lista lleva tu `ref_code` en `referred_by`) que cumple 3 meses del reto (`badges.embajadorMonths`). La da el cierre nocturno de la cohorte de la persona invitada |
 
 **Empates.** Dentro de un escalón: primero más trimestres sin premio, después las personas reales antes que los simulados, después quien entró antes, después el orden estable. Así una persona real nunca pierde plaza frente a un participante simulado con el mismo turno.
 
-**Vídeos.** Los vídeos del reto solo apoyan a N0Loss: lo que pagan los anunciantes es un ingreso del proyecto y financia el Premio fundador. No suman a la bolsa de prueba ni dan estrellas.
+**Vídeos.** Lo que pagan los anunciantes es un ingreso del proyecto. Los vídeos no suman a la bolsa de prueba, no dan estrellas ni emblemas y no cuentan para el Premio fundador. La web nunca pide verlos para apoyar a N0Loss: lo prohíben las normas de anuncios bonificados de Google. Por definir antes de activarlos: la recompensa, no económica, de quien ve uno.
+
+**AdSense.** Las páginas generadas desde la portada cargan el código de AdSense y `/ads.txt` declara la cuenta. `/cuenta` y `/reto` no lo cargan.
 
 **Tarjeta para compartir.** Al ver el resultado de un mes cumplido, la web ofrece una tarjeta (PNG de 1080×1350) con «Llevo X meses de racha en N0Loss», las estrellas y, si cerraste un trimestre entero, «Trimestre N cumplido». Ninguna cantidad. Se comparte con el menú del sistema (Web Share) o se descarga.
 
@@ -833,7 +841,7 @@ create table close_runs (
 );
 ```
 
-**params v4** (migración `007_habit.sql`): `badges` guarda las insignias Embajador (quién la recibe, por qué persona invitada y cuándo); Fundador sale del logro `founder`. `demo_profiles.start_email_sent_at` marca el email «Hoy empieza tu reto».
+**params v4** (migración `007_habit.sql`): `badges` guarda los emblemas Embajador (quién la recibe, por qué persona invitada y cuándo); Fundador sale del logro `founder`. `demo_profiles.start_email_sent_at` marca el email «Hoy empieza tu reto».
 
 **params v3** (migración `006_quarterly.sql`): `participants.quarter_state` guarda el estado del trimestre de cada participante tal como lo deja el motor; `month_results.quarter` y `month_results.stars`, el trimestre y las estrellas de cada cierre; y `pools.quarter`, las plazas, las plazas del patrocinador y las divisiones del trimestre en su cierre. Las cohortes v1 y v2 los dejan a `null`.
 
@@ -890,7 +898,7 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 | Hoy | Franja del trimestre (mes 1, 2 o 3, si vas cumpliendo todos y cuándo se reparte la bolsa) en lugar del reto de calendario. El aviso de retirada explica que el dinero retirado queda pendiente y que un mes sin cumplir baja un escalón |
 | Liga (solo liga) | Trimestre y mes, tu racha, tu escalón, meses cumplidos del trimestre y tu turno; si vas en camino, tu puesto en tu escalón y las plazas que le tocarían con los datos de hoy (sin las del patrocinador); el listón; tabla de escalones con aspirantes en camino y plazas previstas; bolsa acumulada del trimestre; resumen del trimestre anterior; patrocinador que compra plazas |
 | Resultado del mes (solo liga) | Trimestre, meses cumplidos, escalón, ahorro nuevo que contó y dinero pendiente de devolver. En el cierre del trimestre: si cobras, si eras aspirante y te toca esperar, o por qué no aspiraste, con aspirantes y plazas de la liga. Estrellas de ese cierre |
-| Estrellas (solo liga) | Sustituye a Emblemas: estrellas por origen, cómo se consigue cada una y que en la demo no se canjean. Con v4, también las insignias |
+| Estrellas (solo liga) | Sustituye a Emblemas: estrellas por origen, cómo se consigue cada una y que en la demo no se canjean. Con v4, también los emblemas y el historial |
 | Cómo funciona | Reglas del trimestre, la escalera, el turno, el listón, el ahorro nuevo y las estrellas, con las cifras de los parámetros |
 | Final, día 30 | Estrellas en lugar de emblemas; comparación con un fondo al 3% |
 
@@ -1078,7 +1086,7 @@ Asignación 50/50 al empezar, con semilla guardada. Con unas 360 personas por gr
 | Cómo funciona | La liga se completa con participantes simulados hasta 1.000. Tus movimientos se registran en Stellar testnet en una cuenta que gestiona N0Loss por ti. |
 | Premios y emblemas (v1, v2) | Los premios son nEUR de prueba. Los emblemas no son dinero y no se pueden canjear en la demo. |
 | Premios y estrellas (v3) | Los premios son nEUR de prueba. Las estrellas no son dinero, no se transfieren y no se pueden canjear en la demo. |
-| Insignias (v4) | Las insignias no son dinero ni se canjean: dicen quién eres en N0Loss. |
+| Emblemas (v4) | Los emblemas no son dinero, no se canjean y no se gastan: quedan en tu historial. En N0Loss, algunos te darán acceso a premios exclusivos, que se canjearán con estrellas. |
 
 La interfaz habla de ahorro, constancia y recompensa; nunca de lotería, sorteo ni apuesta.
 

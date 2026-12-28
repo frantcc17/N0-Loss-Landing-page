@@ -69,6 +69,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
+  <!-- Google AdSense: código del sitio y verificación de la cuenta (ver también /ads.txt). -->
+  <meta name="google-adsense-account" content="ca-pub-6824557684967214">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6824557684967214"
+       crossorigin="anonymous"></script>
+
   <!-- Analítica sin cookies; la sesión de cuentas usa una cookie técnica esencial. -->
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -166,12 +171,12 @@
       <h2 class="block-title" id="patrocinadores">Patrocinadores: más premios, no premios más grandes</h2>
       <p class="block-note">Lo que aporta un patrocinador no engorda los premios de siempre: compra plazas extra de premio al premio medio de la liga. Así cobra más gente cada trimestre. N0Loss se queda una parte de su aportación para operar y el resto, el 85%, va a esas plazas. Si no hay aspirantes para llenarlas, el dinero pasa al trimestre siguiente.</p>
     
-      <h2 class="block-title" id="emblemas">Estrellas e insignias</h2>
-      <p class="block-note">Las estrellas premian el hábito, no la suerte: son cuatro y todas se ganan cumpliendo. Son personales, no se transfieren y no se cambian por dinero. En N0Loss se podrán canjear en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias; el catálogo y sus condiciones se publicarán antes del lanzamiento. En el reto ya se ganan, pero no se pueden canjear.</p>
+      <h2 class="block-title" id="estrellas">Estrellas: lo que canjeas</h2>
+      <p class="block-note">Las estrellas son lo único que se canjea en N0Loss. Premian el hábito, no la suerte: hay cuatro formas de ganarlas y todas piden cumplir. Son personales, no se transfieren y no se cambian por dinero. En N0Loss se podrán canjear en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias; el catálogo y sus condiciones se publicarán antes del lanzamiento. En el reto ya se ganan, pero no se pueden canjear.</p>
       <div class="emblem-grid">
         <article class="emblem-card">
           <div class="emblem-levels">
-            <figure><img src="/emblemas/orbita-100.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Cada mes</figcaption></figure>
+            <figure><img src="/estrellas/mes-cumplido.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+1</figcaption></figure>
           </div>
           <h3>Mes cumplido</h3>
           <p>1 estrella cada mes que cumples tu objetivo. En el tope, cuenta si ese mes entras o ahorras.</p>
@@ -179,27 +184,68 @@
         </article>
         <article class="emblem-card">
           <div class="emblem-levels">
-            <figure><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Cada 3 meses</figcaption></figure>
+            <figure><img src="/estrellas/racha.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+2</figcaption></figure>
           </div>
           <h3>Racha</h3>
           <p>2 estrellas cada vez que tu racha llega a un múltiplo de 3 meses. Si un mal mes la baja, vuelves a sumarlas al recuperarla.</p>
           <span class="emblem-kind">Racha</span>
         </article>
         <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/estrellas/paciencia.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+3</figcaption></figure>
+          </div>
           <h3>Paciencia</h3>
           <p>3 estrellas cada trimestre que aspiras al premio y todavía no te toca. Al trimestre siguiente subes en el turno de tu escalón.</p>
           <span class="emblem-kind">Trimestral</span>
         </article>
         <article class="emblem-card">
           <div class="emblem-levels">
-            <figure><img src="/emblemas/ascenso-10.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+10%</figcaption></figure>
+            <figure><img src="/estrellas/liston.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+3</figcaption></figure>
           </div>
           <h3>Listón</h3>
           <p>3 estrellas por cumplir el trimestre con un objetivo al menos un 10% por encima del más alto de tus 12 meses anteriores. Además, tu premio pesa ×1,25.</p>
           <span class="emblem-kind">Trimestral</span>
         </article>
       </div>
-      <p class="block-note"><strong>Insignias.</strong> Aparte de las estrellas, y sin valor ni canje: <strong>Fundador</strong>, para quien cumple su primer mes en el reto o en la beta, y <strong>Embajador</strong>, una por cada persona que invitas y cumple 3 meses del reto.</p>
+    
+      <h2 class="block-title" id="emblemas">Emblemas: lo que te reconoce</h2>
+      <p class="block-note">Los emblemas no se canjean ni se gastan. Quedan en tu historial y cuentan lo que has conseguido. En N0Loss, algunos premios exclusivos del catálogo pedirán un emblema: el emblema te da acceso y el premio se canjea con estrellas. Qué emblema pide cada premio se publicará antes del lanzamiento.</p>
+      <div class="emblem-grid">
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/punto-de-partida.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Primer mes</figcaption></figure>
+          </div>
+          <h3>Punto de partida</h3>
+          <p>Por cumplir tu primer mes.</p>
+          <span class="emblem-kind">Una vez</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>3 meses</figcaption></figure>
+            <figure><img src="/emblemas/constelacion-6.svg" width="64" height="64" alt="" loading="lazy"><figcaption>6 meses</figcaption></figure>
+            <figure><img src="/emblemas/constelacion-12.svg" width="64" height="64" alt="" loading="lazy"><figcaption>12 meses</figcaption></figure>
+          </div>
+          <h3>Constelación</h3>
+          <p>Por llegar a una racha de 3, 6 y 12 meses. Si después baja, conservas el emblema.</p>
+          <span class="emblem-kind">Por niveles</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/fundador.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Pioneros</figcaption></figure>
+          </div>
+          <h3>Fundador</h3>
+          <p>Para quien cumple su primer mes en el reto o en la beta.</p>
+          <span class="emblem-kind">Especial</span>
+        </article>
+        <article class="emblem-card">
+          <div class="emblem-levels">
+            <figure><img src="/emblemas/enlace-1.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Por persona</figcaption></figure>
+          </div>
+          <h3>Embajador</h3>
+          <p>Uno por cada persona que invitas y cumple 3 meses del reto.</p>
+          <span class="emblem-kind">Comunidad</span>
+        </article>
+      </div>
       <p class="block-note"><strong>Empates.</strong> Dentro de un escalón cobra primero quien lleva más trimestres sin premio. Si empatáis, en el reto las personas reales van antes que los participantes simulados.</p>
     
       <h2 class="block-title" id="historial">Tu historial de ahorro</h2>
@@ -425,13 +471,13 @@
           <li><strong>Operar la web:</strong> tratamos datos de uso para poner la web a tu disposición y que funcione correctamente. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
           <li><strong>Gestionar la lista de espera:</strong> tratamos tu email para confirmar el alta y, una vez confirmada, enviarte comunicaciones sobre el proyecto y sus fases. Base: tu consentimiento (art. 6.1.a RGPD), que puedes retirar en cualquier momento.</li>
           <li><strong>Crear y proteger cuentas de demo:</strong> usamos el email, la contraseña cifrada mediante hash y el estado de verificación para crear y permitir el acceso a la cuenta. Las sesiones usan un token aleatorio almacenado como hash y caducan a los 30 días. Base: tu consentimiento al crear la cuenta y nuestro interés legítimo en proteger el acceso (arts. 6.1.a y 6.1.f RGPD).</li>
-          <li><strong>Gestionar invitaciones y emblemas:</strong> asociamos los códigos de invitación y contamos las confirmaciones por mes para calcular el ranking, asignar emblemas no canjeables y mantener el saldo acumulado de cada cuenta. El ranking publica solo el alias aleatorio y cifras de participación. Base: nuestro interés legítimo en gestionar la lista y el sistema de invitaciones (art. 6.1.f RGPD).</li>
+          <li><strong>Gestionar invitaciones y emblemas:</strong> asociamos los códigos de invitación y contamos las confirmaciones por mes para calcular el ranking, asignar emblemas de reconocimiento, que no se canjean, y mantener el total acumulado de cada cuenta. El ranking publica solo el alias aleatorio y cifras de participación. Base: nuestro interés legítimo en gestionar la lista y el sistema de invitaciones (art. 6.1.f RGPD).</li>
           <li><strong>Enviar el código de afiliado solicitado:</strong> usamos el email confirmado para localizar la cuenta y enviarle su código y enlace de invitación. Registramos la fecha del último envío para limitar solicitudes repetidas. Base: nuestro interés legítimo en facilitar y proteger el sistema de invitaciones (art. 6.1.f RGPD).</li>
           <li><strong>Seguridad:</strong> tratamos datos de uso para detectar y prevenir actividad sospechosa, fraude y ataques. Base: nuestro interés legítimo (art. 6.1.f RGPD).</li>
           <li><strong>Responder consultas:</strong> tratamos los datos que nos envíes por email, incluidos los del formulario de patrocinadores, para poder contestarte y valorar tu propuesta. Base: nuestro interés legítimo (art. 6.1.f RGPD) y, en su caso, la ejecución de medidas precontractuales a tu solicitud (art. 6.1.b RGPD).</li>
           <li><strong>Cumplimiento legal:</strong> cuando sea necesario para cumplir obligaciones legales o defender nuestros derechos. Base: art. 6.1.c y 6.1.f RGPD.</li>
         </ul>
-        <p>No vendemos tus datos, no los usamos para publicidad de terceros y no tomamos decisiones automatizadas, incluida la elaboración de perfiles, que produzcan efectos legales sobre ti.</p>
+        <p>No vendemos tus datos y no tomamos decisiones automatizadas, incluida la elaboración de perfiles, que produzcan efectos legales sobre ti. Las páginas informativas cargan el código de Google AdSense: al hacerlo, Google recibe tu dirección IP y datos técnicos del navegador, y puede usarlos para publicidad según tus opciones de consentimiento. La página de cuenta y el reto no cargan AdSense. Si activamos los vídeos publicitarios voluntarios del reto, los servirá también Google y rechazarlos no afectará al reto. Más información en <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener noreferrer">cómo usa Google los datos de los sitios que usan sus servicios</a>.</p>
 
         <h4>¿Con quién compartimos tus datos?</h4>
         <p>Compartimos los datos necesarios con Vercel, que aloja la web y presta Vercel Web Analytics; con Resend, que envía los correos de confirmación, activación de cuentas, recordatorio, bienvenida y los códigos de afiliado solicitados; y con el proveedor de la base de datos configurado para el servicio. También podemos compartir datos con autoridades públicas cuando la ley lo exija y con asesores profesionales cuando sea necesario para proteger nuestros derechos.</p>
@@ -490,7 +536,7 @@
             <tr><td class="hl">Cookie técnica de sesión</td><td>Al iniciar sesión se usa n0loss_session, HttpOnly y SameSite, para autenticarte. Caduca a los 30 días; no se usa para analítica o publicidad.</td></tr>
             <tr><td>Almacenamiento del navegador</td><td>localStorage recuerda que cerraste este aviso y conserva el progreso hipotético de la demo solo en tu dispositivo; sessionStorage conserva temporalmente el origen y código de invitación durante la sesión.</td></tr>
             <tr><td>Analítica</td><td>Vercel Web Analytics mide vistas y datos agregados de uso sin utilizar cookies, según la documentación del proveedor.</td></tr>
-            <tr><td>Publicitarias (no usadas)</td><td>No usamos ni planeamos usar cookies publicitarias.</td></tr>
+            <tr><td>Publicitarias (Google)</td><td>Las páginas informativas cargan Google AdSense, que puede usar cookies o almacenamiento de Google para mostrar y medir anuncios, según tus opciones de consentimiento. No se carga en la página de cuenta ni en el reto. Si activamos los vídeos voluntarios del reto, Google Ad Manager podrá usarlas también allí.</td></tr>
           </tbody>
         </table>
 
@@ -512,7 +558,7 @@
 
   <div class="cookie-banner" id="cookie-banner" aria-live="polite">
     <div class="cookie-content">
-      <p><strong>Información sobre cookies y almacenamiento:</strong> la analítica no usa cookies. Si inicias sesión, se utiliza una cookie técnica necesaria para mantener tu sesión; también usamos almacenamiento del navegador para este aviso, las invitaciones y el escenario hipotético de la demo. «Entendido» solo cierra el aviso. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
+      <p><strong>Información sobre cookies y almacenamiento:</strong> la analítica no usa cookies. Google AdSense puede usar cookies publicitarias según tus opciones de consentimiento. Si inicias sesión, se utiliza una cookie técnica necesaria para mantener tu sesión; también usamos almacenamiento del navegador para este aviso, las invitaciones y el escenario hipotético de la demo. «Entendido» solo cierra el aviso. Más información en la <button class="link-inline" type="button" data-modal-target="modal-cookies">Política de cookies</button>.</p>
       <div class="cookie-actions">
         <button class="btn btn-sm" id="accept-cookies">Entendido</button>
       </div>
