@@ -3,18 +3,18 @@
   <div class="sec-head">
     <h1>La liga que premia <span class="hl-green">tu constancia</span></h1>
     <p class="lead">Cobra quien cumple su plan: por turnos y sin sorteos.</p>
-    <p class="ez-pill"><span aria-hidden="true">🧪</span> Ya funciona en el reto, con dinero de prueba</p>
+    <p class="ez-pill">Ya funciona en el reto, con dinero de prueba</p>
   </div>
 
   <ol class="ez-steps ez-steps-4" id="como-se-reparte">
-    <li><span class="ez-emoji" aria-hidden="true">🎯</span><h2>Cumple</h2><p>Llega a tu objetivo los {{param:quarterly.monthsPerQuarter}} meses del trimestre.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">🪜</span><h2>Sube</h2><p>Tu racha te da un escalón. Más alto, más premio.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">🔁</span><h2>Te toca</h2><p>Cobra antes quien lleva más tiempo sin premio.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">⭐</span><h2>Siempre sumas</h2><p>¿Aún no te toca? Ganas estrellas.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#objetivo"></use></svg><h2>Cumple</h2><p>Llega a tu objetivo los {{param:quarterly.monthsPerQuarter}} meses del trimestre.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#escalera"></use></svg><h2>Sube</h2><p>Tu racha te da un escalón. Más alto, más premio.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#turno"></use></svg><h2>Te toca</h2><p>Cobra antes quien lleva más tiempo sin premio.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#estrella"></use></svg><h2>Siempre sumas</h2><p>¿Aún no te toca? Ganas estrellas.</p></li>
   </ol>
 
   <div class="ez-widget" id="escalera" data-rung-months="{{param:quarterly.rungs.0.fromMonths|raw}},{{param:quarterly.rungs.1.fromMonths|raw}},{{param:quarterly.rungs.2.fromMonths|raw}},{{param:quarterly.rungs.3.fromMonths|raw}}">
-    <h2><span aria-hidden="true">🪜</span> ¿En qué escalón estarías?</h2>
+    <h2>¿En qué escalón estarías?</h2>
     <label class="ez-range" for="streak-months"><span>Meses de racha</span><output id="streak-months-out" for="streak-months"></output></label>
     <input type="range" id="streak-months" min="0" max="18" step="1" value="7">
     <div class="score-grid ez-ladder">
@@ -27,7 +27,7 @@
     <p class="ez-note" id="streak-fail"></p>
   </div>
 
-  <h2 class="block-title ez-title" id="calculadora-premios"><span aria-hidden="true">🧮</span> ¿Cuánto podría ser un premio?</h2>
+  <h2 class="block-title ez-title" id="calculadora-premios">¿Cuánto podría ser un premio?</h2>
   <div class="prize-calc" id="prize-calculator"
     data-invested-bps="{{param:yield.investedBps|raw}}" data-pool-bps="{{param:yield.splitPoolBps|raw}}"
     data-months="{{param:quarterly.monthsPerQuarter|raw}}" data-slots-bps="{{param:leagues.0.slotsBps|raw}}"
@@ -44,7 +44,7 @@
       <tbody id="prize-rung-examples"></tbody>
     </table>
     <p class="ez-callout" id="prize-turn" role="status" aria-live="polite">—</p>
-    <details class="ez-more"><summary><span aria-hidden="true">⚙️</span> Cambiar más datos y ver las cuentas</summary>
+    <details class="ez-more"><summary>Cambiar más datos y ver las cuentas</summary>
       <div class="ez-fields">
         <label for="prize-apr">Rentabilidad anual supuesta (%)<input class="inp-light" type="number" id="prize-apr" min="0" max="100" step="0.1" value="3" inputmode="decimal"></label>
         <label for="prize-aspirants">Cumplen todo el trimestre (%)<input class="inp-light" type="number" id="prize-aspirants" min="1" max="100" step="1" value="60" inputmode="numeric"></label>
@@ -65,7 +65,7 @@
     <p class="ez-note">Es un ejemplo, no una promesa: la rentabilidad varía y no está garantizada.</p>
   </div>
 
-  <h2 class="block-title ez-title" id="estrellas"><span aria-hidden="true">⭐</span> Estrellas: lo que canjeas</h2>
+  <h2 class="block-title ez-title" id="estrellas">Estrellas: lo que canjeas</h2>
   <p class="block-note">Las estrellas son lo único que se canjea. Servirán para premios y descuentos cuando abra el catálogo; en el reto ya las ganas.</p>
   <ul class="ez-tiles">
     <li><img src="/estrellas/mes-cumplido.svg" width="64" height="64" alt="" loading="lazy"><strong>Mes cumplido</strong><b>+{{param:stars.mesCumplido}}</b><span>Cada mes que cumples</span></li>
@@ -74,7 +74,7 @@
     <li><img src="/estrellas/liston.svg" width="64" height="64" alt="" loading="lazy"><strong>Listón</strong><b>+{{param:stars.liston}}</b><span>Subes tu objetivo un {{param:quarterly.listonRaiseBps|pct}} y lo cumples</span></li>
   </ul>
 
-  <h2 class="block-title ez-title" id="emblemas"><span aria-hidden="true">🏅</span> Emblemas: lo que te reconoce</h2>
+  <h2 class="block-title ez-title" id="emblemas">Emblemas: lo que te reconoce</h2>
   <p class="block-note">No se gastan. Quedan en tu historial y algunos te darán acceso a premios exclusivos.</p>
   <ul class="ez-tiles ez-tiles-3">
     <li><img src="/emblemas/punto-de-partida.svg" width="64" height="64" alt="" loading="lazy"><strong>Punto de partida</strong><span>Tu primer mes cumplido</span></li>
@@ -85,7 +85,7 @@
     <li><img src="/emblemas/enlace-1.svg" width="64" height="64" alt="" loading="lazy"><strong>Embajador</strong><span>Tu invitado cumple {{param:badges.embajadorMonths}} meses del reto</span></li>
   </ul>
 
-  <h2 class="block-title ez-title" id="ligas-progresivas"><span aria-hidden="true">📶</span> Tres ligas, según tu ahorro</h2>
+  <h2 class="block-title ez-title" id="ligas-progresivas">Tres ligas, según tu ahorro</h2>
   <div class="tier-grid">
     <div class="tier-card"><strong>Inicial</strong><span>Hasta {{param:leagues.0.upToCents|eur}}</span><span>Cobra el <b>{{param:leagues.0.slotsBps|pct}}</b> cada trimestre</span></div>
     <div class="tier-card"><strong>Liga 1</strong><span>De {{param:leagues.1.fromCents|eur}} a {{param:leagues.1.upToCents|eur}}</span><span>Cobra el <b>{{param:leagues.1.slotsBps|pct}}</b>, premios mayores</span></div>
@@ -93,7 +93,7 @@
   </div>
   <p class="ez-note">Hoy solo existe la inicial, en el reto. Las otras dos son una propuesta para más adelante.</p>
 
-  <h2 class="block-title ez-title" id="reglas"><span aria-hidden="true">📖</span> Reglas, si las necesitas</h2>
+  <h2 class="block-title ez-title" id="reglas">Reglas, si las necesitas</h2>
   <div class="ez-more-list">
     <details class="ez-more"><summary>¿Qué hace falta para optar al premio?</summary><p>Cumplir los {{param:quarterly.monthsPerQuarter}} meses del trimestre, tener al menos {{param:quarterly.rungs.0.fromMonths}} meses de racha y {{param:caps.minBalanceForPrizeCents|eur}} ahorrados. Tu objetivo lo eliges tú, desde {{param:caps.minObjectiveCents|eur}}.</p></details>
     <details class="ez-more"><summary>¿Qué cuenta como ahorro nuevo?</summary><p>Lo que ingresas menos lo que retiras. Si retiras 50 € y luego ingresas 80 €, cuentan 30 €: sacar y volver a meter lo mismo no suma.</p></details>
@@ -135,7 +135,7 @@
       <div class="split-seg split-promo" style="flex-basis:{{param:yield.splitPoolBps|pct}}"><span>{{param:yield.splitPoolBps|pct}}</span></div>
       <div class="split-seg split-ops" style="flex-basis:{{param:yield.splitTreasuryBps|pct}}"><span>{{param:yield.splitTreasuryBps|pct}}</span></div>
     </div>
-    <ul class="ez-legend"><li><i class="split-user"></i>🙋 Para ti</li><li><i class="split-promo"></i>🏆 Premios</li><li><i class="split-ops"></i>⚙️ N0Loss</li></ul>
+    <ul class="ez-legend"><li><i class="split-user"></i>Para ti</li><li><i class="split-promo"></i>Premios</li><li><i class="split-ops"></i>N0Loss</li></ul>
     <figcaption id="split-caption" class="split-caption">Ya se aplica en el reto con dinero de prueba, y el contrato no permite darte menos del {{param:yield.minUserBps|pct}}. Con dinero real es una propuesta, sin rendimiento garantizado.</figcaption>
   </figure>
 </section>

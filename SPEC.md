@@ -612,7 +612,7 @@ Decisión del fundador (28 de diciembre de 2026): las estrellas son lo único ca
 
 **Vídeos.** Lo que pagan los anunciantes es un ingreso del proyecto. Los vídeos no suman a la bolsa de prueba, no dan estrellas ni emblemas y no cuentan para el Premio fundador. La web nunca pide verlos para apoyar a N0Loss: lo prohíben las normas de anuncios bonificados de Google. Por definir antes de activarlos: la recompensa, no económica, de quien ve uno.
 
-**Páginas sencillas.** Decisión del fundador (29 de diciembre de 2026): «Cómo funciona», «Ligas» y «Patrocinadores» explican lo básico con pasos cortos, emojis y calculadoras; el detalle va en desplegables y en `/bases`. Siempre queda a la vista que se usa dinero de prueba y que nada está garantizado. Las calculadoras usan los parámetros y siguen las reglas del motor.
+**Páginas sencillas.** Decisión del fundador (29 de diciembre de 2026): «Cómo funciona», «Ligas» y «Patrocinadores» explican lo básico con pasos cortos, iconos propios (`frontend/iconos.svg`, nunca emojis) y calculadoras; el detalle va en desplegables y en `/bases`. Siempre queda a la vista que se usa dinero de prueba y que nada está garantizado. Las calculadoras usan los parámetros y siguen las reglas del motor.
 
 **AdSense.** Las páginas generadas desde la portada cargan el código de AdSense y `/ads.txt` declara la cuenta. `/cuenta` y `/reto` no lo cargan. Decisión del fundador (29 de diciembre de 2026): solo hay anuncios en los vídeos del reto. Por eso las peticiones de anuncios de AdSense van en pausa (`pauseAdRequests = 1`, antes del código) y ninguna página las reactiva.
 
