@@ -71,7 +71,7 @@ Sitio estático en `frontend/`, desplegado en Vercel con URLs limpias (`/faq`, `
 - **Acceso:** `frontend/cuenta.html` gestiona el registro e inicio de sesión y, al entrar, devuelve a la página de origen (por defecto, la demo en `/reto`). La demo antigua de `/demo` se ha retirado: esa dirección redirige a `/reto`.
 - **Cuentas:** los emails ya confirmados en la lista pueden registrarse sin referido; los demás necesitan un código válido. Todas las cuentas activan el acceso tras confirmar el email. Las tablas de cuentas y sesiones se crean desde `apps/api/schema.sql`.
 - **Páginas y guías:** el contenido está en `content/pages/` y `content/guias/`; los títulos, descripciones y fechas, en `scripts/build-pages.js`.
-- **Páginas sencillas:** «Cómo funciona», «Ligas» y «Patrocinadores» enseñan pasos cortos con emoji y calculadoras; las reglas completas van en desplegables y en `/bases`. Las calculadoras leen los parámetros de atributos `data-*` que escribe `build-pages.js`.
+- **Páginas sencillas:** «Cómo funciona», «Ligas» y «Patrocinadores» enseñan pasos cortos con iconos propios (`frontend/iconos.svg`) y calculadoras; las reglas completas van en desplegables y en `/bases`. Las calculadoras leen los parámetros de atributos `data-*` que escribe `build-pages.js`.
 - **Después de cambiar la portada o el contenido**, regenera las páginas y el sitemap y sube los archivos generados:
 
   ```

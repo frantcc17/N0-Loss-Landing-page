@@ -3,27 +3,27 @@
   <div class="sec-head">
     <h1 id="how-page-title">Ahorra, cumple <span class="hl-green">y gana</span></h1>
     <p class="lead">Ahorras lo que tú decides. Si cumples, optas a premios. <strong>Lo que aportas no se reparte nunca.</strong></p>
-    <p class="ez-pill"><span aria-hidden="true">🧪</span> Hoy se prueba gratis, con dinero de prueba</p>
+    <p class="ez-pill">Hoy se prueba gratis, con dinero de prueba</p>
   </div>
 
   <ol class="ez-steps">
-    <li><span class="ez-emoji" aria-hidden="true">🎯</span><h2>Elige tu objetivo</h2><p>Desde {{param:caps.minObjectiveCents|eur}} al mes.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">🔥</span><h2>Cumple cada mes</h2><p>Cada mes cumplido alarga tu racha.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">🏆</span><h2>Opta al premio</h2><p>Cada {{param:quarterly.monthsPerQuarter}} meses, sin sorteos.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#objetivo"></use></svg><h2>Elige tu objetivo</h2><p>Desde {{param:caps.minObjectiveCents|eur}} al mes.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#racha"></use></svg><h2>Cumple cada mes</h2><p>Cada mes cumplido alarga tu racha.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#premio"></use></svg><h2>Opta al premio</h2><p>Cada {{param:quarterly.monthsPerQuarter}} meses, sin sorteos.</p></li>
   </ol>
 
   <div class="ez-widget" id="calculadora-habito" aria-labelledby="habit-title"
     data-per-month="{{param:stars.mesCumplido|raw}}" data-streak-every="{{param:stars.racha.everyMonths|raw}}" data-streak-stars="{{param:stars.racha.stars|raw}}"
     data-quarter="{{param:quarterly.monthsPerQuarter|raw}}" data-cap-cents="{{param:caps.perAccountCents|raw}}">
-    <h2 id="habit-title"><span aria-hidden="true">🧮</span> ¿Qué consigues si cumples?</h2>
+    <h2 id="habit-title">¿Qué consigues si cumples?</h2>
     <label class="ez-range" for="habit-amount"><span>Ahorro al mes</span><output id="habit-amount-out" for="habit-amount"></output></label>
     <input type="range" id="habit-amount" min="{{param:caps.minObjectiveCents|euros}}" max="300" step="10" value="50">
     <label class="ez-range" for="habit-months"><span>Meses seguidos</span><output id="habit-months-out" for="habit-months"></output></label>
     <input type="range" id="habit-months" min="1" max="24" step="1" value="12">
     <div class="ez-results" aria-live="polite">
-      <div><span aria-hidden="true">💰</span><strong id="habit-saved">—</strong><small>apartados por ti</small></div>
-      <div><span aria-hidden="true">⭐</span><strong id="habit-stars">—</strong><small>estrellas, como mínimo</small></div>
-      <div><span aria-hidden="true">🏆</span><strong id="habit-chances">—</strong><small>veces que optas al premio</small></div>
+      <div><svg class="ico" aria-hidden="true" focusable="false"><use href="/iconos.svg#ahorro"></use></svg><strong id="habit-saved">—</strong><small>apartados por ti</small></div>
+      <div><svg class="ico" aria-hidden="true" focusable="false"><use href="/iconos.svg#estrella"></use></svg><strong id="habit-stars">—</strong><small>estrellas, como mínimo</small></div>
+      <div><svg class="ico" aria-hidden="true" focusable="false"><use href="/iconos.svg#premio"></use></svg><strong id="habit-chances">—</strong><small>veces que optas al premio</small></div>
     </div>
     <p class="ez-note" id="habit-cap" hidden>La beta tendrá un tope de {{param:caps.perAccountCents|eur}} por persona. Al llegar, sigues cumpliendo si no retiras.</p>
     <p class="ez-note">Ejemplo sin contar rendimiento ni premios, que no están garantizados.</p>
@@ -36,9 +36,9 @@
     <p class="lead">Si el ahorro generase 10 €, quedarían así:</p>
   </div>
   <div class="ez-split">
-    <div class="ez-split-you"><span class="ez-emoji" aria-hidden="true">🙋</span><strong>{{param:yield.splitUserBps|mult10}} €</strong><span>para ti</span></div>
-    <div><span class="ez-emoji" aria-hidden="true">🏆</span><strong>{{param:yield.splitPoolBps|mult10}} €</strong><span>para premios</span></div>
-    <div><span class="ez-emoji" aria-hidden="true">⚙️</span><strong>{{param:yield.splitTreasuryBps|mult10}} €</strong><span>para N0Loss</span></div>
+    <div class="ez-split-you"><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#persona"></use></svg><strong>{{param:yield.splitUserBps|mult10}} €</strong><span>para ti</span></div>
+    <div><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#premio"></use></svg><strong>{{param:yield.splitPoolBps|mult10}} €</strong><span>para premios</span></div>
+    <div><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#operar"></use></svg><strong>{{param:yield.splitTreasuryBps|mult10}} €</strong><span>para N0Loss</span></div>
   </div>
   <p class="ez-center">El {{param:yield.splitUserBps|pct}} va a ti, el {{param:yield.splitPoolBps|pct}} a la bolsa de la liga y el {{param:yield.splitTreasuryBps|pct}} a N0Loss. El rendimiento es variable y no está garantizado.</p>
 </section>
@@ -48,9 +48,9 @@
     <h2 id="league-title">Gana quien cumple, <span class="hl-green">no quien más tiene</span></h2>
   </div>
   <ul class="ez-steps">
-    <li><span class="ez-emoji" aria-hidden="true">🪜</span><h3>Sube la escalera</h3><p>Más racha, más premio: de ×{{param:quarterly.rungs.0.weight}} a ×{{param:quarterly.rungs.3.weight}}.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">🔁</span><h3>Por turnos</h3><p>En la liga inicial cobra el {{param:leagues.0.slotsBps|pct}} cada trimestre. Primero, quien lleva más tiempo sin premio.</p></li>
-    <li><span class="ez-emoji" aria-hidden="true">💚</span><h3>Un fallo no te hunde</h3><p>Si un mes no llegas, bajas un escalón.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#escalera"></use></svg><h3>Sube la escalera</h3><p>Más racha, más premio: de ×{{param:quarterly.rungs.0.weight}} a ×{{param:quarterly.rungs.3.weight}}.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#turno"></use></svg><h3>Por turnos</h3><p>En la liga inicial cobra el {{param:leagues.0.slotsBps|pct}} cada trimestre. Primero, quien lleva más tiempo sin premio.</p></li>
+    <li><svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#respaldo"></use></svg><h3>Un fallo no te hunde</h3><p>Si un mes no llegas, bajas un escalón.</p></li>
   </ul>
   <p class="ez-center"><a class="btn btn-soft" href="/ligas">Mira en qué escalón estarías →</a></p>
 </section>
@@ -60,9 +60,9 @@
     <h2 id="contrast-title">¿Y frente a <span class="hl-green">un banco</span>?</h2>
   </div>
   <div class="ez-duo">
-    <div class="ez-card"><h3><span aria-hidden="true">🏦</span> Cuenta o depósito</h3>
+    <div class="ez-card"><h3><svg class="ico" aria-hidden="true" focusable="false"><use href="/iconos.svg#banco"></use></svg> Cuenta o depósito</h3>
       <ul><li>Interés bajo o pactado</li><li>Nada te anima a seguir</li><li><strong>Protegido hasta 100.000 €</strong> por el Fondo de Garantía de Depósitos</li></ul></div>
-    <div class="ez-card ez-card-us"><h3><span aria-hidden="true">🌱</span> N0Loss</h3>
+    <div class="ez-card ez-card-us"><h3><svg class="ico" aria-hidden="true" focusable="false"><use href="/iconos.svg#brote"></use></svg> N0Loss</h3>
       <ul><li>Rendimiento variable, sin garantía</li><li>Premios y estrellas por ser constante</li><li><strong>No es un banco:</strong> sin Fondo de Garantía y con riesgos</li></ul></div>
   </div>
   <p class="ez-center">N0Loss aún no acepta dinero real. <a href="/seguridad#security">Ver los riesgos</a></p>
@@ -73,10 +73,10 @@
     <h2 id="inside-title">¿Quieres <span class="hl-green">el detalle</span>?</h2>
   </div>
   <div class="ez-more-list">
-    <details class="ez-more"><summary><span aria-hidden="true">📈</span> ¿De dónde sale el rendimiento?</summary><p>Se estudia invertir en préstamos con garantía a través de bóvedas de DeFindex, sobre Stellar. Hoy no hay bóvedas activas ni dinero invertido. <a href="/seguridad">Seguridad</a></p></details>
-    <details class="ez-more"><summary><span aria-hidden="true">💶</span> ¿Cómo entraría mi dinero?</summary><p>El diseño prevé convertir tus euros en EURC, la stablecoin en euros de Circle regulada por MiCA, con proveedores externos. Aún no hay ninguna integración: custodia, límites, comisiones y plazos de salida se publicarán antes de abrir.</p></details>
-    <details class="ez-more"><summary><span aria-hidden="true">🔍</span> ¿Se puede comprobar el reparto?</summary><p>Sí. El reto usa dos contratos públicos en Stellar testnet: DemoVault, la hucha de cada liga, y LeaguePool, la bolsa de premios. Cualquiera puede revisar los movimientos, y la <a href="/reto/verificar">página de verificación</a> recalcula cada reparto en tu navegador. El contrato no permite darte menos del {{param:yield.minUserBps|pct}}.</p></details>
-    <details class="ez-more"><summary><span aria-hidden="true">🚧</span> ¿Qué falta para usar dinero real?</summary><p>Constituir la empresa, la revisión regulatoria, auditar los contratos y publicar las condiciones finales. Hasta entonces, N0Loss no acepta depósitos.</p></details>
+    <details class="ez-more"><summary>¿De dónde sale el rendimiento?</summary><p>Se estudia invertir en préstamos con garantía a través de bóvedas de DeFindex, sobre Stellar. Hoy no hay bóvedas activas ni dinero invertido. <a href="/seguridad">Seguridad</a></p></details>
+    <details class="ez-more"><summary>¿Cómo entraría mi dinero?</summary><p>El diseño prevé convertir tus euros en EURC, la stablecoin en euros de Circle regulada por MiCA, con proveedores externos. Aún no hay ninguna integración: custodia, límites, comisiones y plazos de salida se publicarán antes de abrir.</p></details>
+    <details class="ez-more"><summary>¿Se puede comprobar el reparto?</summary><p>Sí. El reto usa dos contratos públicos en Stellar testnet: DemoVault, la hucha de cada liga, y LeaguePool, la bolsa de premios. Cualquiera puede revisar los movimientos, y la <a href="/reto/verificar">página de verificación</a> recalcula cada reparto en tu navegador. El contrato no permite darte menos del {{param:yield.minUserBps|pct}}.</p></details>
+    <details class="ez-more"><summary>¿Qué falta para usar dinero real?</summary><p>Constituir la empresa, la revisión regulatoria, auditar los contratos y publicar las condiciones finales. Hasta entonces, N0Loss no acepta depósitos.</p></details>
   </div>
   <p class="ez-center"><a class="btn btn-lg" href="/cuenta?next=/reto" data-cta="reto" data-source="como-funciona">Prueba el reto de 21 días</a></p>
 </section>

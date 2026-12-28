@@ -86,6 +86,18 @@ describe('sponsor calculator', () => {
 });
 
 describe('simple pages', () => {
+  it('use our own icons, all of them drawn, and no system emoji', () => {
+    const sprite = page('iconos.svg');
+    for (const name of ['index.html', 'como-funciona.html', 'ligas.html', 'patrocinadores.html']) {
+      const html = page(name);
+      const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+      expect(main, name).not.toMatch(/\p{Emoji_Presentation}/u);
+      const used = [...main.matchAll(/\/iconos\.svg#([\w-]+)/g)].map(m => m[1] ?? '');
+      expect(used.length, name).toBeGreaterThan(0);
+      for (const id of used) expect(sprite, `${name} ${id}`).toContain(`<symbol id="${id}"`);
+    }
+  });
+
   it('a link to something inside a closed block opens it', () => {
     load('ligas.html');
     Element.prototype.scrollIntoView = () => undefined;
