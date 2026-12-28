@@ -42,7 +42,7 @@
         "isPartOf": {
           "@id": "https://n0loss.com/#website"
         },
-        "dateModified": "2026-11-23"
+        "dateModified": "2026-12-29"
       },
       {
         "@type": "BreadcrumbList",
@@ -114,41 +114,112 @@
     <section class="sec page-sec" id="ligas">
       <a class="view-back" href="/">← Volver al inicio</a>
       <div class="sec-head">
-        <div class="eyebrow">Ligas de constancia</div>
-        <h1>Ligas que premian <span class="hl-green">el hábito</span>, no ganar a los demás</h1>
-          <p class="lead">Cada trimestre, una parte de quienes han cumplido su plan de ahorro cobra un premio, y nunca por suerte: decide tu racha y tu turno. Quien cumple y no cobra suma estrellas, y todo lo que cumples forma tu historial de ahorro. Ya puedes probarlo en el reto de 21 días, en Stellar testnet y con euros de prueba.</p>
+        <h1>La liga que premia <span class="hl-green">tu constancia</span></h1>
+        <p class="lead">Cobra quien cumple su plan: por turnos y sin sorteos.</p>
+        <p class="ez-pill"><span aria-hidden="true">🧪</span> Ya funciona en el reto, con dinero de prueba</p>
       </div>
     
-      <div class="pending-block">
-        <div class="pending-tag">Estado del producto</div>
-        <h2>Reto activo en testnet</h2>
-        <p>Las reglas de esta página ya funcionan en el reto de 21 días, a cámara rápida (cada día es un mes y cada 3 días, un trimestre) y con euros de prueba sin valor. Las ligas con dinero real llegarán con la beta en mainnet, después de la auditoría y la revisión legal. <a href="/cuenta?next=/reto">Probar el reto</a></p>
-      </div>
-    
-      <h2 class="block-title" id="como-se-reparte">Cómo se reparte, paso a paso</h2>
-      <ol class="rules-list">
-        <li><strong>Cada mes cumples tu objetivo.</strong> Lo eliges tú, desde 30 €. Cuenta el ahorro nuevo: lo que ingresas menos lo que retiras. Cada mes cumplido suma uno a tu racha.</li>
-        <li><strong>Si cumples los 3 meses del trimestre, aspiras al premio.</strong> Hace falta además una racha de al menos 3 meses y 50 € en tu ahorro.</li>
-        <li><strong>Cobra una parte de la liga, por escalones.</strong> En la liga inicial cobra cada trimestre el 30% de la liga. Las plazas se reparten entre los escalones de racha según cuántos aspirantes hay en cada uno.</li>
-        <li><strong>Dentro de tu escalón, por turno.</strong> Cobra primero quien lleva más trimestres sin premio. Sin azar: si sigues cumpliendo, te toca.</li>
-        <li><strong>Quien no cobra se lleva estrellas.</strong> Y todos, cobren o no, suman historial.</li>
+      <ol class="ez-steps ez-steps-4" id="como-se-reparte">
+        <li><span class="ez-emoji" aria-hidden="true">🎯</span><h2>Cumple</h2><p>Llega a tu objetivo los 3 meses del trimestre.</p></li>
+        <li><span class="ez-emoji" aria-hidden="true">🪜</span><h2>Sube</h2><p>Tu racha te da un escalón. Más alto, más premio.</p></li>
+        <li><span class="ez-emoji" aria-hidden="true">🔁</span><h2>Te toca</h2><p>Cobra antes quien lleva más tiempo sin premio.</p></li>
+        <li><span class="ez-emoji" aria-hidden="true">⭐</span><h2>Siempre sumas</h2><p>¿Aún no te toca? Ganas estrellas.</p></li>
       </ol>
     
-      <h2 class="block-title" id="escalera">La escalera de rachas</h2>
-      <div class="score-grid">
-        <div class="score-card"><span class="score-weight">×1</span><h3>Escalón 1</h3><p>Desde 3 meses de racha.</p></div>
-        <div class="score-card"><span class="score-weight">×2</span><h3>Escalón 2</h3><p>Desde 6 meses de racha.</p></div>
-        <div class="score-card"><span class="score-weight">×4</span><h3>Escalón 3</h3><p>Desde 9 meses de racha.</p></div>
-        <div class="score-card"><span class="score-weight">×8</span><h3>Escalón 4</h3><p>Desde 12 meses de racha, sin límite.</p></div>
+      <div class="ez-widget" id="escalera" data-rung-months="3,6,9,12">
+        <h2><span aria-hidden="true">🪜</span> ¿En qué escalón estarías?</h2>
+        <label class="ez-range" for="streak-months"><span>Meses de racha</span><output id="streak-months-out" for="streak-months"></output></label>
+        <input type="range" id="streak-months" min="0" max="18" step="1" value="7">
+        <div class="score-grid ez-ladder">
+        <div class="score-card" data-rung="0"><span class="score-weight">×1</span><h3>Escalón 1</h3><p>Desde 3 meses</p></div>
+        <div class="score-card" data-rung="1"><span class="score-weight">×2</span><h3>Escalón 2</h3><p>Desde 6 meses</p></div>
+        <div class="score-card" data-rung="2"><span class="score-weight">×4</span><h3>Escalón 3</h3><p>Desde 9 meses</p></div>
+        <div class="score-card" data-rung="3"><span class="score-weight">×8</span><h3>Escalón 4</h3><p>Desde 12 meses</p></div>
+        </div>
+        <p class="ez-callout" id="streak-next" role="status">—</p>
+        <p class="ez-note" id="streak-fail"></p>
       </div>
-      <p class="block-note"><strong>El peso multiplica tu parte de la bolsa:</strong> con la misma bolsa, quien lleva 12 meses cumpliendo cobra ×8 lo que cobra quien empieza. <strong>Si un mes no cumples, bajas un escalón, no a cero:</strong> con 7 meses de racha, un mal mes te deja en 3; con 12, en 9. Un imprevisto no borra un año de constancia.</p>
-      <p class="block-note"><strong>El listón:</strong> si cumples el trimestre con un objetivo al menos un 10% más alto que el más alto de tus 12 meses anteriores, tu premio pesa ×1,25 y sumas 3 estrellas. Bajarlo y volver a subirlo no cuenta.</p>
-      <p class="block-note"><strong>Si llegas al tope de ahorro:</strong> cumples el mes si no retiras nada. Para sumar la estrella de Mes cumplido tienes que entrar o ahorrar: quedarte quieto no basta.</p>
     
-      <h2 class="block-title" id="reto-testnet">Reto de testnet: 21 días, un mes por día</h2>
-      <p class="block-note">El reto dura 21 días y cada día equivale a un mes de las reglas: cada noche, a las 00:00 hora peninsular, se cierra el mes, y cada 3 noches se reparte la bolsa del trimestre. Cada día que entras recibes una nómina de prueba de 100 € y decides cuánto pasar a tu ahorro. Cada liga se completa con participantes simulados hasta 1.000.</p>
+      <h2 class="block-title ez-title" id="calculadora-premios"><span aria-hidden="true">🧮</span> ¿Cuánto podría ser un premio?</h2>
+      <div class="prize-calc" id="prize-calculator"
+        data-invested-bps="9000" data-pool-bps="3000"
+        data-months="3" data-slots-bps="3000"
+        data-sponsor-bps="8500" data-liston-bps="12500"
+        data-weights="1,2,4,8">
+        <label class="ez-range" for="prize-users-0"><span>Personas en la liga</span><output for="prize-users-0" data-range-out="prize-users-0" data-unit=""></output></label>
+        <input type="range" id="prize-users-0" min="100" max="10000" step="100" value="1000">
+        <label class="ez-range" for="prize-average-0"><span>Ahorro medio por persona</span><output for="prize-average-0" data-range-out="prize-average-0" data-unit=" €"></output></label>
+        <input type="range" id="prize-average-0" min="50" max="1000" step="50" value="500">
+        <p class="prize-calc-error" id="prize-calculator-status" role="status" aria-live="polite" hidden></p>
+        <h3 class="ez-subtitle" id="prize-position-title">Premio estimado por trimestre, según tu escalón</h3>
+        <table class="prize-calc-table ez-table">
+          <thead><tr><th scope="col">Escalón</th><th scope="col">Premio</th><th scope="col">Con listón</th></tr></thead>
+          <tbody id="prize-rung-examples"></tbody>
+        </table>
+        <p class="ez-callout" id="prize-turn" role="status" aria-live="polite">—</p>
+        <details class="ez-more"><summary><span aria-hidden="true">⚙️</span> Cambiar más datos y ver las cuentas</summary>
+          <div class="ez-fields">
+            <label for="prize-apr">Rentabilidad anual supuesta (%)<input class="inp-light" type="number" id="prize-apr" min="0" max="100" step="0.1" value="3" inputmode="decimal"></label>
+            <label for="prize-aspirants">Cumplen todo el trimestre (%)<input class="inp-light" type="number" id="prize-aspirants" min="1" max="100" step="1" value="60" inputmode="numeric"></label>
+            <label for="prize-sponsor">Aportan los patrocinadores (€)<input class="inp-light" type="number" id="prize-sponsor" min="0" max="1000000" step="1" value="0" inputmode="decimal"></label>
+          </div>
+          <div class="prize-calc-summary">
+            <div><span>Ahorro total</span><strong id="prize-total-balance">—</strong></div>
+            <div><span>Del rendimiento (30%)</span><strong id="prize-yield-pool">—</strong></div>
+            <div><span>De patrocinadores</span><strong id="prize-sponsor-pool">—</strong></div>
+            <div><span>Bolsa del trimestre</span><strong id="prize-total-pool">—</strong></div>
+          </div>
+          <table class="prize-calc-table ez-table">
+            <thead><tr><th scope="col">Liga</th><th scope="col">Aspiran</th><th scope="col">Cobran</th><th scope="col">Media</th></tr></thead>
+            <tbody id="prize-calculator-results"></tbody>
+          </table>
+          <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa las reglas del reto en testnet (90% invertido, el 30% de lo generado a la bolsa, cobra el 30% de la liga), que pueden cambiar antes de mainnet; no hay liga con dinero real en funcionamiento. Supone que los premiados se reparten a partes iguales entre los cuatro escalones; en la realidad depende de cuántas personas llevan cada racha. La aportación de patrocinadores es un supuesto que eliges tú y no hay patrocinadores comprometidos.</p>
+        </details>
+        <p class="ez-note">Es un ejemplo, no una promesa: la rentabilidad varía y no está garantizada.</p>
+      </div>
+    
+      <h2 class="block-title ez-title" id="estrellas"><span aria-hidden="true">⭐</span> Estrellas: lo que canjeas</h2>
+      <p class="block-note">Las estrellas son lo único que se canjea. Servirán para premios y descuentos cuando abra el catálogo; en el reto ya las ganas.</p>
+      <ul class="ez-tiles">
+        <li><img src="/estrellas/mes-cumplido.svg" width="64" height="64" alt="" loading="lazy"><strong>Mes cumplido</strong><b>+1</b><span>Cada mes que cumples</span></li>
+        <li><img src="/estrellas/racha.svg" width="64" height="64" alt="" loading="lazy"><strong>Racha</strong><b>+2</b><span>Cada 3 meses seguidos</span></li>
+        <li><img src="/estrellas/paciencia.svg" width="64" height="64" alt="" loading="lazy"><strong>Paciencia</strong><b>+3</b><span>Optas al premio y aún no te toca</span></li>
+        <li><img src="/estrellas/liston.svg" width="64" height="64" alt="" loading="lazy"><strong>Listón</strong><b>+3</b><span>Subes tu objetivo un 10% y lo cumples</span></li>
+      </ul>
+    
+      <h2 class="block-title ez-title" id="emblemas"><span aria-hidden="true">🏅</span> Emblemas: lo que te reconoce</h2>
+      <p class="block-note">No se gastan. Quedan en tu historial y algunos te darán acceso a premios exclusivos.</p>
+      <ul class="ez-tiles ez-tiles-3">
+        <li><img src="/emblemas/punto-de-partida.svg" width="64" height="64" alt="" loading="lazy"><strong>Punto de partida</strong><span>Tu primer mes cumplido</span></li>
+        <li><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><strong>Constelación 3</strong><span>3 meses de racha</span></li>
+        <li><img src="/emblemas/constelacion-6.svg" width="64" height="64" alt="" loading="lazy"><strong>Constelación 6</strong><span>6 meses de racha</span></li>
+        <li><img src="/emblemas/constelacion-12.svg" width="64" height="64" alt="" loading="lazy"><strong>Constelación 12</strong><span>12 meses de racha</span></li>
+        <li><img src="/emblemas/fundador.svg" width="64" height="64" alt="" loading="lazy"><strong>Fundador</strong><span>Tu primer mes en el reto o la beta</span></li>
+        <li><img src="/emblemas/enlace-1.svg" width="64" height="64" alt="" loading="lazy"><strong>Embajador</strong><span>Tu invitado cumple 3 meses del reto</span></li>
+      </ul>
+    
+      <h2 class="block-title ez-title" id="ligas-progresivas"><span aria-hidden="true">📶</span> Tres ligas, según tu ahorro</h2>
+      <div class="tier-grid">
+        <div class="tier-card"><strong>Inicial</strong><span>Hasta 1.000 €</span><span>Cobra el <b>30%</b> cada trimestre</span></div>
+        <div class="tier-card"><strong>Liga 1</strong><span>De 1.000 € a 3.000 €</span><span>Cobra el <b>15%</b>, premios mayores</span></div>
+        <div class="tier-card"><strong>Liga 2</strong><span>De 3.000 € a 6.000 €</span><span>Cobra el <b>10%</b>, los más grandes</span></div>
+      </div>
+      <p class="ez-note">Hoy solo existe la inicial, en el reto. Las otras dos son una propuesta para más adelante.</p>
+    
+      <h2 class="block-title ez-title" id="reglas"><span aria-hidden="true">📖</span> Reglas, si las necesitas</h2>
+      <div class="ez-more-list">
+        <details class="ez-more"><summary>¿Qué hace falta para optar al premio?</summary><p>Cumplir los 3 meses del trimestre, tener al menos 3 meses de racha y 50 € ahorrados. Tu objetivo lo eliges tú, desde 30 €.</p></details>
+        <details class="ez-more"><summary>¿Qué cuenta como ahorro nuevo?</summary><p>Lo que ingresas menos lo que retiras. Si retiras 50 € y luego ingresas 80 €, cuentan 30 €: sacar y volver a meter lo mismo no suma.</p></details>
+        <details class="ez-more"><summary>¿Cómo se decide quién cobra?</summary><p>Las plazas se reparten entre los escalones según cuántos aspirantes tiene cada uno. Dentro de tu escalón cobra primero quien lleva más trimestres sin premio. Si empatáis, en el reto las personas reales van antes que los participantes simulados. Cobrar no baja tu racha: solo vuelves al final del turno.</p></details>
+        <details class="ez-more"><summary>¿Qué es el listón?</summary><p>Un extra por exigirte más. Si cumples el trimestre con un objetivo al menos un 10% mayor que el más alto de tus 12 meses anteriores, tu premio pesa ×1,25 y sumas 3 estrellas. Bajarlo y volver a subirlo no cuenta.</p></details>
+        <details class="ez-more"><summary>¿Y si llego al tope de ahorro?</summary><p>Cumples el mes si no retiras nada. Para ganar la estrella de Mes cumplido, además tienes que entrar o ahorrar ese mes.</p></details>
+        <details class="ez-more"><summary>¿Qué puedo hacer con las estrellas y los emblemas?</summary><p>Las estrellas son personales, no se transfieren y no se cambian por dinero. Se podrán canjear en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias. Algunos premios exclusivos pedirán un emblema: el emblema te da acceso y el premio se canjea con estrellas. El catálogo y sus condiciones se publicarán antes del lanzamiento. Si tu racha baja, conservas los emblemas y vuelves a sumar estrellas de Racha al recuperarla.</p></details>
+        <details class="ez-more" id="patrocinadores"><summary>¿Qué hacen los patrocinadores?</summary><p>Añaden plazas, no agrandan los premios: así cobra más gente. El 85% de lo que aportan va a esas plazas y el resto, a operar N0Loss. Si faltan aspirantes, el dinero pasa al trimestre siguiente. <a href="/patrocinadores">Más para marcas</a></p></details>
+        <details class="ez-more" id="historial"><summary>¿Para qué sirve mi historial?</summary><p>Reúne tus meses cumplidos, tu racha, tus escalones y tus premios. La idea es que puedas enseñarlo: primero como certificado de hábito y después para acceder a ofertas o préstamos de entidades autorizadas. N0Loss no presta. Nada de esto está disponible todavía.</p></details>
+        <details class="ez-more"><summary>¿Es obligatorio participar?</summary><p>En el producto, no: las ligas serán voluntarias. En el reto, la mitad de las personas va a un grupo sin liga, para medir su efecto. Siempre una cuenta por persona.</p></details>
+        <details class="ez-more" id="reto-testnet"><summary>¿Qué cambia en el reto de 21 días?</summary><p>Va a cámara rápida: cada día es un mes. Cada día que entras recibes una nómina de prueba de 100 €, y la liga se completa con participantes simulados hasta 1.000.</p>
       <div class="prize-calc-table-wrap">
-        <table class="prize-calc-table">
+        <table class="prize-calc-table ez-table">
           <thead><tr><th scope="col">Regla</th><th scope="col">Producto</th><th scope="col">Reto de testnet</th></tr></thead>
           <tbody>
             <tr><td>Mes</td><td>1 mes</td><td>1 día (cierre a las 00:00, hora peninsular)</td></tr>
@@ -160,214 +231,26 @@
           </tbody>
         </table>
       </div>
-    
-      <h2 class="block-title" id="ligas-progresivas">Ligas progresivas: muchos premios pequeños al empezar, pocos y grandes arriba</h2>
-      <p class="block-note">El esfuerzo es el mismo en todas las ligas: cumplir tu objetivo. Lo que cambia es el dinero en juego. Por eso en la liga inicial cobra más gente, y arriba cobran menos personas premios mayores, con turnos más largos. Ninguna liga paga los premios de otra: cada una reparte lo que genera su propio ahorro.</p>
-      <div class="tier-grid">
-        <div class="tier-card"><strong>Liga inicial · hasta 1.000 €</strong><span>Cobra el <b>30%</b> de la liga cada trimestre: muchos premios pequeños.</span></div>
-        <div class="tier-card"><strong>Liga 1 · de 1.000 € a 3.000 €</strong><span>Cobra el <b>15%</b>: menos premios, más grandes.</span></div>
-        <div class="tier-card"><strong>Liga 2 · de 3.000 € a 6.000 €</strong><span>Cobra el <b>10%</b>: pocos premios grandes, turnos más largos.</span></div>
+        </details>
       </div>
-      <p class="block-note">En testnet y en la beta solo existe la liga inicial, con un tope de 1.000 € por persona. La liga 1 y la liga 2 se abrirían en mainnet y dependen de validación. Por encima de 6.000 € no hay liga.</p>
-    
-      <h2 class="block-title" id="patrocinadores">Patrocinadores: más premios, no premios más grandes</h2>
-      <p class="block-note">Lo que aporta un patrocinador no engorda los premios de siempre: compra plazas extra de premio al premio medio de la liga. Así cobra más gente cada trimestre. N0Loss se queda una parte de su aportación para operar y el resto, el 85%, va a esas plazas. Si no hay aspirantes para llenarlas, el dinero pasa al trimestre siguiente.</p>
-    
-      <h2 class="block-title" id="estrellas">Estrellas: lo que canjeas</h2>
-      <p class="block-note">Las estrellas son lo único que se canjea en N0Loss. Premian el hábito, no la suerte: hay cuatro formas de ganarlas y todas piden cumplir. Son personales, no se transfieren y no se cambian por dinero. En N0Loss se podrán canjear en un catálogo de premios, descuentos y mejoras en productos financieros de entidades socias; el catálogo y sus condiciones se publicarán antes del lanzamiento. En el reto ya se ganan, pero no se pueden canjear.</p>
-      <div class="emblem-grid">
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/estrellas/mes-cumplido.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+1</figcaption></figure>
-          </div>
-          <h3>Mes cumplido</h3>
-          <p>1 estrella cada mes que cumples tu objetivo. En el tope, cuenta si ese mes entras o ahorras.</p>
-          <span class="emblem-kind">Mensual</span>
-        </article>
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/estrellas/racha.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+2</figcaption></figure>
-          </div>
-          <h3>Racha</h3>
-          <p>2 estrellas cada vez que tu racha llega a un múltiplo de 3 meses. Si un mal mes la baja, vuelves a sumarlas al recuperarla.</p>
-          <span class="emblem-kind">Racha</span>
-        </article>
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/estrellas/paciencia.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+3</figcaption></figure>
-          </div>
-          <h3>Paciencia</h3>
-          <p>3 estrellas cada trimestre que aspiras al premio y todavía no te toca. Al trimestre siguiente subes en el turno de tu escalón.</p>
-          <span class="emblem-kind">Trimestral</span>
-        </article>
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/estrellas/liston.svg" width="64" height="64" alt="" loading="lazy"><figcaption>+3</figcaption></figure>
-          </div>
-          <h3>Listón</h3>
-          <p>3 estrellas por cumplir el trimestre con un objetivo al menos un 10% por encima del más alto de tus 12 meses anteriores. Además, tu premio pesa ×1,25.</p>
-          <span class="emblem-kind">Trimestral</span>
-        </article>
-      </div>
-    
-      <h2 class="block-title" id="emblemas">Emblemas: lo que te reconoce</h2>
-      <p class="block-note">Los emblemas no se canjean ni se gastan. Quedan en tu historial y cuentan lo que has conseguido. En N0Loss, algunos premios exclusivos del catálogo pedirán un emblema: el emblema te da acceso y el premio se canjea con estrellas. Qué emblema pide cada premio se publicará antes del lanzamiento.</p>
-      <div class="emblem-grid">
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/emblemas/punto-de-partida.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Primer mes</figcaption></figure>
-          </div>
-          <h3>Punto de partida</h3>
-          <p>Por cumplir tu primer mes.</p>
-          <span class="emblem-kind">Una vez</span>
-        </article>
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/emblemas/constelacion-3.svg" width="64" height="64" alt="" loading="lazy"><figcaption>3 meses</figcaption></figure>
-            <figure><img src="/emblemas/constelacion-6.svg" width="64" height="64" alt="" loading="lazy"><figcaption>6 meses</figcaption></figure>
-            <figure><img src="/emblemas/constelacion-12.svg" width="64" height="64" alt="" loading="lazy"><figcaption>12 meses</figcaption></figure>
-          </div>
-          <h3>Constelación</h3>
-          <p>Por llegar a una racha de 3, 6 y 12 meses. Si después baja, conservas el emblema.</p>
-          <span class="emblem-kind">Por niveles</span>
-        </article>
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/emblemas/fundador.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Pioneros</figcaption></figure>
-          </div>
-          <h3>Fundador</h3>
-          <p>Para quien cumple su primer mes en el reto o en la beta.</p>
-          <span class="emblem-kind">Especial</span>
-        </article>
-        <article class="emblem-card">
-          <div class="emblem-levels">
-            <figure><img src="/emblemas/enlace-1.svg" width="64" height="64" alt="" loading="lazy"><figcaption>Por persona</figcaption></figure>
-          </div>
-          <h3>Embajador</h3>
-          <p>Uno por cada persona que invitas y cumple 3 meses del reto.</p>
-          <span class="emblem-kind">Comunidad</span>
-        </article>
-      </div>
-      <p class="block-note"><strong>Empates.</strong> Dentro de un escalón cobra primero quien lleva más trimestres sin premio. Si empatáis, en el reto las personas reales van antes que los participantes simulados.</p>
-    
-      <h2 class="block-title" id="historial">Tu historial de ahorro</h2>
-      <p class="block-note">Cada mes cumplido, tu racha, tus escalones y tus premios forman un historial que puedes enseñar. El primer paso es un certificado de hábito; después, ofertas de entidades socias que valoren esa constancia, y más adelante préstamos con tu ahorro como garantía. N0Loss no presta: el crédito lo darían entidades autorizadas. Nada de esto está disponible todavía.</p>
-    
-      <h2 class="block-title" id="calculadora-premios">Estimador de la bolsa de un trimestre en la liga inicial</h2>
-      <p class="block-note">Estima la bolsa de un trimestre a partir del número de participantes, su saldo medio, una rentabilidad anual supuesta y lo que aporten los patrocinadores. Reparte con las mismas reglas que el reto: cobra el 30% de la liga, el patrocinador añade plazas al premio medio y el premio de cada persona depende de su escalón.</p>
-      <div class="prize-calc" id="prize-calculator"
-        data-invested-bps="9000" data-pool-bps="3000"
-        data-months="3" data-slots-bps="3000"
-        data-sponsor-bps="8500" data-liston-bps="12500"
-        data-weights="1,2,4,8">
-        <div class="prize-calc-rate">
-          <label for="prize-apr">Rentabilidad anual estimada de las bóvedas (%)</label>
-          <input class="inp-light" type="number" id="prize-apr" min="0" max="100" step="0.1" value="3" inputmode="decimal">
-        </div>
-        <div class="prize-calc-rate">
-          <label for="prize-sponsor">Aportación de patrocinadores por trimestre (€)</label>
-          <input class="inp-light" type="number" id="prize-sponsor" min="0" max="1000000" step="1" value="0" inputmode="decimal">
-        </div>
-        <div class="prize-calc-leagues">
-          <fieldset class="prize-calc-league">
-            <legend>Liga inicial · hasta 1.000 €</legend>
-            <label for="prize-users-0">Usuarios en la liga</label>
-            <input class="inp-light" type="number" id="prize-users-0" min="0" max="1000000" step="1" value="1000" inputmode="numeric">
-            <label for="prize-average-0">Saldo medio por usuario (€)</label>
-            <input class="inp-light" type="number" id="prize-average-0" min="50" max="1000" step="0.01" value="500" inputmode="decimal">
-            <label for="prize-aspirants">Parte de la liga que cumple todo el trimestre (%)</label>
-            <input class="inp-light" type="number" id="prize-aspirants" min="1" max="100" step="1" value="60" inputmode="numeric">
-          </fieldset>
-        </div>
-        <p class="prize-calc-error" id="prize-calculator-status" role="status" aria-live="polite" hidden></p>
-        <div class="prize-calc-summary">
-          <div><span>Saldo total simulado</span><strong id="prize-total-balance">—</strong></div>
-          <div><span>De lo que genera el ahorro en el trimestre (30%)</span><strong id="prize-yield-pool">—</strong></div>
-          <div><span>De patrocinadores, para plazas extra</span><strong id="prize-sponsor-pool">—</strong></div>
-          <div><span>Bolsa del trimestre</span><strong id="prize-total-pool">—</strong></div>
-        </div>
-        <div class="prize-calc-table-wrap">
-          <table class="prize-calc-table">
-            <thead>
-              <tr>
-                <th scope="col">Liga</th>
-                <th scope="col">Aspirantes</th>
-                <th scope="col">Cobran</th>
-                <th scope="col">Premio medio</th>
-              </tr>
-            </thead>
-            <tbody id="prize-calculator-results"></tbody>
-          </table>
-        </div>
-        <p class="prize-position-result" id="prize-turn" role="status" aria-live="polite">—</p>
-        <div class="prize-position-calc" aria-labelledby="prize-position-title">
-            <h3 id="prize-position-title">Premio estimado según tu escalón</h3>
-            <div class="prize-calc-table-wrap">
-              <table class="prize-calc-table">
-                <thead><tr><th scope="col">Escalón</th><th scope="col">Premio estimado</th><th scope="col">Con listón</th></tr></thead>
-                <tbody id="prize-rung-examples"></tbody>
-              </table>
-            </div>
-        </div>
-        <p class="prize-calc-note">Simulación ilustrativa, no rendimiento ni reparto real: usa las reglas del reto en testnet (90% invertido, el 30% de lo generado a la bolsa, cobra el 30% de la liga), que pueden cambiar antes de mainnet; no hay liga con dinero real en funcionamiento. Supone que los premiados se reparten a partes iguales entre los cuatro escalones; en la realidad depende de cuántas personas llevan cada racha. La aportación de patrocinadores es un supuesto que eliges tú y no hay patrocinadores comprometidos.</p>
-      </div>
-    
-      <h2 class="block-title">Reglas clave</h2>
-      <ul class="rules-list">
-        <li><strong>Sin azar:</strong> el orden lo deciden tu escalón y tu turno. Quien lleva más trimestres sin premio cobra antes.</li>
-        <li><strong>Cobrar no te castiga:</strong> tu racha y tu escalón siguen igual; solo vuelves al final del turno de tu escalón.</li>
-        <li><strong>Ahorro nuevo:</strong> el dinero que vuelves a ingresar tras una retirada la devuelve primero y no cuenta para tu objetivo. Sacar y meter lo mismo no suma.</li>
-        <li><strong>Una persona, una cuenta:</strong> en el reto, una cuenta por email verificado. En el producto, con verificación de identidad.</li>
-        <li><strong>Participación:</strong> en el producto, las ligas serán voluntarias. En el reto, la mitad de las personas va a un grupo de control sin liga, para medir el efecto de las ligas.</li>
-        <li><strong>Saldo mínimo:</strong> para aspirar hacen falta 50 € de ahorro.</li>
-      </ul>
-    
-      <h2 class="block-title">Dudas frecuentes sobre las reglas</h2>
-      <ul class="rules-list">
-        <li><strong>¿Qué es el ahorro nuevo?</strong> Lo que ingresas en el mes menos lo que retiras, sin contar lo que solo devuelve una retirada anterior. Si retiras 50 € y el mes siguiente ingresas 80 €, cuentan 30 €.</li>
-        <li><strong>¿Qué objetivo pongo?</strong> El que puedas cumplir cada mes, de al menos 30 €. Si quieres más, sube el listón un 10%: tu premio pesa más.</li>
-        <li><strong>¿Cuándo se reparte?</strong> Al cierre de cada trimestre (cada 3 noches en el reto). Se publica en la red una raíz de Merkle con los premios, que cualquiera puede comprobar, y después cobras.</li>
-      </ul>
-    
-      <div class="callout">
-        <strong>Con dinero real, la bolsa dependerá de lo que genere la estrategia.</strong> En el reto ya funciona con euros de prueba; con dinero real, sus reglas y parámetros se validarán y publicarán antes de abrir.
-      </div>
-    
-      <div class="premios-links">
-        <a class="see-math" href="/bases">Consultar las reglas de las ligas →</a>
-        <a class="see-math" href="/cuenta?next=/reto">Probar el reto de 21 días →</a>
-      </div>
+      <p class="ez-center"><a class="btn btn-lg" href="/cuenta?next=/reto" data-cta="reto" data-source="ligas">Prueba el reto de 21 días</a></p>
+      <p class="ez-center"><a href="/bases">Leer todas las reglas completas</a></p>
     </section>
     
-    <section class="sec" id="reparto">
+    <section class="sec" id="reparto" aria-labelledby="reparto-title">
       <div class="sec-head">
-        <div class="eyebrow">Reparto</div>
-        <h2 data-split>60 / 30 / 10: reparto económico <span class="hl-green">propuesto</span></h2>
-        <p class="lead">En el reto, el contrato DemoVault ya aplica este reparto con euros de prueba y no permite dar al ahorrador menos del 60%. Con dinero real es una propuesta, sin rendimiento garantizado.</p>
+        <h2 id="reparto-title">¿De dónde salen <span class="hl-green">los premios</span>?</h2>
+        <p class="lead">De lo que genera el ahorro de todos. Nunca de lo que aportas.</p>
       </div>
-    
-      <div class="split-wrap">
-        <figure class="split-chart" aria-labelledby="split-caption">
-          <div class="split-bar" role="img" aria-label="Reparto propuesto: 60% para el usuario, 30% para la bolsa de las ligas, 10% para N0Loss">
-            <div class="split-seg split-user" style="flex-basis:60%" title="Para ti: 60% de lo que genera tu ahorro"><span>60%</span></div>
-            <div class="split-seg split-promo" style="flex-basis:30%" title="Bolsa de las ligas: 30%"><span>30%</span></div>
-            <div class="split-seg split-ops" style="flex-basis:10%" title="N0Loss: 10%"><span>10%</span></div>
-          </div>
-          <div class="split-brace" aria-hidden="true">
-            <span class="split-brace-fee split-brace-savers">Para los ahorradores · 90%</span>
-            <span class="split-brace-user split-brace-rest"></span>
-          </div>
-          <figcaption id="split-caption" class="split-caption">Reparto de lo que genera el ahorro, nunca de lo que aportas.</figcaption>
-        </figure>
-    
-        <ul class="split-legend">
-          <li><span class="split-key split-user" aria-hidden="true"></span><div><strong>Para el usuario · 60%</strong><p>Se queda en tu ahorro y lo hace crecer.</p></div></li>
-          <li><span class="split-key split-promo" aria-hidden="true"></span><div><strong>Bolsa de las ligas · 30%</strong><p>Se reparte entre quienes cumplen, según las reglas de esta página.</p></div></li>
-          <li><span class="split-key split-ops" aria-hidden="true"></span><div><strong>N0Loss · 10%</strong><p>Para operar el servicio y la reserva. Hoy no es un ingreso: el reto usa euros de prueba.</p></div></li>
-        </ul>
-      </div>
-    
-      <p class="split-note">Los porcentajes salen de los parámetros del reto. El mínimo del 60% para el ahorrador está fijado en el contrato; el resto puede cambiar tras validar el modelo.</p>
+      <figure class="split-chart" aria-labelledby="split-caption">
+        <div class="split-bar" role="img" aria-label="Reparto propuesto: 60% para ti, 30% para premios y 10% para N0Loss">
+          <div class="split-seg split-user" style="flex-basis:60%"><span>60%</span></div>
+          <div class="split-seg split-promo" style="flex-basis:30%"><span>30%</span></div>
+          <div class="split-seg split-ops" style="flex-basis:10%"><span>10%</span></div>
+        </div>
+        <ul class="ez-legend"><li><i class="split-user"></i>🙋 Para ti</li><li><i class="split-promo"></i>🏆 Premios</li><li><i class="split-ops"></i>⚙️ N0Loss</li></ul>
+        <figcaption id="split-caption" class="split-caption">Ya se aplica en el reto con dinero de prueba, y el contrato no permite darte menos del 60%. Con dinero real es una propuesta, sin rendimiento garantizado.</figcaption>
+      </figure>
     </section>
   </main>
 

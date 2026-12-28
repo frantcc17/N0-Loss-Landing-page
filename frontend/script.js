@@ -772,6 +772,133 @@ function initLeaguePrizeCalculator() {
 }
 
 /* =======================================================
+   WIDGETS SENCILLOS (/como-funciona, /ligas y /patrocinadores)
+   Las reglas llegan en data-*, escritas desde los parámetros.
+   ======================================================= */
+const intEs = n => n.toLocaleString('es-ES', { useGrouping: 'always' });
+const plural = (n, one, many) => `${intEs(n)} ${n === 1 ? one : many}`;
+
+// Valor visible de cada deslizador: <output data-range-out="id" data-unit=" €">.
+function initRangeOutputs() {
+  document.querySelectorAll('input[type="range"]').forEach(input => {
+    const paint = () => {
+      const span = Number(input.max) - Number(input.min);
+      input.style.setProperty('--fill', `${span > 0 ? (Number(input.value) - Number(input.min)) / span * 100 : 0}%`);
+    };
+    input.addEventListener('input', paint);
+    paint();
+  });
+  document.querySelectorAll('[data-range-out]').forEach(out => {
+    const input = document.getElementById(out.dataset.rangeOut);
+    if (!input) return;
+    const render = () => { out.textContent = `${intEs(Number(input.value))}${out.dataset.unit || ''}`; };
+    input.addEventListener('input', render);
+    render();
+  });
+}
+
+// Lo que consigue quien cumple `months` meses seguidos: sin rendimiento, premios ni estrellas de Paciencia o Listón.
+function habitOutcome(rules, { amount, months }) {
+  return {
+    saved: amount * months,
+    stars: months * rules.perMonth + Math.floor(months / rules.streakEvery) * rules.streakStars,
+    chances: Math.floor(months / rules.quarter),
+    overCap: amount * months > rules.cap,
+  };
+}
+
+function initHabitCalculator() {
+  const root = document.getElementById('calculadora-habito');
+  if (!root) return;
+  const n = key => Number(root.dataset[key]);
+  const rules = { perMonth: n('perMonth'), streakEvery: n('streakEvery'), streakStars: n('streakStars'), quarter: n('quarter'), cap: n('capCents') / 100 };
+  const el = id => document.getElementById(id);
+  const render = () => {
+    const amount = Number(el('habit-amount').value);
+    const months = Number(el('habit-months').value);
+    const r = habitOutcome(rules, { amount, months });
+    el('habit-amount-out').textContent = fmtEur(amount);
+    el('habit-months-out').textContent = plural(months, 'mes', 'meses');
+    el('habit-saved').textContent = fmtEur(r.saved);
+    el('habit-stars').textContent = intEs(r.stars);
+    el('habit-chances').textContent = intEs(r.chances);
+    el('habit-cap').hidden = !r.overCap;
+  };
+  root.querySelectorAll('input').forEach(i => i.addEventListener('input', render));
+  render();
+}
+
+// Escalón de una racha (-1 si aún no llega al primero) y en cuántos meses se queda tras un fallo:
+// el principio del escalón anterior, como el motor.
+function ladderAt(rungMonths, streak) {
+  const rung = rungMonths.filter(m => streak >= m).length - 1;
+  const next = rungMonths[rung + 1];
+  return { rung, toNext: next === undefined ? null : next - streak, afterFail: rung > 0 ? rungMonths[rung - 1] : 0 };
+}
+
+function initLadder() {
+  const root = document.getElementById('escalera');
+  if (!root) return;
+  const months = root.dataset.rungMonths.split(',').map(Number);
+  const input = document.getElementById('streak-months');
+  const cards = [...root.querySelectorAll('[data-rung]')];
+  const render = () => {
+    const streak = Number(input.value);
+    const { rung, toNext, afterFail } = ladderAt(months, streak);
+    document.getElementById('streak-months-out').textContent = plural(streak, 'mes', 'meses');
+    cards.forEach((card, i) => {
+      card.classList.toggle('is-current', i === rung);
+      card.classList.toggle('is-done', i < rung);
+      if (i === rung) card.setAttribute('aria-current', 'step'); else card.removeAttribute('aria-current');
+    });
+    const where = rung < 0 ? 'Aún no estás en la escalera.' : `Estás en el escalón ${rung + 1}.`;
+    const goal = toNext === null
+      ? 'Es el más alto: a mantenerlo.'
+      : `Te ${toNext === 1 ? 'falta 1 mes' : `faltan ${toNext} meses`} para el escalón ${rung + 2}.`;
+    document.getElementById('streak-next').textContent = `${where} ${goal}`;
+    document.getElementById('streak-fail').textContent = streak === 0 ? '' : afterFail > 0
+      ? `Si fallas un mes, tu racha baja a ${plural(afterFail, 'mes', 'meses')}, no a cero.`
+      : 'Si fallas un mes ahora, tu racha empieza de nuevo.';
+  };
+  input.addEventListener('input', render);
+  render();
+}
+
+// Supuestos del ejemplo de patrocinio, los mismos con los que arranca el estimador de /ligas.
+const SPONSOR_EXAMPLE = { APR: 0.03, average: 500, aspirantShare: 0.6 };
+
+function initSponsorCalculator() {
+  const root = document.getElementById('calculadora-patrocinio');
+  if (!root) return;
+  const rules = quarterRules(root);
+  const el = id => document.getElementById(id);
+  const render = () => {
+    const amount = Number(el('sponsor-amount').value);
+    const q = computeQuarter(rules, { ...SPONSOR_EXAMPLE, users: Number(el('sponsor-users').value), sponsorQuarter: amount });
+    el('sponsor-extra').textContent = `+${intEs(q.extraSlots)}`;
+    el('sponsor-prizes').textContent = fmtEur(q.sponsorPool);
+    el('sponsor-ops').textContent = fmtEur(amount - q.sponsorPool);
+    // Cobran todos los aspirantes: lo que sobra pasa al trimestre siguiente.
+    const carry = q.winners === q.aspirants ? q.sponsorPool - q.extraSlots * (q.yieldPool / q.baseWinners) : 0;
+    el('sponsor-carry').hidden = carry < 1;
+    el('sponsor-carry').textContent = `¡Cobran todas las personas que cumplen! Sobran ${fmtEur(Math.floor(carry))} para el trimestre siguiente.`;
+  };
+  root.querySelectorAll('input').forEach(i => i.addEventListener('input', render));
+  render();
+}
+
+// Un enlace a algo que está dentro de un desplegable lo abre (/ligas#historial).
+function initDetailsHash() {
+  const open = () => {
+    const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    const details = target?.closest('details');
+    if (details && !details.open) { details.open = true; target.scrollIntoView(); }
+  };
+  window.addEventListener('hashchange', open);
+  open();
+}
+
+/* =======================================================
    MOVIMIENTO
    Titulares que aparecen palabra a palabra, tarjetas que entran al
    hacer scroll y barra 60/30/10 que se rellena. Las animaciones son
@@ -961,6 +1088,11 @@ async function initPage() {
     initCollabForm,
     renderCap,
     initLeaguePrizeCalculator,
+    initRangeOutputs,
+    initHabitCalculator,
+    initLadder,
+    initSponsorCalculator,
+    initDetailsHash,
     initSavingsCalculator,
     initMotion,
     initMobileCta,

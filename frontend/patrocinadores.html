@@ -42,7 +42,7 @@
         "isPartOf": {
           "@id": "https://n0loss.com/#website"
         },
-        "dateModified": "2026-11-23"
+        "dateModified": "2026-12-29"
       },
       {
         "@type": "BreadcrumbList",
@@ -114,61 +114,53 @@
     <section class="sec page-sec" id="patrocinadores">
       <a class="view-back" href="/">← Volver al inicio</a>
       <div class="sec-head">
-        <div class="eyebrow">Colaboraciones B2B</div>
-        <h1>Marcas que ayudan a construir <span class="hl-green">hábitos de ahorro</span></h1>
-        <p class="lead">N0Loss explora colaboraciones con empresas y organizaciones para apoyar retos de ahorro, contribuir a las ligas de constancia y ofrecer descuentos o productos en un futuro catálogo. El reto de 21 días ya funciona en Stellar testnet y es el primer espacio donde colaborar; todavía no hay depósitos reales, bóvedas activas ni canjes disponibles.</p>
+        <h1>Tu marca, junto a <span class="hl-green">un buen hábito</span></h1>
+        <p class="lead">Ayuda a más personas a ahorrar y a cobrar su premio.</p>
+        <p class="ez-pill"><span aria-hidden="true">🧪</span> Buscamos los primeros socios. Aún sin campañas ni dinero real</p>
+        <p class="ez-center"><a class="btn btn-lg" href="#hablemos">Hablemos</a></p>
       </div>
     
-      <h2 class="block-title">Experiencia prevista para las personas ahorradoras</h2>
-      <div class="sgrid-compact">
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
-          <div class="scard-content"><h3>Acceso y verificación</h3><p>Si el servicio llega a operar, el alta y las comprobaciones de identidad dependerán de proveedores habilitados y de los requisitos de cada país. La arquitectura contempla opciones como EURC y proveedores de entrada y salida compatibles con Stellar, pero ninguna integración está activa. Los patrocinadores no recibirán documentos de identidad, datos de cuenta ni identificadores KYC de las personas usuarias.</p></div>
+      <ul class="ez-steps">
+        <li><span class="ez-emoji" aria-hidden="true">🏆</span><h2>Más premiados</h2><p>Tu aportación añade premios a la liga.</p></li>
+        <li><span class="ez-emoji" aria-hidden="true">🎁</span><h2>Tus ofertas</h2><p>Descuentos o productos en un futuro catálogo.</p></li>
+        <li><span class="ez-emoji" aria-hidden="true">📊</span><h2>Resultados claros</h2><p>Datos agregados, nunca personales.</p></li>
+      </ul>
+    
+      <div class="ez-widget" id="calculadora-patrocinio" aria-labelledby="sponsor-title"
+        data-invested-bps="9000" data-pool-bps="3000"
+        data-months="3" data-slots-bps="3000"
+        data-sponsor-bps="8500" data-liston-bps="12500" data-weights="1">
+        <h2 id="sponsor-title"><span aria-hidden="true">🧮</span> ¿A cuántas personas más premiarías?</h2>
+        <label class="ez-range" for="sponsor-amount"><span>Tu aportación al trimestre</span><output for="sponsor-amount" data-range-out="sponsor-amount" data-unit=" €"></output></label>
+        <input type="range" id="sponsor-amount" min="100" max="10000" step="100" value="500">
+        <label class="ez-range" for="sponsor-users"><span>Personas en la liga</span><output for="sponsor-users" data-range-out="sponsor-users" data-unit=""></output></label>
+        <input type="range" id="sponsor-users" min="500" max="10000" step="500" value="1000">
+        <div class="ez-results" aria-live="polite">
+          <div class="ez-main"><span aria-hidden="true">🎉</span><strong id="sponsor-extra">—</strong><small>personas más con premio</small></div>
+          <div><span aria-hidden="true">🏆</span><strong id="sponsor-prizes">—</strong><small>para premios (85%)</small></div>
+          <div><span aria-hidden="true">⚙️</span><strong id="sponsor-ops">—</strong><small>para operar N0Loss</small></div>
         </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg></div>
-          <div class="scard-content"><h3>Ahorro y ligas</h3><p>Hasta la fase de mainnet, se propone una liga única con un tope individual de 1.000 €; en el reto de testnet se usan euros de prueba. Cada trimestre cobra el 30% de la liga, por escalón de racha y por turno, sin azar. En la expansión de mainnet se añadirían la liga 1 (de 1.000 € a 3.000 €, cobra el 15%) y la liga 2 (de 3.000 € a 6.000 €, el 10%). Lo que aporta un patrocinador compra plazas extra de premio al premio medio de la liga: más gente cobra, sin agrandar los premios de siempre. El 85% va a esas plazas y el resto cubre la operación de N0Loss.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          <div class="scard-content"><h3>Rendimiento y progreso, por separado</h3><p>El rendimiento del ahorro sería variable, podría ser bajo o negativo y no estaría garantizado. Las estrellas y los emblemas reconocen hábitos y metas y no equivalen a dinero. Ya se ganan en el reto; el canje de estrellas aún no existe.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M8 12h8M12 8v8"/></svg></div>
-          <div class="scard-content"><h3>Cierre del ciclo y beneficios</h3><p>Al cierre de cada periodo, la clasificación seguiría la fórmula publicada y cualquier distribución dependería de lo realmente generado y de las reglas vigentes. En otra fase, las estrellas podrían canjearse por ofertas con unidades y condiciones definidas, y algunos emblemas darían acceso a premios exclusivos; el catálogo y el canje aún no existen.</p></div>
-        </div>
+        <p class="ez-callout" id="sponsor-carry" role="status" hidden></p>
+        <p class="ez-note">Ejemplo con 500 € de ahorro medio, un 3% de rentabilidad anual supuesta y un 60% de personas que cumplen. No es una tarifa ni garantiza resultados.</p>
       </div>
     
-      <h2 class="block-title">Cómo podrían colaborar las marcas</h2>
-      <div class="sgrid-compact">
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
-          <div class="scard-content"><h3>Retos y ligas de constancia</h3><p>Apoyar una iniciativa vinculada a objetivos de ahorro o contribuir a la bolsa de distribución de la liga, bajo condiciones y reglas que se publicarían antes de su lanzamiento.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
-          <div class="scard-content"><h3>Ofertas en un catálogo</h3><p>En una fase futura se podría evaluar una curva de precio dinámica (tipo AMM o bonding curve) que ajuste el coste en estrellas según la demanda y la disponibilidad de cada oferta. La fórmula, los límites y las condiciones de actualización aún están por definir y tendrían que comunicarse antes de habilitar el canje. No hay un catálogo ni canje de estrellas disponibles, y este mecanismo no garantiza proteger al socio frente a cambios de demanda o de valor percibido.</p></div>
-        </div>
-        <div class="scard-inline">
-          <div class="sicon-small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-          <div class="scard-content"><h3>Medición y fidelidad</h3><p>Las marcas podrían recibir métricas agregadas y, si se diseñan niveles de fidelidad —por ejemplo, Plata, Oro o Diamante—, proponer campañas para esos grupos con criterios claros. No se facilitarían saldos individuales, datos KYC, identificadores ni listas de usuarios; la segmentación y su base legal tendrían que definirse antes.</p></div>
-        </div>
+      <h2 class="block-title ez-title"><span aria-hidden="true">🤝</span> Nuestras líneas rojas</h2>
+      <ul class="ez-tiles ez-tiles-3 ez-tiles-text">
+        <li><span class="ez-emoji" aria-hidden="true">🔒</span><strong>Privacidad</strong><span>No compartimos saldos, identidades ni listas de usuarios.</span></li>
+        <li><span class="ez-emoji" aria-hidden="true">🚫</span><strong>Sectores vetados</strong><span>Apuestas, crédito abusivo, tabaco, alcohol, armas y cripto especulativa.</span></li>
+        <li><span class="ez-emoji" aria-hidden="true">⚖️</span><strong>Sin influir</strong><span>Un patrocinador no decide quién cobra.</span></li>
+      </ul>
+    
+      <div class="ez-more-list">
+        <details class="ez-more"><summary>¿Cómo se usa mi aportación?</summary><p>El 85% compra plazas extra al premio medio de la liga y el resto cubre la operación. Los premios de siempre no crecen: cobra más gente. Si no hay aspirantes para tantas plazas, lo que sobra pasa al trimestre siguiente.</p></details>
+        <details class="ez-more"><summary>¿Cómo sería el catálogo?</summary><p>Las personas canjearían estrellas por tus ofertas, y algunos emblemas darían acceso a premios exclusivos. El precio en estrellas podría variar según la demanda y las unidades. Fórmula, costes y condiciones están por definir: hoy no hay catálogo ni canje.</p></details>
+        <details class="ez-more"><summary>¿Qué datos recibiría mi marca?</summary><p>Solo métricas agregadas. Nunca documentos de identidad, datos de cuenta ni saldos de nadie. Si algún día se proponen campañas por niveles de fidelidad, sus criterios y su base legal se definirán antes.</p></details>
+        <details class="ez-more"><summary>¿En qué punto está el proyecto?</summary><p>En pre-lanzamiento. El reto de 21 días funciona con dinero de prueba; no hay depósitos, bóvedas ni campañas activas. Todo depende del desarrollo y de la revisión legal en cada país. Colaborar no garantiza usuarios, resultados ni retorno, y las condiciones se publicarán antes de cualquier campaña.</p></details>
       </div>
     
-      <div class="callout sponsor-terms">
-        <strong>Estado y límites del proyecto</strong>
-        <ul>
-          <li>N0Loss está en pre-lanzamiento: aún no acepta depósitos y las funciones descritas son propuestas, no servicios disponibles.</li>
-          <li>La verificación, las opciones de ahorro y cualquier distribución dependerán del desarrollo, la disponibilidad de proveedores y la revisión legal y regulatoria en cada mercado. La documentación contempla estrategias de ahorro sujetas a riesgos; no hay activos ni bóvedas operativas y la selección final se comunicará antes de abrir el servicio.</li>
-          <li>La participación de una marca no implica acceso a datos personales ni garantiza resultados comerciales, usuarios, rendimiento o retorno.</li>
-          <li>El catálogo, los criterios de acceso, los costes, las tarifas y las condiciones de colaboración se definirían y comunicarían antes de ofrecer cualquier campaña.</li>
-          <li>No colaboramos con sectores incompatibles con un producto de ahorro responsable, incluidos juego y apuestas, crédito abusivo, tabaco, alcohol, armas y criptoactivos especulativos.</li>
-        </ul>
-      </div>
-    
-      <div class="collab-wrap">
-        <h2 class="block-title">Hablemos de una posible colaboración</h2>
-        <p class="block-note">Esta solicitud sirve para conocer propuestas; no activa una campaña ni crea un compromiso económico o contractual.</p>
+      <div class="collab-wrap" id="hablemos">
+        <h2 class="block-title"><span aria-hidden="true">👋</span> Cuéntanos tu idea</h2>
+        <p class="block-note">Sin compromiso para ninguna de las partes.</p>
         <form class="collab-form" id="collab-form">
           <div class="collab-field">
             <label for="collab-company">Empresa u organización</label>
@@ -209,6 +201,7 @@
             </select>
           </div>
     
+          <details class="ez-more collab-field-full"><summary>Añadir presupuesto o detalles (opcional)</summary>
           <div class="collab-field">
             <label for="collab-amount">Presupuesto o valor orientativo</label>
             <input class="inp-light" type="text" id="collab-amount" name="amount" placeholder="Opcional para la primera conversación" maxlength="100">
@@ -218,6 +211,7 @@
             <label for="collab-message">Cuéntanos la propuesta (opcional)</label>
             <textarea class="ta-light" id="collab-message" name="message" rows="4" placeholder="Describe el reto, la oferta o el tipo de colaboración que tienes en mente"></textarea>
           </div>
+          </details>
     
           <div class="collab-field-full collab-actions">
             <button class="btn btn-lg" type="submit">Enviar propuesta →</button>
@@ -225,7 +219,7 @@
           </div>
         </form>
     
-        <p class="collab-note">Enviar esta solicitud no implica compromiso económico ni contractual por ninguna de las partes. La operativa de N0Loss todavía no está disponible; cualquier acuerdo se revisará y formalizará cuando se publiquen la entidad responsable, las condiciones y el marco aplicable.</p>
+        <p class="collab-note">Cualquier acuerdo se formalizará cuando se publiquen la entidad responsable, las condiciones y el marco aplicable.</p>
       </div>
     </section>
   </main>
