@@ -436,10 +436,14 @@ router.post('/waitlist/affiliate-code', affiliateCodeLimiter, affiliateCodeValid
   }
 });
 
+const ACCOUNT_SOURCE_RE = /^account_signup(\|ref:[a-z0-9_-]{1,30})?$/;
+
 const accountRegisterValidation = [
   body('email').isEmail().normalizeEmail().withMessage('Email inválido').bail().custom(notDisposable),
   body('password').isString().isLength({ min: 12, max: 128 }).withMessage('La contraseña debe tener entre 12 y 128 caracteres.'),
   body('invite').optional({ values: 'falsy' }).trim().toUpperCase().matches(REF_CODE_RE).withMessage('El código de referido no es válido.'),
+  // Origen del alta: "account_signup" o "account_signup|ref:canal". Cualquier otro valor se ignora.
+  body('source').optional().isString().trim(),
   body('privacyAccepted').isBoolean().custom(value => value === true).withMessage('Debes aceptar la política de privacidad para crear una cuenta.'),
 ];
 
@@ -451,6 +455,7 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
 
   const email = req.body.email;
   const invite = req.body.invite || null;
+  const source = ACCOUNT_SOURCE_RE.test(req.body.source || '') ? req.body.source : 'account_signup';
   const ip = getClientIp(req);
   const token = crypto.randomBytes(32).toString('base64url');
   const tokenHash = sha256(token);
@@ -487,9 +492,9 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
       } else {
         const inserted = await connection.query(
           `INSERT INTO waitlist (email, country, deposit_size, source, referred_by, ip_address)
-           VALUES ($1, 'ND', 'ND', 'account_signup', $2, $3)
+           VALUES ($1, 'ND', 'ND', $4, $2, $3)
            RETURNING id, confirmed_at, referred_by`,
-          [email, invite, ip]
+          [email, invite, ip, source]
         );
         waitlist = inserted.rows[0];
       }
@@ -498,9 +503,9 @@ router.post('/account/register', accountRegisterLimiter, accountRegisterValidati
     if (!waitlist) {
       const inserted = await connection.query(
         `INSERT INTO waitlist (email, country, deposit_size, source, ip_address)
-         VALUES ($1, 'ND', 'ND', 'account_signup', $2)
+         VALUES ($1, 'ND', 'ND', $3, $2)
          RETURNING id, confirmed_at, referred_by`,
-        [email, ip]
+        [email, ip, source]
       );
       waitlist = inserted.rows[0];
     }

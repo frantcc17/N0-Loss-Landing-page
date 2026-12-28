@@ -244,35 +244,15 @@
     </article>
   </main>
 
-  <section class="cta-sec" id="waitlist">
+  <section class="cta-sec" id="waitlist" data-cohort-start="2027-01-01">
     <div class="cta-card">
-      <div class="eyebrow">Beta por invitación</div>
-      <h2 data-split>Consigue tu <span class="hl-accent">plaza prioritaria</span> en la beta</h2>
-      <p class="cta-sub">La fase de testnet y beta tendrá una liga y un tope propuesto de 1.000 € por persona. En mainnet se plantea ampliar el tope hasta 6.000 € con dos ligas más: de 1.000 € a 3.000 € y de 3.000 € a 6.000 €. Confirma tu email para recibir novedades.</p>
-      <form class="form-row" id="waitlist-form">
-        <label class="sr-only" for="wl-email">Email</label>
-        <input class="inp" id="wl-email" type="email" name="email" placeholder="tu@email.com" autocomplete="email" required>
-        <label class="sr-only" for="wl-country">País (opcional)</label>
-        <select class="sel" id="wl-country" name="country">
-          <option value="">País (opcional)</option>
-          <option value="ES">España</option>
-          <option value="MX">México</option>
-          <option value="AR">Argentina</option>
-          <option value="CO">Colombia</option>
-          <option value="CL">Chile</option>
-          <option value="PE">Perú</option>
-          <option value="US">Estados Unidos</option>
-          <option value="OTHER">Otro</option>
-        </select>
-        <button class="btn btn-lg btn-cream" type="submit">Quiero mi plaza →</button>
-      </form>
-      <p class="micro waitlist-status" id="waitlist-status" role="status" hidden></p>
+      <div class="eyebrow"><span data-before-start>Primera cohorte: 1 de enero</span><span data-after-start hidden>Reto de 21 días</span></div>
+      <h2 data-split>Pon a prueba tu <span class="hl-accent">constancia</span> en 21 días</h2>
+      <p class="cta-sub">Gratis, con dinero de prueba y un minuto al día. Al crear tu cuenta entras también en la lista de espera de la beta.</p>
+      <a class="btn btn-lg btn-cream" href="/cuenta?next=/reto" data-cta="reto" data-source="cierre"><span data-before-start>Reserva tu plaza en el reto</span><span data-after-start hidden>Empieza el reto gratis</span></a>
       <p class="micro waitlist-readiness">Pre-lanzamiento: aún no aceptamos depósitos. Apuntarte es gratis y no implica compromiso económico. <a class="micro-link" href="/seguridad#security">Consulta los riesgos y el estado del proyecto.</a></p>
-      <p class="micro"><span id="waitlist-count">Sé de los 1.000 primeros en apuntarte</span></p>
-      <p class="micro">Te enviaremos un correo para confirmar tu email: el alta cuenta cuando lo confirmes. Te avisaremos por email en cuanto abramos el acceso anticipado, por fases. Apuntarte no implica ninguna apertura de operativa ni compromiso de fecha en tu país. <button class="link-inline" type="button" data-modal-target="modal-privacy">Cómo tratamos tus datos</button>.</p>
-      <p class="micro">Primero abrimos en España; Latinoamérica, después. Si estás allí, apúntate y te avisamos.</p>
-      <p class="micro">🔒 Custodia de datos protegida. Solo actualizaciones oficiales.</p>
-      <p class="micro">¿Dudas? Escríbenos directamente a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
+      <p class="micro">La beta abrirá primero en España; Latinoamérica, después, sin fecha comprometida. <button class="link-inline" type="button" data-modal-target="modal-privacy">Cómo tratamos tus datos</button>.</p>
+      <p class="micro">¿Dudas? Escríbenos a <a class="micro-link" href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
     </div>
   </section>
 
@@ -354,7 +334,7 @@
         <p>Solo los necesarios para operar la web, la lista de espera y el acceso a la demo:</p>
         <ul>
           <li><strong>Lista de espera e invitaciones:</strong> el email y, si lo facilitas, el país; el origen del registro y, si usas una invitación, el código de quien te invitó. El servidor también guarda la dirección IP, las fechas de alta y confirmación, el estado de los correos de confirmación, recordatorio y envío del código de afiliado, y el hash del token de confirmación. Si una solicitud incluye un tramo de ahorro, también se guarda en la lista; el formulario visible actualmente no lo pregunta. Para el ranking de referidos generamos un alias aleatorio estable y registramos las invitaciones válidas por mes y los emblemas acumulados por cuenta. Para detectar autorreferidos comparamos la IP y la fecha de alta de quien invita y de la persona invitada. El ranking público muestra alias, puestos y cifras, no emails ni códigos de invitación.</li>
-          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Los emails previamente confirmados en la lista pueden crear una cuenta sin código; para el resto se exige un código de referido válido. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, días y emblemas); estos datos no se envían a nuestros servidores. Solo registramos en el servidor la fecha de cada día en que cierras un periodo del reto, sin importes, para validar invitaciones.</li>
+          <li><strong>Cuenta de acceso a la demo:</strong> email, contraseña almacenada mediante un hash criptográfico (no guardamos la contraseña en texto legible), fecha de aceptación de esta política, estado y fecha de confirmación del email, el código de referido si lo usas, y datos técnicos mínimos de sesión (hash aleatorio del token y fechas de creación y caducidad). Cualquier persona puede crear una cuenta sin código; el código de referido es opcional y solo registra quién te invitó. En todos los casos se debe confirmar el email para activar la cuenta. La simulación guarda en localStorage del navegador los supuestos y resultados ficticios (saldo de ejemplo, aportaciones, rendimiento, días y emblemas); estos datos no se envían a nuestros servidores. Solo registramos en el servidor la fecha de cada día en que cierras un periodo del reto, sin importes, para validar invitaciones.</li>
           <li><strong>Datos de uso:</strong> Vercel Web Analytics recibe vistas de página y puede registrar URL, referente, fecha/hora, ubicación aproximada, navegador, sistema operativo y tipo de dispositivo. Según la documentación de Vercel, las estadísticas son agregadas, no usan cookies y la identificación temporal de visitantes se descarta a las 24 horas. El navegador también guarda el código de invitación/origen en sessionStorage durante la sesión.</li>
           <li><strong>Formulario de patrocinadores:</strong> empresa, persona de contacto, email, país, tipo de colaboración y, si se facilitan, importe orientativo y mensaje. El formulario envía estos campos a nuestra API, que intenta guardar una copia en la base de datos y registra la dirección IP; además abre tu cliente de correo con un mensaje dirigido a contact@n0loss.com, que solo se envía si lo confirmas.</li>
           <li><strong>Vinculación de cuenta en la beta:</strong> existe una ruta de API que, si se utiliza con un email confirmado, guarda ese email, la dirección de smart account y, opcionalmente, la dirección owner. Actualmente no hay un formulario visible en la web para vincular estas direcciones.</li>
