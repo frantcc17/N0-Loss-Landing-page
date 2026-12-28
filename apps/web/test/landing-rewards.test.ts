@@ -1,5 +1,5 @@
 // Stars are the only thing redeemed; emblems are recognition. Both are explained with their artwork.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +33,23 @@ describe('stars and emblems', () => {
 });
 
 describe('AdSense', () => {
+  it('shows no ads on any page: requests are paused before the code loads, and nothing resumes them or adds a unit', () => {
+    const names = [
+      ...readdirSync(root).filter(n => n.endsWith('.html')),
+      ...readdirSync(join(root, 'guias')).map(n => `guias/${n}`),
+    ];
+    for (const name of names) {
+      const html = page(name);
+      if (html.includes('adsbygoogle.js')) {
+        const pause = html.indexOf('.pauseAdRequests = 1;</script>');
+        expect(pause, name).toBeGreaterThan(0);
+        expect(pause, name).toBeLessThan(html.indexOf('adsbygoogle.js'));
+      }
+      expect(html, name).not.toMatch(/pauseAdRequests\s*=\s*0|<ins[^>]*adsbygoogle|adsbygoogle[^;<]*\.push/);
+    }
+    expect(page('script.js')).not.toContain('adsbygoogle');
+  });
+
   it('loads on the informative pages, never on the account page, and ads.txt declares the same publisher', () => {
     const client = /adsbygoogle\.js\?client=ca-(pub-\d+)"/;
     const publisher = client.exec(page('index.html'))?.[1];
