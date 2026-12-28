@@ -4,7 +4,7 @@
 //   npm run build:pages
 //
 // La portada (frontend/index.html) es la plantilla: de ella se toman la
-// cabecera, el menú, la lista de espera, los avisos, el pie y los modales,
+// cabecera, el menú, el cierre con el reto, los avisos, el pie y los modales,
 // así que un cambio en el menú o en el pie solo se hace allí. Después hay
 // que volver a ejecutar este script y subir los archivos generados.
 //

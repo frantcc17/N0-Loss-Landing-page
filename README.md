@@ -67,7 +67,7 @@ Cada noche, el cierre publica en LeaguePool la raíz de Merkle de los premios re
 
 Sitio estático en `frontend/`, desplegado en Vercel con URLs limpias (`/faq`, `/guias/...`).
 
-- **Portada:** `frontend/index.html`. También es la plantilla del resto de páginas: el menú, la lista de espera, los avisos, el pie y los modales se editan solo aquí.
+- **Portada:** `frontend/index.html`. También es la plantilla del resto de páginas: el menú, el cierre con el reto, los avisos, el pie y los modales se editan solo aquí.
 - **Acceso:** `frontend/cuenta.html` gestiona el registro e inicio de sesión y, al entrar, devuelve a la página de origen (por defecto, la demo en `/reto`). La demo antigua de `/demo` se ha retirado: esa dirección redirige a `/reto`.
 - **Cuentas:** los emails ya confirmados en la lista pueden registrarse sin referido; los demás necesitan un código válido. Todas las cuentas activan el acceso tras confirmar el email. Las tablas de cuentas y sesiones se crean desde `apps/api/schema.sql`.
 - **Páginas y guías:** el contenido está en `content/pages/` y `content/guias/`; los títulos, descripciones y fechas, en `scripts/build-pages.js`.

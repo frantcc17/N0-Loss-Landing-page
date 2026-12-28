@@ -99,10 +99,11 @@ describe('titles and internal links', () => {
     expect(home).toContain('<p class="pt-caption">Ejemplo ilustrativo</p>');
   });
 
-  it('the January block counts reservations from the API and never shows a placeholder', () => {
+  it('the January block announces the first cohort, with no head count and no placeholder', () => {
     const home = page('index.html');
     expect(home).toContain('data-cohort-start="2027-01-01"');
-    expect(home).toContain('<p class="pt-cta-count" data-reservations hidden></p>');
+    expect(home).toContain('<p class="pt-cta-count" data-before-start>Primera cohorte: 1 de enero</p>');
+    expect(home).not.toContain('data-reservations');
     // Pending texts stay out of the page: no bracketed placeholders.
     const visible = home.replace(/<!--[^]*?-->/g, '');
     expect(visible).not.toMatch(/\[(N|Tu historia)[^\]]*\]/);

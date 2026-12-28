@@ -5,7 +5,6 @@ const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname)
   : '/api';
 
 const state = {
-  waitlistCount: 0,
   cookieNoticeDismissed: false,
 };
 
@@ -101,58 +100,6 @@ function initCookieBanner() {
   });
   configBtn?.addEventListener('click', () => configPanel?.classList.toggle('hidden'));
   closeConfig?.addEventListener('click', () => configPanel?.classList.add('hidden'));
-}
-
-function initWaitlistForm() {
-  const form = document.getElementById('waitlist-form');
-  if (!form) return;
-
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-
-    const submitBtn  = form.querySelector('button[type="submit"]');
-    const emailInput = form.querySelector('input[name="email"]');
-    const country    = form.querySelector('select[name="country"]');
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Enviando...';
-
-    try {
-      const result = await submitWaitlist({
-        email:   emailInput.value,
-        country: country?.value || undefined,
-        source:  'landing_waitlist',
-      });
-
-      // Doble opt-in: el alta cuenta cuando se confirma el email.
-      submitBtn.textContent = 'Revisa tu email 📩';
-      submitBtn.classList.add('btn-success');
-      showWaitlistStatus(result.message || 'Te hemos enviado un correo para confirmar tu email.', false);
-
-      form.reset();
-
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Únete →';
-        submitBtn.classList.remove('btn-success');
-      }, 4000);
-    } catch (error) {
-      submitBtn.textContent = 'Error. Reintenta';
-      showWaitlistStatus(error.message || 'No se pudo guardar tu solicitud.', true);
-      setTimeout(() => {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Únete →';
-      }, 2500);
-    }
-  });
-}
-
-function showWaitlistStatus(message, isError) {
-  const status = document.getElementById('waitlist-status');
-  if (!status) return;
-  status.textContent = message;
-  status.classList.toggle('is-error', isError);
-  status.hidden = false;
 }
 
 /* =======================================================
@@ -381,6 +328,7 @@ function initAccountPage() {
   const registerForm = document.getElementById('account-register-form');
   const loginForm = document.getElementById('account-login-form');
   const confirmToken = new URLSearchParams(location.search).get('confirm');
+  registerForm.elements.invite.value = storedInvite() || '';
 
   const showStatus = (message, isError = false) => {
     status.textContent = message;
@@ -507,8 +455,8 @@ function initAccountPage() {
 }
 
 // Canal de origen: los enlaces que compartimos llevan ?ref=canal (o utm_source).
-// Se recuerda durante la visita y se añade al origen del alta: "hero|ref:stellar".
-// Los enlaces de invitación llevan ?invita=CÓDIGO: se guarda y se envía con el alta.
+// Los enlaces de invitación llevan ?invita=CÓDIGO: se guarda durante la visita y
+// rellena el código del registro del reto.
 function captureRef() {
   try {
     const params = new URLSearchParams(location.search);
@@ -524,57 +472,6 @@ function captureRef() {
 
 function storedInvite() {
   try { return sessionStorage.getItem('n0loss_invite') || undefined; } catch (_err) { return undefined; }
-}
-
-function withRef(source) {
-  try {
-    const ref = sessionStorage.getItem('n0loss_ref');
-    return ref ? `${source}|ref:${ref}` : source;
-  } catch (_err) {
-    return source;
-  }
-}
-
-async function submitWaitlist(data) {
-  data = { ...data, source: withRef(data.source || 'landing_waitlist'), invite: storedInvite() };
-  const response = await fetch(`${API_BASE}/waitlist`, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify(data),
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(result.message || 'No se pudo guardar tu solicitud');
-  }
-
-  return result;
-}
-
-async function refreshWaitlistCount() {
-  try {
-    const response = await fetch(`${API_BASE}/waitlist/count`);
-    const result   = await response.json().catch(() => ({}));
-    if (response.ok && typeof result.count === 'number') {
-      state.waitlistCount = result.count;
-      renderWaitlistCount();
-    }
-  } catch (_err) {
-    console.warn('[N0Loss] Backend no disponible');
-  }
-}
-
-function renderWaitlistCount() {
-  const counter = document.getElementById('waitlist-count');
-  if (!counter) return;
-  // Solo mostramos el número cuando hay tracción real que comunicar.
-  // Con 0 (o backend no disponible) mantenemos un mensaje honesto en vez de "0 personas".
-  if (state.waitlistCount > 0) {
-    counter.textContent = `⚡ ${state.waitlistCount.toLocaleString('es-ES')} personas ya están en la lista de espera`;
-  } else {
-    counter.textContent = 'Sé de los primeros en apuntarte';
-  }
 }
 
 /* =======================================================
@@ -951,37 +848,8 @@ function initNavToggle() {
   document.addEventListener('click', event => { if (!header.contains(event.target)) setOpen(false); });
 }
 
-// El email del hero no se envía solo: rellena el formulario completo de la
-// lista de espera (que pide también país y aportación) y lleva hasta él.
-// Formularios de un solo campo (hero y llamadas a la acción de las guías).
-// data-source indica de dónde viene el alta, para medir qué página convierte.
-function initInlineWaitlist() {
-  document.querySelectorAll('form.inline-waitlist').forEach(form => {
-    const status = form.parentElement.querySelector('.inline-status');
-    const button = form.querySelector('button[type="submit"]');
-    const label = button.textContent;
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const email = form.querySelector('input[type="email"]');
-      if (!email.checkValidity()) { email.reportValidity(); return; }
-      button.disabled = true;
-      button.textContent = 'Enviando…';
-      try {
-        const result = await submitWaitlist({ email: email.value, source: form.dataset.source || 'inline' });
-        button.textContent = 'Revisa tu email 📩';
-        if (status) { status.textContent = result.message || 'Te hemos enviado un correo para confirmar tu email.'; status.classList.remove('is-error'); status.hidden = false; }
-        form.reset();
-      } catch (error) {
-        button.textContent = 'Error. Reintenta';
-        if (status) { status.textContent = error.message || 'No se pudo guardar tu solicitud.'; status.classList.add('is-error'); status.hidden = false; }
-      }
-      setTimeout(() => { button.disabled = false; button.textContent = label; }, 4000);
-    });
-  });
-}
-
-// Botón fijo «Únete a la lista de espera» en móvil: aparece al pasar el
-// formulario del hero y se esconde cuando la lista de espera está a la vista
+// Botón fijo del reto en móvil: aparece al pasar el
+// formulario del hero y se esconde cuando el cierre (#waitlist) está a la vista
 // (o ya se ha pasado) y mientras se muestra el aviso de cookies.
 function initMobileCta() {
   const bar = document.getElementById('mobile-cta');
@@ -1068,20 +936,17 @@ async function initPage() {
     initScrollButtons,
     initModals,
     initCookieBanner,
-    initWaitlistForm,
     initAffiliateCodeForm,
     initAccountPage,
     initConfirmPage,
     initMyPlace,
     initReferralRanking,
-    initInlineWaitlist,
     initCollabForm,
     renderCap,
     initLeaguePrizeCalculator,
     initSavingsCalculator,
     initMotion,
     initMobileCta,
-    renderWaitlistCount,
     initCohortStart,
   ];
 
@@ -1092,45 +957,21 @@ async function initPage() {
       console.error(`[N0Loss] Error en ${step.name}:`, err);
     }
   }
-
-  if (document.getElementById('waitlist-count')) {
-    try {
-      await refreshWaitlistCount();
-    } catch (err) {
-      console.error('[N0Loss] Error en refreshWaitlistCount:', err);
-    }
-  }
 }
 
 /* =======================================================
    RETO DE ENERO (params v4): antes del 1 de enero, el bloque
-   «Empezar» habla de la cohorte y enseña cuántas plazas hay
-   reservadas; desde ese día, invita a empezar sin más.
+   «Empezar» y el cierre de cada página anuncian la primera
+   cohorte; desde ese día, invitan a empezar sin más.
    ======================================================= */
 function initCohortStart() {
-  const section = document.querySelector('[data-cohort-start]');
-  if (!section) return;
-  const start = section.dataset.cohortStart;
   // Fecha de hoy en Madrid (YYYY-MM-DD): el reto cierra y arranca a las 00:00 de Madrid.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const started = today >= start;
-  section.querySelectorAll('[data-before-start]').forEach(el => { el.hidden = started; });
-  section.querySelectorAll('[data-after-start]').forEach(el => { el.hidden = !started; });
-  if (started) return;
-  const counter = section.querySelector('[data-reservations]');
-  if (!counter) return;
-  fetch(`${API_BASE}/demo/reservations`)
-    .then(response => (response.ok ? response.json() : null))
-    .then(result => {
-      if (!result || !result.startsOn || typeof result.count !== 'number' || result.count < 1) return;
-      const n = result.count.toLocaleString('es-ES');
-      counter.textContent = '';
-      const strong = document.createElement('strong');
-      strong.textContent = n;
-      counter.append(strong, result.count === 1 ? ' persona ya tiene plaza para el 1 de enero' : ' personas ya tienen plaza para el 1 de enero');
-      counter.hidden = false;
-    })
-    .catch(() => undefined);
+  document.querySelectorAll('[data-cohort-start]').forEach(section => {
+    const started = today >= section.dataset.cohortStart;
+    section.querySelectorAll('[data-before-start]').forEach(el => { el.hidden = started; });
+    section.querySelectorAll('[data-after-start]').forEach(el => { el.hidden = !started; });
+  });
 }
 
 document.addEventListener('DOMContentLoaded', initPage);
