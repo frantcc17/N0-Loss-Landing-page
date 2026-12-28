@@ -612,7 +612,7 @@ Decisión del fundador (28 de diciembre de 2026): las estrellas son lo único ca
 
 **Vídeos.** Lo que pagan los anunciantes es un ingreso del proyecto. Los vídeos no suman a la bolsa de prueba, no dan estrellas ni emblemas y no cuentan para el Premio fundador. La web nunca pide verlos para apoyar a N0Loss: lo prohíben las normas de anuncios bonificados de Google. Por definir antes de activarlos: la recompensa, no económica, de quien ve uno.
 
-**AdSense.** Las páginas generadas desde la portada cargan el código de AdSense y `/ads.txt` declara la cuenta. `/cuenta` y `/reto` no lo cargan.
+**AdSense.** Las páginas generadas desde la portada cargan el código de AdSense y `/ads.txt` declara la cuenta. `/cuenta` y `/reto` no lo cargan. Decisión del fundador (29 de diciembre de 2026): solo hay anuncios en los vídeos del reto. Por eso las peticiones de anuncios de AdSense van en pausa (`pauseAdRequests = 1`, antes del código) y ninguna página las reactiva.
 
 **Tarjeta para compartir.** Al ver el resultado de un mes cumplido, la web ofrece una tarjeta (PNG de 1080×1350) con «Llevo X meses de racha en N0Loss», las estrellas y, si cerraste un trimestre entero, «Trimestre N cumplido». Ninguna cantidad. Se comparte con el menú del sistema (Web Share) o se descarga.
 
