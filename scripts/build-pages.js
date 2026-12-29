@@ -59,6 +59,14 @@ const PAGES = [
     updated: '2026-11-23',
   },
   {
+    slug: 'verificalo',
+    content: 'pages/verificalo.html',
+    title: 'Verifícalo tú mismo: contratos y transacciones | N0Loss',
+    description: 'Comprueba el reto de N0Loss: código público, contratos en Stellar testnet y las transacciones de un ciclo completo, del depósito a la retirada.',
+    crumb: 'Verifícalo tú mismo',
+    updated: '2026-12-29',
+  },
+  {
     slug: 'ligas',
     content: 'pages/ligas.html',
     title: 'Ligas de constancia | N0Loss',

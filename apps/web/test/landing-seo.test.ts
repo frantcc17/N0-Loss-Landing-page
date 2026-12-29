@@ -149,6 +149,23 @@ describe('titles and internal links', () => {
     } finally { sessionStorage.clear(); vi.unstubAllGlobals(); }
   });
 
+  it('verificalo links only to addresses and transactions recorded in the contracts README', () => {
+    const readme = readFileSync(join(root, 'contracts', 'README.md'), 'utf8');
+    const html = page('verificalo.html');
+    const links = [...html.matchAll(/stellar\.expert\/explorer\/testnet\/(?:contract|tx)\/(\w+)/g)].map(m => m[1] ?? '');
+    expect(links).toHaveLength(11);
+    for (const id of links) expect(readme, id).toContain(id);
+    expect(html).toContain('No son usuarios');
+  });
+
+  it('every page links to verificalo and the public repository from the footer', () => {
+    for (const name of ['index.html', 'faq.html', 'guias/que-es-eurc.html']) {
+      const footer = page(name).split('<footer>')[1] ?? '';
+      expect(footer, name).toContain('href="/verificalo"');
+      expect(footer, name).toContain('href="https://github.com/frantcc17/N0-Loss-Landing-page"');
+    }
+  });
+
   it('the home page is findable as NoLoss', () => {
     const home = page('index.html');
     expect(home).toMatch(/<title>[^<]*NoLoss[^<]*<\/title>/);

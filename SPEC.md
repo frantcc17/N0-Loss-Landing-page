@@ -942,6 +942,7 @@ Postgres manda y testnet lo refleja. Cada operación de dinero se guarda en Post
 | Cierre | El paso 4 guarda la raíz de Merkle y la prueba de cada hoja. El paso 6 se encola en la misma transacción que `db_done`; el último trabajo marca `chain_done` con los hashes |
 | Cobro | `POST /demo/claims/:day` abona el premio en la Cuenta al momento y encola el `claim` en LeaguePool. Plazo: 7 días de la demo desde el cierre. Idempotente |
 | Verificación | `/reto/verificar?cohorte=N&dia=D` recalcula la raíz en el navegador con las hojas públicas de `/api/verify` (índice, cuenta de testnet e importe) y la compara con la publicada. La cuenta se guarda con la reclamación, así que la verificación sigue funcionando aunque el usuario borre sus datos |
+| Página pública | `/verificalo` reúne el código, las direcciones de testnet y las transacciones del ciclo grabado, y dice qué no demuestran (cierres automáticos, participantes simulados, cuentas gestionadas por N0Loss, sin auditoría). Un test compara sus enlaces con `contracts/README.md` |
 
 Los importes de testnet salen del contrato y pueden diferir en céntimos de los de Postgres: el vault de testnet tiene únicamente los depósitos reales y el semilla, no los de los participantes simulados, que solo existen fuera de la cadena. La web muestra siempre los de Postgres.
 
