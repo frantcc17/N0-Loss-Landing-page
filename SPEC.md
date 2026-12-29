@@ -863,7 +863,7 @@ Express, JSON, sesión por cookie del login actual. Todas las rutas de la demo c
 | POST /demo/shock/resolve | Cubre el imprevisto del día 8 | Elige cuánto sale de la Cuenta y cuánto del Ahorro |
 | POST /demo/chain/turn | Elige el turno en la cadena del tope (v2) | Solo el primer día de la cadena; turno entre 1 y los meses de la cadena; si alguien que llegó antes al tope ya eligió ese turno, 409 |
 | GET /demo/league | Ranking provisional del día: los 20 primeros, tu puesto y los 3 de arriba y abajo | Solo grupo liga. Alias, nunca emails |
-| GET /demo/results/:day | Resultado del cierre: puntos, puesto, nivel, premio, emblemas, logros, bolsa por fuentes | Solo días cerrados |
+| GET /demo/results/:day | Resultado del cierre: lo que generó el Ahorro ese mes (`earnedCents`, solo liga), puntos, puesto, nivel, premio, emblemas, logros, bolsa por fuentes | Solo días cerrados |
 | GET /demo/movements | Tus movimientos, del más reciente al más antiguo (como mucho 300): tipo, importe, día, motivo, hora y hash de su transacción en testnet (un premio cobrado toma el de su reclamación). Indica si la demo está registrando en testnet y tu cuenta | Los dos grupos; solo los movimientos propios |
 | POST /demo/claims/:day | Reclama el premio en LeaguePool con la prueba guardada | Dentro de los 7 días; idempotente |
 | POST /demo/survey | Guarda respuestas | Solo en los días de encuesta |
@@ -903,6 +903,8 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 | Estrellas (solo liga) | Sustituye a Emblemas: estrellas por origen, cómo se consigue cada una y que en la demo no se canjean. Con v4, también los emblemas y el historial |
 | Cómo funciona | Reglas del trimestre, la escalera, el turno, el listón, el ahorro nuevo y las estrellas, con las cifras de los parámetros |
 | Final, día 30 | Estrellas en lugar de emblemas; comparación con un fondo al 3% |
+
+**Tarjetas y salida.** Cada operación (nómina, ahorro, retirada, imprevisto y cobro) muestra una tarjeta animada con el importe y de dónde a dónde va el dinero; desaparece sola. El resultado del mes abre con «Lo que te deja» el mes: rendimiento simulado, premio y estrellas; si hay premio, va antes en una tarjeta propia, con su botón «Reclamar». «Salir» está en todas las pantallas con sesión: cierra la sesión, no borra nada y avisa de que los meses se siguen cerrando. Con movimiento reducido no hay animaciones.
 
 La página pública de verificación muestra en los cierres de trimestre los aspirantes, las plazas de la liga y del patrocinador y, por participante, su escalón, sus trimestres sin premio y si aspiraba.
 

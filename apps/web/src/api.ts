@@ -273,6 +273,8 @@ export interface DayResult {
   day: number;
   netCents: number;
   savingsCents: number;
+  /** What the savings earned or lost that month (league only), before rounding. */
+  earnedCents?: number;
   complied: boolean;
   points?: Points;
   rank?: number | null;
@@ -346,6 +348,7 @@ export class Api {
   survey = (day: number, answers: Record<string, string>) => this.request<{ saved: number }>('POST', '/demo/survey', { day, answers });
   events = (events: { event: string; props?: Record<string, unknown> }[]) => this.request<{ accepted: number }>('POST', '/events', { events });
   deleteData = () => this.request<{ deleted: true }>('POST', '/demo/delete-data');
+  logout = () => this.request<{ authenticated: false }>('POST', '/account/logout');
   account = (): Promise<Account> => this.request('GET', '/account/me');
   referral = (code: string) => this.request<{ invited: number; registered?: number }>('GET', `/waitlist/referral?code=${encodeURIComponent(code)}`);
 }

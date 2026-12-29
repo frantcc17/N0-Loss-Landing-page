@@ -5,7 +5,8 @@ import { ApiError } from './api.js';
 import type { Api, Badges, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Movement, MovementsView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
-import { adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar, shareCardSvg, shareSentence } from './widgets.js';
+import { actionCard, adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar, shareCardSvg, shareSentence } from './widgets.js';
+import type { ActionCard } from './widgets.js';
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
@@ -73,7 +74,7 @@ const TAB_ICONS: Record<Tab, string> = { today: 'today', league: 'league', moves
 export class DemoApp {
   private state: DemoState | null = null;
   private tab: Tab = 'today';
-  private notice: { text: string; error: boolean } | null = null;
+  private notice: { text: string; error: boolean; card?: ActionCard } | null = null;
   /** Which form of the money card is open: save or withdraw. */
   private moneyMode: 'deposit' | 'withdraw' = 'deposit';
   /** Last value shown of each figure, so a changed one can pulse. */
@@ -150,14 +151,15 @@ export class DemoApp {
   }
 
   /** Runs an operation, shows its message and reloads the state. */
-  private act(operation: () => Promise<string | null>): Promise<void> {
+  private act(operation: () => Promise<string | ActionCard | null>): Promise<void> {
     return this.busy(() => this.runOperation(operation));
   }
 
-  private async runOperation(operation: () => Promise<string | null>): Promise<void> {
+  private async runOperation(operation: () => Promise<string | ActionCard | null>): Promise<void> {
     try {
-      const message = await operation();
-      this.notice = message ? { text: message, error: false } : null;
+      const done = await operation();
+      if (done === null) this.notice = null;
+      else this.notice = typeof done === 'string' ? { text: done, error: false } : { text: done.text, error: false, card: done };
     } catch (err) {
       this.notice = { text: err instanceof ApiError ? err.message : 'No se ha podido completar la operación. Inténtalo de nuevo.', error: true };
     }
@@ -170,14 +172,52 @@ export class DemoApp {
     this.notice = null;
     return h('main', { class: 'reto', 'data-screen': screenId },
       withMoney ? h('p', { class: 'money-header', role: 'note' }, MONEY_HEADER) : null,
-      notice ? h('p', { class: notice.error ? 'notice notice-error' : 'notice', role: 'status' }, notice.text) : null,
+      notice?.card ? actionCard(notice.card)
+        : notice ? h('p', { class: notice.error ? 'notice notice-error' : 'notice', role: 'status' }, notice.text) : null,
       ...content.filter((c): c is Node => Boolean(c)),
+      // The main screen has it in its header; login has no session to leave.
+      ['login', 'today', 'league', 'moves', 'emblems', 'invite', 'howto'].includes(screenId) ? null : this.exitButton('btn-text exit'),
       h('p', { class: 'slogan' }, SLOGAN),
     );
   }
 
   private button(label: string, action: string, onClick: () => void, kind: 'primary' | 'secondary' = 'primary', disabled = false): HTMLButtonElement {
     return h('button', { type: 'button', class: `btn btn-${kind}`, 'data-action': action, disabled, onclick: () => onClick() }, label);
+  }
+
+  private exitButton(cls: string): HTMLButtonElement {
+    return h('button', { type: 'button', class: cls, 'data-action': 'exit', onclick: () => void this.exit() }, 'Salir');
+  }
+
+  /** Closes the session. The progress stays in the account; the months keep closing every night. */
+  private exit(): Promise<void> {
+    return this.busy(async () => {
+      try {
+        await this.deps.events.flush();
+        await this.deps.api.logout();
+      } catch {
+        this.notice = { text: 'No se ha podido cerrar la sesión. Inténtalo de nuevo.', error: true };
+        return this.load();
+      }
+      // Nothing of this session stays in memory for the next person on the device.
+      this.state = null;
+      this.tab = 'today';
+      this.moneyMode = 'deposit';
+      this.notice = null;
+      this.sessionTracked = false;
+      this.lastFigures.clear();
+      this.seen.clear();
+      this.show(this.exitedScreen());
+    });
+  }
+
+  private exitedScreen(): HTMLElement {
+    return this.frame('login', false,
+      h('h1', {}, 'Has salido del reto'),
+      h('p', {}, 'Tu progreso está guardado. Los meses se siguen cerrando cada noche: vuelve mañana para cobrar tu nómina y mantener la racha.'),
+      h('a', { class: 'btn btn-primary', href: this.deps.loginUrl, 'data-action': 'login' }, 'Volver a entrar'),
+      h('a', { class: 'btn btn-secondary', href: '/', 'data-action': 'home' }, 'Ir a la página de inicio'),
+    );
   }
 
   private monthLabel(day: number): string {
@@ -374,6 +414,20 @@ export class DemoApp {
     );
   }
 
+  /** What the closed month left you: the yield of your savings, the prize and the stars. */
+  private gainsCard(day: number, r: DayResult, stars: number): HTMLElement {
+    const yieldCents = Math.round(r.earnedCents ?? 0) || 0;
+    const prize = r.prizeCents ?? 0;
+    const tile = (id: string, name: string, label: string, value: string, on: boolean): HTMLElement =>
+      h('li', { class: on ? 'gain on' : 'gain', 'data-gain': id }, icon(name), h('span', {}, label), h('strong', {}, value));
+    return h('section', { class: 'card gains', 'data-card': 'gains' },
+      h('h2', {}, `Lo que te deja ${this.monthLabel(day)}`),
+      h('ul', { class: 'gain-list' },
+        tile('yield', 'deposit', 'Rendimiento simulado', `${yieldCents > 0 ? '+' : ''}${nEUR(yieldCents)}`, yieldCents > 0),
+        tile('prize', 'prize', 'Premio', prize > 0 ? `+${nEUR(prize)}` : '—', prize > 0),
+        tile('stars', 'star', 'Estrellas', stars > 0 ? `+${num(stars, 0)}` : '—', stars > 0)));
+  }
+
   /** The prize to claim of a closed day, if any. */
   private claimSection(day: number, r: DayResult, rules: Rules): HTMLElement | null {
     if (!r.claim) return null;
@@ -384,7 +438,7 @@ export class DemoApp {
         ? h('p', { class: 'ok' }, 'Cobrado en tu Cuenta.', r.claim.txHash ? h('span', {}, ' ', h('a', { href: `https://stellar.expert/explorer/testnet/tx/${r.claim.txHash}`, target: '_blank', rel: 'noopener', 'data-action': 'claim-tx' }, 'Ver la transacción')) : null)
         : this.button('Reclamar', 'claim', () => void this.act(async () => {
           const res = await this.deps.api.claim(day);
-          return `Has cobrado ${nEUR(res.amountCents)} en tu Cuenta.`;
+          return { kind: 'prize', text: `Has cobrado ${nEUR(res.amountCents)} en tu Cuenta.`, cents: res.amountCents, from: 'Premio', to: 'Cuenta' };
         })),
       h('p', { class: 'help' }, `Tienes ${rules.claimWindowDays} días para reclamarlo. El cobro se registra en Stellar testnet.`),
     );
@@ -403,10 +457,13 @@ export class DemoApp {
     const isHabit = qr.stars.scheme === 'habit';
     let closeText: HTMLElement | null = null;
     if (q?.close) {
-      closeText = h('section', { class: q.aspirant && (r.prizeCents ?? 0) > 0 ? 'card prize quarter-close' : 'card quarter-close', 'data-card': 'quarter-close' },
+      const won = (r.prizeCents ?? 0) > 0;
+      closeText = h('section', { class: won ? 'card prize-hero quarter-close' : 'card quarter-close', 'data-card': 'quarter-close' },
+        won ? confetti() : null,
+        won ? icon('prize') : null,
         h('h2', {}, `Cierre del trimestre ${q.quarter}`),
-        (r.prizeCents ?? 0) > 0
-          ? h('p', {}, `Te ha tocado premio este trimestre: ${nEUR(r.prizeCents ?? 0)}.`)
+        won
+          ? h('p', { class: 'prize-win' }, '¡Tu constancia tiene premio! ', h('strong', {}, nEUR(r.prizeCents ?? 0)))
           : q.aspirant
             ? h('p', {}, `Eras aspirante y esta vez no te ha tocado: subes en el turno de tu escalón (${q.quartersWithoutPrize + 1 === 1 ? '1 trimestre' : `${num(q.quartersWithoutPrize + 1, 0)} trimestres`} sin premio). ${isHabit ? 'Sumas tus estrellas de Paciencia.' : 'Te llevas tus estrellas de Órbita.'}`)
             : s.teamAccount
@@ -421,6 +478,9 @@ export class DemoApp {
         h('div', {},
           h('h1', {}, `Resultado de ${this.monthLabel(day)} (día ${day})`),
           h('p', {}, r.complied ? 'Cumpliste tu objetivo.' : 'Este mes no llegaste a tu objetivo.'))),
+      (r.prizeCents ?? 0) > 0 ? closeText : null,
+      (r.prizeCents ?? 0) > 0 ? this.claimSection(day, r, s.rules) : null,
+      this.gainsCard(day, r, total),
       q ? h('dl', { class: 'figures result-figures' },
         h('dt', {}, 'Trimestre'), h('dd', {}, `${num(q.quarter, 0)} · mes ${num(q.month, 0)} de ${num(qr.monthsPerQuarter, 0)}`),
         h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(q.compliedMonths, 0)} de ${num(q.month, 0)}`),
@@ -428,10 +488,10 @@ export class DemoApp {
         h('dt', {}, 'Ahorro nuevo que cuenta'), h('dd', {}, nEUR(q.countedCents)),
         q.recycledCents > 0 ? h('dt', {}, 'Pendiente de devolver') : null, q.recycledCents > 0 ? h('dd', {}, nEUR(q.recycledCents)) : null,
       ) : null,
-      closeText ?? (q ? h('p', { class: 'help' }, q.compliedMonths === q.month
+      closeText ? ((r.prizeCents ?? 0) > 0 ? null : closeText) : (q ? h('p', { class: 'help' }, q.compliedMonths === q.month
         ? `Vas cumpliendo todos los meses del trimestre. La bolsa se reparte en el cierre del día ${closeDay}.`
         : `Este trimestre ya no puedes aspirar al premio, pero tu racha y tus estrellas siguen contando. La bolsa se reparte en el cierre del día ${closeDay}.`) : null),
-      this.claimSection(day, r, s.rules),
+      (r.prizeCents ?? 0) > 0 ? null : this.claimSection(day, r, s.rules),
       stars.length ? h('section', { class: 'card' },
         h('h2', {}, 'Estrellas de este cierre'),
         h('ul', {}, ...stars.map(([k, v]) => h('li', {}, `${STAR_LABELS[k] ?? k}: ${num(Number(v), 0)}`))),
@@ -514,7 +574,7 @@ export class DemoApp {
       h('div', { class: 'app-who' },
         h('span', { class: 'app-alias' }, s.alias),
         h('span', { class: 'app-day' }, `${capitalize(this.monthLabel(s.day))}, mes ${num(s.day, 0)} de ${num(s.rules.days, 0)}`)),
-      h('nav', { class: 'app-links', 'aria-label': 'Más' }, ...secondary.map(t => tabButton(t, 'link-tab'))));
+      h('nav', { class: 'app-links', 'aria-label': 'Más' }, ...secondary.map(t => tabButton(t, 'link-tab')), this.exitButton('link-tab')));
     const nav = h('nav', { class: 'tabs', 'aria-label': 'Secciones' }, ...primary.map(t => tabButton(t, 'tab')));
     const content = this.tab === 'league' ? await this.leagueTab()
       : this.tab === 'moves' ? await this.movementsTab()
@@ -583,7 +643,7 @@ export class DemoApp {
         const cents = readAmount();
         if (cents !== null) void this.act(async () => {
           const res = await this.deps.api.deposit(cents);
-          return res.objectiveReached ? `Has ahorrado ${nEUR(cents)}. ¡Objetivo cumplido!` : `Has ahorrado ${nEUR(cents)}.`;
+          return { kind: 'deposit', text: res.objectiveReached ? `Has ahorrado ${nEUR(cents)}. ¡Objetivo cumplido!` : `Has ahorrado ${nEUR(cents)}.`, cents, from: 'Cuenta', to: 'Ahorro' };
         });
       }),
     );
@@ -598,7 +658,7 @@ export class DemoApp {
         const cents = readAmount();
         if (cents !== null) void this.act(async () => {
           await this.deps.api.withdraw(cents, reason.value);
-          return `Has retirado ${nEUR(cents)} a tu Cuenta.`;
+          return { kind: 'withdrawal', text: `Has retirado ${nEUR(cents)} a tu Cuenta.`, cents, from: 'Ahorro', to: 'Cuenta' };
         });
       }, 'secondary'),
     );
@@ -636,7 +696,7 @@ export class DemoApp {
           h('div', {}, h('h2', {}, 'Tu nómina de hoy'), h('p', { class: 'help' }, 'Entra cada día a cobrarla: sin nómina no hay mes.')),
           this.button(`Cobrar nómina (${nEUR(r.payrollCents)})`, 'payroll', () => void this.act(async () => {
             const res = await this.deps.api.payroll();
-            return res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.';
+            return { kind: 'payroll', text: res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.', cents: r.payrollCents + res.bonusCents, from: 'Nómina', to: 'Cuenta' };
           })),
         ),
       h('section', { class: 'wallet' },
@@ -1042,7 +1102,7 @@ export class DemoApp {
         }
         void this.act(async () => {
           await this.deps.api.resolveShock(cents);
-          return 'Imprevisto pagado.';
+          return { kind: 'expense', text: 'Imprevisto pagado.', cents: cost, from: cents >= cost ? 'Ahorro' : cents > 0 ? 'Cuenta y Ahorro' : 'Cuenta', to: 'Imprevisto' };
         });
       }),
     );

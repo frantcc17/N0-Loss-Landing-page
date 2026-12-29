@@ -2,7 +2,7 @@
 // confetti. Plain DOM and inline SVG; the motion lives in styles.css and is switched off with
 // prefers-reduced-motion. Every widget keeps a text equivalent for screen readers.
 
-import { h } from './dom.js';
+import { h, nEUR } from './dom.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -158,6 +158,28 @@ export function meter(fraction: number, label: string): HTMLElement {
   const f = clamp01(fraction);
   return h('div', { class: 'meter', role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(f * 100) },
     h('span', { style: `width:${Math.round(f * 100)}%` }));
+}
+
+/** What an operation did: money moving from one place to another. */
+export interface ActionCard {
+  kind: 'payroll' | 'deposit' | 'withdrawal' | 'expense' | 'prize';
+  text: string;
+  cents: number;
+  from: string;
+  to: string;
+}
+
+/** The animated card shown after an operation: a coin travels from one place to the other. */
+export function actionCard(card: ActionCard): HTMLElement {
+  return h('section', { class: `notice action-card action-${card.kind}`, role: 'status', 'data-card': 'action' },
+    icon(card.kind),
+    h('div', { class: 'action-main' },
+      h('p', {}, card.text),
+      h('div', { class: 'action-flow' },
+        h('span', {}, card.from),
+        h('span', { class: 'action-track', 'aria-hidden': 'true' }, h('span', { class: 'coin' })),
+        h('span', {}, card.to))),
+    h('strong', { class: 'action-amount', 'aria-hidden': 'true' }, nEUR(card.cents)));
 }
 
 const ICONS: Record<string, string> = {

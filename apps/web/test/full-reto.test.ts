@@ -36,6 +36,9 @@ interface Player {
 const players: Player[] = [];
 // What the league player saw: the welcome's gestures and the quarter strip at chosen moments.
 const seen: { gestureChildren: number[]; strip: Record<string, string> } = { gestureChildren: [], strip: {} };
+// The gains and prize cards of each closed month, and the action cards.
+const gains: { day: number; yield: string; prize: string; hero: boolean; claim: boolean }[] = [];
+const actions = new Set<string>();
 const stripText = (p: Player): string => q(p, '[data-card="quarter"]')?.textContent ?? '';
 
 async function settle(p: Player): Promise<void> {
@@ -46,6 +49,8 @@ async function settle(p: Player): Promise<void> {
   const screen = p.root.querySelector('[data-screen]')?.getAttribute('data-screen') ?? '';
   p.screens.add(screen);
   p.seenText.push(p.root.textContent ?? '');
+  const action = p.root.querySelector('.action-card');
+  if (action) actions.add(action.className.replace('notice action-card ', ''));
 }
 const screenOf = (p: Player): string => p.root.querySelector('[data-screen]')?.getAttribute('data-screen') ?? '';
 const q = <T extends Element>(p: Player, selector: string): T | null => p.root.querySelector<T>(selector);
@@ -87,6 +92,14 @@ async function playDay(p: Player, day: number): Promise<void> {
       answerAllSelects(p);
       await click(p, 'survey-submit');
     } else if (screen === 'result') {
+      gains.push({
+        day: day - 1,
+        yield: q(p, '[data-gain="yield"] strong')?.textContent ?? '',
+        prize: q(p, '[data-gain="prize"] strong')?.textContent ?? '',
+        hero: q(p, '.prize-hero') !== null,
+        claim: q(p, '[data-action="claim"]') !== null,
+      });
+      if (q(p, '[data-action="claim"]')) await click(p, 'claim');
       await click(p, 'result-continue');
     } else break;
   }
@@ -247,6 +260,22 @@ describe('the whole reto through the web app, accelerated clock', () => {
       expect(all).toContain('Movimientos');
       for (const text of ['Nómina', 'De Cuenta a Ahorro', 'Imprevisto: ', 'Registro en testnet en pausa']) expect(all, text).toContain(text);
     }
+  });
+
+  it('each closed month says what it left: the yield, and the prize with its own card', async () => {
+    expect(gains.length).toBeGreaterThanOrEqual(DAYS - 2);
+    const lossDay = rules.shocks.find(x => x.type === 'vault_loss')?.day;
+    for (const g of gains) {
+      if (g.day === lossDay) expect(g.yield, `day ${g.day}`).toMatch(/^-/);
+      else expect(g.yield, `day ${g.day}`).not.toMatch(/^-/);
+      expect(g.hero, `day ${g.day}`).toBe(g.prize !== '—');
+      expect(g.claim, `day ${g.day}`).toBe(g.hero);
+    }
+    expect(gains.some(g => g.hero)).toBe(true);
+  });
+
+  it('payroll, saving, withdrawing, the expense and the prize show their animated card', () => {
+    expect([...actions].sort()).toEqual(['action-deposit', 'action-expense', 'action-payroll', 'action-prize', 'action-withdrawal']);
   });
 
   it('never talks about lotteries, draws or bets', () => {
