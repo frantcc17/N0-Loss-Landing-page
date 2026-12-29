@@ -166,6 +166,13 @@ describe('titles and internal links', () => {
     }
   });
 
+  it('the privacy policy covers the surveys and what the reto stores', () => {
+    const home = page('index.html');
+    const policy = home.slice(home.indexOf('id="modal-privacy"'), home.indexOf('id="modal-terms"'));
+    for (const text of ['Encuestas del reto', 'perfil de ahorrador', 'Borrar mis datos', 'Stellar testnet']) expect(policy, text).toContain(text);
+    expect(policy).not.toContain('no se envían a nuestros servidores');
+  });
+
   it('the home page is findable as NoLoss', () => {
     const home = page('index.html');
     expect(home).toMatch(/<title>[^<]*NoLoss[^<]*<\/title>/);
