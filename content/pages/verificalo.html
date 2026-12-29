@@ -1,0 +1,48 @@
+<section class="sec page-sec" id="verificalo">
+  <a class="view-back" href="/">← Volver al inicio</a>
+  <div class="sec-head">
+    <div class="eyebrow">Transparencia</div>
+    <h1>Verifícalo tú mismo</h1>
+    <p class="lead">El reto funciona con contratos públicos en Stellar testnet, una red de pruebas. Aquí tienes el código, los contratos y las transacciones para comprobarlo sin fiarte de nosotros.</p>
+  </div>
+
+  <h2 class="block-title">El código</h2>
+  <p>Los dos contratos están escritos en Rust con Soroban y se publican con licencia MIT, junto con sus tests. <a href="https://github.com/frantcc17/N0-Loss-Landing-page/tree/main/contracts" target="_blank" rel="noopener noreferrer">Ver los contratos en GitHub</a></p>
+
+  <h2 class="block-title">Los contratos en testnet</h2>
+  <ul class="proof-list">
+    <li><h3>LeaguePool</h3><p>La bolsa de premios: guarda lo que se reparte y paga cada premio una sola vez.</p><p><a href="https://stellar.expert/explorer/testnet/contract/CCX3QROAG3O5ASP3TFZO6RKSQF2BZWZJMROEVN4S3HUUV7ITNVBPTSVH" target="_blank" rel="noopener noreferrer"><code>CCX3QR…BPTSVH</code></a></p></li>
+    <li><h3>DemoVault de la liga 1</h3><p>La hucha de esa liga: depósitos, retiradas y reparto del rendimiento. Cada liga tiene la suya.</p><p><a href="https://stellar.expert/explorer/testnet/contract/CBUW3LGQIZFOBDIXXA46PAD3UYON3LVXMTENCDODFLSZ3JU6LCLYXRNF" target="_blank" rel="noopener noreferrer"><code>CBUW3L…LYXRNF</code></a></p></li>
+    <li><h3>nEUR</h3><p>El euro de prueba del reto. No tiene valor.</p><p><a href="https://stellar.expert/explorer/testnet/contract/CALNH6WHR23KLVBM5BZE4ANWGYZ75TEPOAJ5X765K6V5B6QGHMA3FCOX" target="_blank" rel="noopener noreferrer"><code>CALNH6…A3FCOX</code></a></p></li>
+  </ul>
+
+  <h2 class="block-title">Un ciclo completo, paso a paso</h2>
+  <p>El 14 de noviembre de 2026 grabamos un recorrido de prueba, de principio a fin. Lo hizo el equipo, no un usuario. Cada paso enlaza a su transacción.</p>
+  <ol class="proof-list">
+    <li><h3>1. Crear la hucha</h3><p>Se despliega el DemoVault de la liga.</p><p><a href="https://stellar.expert/explorer/testnet/tx/8254f7d32b6d4b1ab7633be63f5958b73d5e19754b8bb943a7932bf0a66d1007" target="_blank" rel="noopener noreferrer"><code>8254f7d3…</code></a></p></li>
+    <li><h3>2. Recibir la nómina</h3><p>La cuenta de prueba recibe nEUR.</p><p><a href="https://stellar.expert/explorer/testnet/tx/e497db67930abe9bef0a2a8aa2114c59c5deebe9924f695bb406e1c581f77e76" target="_blank" rel="noopener noreferrer"><code>e497db67…</code></a></p></li>
+    <li><h3>3. Ahorrar</h3><p>Depósito en la hucha.</p><p><a href="https://stellar.expert/explorer/testnet/tx/e93454236362e55e7ca8088da75efe68be3af7b9ca8cc1f7d02e6343387396cc" target="_blank" rel="noopener noreferrer"><code>e9345423…</code></a></p></li>
+    <li><h3>4. Repartir el rendimiento</h3><p>El cierre separa la parte del ahorrador, la bolsa y la tesorería.</p><p><a href="https://stellar.expert/explorer/testnet/tx/6bdbb1eba7a4f0dab27660930f40655aec1a68a7bb9c4136ff1e36f571dfe0d1" target="_blank" rel="noopener noreferrer"><code>6bdbb1eb…</code></a></p></li>
+    <li><h3>5. Financiar la bolsa</h3><p>El dinero de los premios llega a LeaguePool.</p><p><a href="https://stellar.expert/explorer/testnet/tx/8ee157add90441f06939dd24e1d2f94b116fc88ab9e25ab88d1e303a4e1f96c1" target="_blank" rel="noopener noreferrer"><code>8ee157ad…</code></a></p></li>
+    <li><h3>6. Publicar los premios</h3><p>Se guarda en la cadena la huella (raíz de Merkle) de la lista de premios.</p><p><a href="https://stellar.expert/explorer/testnet/tx/f43d1f3740f61f494b2013f502f1760340151576da4e42b802cf95d26451683b" target="_blank" rel="noopener noreferrer"><code>f43d1f37…</code></a></p></li>
+    <li><h3>7. Cobrar</h3><p>LeaguePool comprueba la prueba y paga.</p><p><a href="https://stellar.expert/explorer/testnet/tx/536a1626b41bf92bfd09694e809262aefbe0fa1bd32c494e093247c68fa83c06" target="_blank" rel="noopener noreferrer"><code>536a1626…</code></a></p></li>
+    <li><h3>8. Retirar</h3><p>El ahorro vuelve a la cuenta.</p><p><a href="https://stellar.expert/explorer/testnet/tx/6eed7729490fe81df231fbe7a5524d815c89c64dcab9b0f1e8c696e231a02d21" target="_blank" rel="noopener noreferrer"><code>6eed7729…</code></a></p></li>
+  </ol>
+
+  <h2 class="block-title">Comprueba un reparto</h2>
+  <p>La página de verificación vuelve a calcular en tu navegador la huella de los premios y la compara con la publicada. Solo hay huella en los cierres con premios para participantes reales.</p>
+  <p><a class="btn" href="/reto/verificar">Verificar un cierre</a></p>
+
+  <div class="pending-block risk-block">
+    <div class="pending-tag">Lo que esto no demuestra</div>
+    <h2>Para que no haya malentendidos</h2>
+    <ul class="risk-list">
+      <li><strong>No son usuarios:</strong> los cierres nocturnos son automáticos y generan actividad aunque no participe nadie.</li>
+      <li><strong>Hay participantes simulados:</strong> completan cada liga, existen solo fuera de la cadena y aparecen marcados en la página de verificación.</li>
+      <li><strong>Las cuentas del reto las gestiona N0Loss:</strong> en testnet firmamos por ti. No es un sistema sin custodia.</li>
+      <li><strong>No hay auditoría externa:</strong> ni dinero real. Son contratos de prueba, no los de producción.</li>
+      <li><strong>Testnet se reinicia de vez en cuando:</strong> si ocurre, estos enlaces dejarán de funcionar hasta que volvamos a desplegar.</li>
+    </ul>
+  </div>
+  <p>¿Has encontrado un fallo? Escríbenos a <a href="mailto:contact@n0loss.com">contact@n0loss.com</a>.</p>
+</section>

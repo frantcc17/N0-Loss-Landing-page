@@ -1785,3 +1785,12 @@ input[type="range"] { display: block; width: 100%; height: 44px; margin: 0; acce
   .ez-tiles-text { grid-template-columns: 1fr; }
   .ez-fields, .ez-duo { grid-template-columns: 1fr; }
 }
+
+/* /verificalo: contracts and transactions, one card each */
+.proof-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.proof-list li { display: grid; gap: 6px; align-content: start; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.proof-list h3 { font-size: 18px; line-height: 1.25; font-weight: 600; letter-spacing: -.2px; }
+.proof-list p { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.proof-list a { display: inline-block; padding: 4px 0; white-space: nowrap; }
+#verificalo .risk-block { margin: 32px 0; }
+#verificalo .risk-block h2 { font-size: 22px; }

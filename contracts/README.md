@@ -51,6 +51,10 @@ Desplegado el 2026-11-13.
 | Keeper | [`GAJIZ64LLKLRFB7QTUICPEDYKHINNEX4KBF3M4NJN5KS2GMFDUODVK5P`](https://stellar.expert/explorer/testnet/account/GAJIZ64LLKLRFB7QTUICPEDYKHINNEX4KBF3M4NJN5KS2GMFDUODVK5P) |
 <!-- testnet-addresses:end -->
 
+DemoVault de la liga 1 (cohorte 1, diciembre de 2026): [`CBUW3LGQIZFOBDIXXA46PAD3UYON3LVXMTENCDODFLSZ3JU6LCLYXRNF`](https://stellar.expert/explorer/testnet/contract/CBUW3LGQIZFOBDIXXA46PAD3UYON3LVXMTENCDODFLSZ3JU6LCLYXRNF).
+
+La web enlaza estas direcciones en `/verificalo` (`content/pages/verificalo.html`): si se vuelve a desplegar, hay que actualizar esa página; un test lo comprueba.
+
 ### Ciclo completo grabado en testnet (aceptación de la fase 6)
 
 `pnpm --filter @n0loss/keeper testnet-cycle` recorre la demo contra estos contratos, con una base de datos local: empieza, cobra la nómina, ahorra, cierra el día 1, reclama el premio y retira. La primera ejecución (14 de noviembre de 2026) dio la misma raíz en Postgres y en LeaguePool (`b4bdd6d0…98d957c9`):
