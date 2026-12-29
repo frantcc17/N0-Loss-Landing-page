@@ -56,6 +56,7 @@ const sample: AdminReport = {
   ],
   funnel: { confirmedWaitlist: 10, visits: null, byChannel: [{ channel: 'instagram', campaign: 'otoño', started: 5, firstPayroll: 5, firstDeposit: 4, day7: 3, day30: 1, betaIntent: 1 }] },
   cohorts: [{ seq: 1, startDate: '2027-02-15', currentDay: 3, closed: false }],
+  saverTypes: [{ type: 'leftover', users: 12, complied: 0.5, day7: 0.25, depositIntent: null }],
   channels: ['instagram'],
   closeRunsPendingOrFailed: 0,
   chainJobs: { pending: 2, failed: 1, oldestPendingAt: null },
@@ -81,6 +82,11 @@ describe('metrics panel', () => {
     expect(el.querySelector('.experiment')?.textContent).toContain('Cohortes pares con los arreglos: 2 (6 usuarios). Impares sin ellos: 3 (9 usuarios).');
     const cells = [...(el.querySelector('[data-experiment="complied_days"]')?.querySelectorAll('td') ?? [])].map(td => td.textContent);
     expect(cells).toEqual(['Días cumplidos', '70 %', '60 %', '50 %', '50 %']);
+  });
+
+  it('compares outcomes by saver type and warns about small samples', () => {
+    const row = renderReport(sample, { cohort: '', channel: '' }, () => undefined).querySelector('[data-saver="leftover"]');
+    expect([...(row?.children ?? [])].map(c => c.textContent)).toEqual(['De lo que sobra', '12', '50 %', '25 %', '—']);
   });
 
   it('shows every indicator with its status and the funnel', () => {

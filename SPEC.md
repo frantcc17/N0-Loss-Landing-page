@@ -1075,9 +1075,15 @@ Asignación 50/50 al empezar, con semilla guardada. Con unas 360 personas por gr
 
 | Día | Preguntas |
 | --- | --- |
-| 1 | ¿Cuánto ahorras al mes hoy? (tramos) · ¿Para qué ahorras? (opciones) |
+| 1 | Cuando cobras, ¿qué haces con el ahorro? · ¿Cuánto ahorras al mes hoy? (tramos) · ¿Para qué ahorras? · ¿Qué te lo pone más difícil? (una a una, con «Ahora no») |
 | Día de la pérdida (22 con 30 días; 18 con params v4) | ¿Quién custodia tu dinero en la demo? · ¿Está garantizado el rendimiento? · ¿Puedes perder parte de lo ahorrado? (cada una con respuesta correcta) |
 | Último día (30; 21 con params v4) | ¿Recomendarías N0Loss? (0 a 10) · ¿Cuánto pondrías con dinero real? (tramos, incluido 0) · ¿Qué te hizo volver cada día? (texto) |
+
+La encuesta del día 1 termina con el perfil: cuatro formas de ahorrar según la primera pregunta (Constante, De lo que sobra, A rachas, En la salida) y un consejo según la última. Es orientativo: nunca cambia premios, liga ni reglas. El panel compara por perfil meses cumplidos, actividad el día 7 e intención de depósito.
+
+### Tutorial
+
+Los primeros tres días, la primera vez que se abre Hoy, Cero (el 0 de N0Loss, con una casilla por mes) guía ocho pasos sobre la pantalla real: ilumina el botón, dice qué pulsar y qué ocurre. Las operaciones son las del participante. «Saltar tutorial» y Escape lo cierran, «Más tarde» pasa un paso y se puede repetir desde Cómo funciona. Es igual en los dos grupos, salvo la mención a la liga. Eventos: `tutorial_started`, `tutorial_step`, `tutorial_completed`, `tutorial_skipped` (con el paso) y `survey_skipped`.
 
 ## Textos obligatorios, privacidad y seguridad
 

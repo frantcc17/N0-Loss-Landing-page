@@ -45,11 +45,12 @@ export const ALLOWED_EVENTS = new Set([
   'league_viewed', 'sponsor_viewed', 'sponsor_clicked', 'ad_completed', 'result_viewed', 'prize_claimed', 'emblem_earned',
   'achievement_earned', 'emblems_viewed', 'shock_resolved', 'loss_viewed', 'invite_sent', 'invite_valid', 'howto_viewed',
   'demo_finished', 'beta_intent', 'chain_turn_chosen', 'chain_viewed', 'card_shared',
+  'survey_skipped', 'tutorial_started', 'tutorial_step', 'tutorial_completed', 'tutorial_skipped',
 ]);
 
 /** The three surveys (SPEC.md, "Encuestas"): at the start, on the loss day and on the last day. */
 export const SURVEYS_BY_KIND = {
-  start: ['monthly_savings', 'saving_purpose'],
+  start: ['saving_style', 'monthly_savings', 'saving_purpose', 'saving_obstacle'],
   risk: ['custody', 'yield_guaranteed', 'can_lose_savings'],
   final: ['recommend_nps', 'real_deposit_band', 'why_return'],
 } as const;

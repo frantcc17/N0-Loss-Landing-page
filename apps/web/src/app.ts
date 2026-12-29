@@ -3,14 +3,16 @@
 
 import { ApiError } from './api.js';
 import type { Api, Badges, ChainView, DayResult, DemoState, LeagueRow, LeagueView, Movement, MovementsView, QuarterLeagueView, QuarterlyRules, Rules } from './api.js';
+import { mountCoach } from './coach.js';
+import type { CoachStep } from './coach.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
-import { actionCard, adDots, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar, shareCardSvg, shareSentence } from './widgets.js';
+import { actionCard, adDots, cero, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar, shareCardSvg, shareSentence } from './widgets.js';
 import type { ActionCard } from './widgets.js';
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
 import {
-  ACHIEVEMENT_LABELS, BADGES, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SLOGAN, STAR_IMAGES, STAR_LABELS, STARS_NOTICE, SURVEY_QUESTIONS,
+  ACHIEVEMENT_LABELS, BADGES, BADGES_NOTICE, EMBLEM_LABELS, FOUNDER_POT_NOTICE, MAINTENANCE_NOTICE, MONEY_HEADER, PRIZES_NOTICE, SAVER_TIPS, SAVER_TYPES, SLOGAN, STAR_IMAGES, STAR_LABELS, STARS_NOTICE, SURVEY_QUESTIONS,
   badgeRules, chainNotice, howItWorksNotice, prizesNotice, quarterlyHowto, starKeys, starRules, yieldNotice,
 } from './texts.js';
 import type { BadgeKey } from './texts.js';
@@ -82,6 +84,11 @@ export class DemoApp {
   private readonly seen = new Set<string>();
   private sessionTracked = false;
   private inflight = 0;
+  /** Current step of the tutorial, or null when it is not running. */
+  private coachStep: number | null = null;
+  private closeCoach: (() => void) | null = null;
+  /** Answers of the first survey, to show the saver type once. */
+  private profileAnswers: Record<string, string> | null = null;
 
   constructor(private readonly root: HTMLElement, private readonly deps: AppDeps) {}
 
@@ -119,17 +126,21 @@ export class DemoApp {
       this.deps.events.track('session_started', { day: s.day });
     }
     const lossDay = s.rules.shocks.find(x => x.type === 'vault_loss')?.day ?? 0;
-    if (s.pendingSurveys.includes(1)) return this.show(this.surveyScreen(1));
+    if (s.pendingSurveys.includes(1) && !this.wasSeen('survey-1-skipped')) return this.show(this.startSurveyScreen());
+    if (this.profileAnswers) return this.show(this.profileScreen(this.profileAnswers));
     if (s.pendingSurveys.includes(lossDay)) return this.show(await this.lossScreen(lossDay));
     if (s.finished) return this.show(await this.finalScreen());
     const lastClosed = s.day - 1;
     if (s.group === 'league' && lastClosed >= 1 && !this.wasSeen(`result-${lastClosed}`)) return this.show(await this.resultScreen(lastClosed));
-    return this.show(await this.mainScreen());
+    this.show(await this.mainScreen());
+    this.startCoach(s);
   }
 
   // ------------------------------------------------------------------ plumbing
 
   private show(screen: HTMLElement): void {
+    this.closeCoach?.();
+    this.closeCoach = null;
     this.root.replaceChildren(screen);
   }
 
@@ -205,6 +216,8 @@ export class DemoApp {
       this.moneyMode = 'deposit';
       this.notice = null;
       this.sessionTracked = false;
+      this.coachStep = null;
+      this.profileAnswers = null;
       this.lastFigures.clear();
       this.seen.clear();
       this.show(this.exitedScreen());
@@ -310,6 +323,119 @@ export class DemoApp {
     return screen;
   }
 
+  /** The first survey: one question at a time, with the options as cards. */
+  private startSurveyScreen(): HTMLElement {
+    const ids = this.state?.surveyQuestions?.['1'] ?? [];
+    const questions = ids.map(id => SURVEY_QUESTIONS[id]).filter((q): q is NonNullable<typeof q> => q !== undefined);
+    const counter = h('p', { class: 'stepper-count', 'aria-live': 'polite' });
+    const guide = h('div', { class: 'survey-cero' });
+    let at = 0;
+    const go = (i: number): void => {
+      at = Math.max(0, Math.min(panels.length - 1, i));
+      panels.forEach((p, j) => { p.hidden = j !== at; });
+      counter.textContent = `Pregunta ${at + 1} de ${panels.length}`;
+      guide.replaceChildren(cero(((at + 1) / panels.length) * 21, 21));
+      back.hidden = at === 0;
+      submit.hidden = at < panels.length - 1;
+      next.hidden = at === panels.length - 1;
+    };
+    const panels = questions.map(q => h('fieldset', { class: 'option-cards', 'data-question': q.id },
+      h('legend', {}, q.label),
+      ...(q.options ?? []).map(([value, label]) => h('label', { class: 'option-card' },
+        h('input', { type: 'radio', name: q.id, value }), h('span', {}, label)))));
+    const back = this.button('Atrás', 'survey-back', () => go(at - 1), 'secondary');
+    const next = this.button('Siguiente', 'survey-next', () => go(at + 1));
+    const submit = this.button('Ver mi perfil', 'survey-submit', () => {
+      const answers: Record<string, string> = {};
+      for (const input of screen.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked')) answers[input.name] = input.value;
+      if (Object.keys(answers).length === 0) return this.skipStartSurvey();
+      void this.act(async () => {
+        await this.deps.api.survey(1, answers);
+        this.profileAnswers = answers;
+        return null;
+      });
+    });
+    const screen = this.frame('survey-1', false,
+      h('div', { class: 'survey-head' }, guide, h('div', {}, h('h1', {}, '¿Cómo ahorras tú?'), counter)),
+      ...panels,
+      h('div', { class: 'step-nav' }, back, next, submit),
+      h('p', { class: 'help' }, 'Es voluntario. Usamos las respuestas para darte un consejo y para saber a quién ayuda más el reto. No cambian tus premios.'),
+      h('button', { type: 'button', class: 'btn-text', 'data-action': 'survey-skip', onclick: () => this.skipStartSurvey() }, 'Ahora no'));
+    go(0);
+    return screen;
+  }
+
+  private skipStartSurvey(): void {
+    this.markSeen('survey-1-skipped');
+    this.deps.events.track('survey_skipped', { surveyDay: 1 });
+    void this.refresh();
+  }
+
+  private profileScreen(answers: Record<string, string>): HTMLElement {
+    const type = SAVER_TYPES[answers.saving_style ?? ''];
+    const tip = SAVER_TIPS[answers.saving_obstacle ?? ''];
+    return this.frame('profile', false,
+      h('section', { class: 'card profile-card', 'data-card': 'profile' },
+        cero(21, 21, 'happy'),
+        h('p', { class: 'profile-kicker' }, type ? 'Tu forma de ahorrar' : 'Gracias por tus respuestas'),
+        h('h1', {}, type?.name ?? 'Todo listo'),
+        type ? h('p', {}, type.text) : null),
+      tip ? h('section', { class: 'card' }, h('h2', {}, 'Un consejo para ti'), h('p', {}, tip)) : null,
+      h('p', { class: 'help' }, 'Es solo una orientación a partir de tus respuestas. No cambia tu reto ni tus premios.'),
+      this.button('Empezar', 'profile-continue', () => {
+        this.profileAnswers = null;
+        void this.refresh();
+      }));
+  }
+
+  // ------------------------------------------------------------------ tutorial
+
+  /** Runs on the first days, once; it can be repeated from «Cómo funciona». */
+  private startCoach(s: DemoState): void {
+    if (this.tab !== 'today') return;
+    if (this.coachStep === null) {
+      if (s.day > 3 || this.wasSeen('tutorial')) return;
+      this.coachStep = 0;
+      this.deps.events.track('tutorial_started', { day: s.day });
+    }
+    const screen = this.root.querySelector<HTMLElement>('[data-screen]');
+    if (!screen) return;
+    const finish = (): void => {
+      this.coachStep = null;
+      this.markSeen('tutorial');
+      void this.deps.events.flush();
+    };
+    const steps = this.coachSteps(s);
+    this.closeCoach = mountCoach(screen, steps, this.coachStep, {
+      onStep: i => {
+        if (i !== this.coachStep || i === 0) this.deps.events.track('tutorial_step', { step: steps[i]?.id ?? '' });
+        this.coachStep = i;
+      },
+      onSkip: step => {
+        this.deps.events.track('tutorial_skipped', { step: step.id });
+        finish();
+      },
+      onEnd: () => {
+        this.deps.events.track('tutorial_completed');
+        finish();
+      },
+    });
+  }
+
+  private coachSteps(s: DemoState): CoachStep[] {
+    const saved = s.netTodayCents >= s.objectiveCents;
+    return [
+      { id: 'hello', title: '¡Hola! Soy Cero', text: 'Soy el 0 de N0Loss: aquí la idea es no perder ni un mes. Te enseño a jugar en un minuto.' },
+      { id: 'dial', target: '.hero-dial', title: 'Este es tu mes', text: `Cada casilla es un mes: tienes ${num(s.rules.days, 0)}. Hoy juegas ${this.monthLabel(s.day)}. Cuando ahorras tu objetivo, el círculo se llena.` },
+      { id: 'payroll', target: '[data-action="payroll"]', press: true, done: s.payrollClaimed, title: 'Cobra tu nómina', text: 'Pulsa el botón iluminado. El dinero de prueba llega a tu Cuenta.' },
+      { id: 'amount', target: '[data-action="fill-goal"]', press: true, movesOn: true, done: saved, title: 'Elige cuánto ahorrar', text: 'Pulsa aquí y se escribe solo el importe de tu objetivo.' },
+      { id: 'deposit', target: '[data-action="deposit"]', press: true, done: saved, title: 'Ahora, ahorra', text: 'Pulsa «Ahorrar»: el dinero pasa de tu Cuenta a tu Ahorro y cumples el mes.' },
+      { id: 'wallet', target: '.wallet', title: 'Tus dos bolsillos', text: 'La Cuenta es para tu día a día. El Ahorro crece poco a poco con un rendimiento simulado.' },
+      { id: 'tabs', target: 'nav.tabs', title: 'Aquí tienes lo demás', text: s.group === 'league' ? 'En Liga ves cómo vas y si optas al premio. En Movimientos, todo lo que has hecho.' : 'En Movimientos tienes todo lo que has hecho.' },
+      { id: 'tomorrow', title: 'Y mañana, otro mes', text: 'Esta noche se cierra el mes. Vuelve mañana, cobra y ahorra: con un minuto al día basta.' },
+    ];
+  }
+
   private surveyScreen(day: number): HTMLElement {
     const ids = this.state?.surveyQuestions?.[String(day)] ?? [];
     const questions = ids.map(id => SURVEY_QUESTIONS[id]).filter((q): q is NonNullable<typeof q> => q !== undefined);
@@ -322,7 +448,7 @@ export class DemoApp {
       return h('label', { class: 'field' }, q.label, control);
     });
     return this.frame(`survey-${day}`, false,
-      h('h1', {}, day === 1 ? 'Antes de empezar' : 'Una pregunta rápida'),
+      h('h1', {}, 'Una pregunta rápida'),
       h('p', {}, 'Tus respuestas nos ayudan a mejorar N0Loss.'),
       ...items,
       this.button('Enviar respuestas', 'survey-submit', () => {
@@ -1353,6 +1479,12 @@ export class DemoApp {
         s.group === 'league' && !r.quarterly ? h('li', {}, 'Si empatas a puntos con otras personas, os repartís a partes iguales el premio de los puestos que ocupáis: no importa a qué hora cumpliste.') : null,
         s.group === 'league' && r.chain ? h('li', {}, chainNotice(r.chain)) : null,
       ),
+      this.button('Repetir el tutorial', 'tutorial-again', () => {
+        this.coachStep = 0;
+        this.deps.events.track('tutorial_started', { day: s.day, again: true });
+        this.tab = 'today';
+        void this.refresh();
+      }, 'secondary'),
       h('p', {}, howItWorksNotice(r)),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
       s.group === 'league' ? h('p', { class: 'help' }, prizesNotice(r)) : null,

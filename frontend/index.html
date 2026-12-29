@@ -123,6 +123,46 @@
           </div>
           <p class="pt-fine">Un minuto al día. Sin dinero real. Solo necesitas tu email.</p>
         </div>
+        <figure class="pt-cero" id="cero">
+          <svg viewBox="0 0 360 392" role="img" aria-label="Cero, el personaje de N0Loss: un 0 formado por 21 casillas, una por cada mes del reto, que se encienden una a una hasta completarse.">
+            <defs><mask id="cero-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="392"><path class="pt-cero-reveal" d="M180 44A112 150 0 0 1 180 344A112 150 0 0 1 180 44" pathLength="21"/></mask></defs>
+            <ellipse class="pt-cero-shadow" cx="180" cy="380" rx="92" ry="8"/>
+            <g class="pt-cero-body">
+              <path class="pt-cero-off" d="M180 44A112 150 0 0 1 180 344A112 150 0 0 1 180 44" pathLength="21"/>
+              <path class="pt-cero-on" d="M180 44A112 150 0 0 1 180 344A112 150 0 0 1 180 44" pathLength="21" mask="url(#cero-mask)"/>
+              <g class="pt-cero-eyes"><ellipse cx="150" cy="180" rx="11" ry="18"/><ellipse cx="210" cy="180" rx="11" ry="18"/></g>
+              <path class="pt-cero-calm" d="M158 226q22 12 44 0"/>
+              <path class="pt-cero-happy" d="M146 222q34 38 68 0z"/>
+              <circle class="pt-cero-coin" r="15"/>
+            </g>
+            <g class="pt-cero-stars"><path d="m52 78 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/><path d="m312 118 5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1z"/><path d="m300 296 6 13 14 2-10 9 2 14-12-7-12 7 2-14-10-9 14-2z"/></g>
+          </svg>
+          <figcaption><strong>El 0 de N0Loss: cero meses perdidos.</strong> <span>Cada casilla es un mes del reto.</span></figcaption>
+          <button class="pt-replay" type="button" id="cero-replay">Ver otra vez</button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="pt-band" id="como" aria-labelledby="pt-how-title">
+      <div class="pt-wrap pt-stack">
+        <h2 class="pt-h2" id="pt-how-title">Así de fácil</h2>
+        <ol class="pt-steps">
+          <li>
+            <svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#objetivo"></use></svg>
+            <h3>Elige cuánto ahorrar</h3>
+            <p>Desde 30 € al mes. Mejor poco y constante.</p>
+          </li>
+          <li>
+            <svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#racha"></use></svg>
+            <h3>Cumple cada mes</h3>
+            <p>Cada mes cumplido alarga tu racha.</p>
+          </li>
+          <li>
+            <svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#premio"></use></svg>
+            <h3>Gana cada trimestre</h3>
+            <p>Si cumples los tres meses, optas al premio. Si aún no te toca, sumas estrellas.</p>
+          </li>
+        </ol>
         <div class="pt-phone-wrap">
           <div class="pt-phone" role="img" aria-label="Ejemplo de la pantalla Hoy del reto: objetivo del mes cumplido, con Cuenta, Ahorro y el trimestre en curso">
             <div class="pt-screen">
@@ -147,29 +187,6 @@
           </div>
           <p class="pt-caption">Ejemplo ilustrativo</p>
         </div>
-      </div>
-    </section>
-
-    <section class="pt-band" id="como" aria-labelledby="pt-how-title">
-      <div class="pt-wrap pt-stack">
-        <h2 class="pt-h2" id="pt-how-title">Así de fácil</h2>
-        <ol class="pt-steps">
-          <li>
-            <svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#objetivo"></use></svg>
-            <h3>Elige cuánto ahorrar</h3>
-            <p>Desde 30 € al mes. Mejor poco y constante.</p>
-          </li>
-          <li>
-            <svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#racha"></use></svg>
-            <h3>Cumple cada mes</h3>
-            <p>Cada mes cumplido alarga tu racha.</p>
-          </li>
-          <li>
-            <svg class="ico ico-tile" aria-hidden="true" focusable="false"><use href="/iconos.svg#premio"></use></svg>
-            <h3>Gana cada trimestre</h3>
-            <p>Si cumples los tres meses, optas al premio. Si aún no te toca, sumas estrellas.</p>
-          </li>
-        </ol>
         <p class="pt-more"><a href="/como-funciona#calculadora-habito">Calcula qué consigues</a> o <a href="/ligas#escalera">mira tu escalón</a>.</p>
       </div>
     </section>

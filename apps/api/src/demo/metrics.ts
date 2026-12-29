@@ -51,7 +51,20 @@ export interface FunnelRow {
   betaIntent: number;
 }
 
+/** The same outcomes by saver type (the `saving_style` answer of day 1), to see who the reto helps. */
+export interface SaverTypeRow {
+  type: string;
+  users: number;
+  /** Complied months / closed months. */
+  complied: number | null;
+  /** With a movement on day 7, among those whose day 7 has closed. */
+  day7: number | null;
+  /** Would deposit real money, among those who answered the final survey. */
+  depositIntent: number | null;
+}
+
 export interface MetricsReport {
+  saverTypes: SaverTypeRow[];
   filter: MetricsFilter;
   users: Record<GroupName, number>;
   indicators: Indicator[];
@@ -266,6 +279,12 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
       threshold: `Liga ${pctPoints(THRESHOLDS.compliedGapPoints)} o más por encima de control`,
       status: statusOf(gap(complied) === null ? null : (gap(complied) ?? 0) >= THRESHOLDS.compliedGapPoints - 1e-9),
     },
+    {
+      id: 'tutorial_completed', label: 'Tutorial terminado / empezado', values: both(g => {
+        const began = byGroup(g).filter(u => eventsOf(u).some(e => e.event === 'tutorial_started'));
+        return ratio(began.filter(u => eventsOf(u).some(e => e.event === 'tutorial_completed')).length, began.length);
+      }), threshold: 'Comparativa', status: 'na',
+    },
     { id: 'savings_rate', label: 'Tasa de ahorro (ahorro neto / nóminas)', values: both(savingsRate), threshold: 'Comparativa', status: 'na' },
     {
       id: 'waitlist_to_demo', label: 'Lista de espera → inicio de la demo', values: { all: ratio(started, confirmedWaitlist) },
@@ -334,7 +353,22 @@ export async function computeMetrics(db: Db, salt: string, filter: MetricsFilter
     };
   }).sort((a, b) => b.started - a.started || a.channel.localeCompare(b.channel));
 
+  const styleOf = new Map(answers.filter(a => a.question === 'saving_style').map(a => [Number(a.user_id), a.answer]));
+  const saverTypes: SaverTypeRow[] = [...new Set(users.map(u => styleOf.get(u.userId) ?? 'unknown'))].sort().map(type => {
+    const us = users.filter(u => (styleOf.get(u.userId) ?? 'unknown') === type);
+    const rs = us.flatMap(resultsOf);
+    const reached7 = us.filter(u => resultsOf(u).some(r => Number(r.day) >= 7));
+    const bands = us.map(u => answersOf(u, 'final').find(a => a.question === 'real_deposit_band')?.answer).filter((b): b is string => b !== undefined);
+    return {
+      type, users: us.length,
+      complied: ratio(rs.filter(r => r.complied).length, rs.length),
+      day7: ratio(reached7.filter(u => movesOf(u).some(m => Number(m.day) === 7)).length, reached7.length),
+      depositIntent: ratio(bands.filter(b => (DEPOSIT_BAND_EUROS[b] ?? 0) > 0).length, bands.length),
+    };
+  });
+
   const report: MetricsReport = {
+    saverTypes,
     filter,
     users: { league: byGroup('league').length, control: byGroup('control').length },
     indicators,
