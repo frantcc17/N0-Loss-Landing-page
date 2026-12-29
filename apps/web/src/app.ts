@@ -120,7 +120,7 @@ export class DemoApp {
       return this.show(this.errorScreen(err));
     }
     const s = this.state;
-    if (s.reserved) return this.show(this.reservedScreen(s));
+    if (s.reserved) return this.show(await this.reservedScreen(s));
     if (!this.sessionTracked) {
       this.sessionTracked = true;
       this.deps.events.track('session_started', { day: s.day });
@@ -1116,7 +1116,8 @@ export class DemoApp {
   }
 
   /** params v4: a place reserved for the joint start, with the countdown to it. */
-  private reservedScreen(s: DemoState): HTMLElement {
+  private async reservedScreen(s: DemoState): Promise<HTMLElement> {
+    const account = await this.deps.api.account().catch(() => null);
     const startsOn = s.startsOn ?? '';
     const target = madridMidnight(startsOn);
     const daysEl = h('strong', { 'data-figure': 'days-left' });
@@ -1149,7 +1150,7 @@ export class DemoApp {
       h('section', { class: 'card' },
         h('h2', {}, 'Mientras tanto'),
         h('p', {}, 'Invita a alguien con tu enlace. Si cumple tres meses del reto, ganas el emblema Embajador.'),
-        h('p', {}, h('a', { href: '/cuenta', 'data-action': 'reserved-invite' }, 'Ver mi enlace de invitación'))),
+        this.inviteLink(this.refLink(account?.ref_code ?? null), `El ${spanishDay(startsOn)} empiezo un reto de ahorro de 21 días, gratis y con dinero de prueba. ¿Lo hacemos juntos?`)),
       h('p', { class: 'help' }, MONEY_HEADER),
     );
   }
@@ -1443,20 +1444,37 @@ export class DemoApp {
     );
   }
 
+  private refLink(code: string | null): string | null {
+    return code ? `${this.deps.origin}/?invita=${encodeURIComponent(code)}` : null;
+  }
+
+  /** The personal link with its two ways to share it, or how to get it if it did not load. */
+  private inviteLink(link: string | null, message: string): HTMLElement {
+    if (!link) {
+      return h('div', { class: 'invite-link' },
+        h('p', { class: 'help' }, 'No hemos podido cargar tu enlace.'),
+        this.button('Volver a intentarlo', 'invite-retry', () => void this.refresh(), 'secondary'));
+    }
+    return h('div', { class: 'invite-link' },
+      h('p', { class: 'link', 'data-figure': 'invite-link' }, link),
+      this.button('Copiar enlace', 'invite-copy', () => {
+        this.deps.events.track('invite_sent', { via: 'copy' });
+        const copied = navigator.clipboard ? navigator.clipboard.writeText(link).then(() => true, () => false) : Promise.resolve(false);
+        void this.act(async () => (await copied ? 'Enlace copiado.' : 'No se ha podido copiar: mantén pulsado el enlace para copiarlo.'));
+      }),
+      h('a', { class: 'btn btn-secondary', 'data-action': 'invite-whatsapp', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${message} ${link}`)}`,
+        onclick: () => this.deps.events.track('invite_sent', { via: 'whatsapp' }) }, 'Enviar por WhatsApp'));
+  }
+
   private async inviteTab(): Promise<HTMLElement> {
     const account = await this.deps.api.account().catch(() => null);
     const code = account?.ref_code ?? null;
-    const link = code ? `${this.deps.origin}/?invita=${encodeURIComponent(code)}` : null;
+    const link = this.refLink(code);
     const counts = code ? await this.deps.api.referral(code).catch(() => null) : null;
     return h('div', { class: 'invite' },
       h('h1', {}, 'Invita a alguien'),
       h('p', {}, `Una invitación cuenta cuando la persona se registra con tu enlace, confirma su email y completa ${account?.challenge_days_required ?? 'varios'} días reales del reto.`),
-      link ? h('p', { class: 'link', 'data-figure': 'invite-link' }, link) : h('p', { class: 'help' }, 'No hemos podido cargar tu enlace.'),
-      link ? this.button('Copiar enlace', 'invite-copy', () => {
-        this.deps.events.track('invite_sent');
-        void navigator.clipboard?.writeText(link).catch(() => undefined);
-        void this.act(async () => 'Enlace copiado.');
-      }) : null,
+      this.inviteLink(link, 'Estoy en un reto de ahorro de 21 días, gratis y con dinero de prueba. ¿Te apuntas?'),
       // Counts only (SPEC deviation accepted by the founder): listing each invitee would expose third parties.
       counts ? h('p', { 'data-figure': 'invites' }, `Invitaciones: ${counts.registered ?? counts.invited} registradas y ${counts.invited} válidas.`) : null,
     );

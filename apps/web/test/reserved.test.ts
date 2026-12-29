@@ -18,6 +18,7 @@ let server: ReturnType<express.Express['listen']>;
 let root: HTMLElement;
 let app: DemoApp;
 let api: Api;
+let accountWorks = true;
 
 async function settle(): Promise<void> {
   for (let i = 0; i < 2000; i += 1) {
@@ -37,6 +38,7 @@ beforeAll(async () => {
   db = await createTestDatabase();
   const [user] = await createAccounts(db, 1);
   const web = express();
+  web.get('/account/me', (_req, res) => { res.json({ ok: true, authenticated: true, email: null, ref_code: accountWorks ? 'MICODIGO' : null, challenge_days_required: 7 }); });
   web.use(createDemoRouter({
     db, now: () => now, eventSalt: 'r', adminEmails: [], newSeed: () => '1', startEnabled: true,
     authenticate: async req => (Number(req.header('x-test-user')) ? { userId: Number(req.header('x-test-user')), email: 'r@example.com' } : null),
@@ -72,6 +74,25 @@ describe('the January cohort in the web app', () => {
 
   it('the public counter counts the reservation', async () => {
     expect(await api.reservations()).toMatchObject({ startsOn: '2027-01-01' });
+  });
+
+  it('the waiting screen shows the invitation link itself, ready to copy or send', async () => {
+    const link = 'https://n0loss.com/?invita=MICODIGO';
+    expect(root.querySelector('[data-figure="invite-link"]')?.textContent).toBe(link);
+    const whatsapp = new URL(root.querySelector('[data-action="invite-whatsapp"]')?.getAttribute('href') ?? '');
+    expect(whatsapp.searchParams.get('text')).toContain('El 1 de enero empiezo un reto');
+    expect(whatsapp.searchParams.get('text')).toContain(link);
+    accountWorks = false;
+    await app.refresh();
+    await settle();
+    expect(screen()).toBe('reserved');
+    expect(root.textContent).toContain('No hemos podido cargar tu enlace.');
+    accountWorks = true;
+    await click('invite-retry');
+    expect(root.querySelector('[data-figure="invite-link"]')?.textContent).toBe(link);
+    // Without clipboard access it says so instead of claiming it was copied.
+    await click('invite-copy');
+    expect(root.textContent).toContain('mantén pulsado el enlace');
   });
 
   it('on 1 January the same user starts the reto with the first survey', async () => {
