@@ -11,6 +11,7 @@ const params = JSON.parse(readFileSync(join(root, 'config', 'params.v4.json'), '
   quarterly: { monthsPerQuarter: number; rungs: { fromMonths: number; weight: number }[] };
   stars: { mesCumplido: number; racha: { everyMonths: number; stars: number } };
   sponsor: { poolShareBps: number };
+  demo: { days: number };
 };
 type Ladder = { rung: number; toNext: number | null; afterFail: number };
 const api = new Function(`${page('script.js')}\nreturn { ladderAt, initRangeOutputs, initHabitCalculator, initLadder, initSponsorCalculator, initDetailsHash };`)() as
@@ -86,6 +87,10 @@ describe('sponsor calculator', () => {
 });
 
 describe('simple pages', () => {
+  it('the example screen of the home lasts as many months as the reto', () => {
+    expect(page('index.html')).toContain(`Noviembre, mes 11 de ${params.demo.days}<`);
+  });
+
   it('use our own icons, all of them drawn, and no system emoji', () => {
     const sprite = page('iconos.svg');
     for (const name of ['index.html', 'como-funciona.html', 'ligas.html', 'patrocinadores.html']) {
