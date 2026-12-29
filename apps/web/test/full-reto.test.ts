@@ -3,7 +3,7 @@
 // mandatory texts are in place and the control group never sees anything of the league.
 import type { AddressInfo } from 'node:net';
 import express from 'express';
-import { CURRENT_PARAMS_VERSION, addDays, assignGroup, createDemoRouter, loadParams, localMidnight } from '@n0loss/api/demo';
+import { CURRENT_PARAMS_VERSION, addDays, assignGroup, computeMetrics, createDemoRouter, loadParams, localMidnight } from '@n0loss/api/demo';
 import type { Db } from '@n0loss/api/demo';
 import { runNightlyClose } from '@n0loss/keeper/src/close.js';
 import { createAccounts, createTestDatabase } from '@n0loss/keeper/src/simulate.js';
@@ -39,6 +39,8 @@ const seen: { gestureChildren: number[]; strip: Record<string, string> } = { ges
 // The gains and prize cards of each closed month, and the action cards.
 const gains: { day: number; yield: string; prize: string; hero: boolean; claim: boolean }[] = [];
 const actions = new Set<string>();
+const profiles: string[] = [];
+const coached: Record<string, string[]> = { league: [], control: [] };
 const stripText = (p: Player): string => q(p, '[data-card="quarter"]')?.textContent ?? '';
 
 async function settle(p: Player): Promise<void> {
@@ -73,6 +75,7 @@ function setValue(p: Player, selector: string, value: string): void {
 }
 function answerAllSelects(p: Player): void {
   for (const select of p.root.querySelectorAll('select')) select.value = select.options[1]?.value ?? '';
+  for (const radio of p.root.querySelectorAll<HTMLInputElement>('.option-card:first-of-type input')) radio.checked = true;
   for (const area of p.root.querySelectorAll('textarea')) area.value = 'La racha y la liga.';
 }
 
@@ -80,7 +83,7 @@ function answerAllSelects(p: Player): void {
 async function playDay(p: Player, day: number): Promise<void> {
   await p.app.refresh();
   await settle(p);
-  for (let guard = 0; guard < 6; guard += 1) {
+  for (let guard = 0; guard < 8; guard += 1) {
     const screen = screenOf(p);
     if (screen === 'welcome') {
       if (p.group === 'league') seen.gestureChildren = [...p.root.querySelectorAll('.gestures li')].map(li => li.children.length);
@@ -91,6 +94,9 @@ async function playDay(p: Player, day: number): Promise<void> {
     } else if (screen.startsWith('survey-') || screen === 'loss') {
       answerAllSelects(p);
       await click(p, 'survey-submit');
+    } else if (screen === 'profile') {
+      profiles.push(p.root.textContent ?? '');
+      await click(p, 'profile-continue');
     } else if (screen === 'result') {
       gains.push({
         day: day - 1,
@@ -104,6 +110,28 @@ async function playDay(p: Player, day: number): Promise<void> {
     } else break;
   }
   expect(screenOf(p), `day ${day}`).toBe('today');
+  if (day === 1) {
+    // The tutorial plays the first day: the lit button is pressed and it moves on by itself.
+    const title = (): string => q(p, '#coach-title')?.textContent ?? '';
+    const log = (): void => { coached[p.group]?.push(title()); };
+    log();
+    await click(p, 'coach-next');
+    log();
+    await click(p, 'coach-next');
+    log();
+    await click(p, 'payroll');
+    log();
+    await click(p, 'fill-goal');
+    log();
+    await click(p, 'deposit');
+    log();
+    await click(p, 'coach-next');
+    log();
+    await click(p, 'coach-next');
+    log();
+    await click(p, 'coach-next');
+    expect(q(p, '[data-card="coach"]')).toBeNull();
+  } else expect(q(p, '[data-card="coach"]'), `day ${day}`).toBeNull();
   if (p.group === 'league' && (day === 5 || day === 6)) seen.strip[`${day}-before`] = stripText(p);
   if (q(p, '[data-action="payroll"]')) await click(p, 'payroll');
   if (q(p, '[data-action="shock"]')) {
@@ -278,6 +306,24 @@ describe('the whole reto through the web app, accelerated clock', () => {
     expect([...actions].sort()).toEqual(['action-deposit', 'action-expense', 'action-payroll', 'action-prize', 'action-withdrawal']);
   });
 
+  it('the first survey gives a saver type and a tip that do not touch the prizes', () => {
+    expect(profiles).toHaveLength(2);
+    for (const text of profiles) for (const part of ['Constante', 'Un consejo para ti', 'No cambia tu reto ni tus premios']) expect(text).toContain(part);
+  });
+
+  it('the tutorial walks both groups through the first day, step by step', () => {
+    const steps = ['¡Hola! Soy Cero', 'Este es tu mes', 'Cobra tu nómina', 'Elige cuánto ahorrar', 'Ahora, ahorra', 'Tus dos bolsillos', 'Aquí tienes lo demás', 'Y mañana, otro mes'];
+    expect(coached.league).toEqual(steps);
+    expect(coached.control).toEqual(steps);
+  });
+
+  it('the panel compares outcomes by saver type', async () => {
+    const report = await computeMetrics(db, 'web-test');
+    expect(report.saverTypes).toHaveLength(1);
+    expect(report.saverTypes[0]).toMatchObject({ type: 'first', users: 2 });
+    expect(report.saverTypes[0]?.complied).toBeGreaterThan(0.9);
+  });
+
   it('never talks about lotteries, draws or bets', () => {
     const all = players.flatMap(p => p.seenText).join('\n').toLowerCase();
     for (const word of ['lotería', 'sorteo', 'apuesta', 'apostar']) expect(all).not.toContain(word);
@@ -287,7 +333,8 @@ describe('the whole reto through the web app, accelerated clock', () => {
     const events = new Set((await db.query<{ event: string }>('select distinct event from product_events')).map(r => r.event));
     for (const e of ['demo_started', 'survey_answered', 'session_started', 'payroll_claimed', 'event_viewed', 'deposit_made', 'withdrawal_made',
       'league_viewed', 'sponsor_viewed', 'sponsor_clicked', 'ad_completed', 'result_viewed', 'emblem_earned', 'achievement_earned', 'emblems_viewed',
-      'shock_resolved', 'loss_viewed', 'invite_sent', 'howto_viewed', 'demo_finished', 'beta_intent']) {
+      'shock_resolved', 'loss_viewed', 'invite_sent', 'howto_viewed', 'demo_finished', 'beta_intent',
+      'tutorial_started', 'tutorial_step', 'tutorial_completed']) {
       expect(events, e).toContain(e);
     }
   });

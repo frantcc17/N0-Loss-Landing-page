@@ -99,8 +99,10 @@ describe('the app with real ads', () => {
     await demo.refresh();
     await settle();
     // Day 1 opens with the initial survey.
-    for (const select of root.querySelectorAll('select')) select.value = select.options[1]?.value ?? '';
+    for (const radio of root.querySelectorAll<HTMLInputElement>('.option-card:first-of-type input')) radio.checked = true;
     await click('survey-submit');
+    await click('profile-continue');
+    await click('coach-skip');
   }, 120_000);
 
   afterAll(() => {

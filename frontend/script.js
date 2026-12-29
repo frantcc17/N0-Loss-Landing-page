@@ -1097,6 +1097,7 @@ async function initPage() {
     initMotion,
     initMobileCta,
     initCohortStart,
+    initCeroReplay,
   ];
 
   for (const step of steps) {
@@ -1115,6 +1116,14 @@ async function initPage() {
    ======================================================= */
 // Con pocas plazas el número resta en vez de sumar: no se enseña hasta esta cifra.
 const MIN_RESERVATIONS_SHOWN = 100;
+
+// Repite la animación de Cero: volver a insertar el dibujo reinicia sus animaciones CSS.
+function initCeroReplay() {
+  document.getElementById('cero-replay')?.addEventListener('click', () => {
+    const svg = document.querySelector('#cero svg');
+    svg?.replaceWith(svg.cloneNode(true));
+  });
+}
 
 function initCohortStart() {
   document.querySelectorAll('[data-cohort-start]').forEach(renderCohortStart);

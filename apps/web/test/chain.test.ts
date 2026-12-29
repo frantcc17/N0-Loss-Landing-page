@@ -36,10 +36,13 @@ async function click(action: string): Promise<void> {
 async function open(): Promise<void> {
   await app.refresh();
   await settle();
-  for (let guard = 0; guard < 4 && screen() !== 'today'; guard += 1) {
+  for (let guard = 0; guard < 6 && screen() !== 'today'; guard += 1) {
     if (screen().startsWith('survey-')) {
       for (const select of root.querySelectorAll('select')) select.value = select.options[1]?.value ?? '';
+      for (const radio of root.querySelectorAll<HTMLInputElement>('.option-card:first-of-type input')) radio.checked = true;
       await click('survey-submit');
+    } else if (screen() === 'profile') {
+      await click('profile-continue');
     } else if (screen() === 'result') {
       return;
     } else break;

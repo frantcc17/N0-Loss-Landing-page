@@ -1596,6 +1596,44 @@ h2[data-split].in .w { animation: blurIn .8s var(--ease) both; animation-delay: 
 .pt-link { color: var(--green); font-weight: 600; font-size: 16px; }
 .pt-fine { margin: 0; font-size: 14px; color: var(--ink-3); }
 
+/* Cero: the 0 of the name, one cell per month of the reto. Plays once (about 7 s) and stays complete. */
+.pt-cero { margin: 0; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.pt-cero svg { width: min(360px, 82%); height: auto; overflow: visible; }
+.pt-cero-off, .pt-cero-on, .pt-cero-reveal { fill: none; stroke-width: 50; stroke-dasharray: .8 .2; }
+.pt-cero-off { stroke: var(--border); }
+.pt-cero-on { stroke: var(--green); }
+.pt-cero-reveal { stroke: #fff; stroke-width: 60; stroke-dasharray: 21 21; stroke-dashoffset: 0; animation: ceroFill 6s linear .6s backwards; }
+.pt-cero-shadow { fill: var(--ink); opacity: .1; }
+.pt-cero-body { transform-origin: 180px 370px; animation: ceroHop .7s cubic-bezier(.3, 1.5, .6, 1) 6.6s; }
+.pt-cero-eyes { fill: var(--ink); transform-origin: 180px 180px; animation: ceroBlink 2.2s 3; }
+.pt-cero-calm { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; opacity: 0; animation: ceroCalm 6.6s step-end; }
+.pt-cero-happy { fill: var(--ink); stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; animation: ceroIn .01s 6.6s backwards; }
+.pt-cero-coin { fill: #F3D58A; stroke: #C99A3C; stroke-width: 4; offset-path: path("M180 44A112 150 0 0 1 180 344A112 150 0 0 1 180 44"); offset-distance: 100%; opacity: 0; animation: ceroCoin 6s linear .6s; }
+.pt-cero-stars path { fill: #E9C46A; transform-box: fill-box; transform-origin: center; animation: ceroPop .6s cubic-bezier(.3, 1.6, .6, 1) 6.7s backwards; }
+.pt-cero-stars path:nth-child(2) { animation-delay: 6.85s; }
+.pt-cero-stars path:nth-child(3) { animation-delay: 7s; }
+.pt-cero figcaption { font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.pt-cero figcaption strong { display: block; color: var(--ink); font-size: 18px; }
+.pt-replay { font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--green); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pt-replay:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+@media (max-width: 860px) {
+  .pt-hero { padding-top: 28px; }
+  .pt-hero .pt-grid2 { gap: 20px; }
+  .pt-cero { order: -1; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 0 18px; text-align: left; }
+  .pt-cero svg { width: 118px; grid-row: span 2; }
+  .pt-cero figcaption { align-self: end; font-size: 14px; }
+  .pt-cero figcaption strong { font-size: 17px; line-height: 1.3; }
+  .pt-replay { padding: 0; align-self: start; }
+}
+@keyframes ceroFill { from { stroke-dashoffset: 21; } }
+@keyframes ceroCoin { from { offset-distance: 0%; opacity: 1; } 99% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+@keyframes ceroBlink { 0%, 90%, 100% { transform: none; } 95% { transform: scaleY(.1); } }
+@keyframes ceroCalm { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ceroIn { from { opacity: 0; } }
+@keyframes ceroPop { from { opacity: 0; transform: scale(0) rotate(-40deg); } }
+@keyframes ceroHop { 40% { transform: translateY(-16px) scale(.98, 1.03); } 70% { transform: scale(1.04, .96); } }
+@media (prefers-reduced-motion: reduce) { .pt-cero * { animation: none !important; } .pt-replay { display: none; } }
+
 .pt-phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .pt-phone { width: min(330px, 100%); background: var(--ink); border-radius: 44px; padding: 14px; box-shadow: 0 40px 80px -40px rgba(16, 22, 15, .55); }
 .pt-screen { background: var(--bg); border-radius: 32px; padding: 20px 16px 18px; display: flex; flex-direction: column; gap: 12px; }

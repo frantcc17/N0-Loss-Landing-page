@@ -298,6 +298,45 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .star-tile.earned .star-count { color: var(--green-dark); }
 .star-tile .help { font-size: 12.5px; }
 
+/* ---- Cero, the character ---- */
+.cero { display: inline-block; flex: none; width: 64px; }
+.cero svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cero-off, .cero-on { fill: none; stroke-width: 15; }
+.cero-off { stroke: var(--line); }
+.cero-on { stroke: var(--green); }
+.cero-eyes { fill: var(--ink); transform-origin: 60px 68px; animation: cero-blink 4s infinite; }
+.cero-mouth { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.cero-happy { animation: pop 0.5s cubic-bezier(.3, 1.4, .6, 1) backwards; }
+
+/* ---- First survey: options as cards ---- */
+.survey-head { display: flex; align-items: center; gap: 16px; }
+.option-cards { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; animation: slide-in 0.3s ease-out; }
+.option-cards[hidden] { display: none; }
+.option-cards legend { padding: 0; margin-bottom: 12px; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.25; }
+.option-card { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-field); cursor: pointer; font-weight: 550; }
+.option-card input { width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+.option-card:has(input:checked) { border-color: var(--green); background: var(--green-soft); }
+.option-card:has(input:focus-visible) { outline: 3px solid var(--green); outline-offset: 2px; }
+.profile-card { justify-items: center; text-align: center; padding: 28px 20px; }
+.profile-card .cero { width: 96px; }
+.profile-kicker { color: var(--ink-3); font-size: 14px; }
+
+/* ---- Tutorial ---- */
+.coach { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+[data-screen]:has(.coach) > .notice { z-index: 35; }
+.coach-hole { position: absolute; border-radius: 24px; box-shadow: 0 0 0 200vmax rgba(16, 22, 15, 0.62); transition: top 0.25s, left 0.25s, width 0.25s, height 0.25s; }
+.coach-plain { background: rgba(16, 22, 15, 0.62); }
+.coach-plain .coach-hole { display: none; }
+.coach-press .coach-hole { border-radius: 999px; outline: 3px solid var(--live); outline-offset: 0; }
+.coach-press .coach-hole::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--live); animation: coach-pulse 1.4s ease-out infinite; }
+.coach-bubble { position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(524px, calc(100% - 24px)); display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: center; padding: 18px; background: var(--card); border-radius: var(--r-panel); box-shadow: 0 24px 50px -20px rgba(16, 22, 15, 0.6); pointer-events: auto; outline: none; }
+.coach-bubble.coach-top { bottom: auto; top: 16px; }
+.coach-body { display: grid; gap: 4px; }
+.coach-body h2 { font-size: 20px; }
+.coach-count { font-size: 13px; color: var(--ink-3); }
+.coach-nav { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.coach-nav .btn { margin-left: auto; }
+
 /* ---- What an operation did, and what the month left ---- */
 .action-card { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r-card); }
 .action-card > .icon { width: 40px; height: 40px; border-radius: 50%; background: var(--live); color: var(--forest); animation: pop 0.5s cubic-bezier(.3, 1.4, .6, 1) 0.1s backwards; }
@@ -383,6 +422,8 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 @keyframes blink { 50% { opacity: 0.35; } }
 @keyframes jar-rise { from { transform: scaleY(0); } }
 @keyframes ring-fill { from { stroke-dashoffset: 100; } }
+@keyframes coach-pulse { to { transform: scale(1.12, 1.5); opacity: 0; } }
+@keyframes cero-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.7); } }
 @keyframes coin-travel { from { right: calc(100% - 14px); } }
 @keyframes coin-bounce { 50% { transform: translateY(-5px) rotateY(180deg); } }

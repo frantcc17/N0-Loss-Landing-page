@@ -3,6 +3,7 @@
 // the CSV export of product_events. Only for the emails in ADMIN_EMAILS.
 
 import { ApiError } from './api.js';
+import { SAVER_TYPES } from './texts.js';
 import { h, num } from './dom.js';
 
 export interface AdminIndicator {
@@ -17,6 +18,8 @@ export interface AdminReport {
   users: { league: number; control: number };
   indicators: AdminIndicator[];
   funnel: { confirmedWaitlist: number; visits: null; byChannel: { channel: string; campaign: string | null; started: number; firstPayroll: number; firstDeposit: number; day7: number; day30: number; betaIntent: number }[] };
+  /** Outcomes by the saver type of the day-1 survey. */
+  saverTypes: { type: string; users: number; complied: number | null; day7: number | null; depositIntent: number | null }[];
   cohorts: { seq: number; startDate: string; currentDay: number; closed: boolean; antiAttack?: boolean }[];
   channels: string[];
   closeRunsPendingOrFailed: number;
@@ -28,7 +31,7 @@ export interface AdminReport {
   experiment?: { antiAttack: boolean; cohorts: number; users: number; indicators: AdminIndicator[] }[];
 }
 
-const PERCENT_INDICATORS = new Set(['retention_d1', 'retention_d7', 'retention_d30', 'complied_days', 'savings_rate', 'waitlist_to_demo', 'start_to_first_deposit', 'risk_understanding', 'deposit_intent_share', 'concentration', 'tie_entries']);
+const PERCENT_INDICATORS = new Set(['retention_d1', 'retention_d7', 'retention_d30', 'complied_days', 'tutorial_completed', 'savings_rate', 'waitlist_to_demo', 'start_to_first_deposit', 'risk_understanding', 'deposit_intent_share', 'concentration', 'tie_entries']);
 const STATUS_LABEL = { green: 'En verde', red: 'En rojo', na: 'Sin datos' } as const;
 
 export function formatValue(id: string, value: number | null | undefined): string {
@@ -90,6 +93,13 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
         h('td', {}, h('span', { class: `status status-${i.status}` }, STATUS_LABEL[i.status])),
       ))),
     ),
+    h('h2', {}, 'Por forma de ahorrar'),
+    h('p', { class: 'help' }, 'Según la encuesta del día 1. Con menos de 30 personas por fila, tómalo como una pista, no como una conclusión.'),
+    h('table', { class: 'ranking saver-types' },
+      h('thead', {}, h('tr', {}, ...['Perfil', 'Personas', 'Meses cumplidos', 'Activos el día 7', 'Pondrían dinero real'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, ...report.saverTypes.map(r => h('tr', { 'data-saver': r.type },
+        h('td', {}, SAVER_TYPES[r.type]?.name ?? 'Sin responder'), h('td', {}, r.users),
+        ...[r.complied, r.day7, r.depositIntent].map(v => h('td', {}, v === null ? '—' : `${num(v * 100, 0)} %`)))))),
     report.founderPot ? founderPotSection(report.founderPot, onPublishPot) : null,
     report.experiment ? experimentTable(report.experiment) : null,
     h('h2', {}, 'Embudo por canal y campaña'),

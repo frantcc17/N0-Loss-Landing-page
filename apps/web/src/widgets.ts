@@ -182,6 +182,23 @@ export function actionCard(card: ActionCard): HTMLElement {
     h('strong', { class: 'action-amount', 'aria-hidden': 'true' }, nEUR(card.cents)));
 }
 
+/**
+ * Cero, the N0Loss character: the 0 of the name, drawn with one cell per month of the reto.
+ * `lit` cells are on. Decorative: whatever it says is always next to it as text.
+ */
+export function cero(lit: number, total: number, mood: 'calm' | 'happy' = 'calm'): HTMLElement {
+  const oval = { cx: 60, cy: 74, rx: 58, ry: 44, pathLength: total, 'stroke-dasharray': '0.74 0.26', transform: 'rotate(-90 60 74)' };
+  const on = Math.max(0, Math.min(total, Math.round(lit)));
+  // One dash per lit cell, then a gap to the end.
+  const dashes = on > 0 ? `${Array.from({ length: on }, () => '0.74 0.26').join(' ')} 0 ${total}` : `0 ${total}`;
+  return h('span', { class: `cero cero-${mood}`, 'aria-hidden': 'true' },
+    svg('svg', { viewBox: '0 0 120 148' },
+      svg('ellipse', { class: 'cero-off', ...oval }),
+      svg('ellipse', { class: 'cero-on', ...oval, 'stroke-dasharray': dashes }),
+      svg('g', { class: 'cero-eyes' }, svg('ellipse', { cx: 47, cy: 68, rx: 5, ry: 8 }), svg('ellipse', { cx: 73, cy: 68, rx: 5, ry: 8 })),
+      svg('path', { class: 'cero-mouth', d: mood === 'happy' ? 'M46 86q14 15 28 0' : 'M51 88q9 6 18 0' })));
+}
+
 const ICONS: Record<string, string> = {
   payroll: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   deposit: 'M12 4v11m-4-4 4 4 4-4M5 19h14',

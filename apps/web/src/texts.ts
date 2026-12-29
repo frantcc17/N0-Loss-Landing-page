@@ -168,6 +168,24 @@ export const MAINTENANCE_NOTICE =
   'Tu Ahorro está en el tope: sigues en la liga con la regla de mantenimiento. Cumples cada mes si entras (cobras la nómina) y no retiras nada; ' +
   'sumas constancia y racha, pero no mejora, así que compites por detrás de quien todavía está construyendo su ahorro.';
 
+/**
+ * Saver types: a friendly reading of the day-1 answers, not a test. They never change prizes,
+ * leagues or rules; the metrics panel uses the stored answer to compare outcomes.
+ */
+export const SAVER_TYPES: Record<string, { name: string; text: string }> = {
+  first: { name: 'Constante', text: 'Apartas primero y gastas después. Tu reto aquí es sostenerlo cuando llegue un imprevisto.' },
+  leftover: { name: 'De lo que sobra', text: 'Ahorras si queda algo. Tu reto aquí es darle la vuelta: apartar primero, aunque sea poco.' },
+  irregular: { name: 'A rachas', text: 'Sabes ahorrar, pero no todos los meses. Tu reto aquí es encadenar meses, no batir récords.' },
+  none: { name: 'En la salida', text: 'Vas a empezar de cero, y es un buen sitio para empezar. Tu reto aquí es cumplir el primer mes.' },
+};
+export const SAVER_TIPS: Record<string, string> = {
+  surprises: 'Habrá un gasto inesperado. Prueba a pagarlo sin tocar el Ahorro.',
+  impulse: 'Pasa tu objetivo al Ahorro justo después de cobrar, antes de pensar en gastar.',
+  forget: 'Entra siempre a la misma hora, por ejemplo con el café.',
+  income: 'Elige el objetivo más bajo que puedas mantener. Cumplir pesa más que la cantidad.',
+  nothing: 'Prueba a subir un poco tu objetivo cuando lleves varios meses cumplidos.',
+};
+
 export interface SurveyQuestion { id: string; label: string; options?: [string, string][]; text?: boolean }
 
 /**
@@ -175,6 +193,8 @@ export interface SurveyQuestion { id: string; label: string; options?: [string, 
  * questions go on which day comes from the API (day 1, the loss day and the last day).
  */
 export const SURVEY_QUESTIONS: Record<string, SurveyQuestion> = {
+  saving_style: { id: 'saving_style', label: 'Cuando cobras, ¿qué haces con el ahorro?', options: [['first', 'Lo aparto nada más cobrar'], ['leftover', 'Guardo lo que sobra a fin de mes'], ['irregular', 'Unos meses sí y otros no'], ['none', 'De momento no llego a ahorrar']] },
+  saving_obstacle: { id: 'saving_obstacle', label: '¿Qué te lo pone más difícil?', options: [['surprises', 'Los imprevistos'], ['impulse', 'Los caprichos'], ['forget', 'Se me olvida'], ['income', 'Mis ingresos no dan para más'], ['nothing', 'Nada, lo llevo bien']] },
   monthly_savings: { id: 'monthly_savings', label: '¿Cuánto ahorras al mes hoy?', options: [['0', 'Nada'], ['1-50', 'Hasta 50 €'], ['51-100', 'De 51 a 100 €'], ['101-300', 'De 101 a 300 €'], ['300+', 'Más de 300 €']] },
   saving_purpose: { id: 'saving_purpose', label: '¿Para qué ahorras?', options: [['emergency', 'Un colchón para imprevistos'], ['goal', 'Un objetivo concreto'], ['retirement', 'La jubilación'], ['none', 'Ahora mismo no ahorro'], ['other', 'Otra cosa']] },
   custody: { id: 'custody', label: '¿Quién custodia tu dinero en la demo?', options: [['n0loss', 'N0Loss, en una cuenta de prueba que gestiona por mí'], ['me', 'Yo, en mi propia wallet'], ['bank', 'Mi banco']] },
