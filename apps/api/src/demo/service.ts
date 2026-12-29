@@ -768,8 +768,11 @@ export async function getResults(deps: DemoDeps, userId: number, day: unknown): 
   const pool = (await deps.db.query("select * from pools where cohort_id = $1 and group_name = 'league' and day = $2", [cohort.id, day]))[0];
   const claim = (await deps.db.query('select amount_cents, claimed_at, source, tx_hash from claims where participant_id = $1 and day = $2', [profile.participantId, day]))[0];
   await recordEvent(deps, ctx, 'result_viewed', { resultDay: day });
+  const previous = (await deps.db.query('select savings_cents from month_results where participant_id = $1 and day = $2', [profile.participantId, day - 1]))[0];
   return {
     ...base,
+    // The change in the value of the savings that the participant's own movements do not explain.
+    earnedCents: base.savingsCents - Number(previous?.savings_cents ?? 0) - base.netCents,
     points: { constancy: Number(r.pts_constancy), improvement: Number(r.pts_improvement), streak: Number(r.pts_streak), total: Number(r.pts_total) },
     rank: r.rank === null ? null : Number(r.rank),
     tier: r.tier === null ? null : Number(r.tier),
