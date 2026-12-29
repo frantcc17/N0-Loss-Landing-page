@@ -126,7 +126,9 @@ async function playDay(p: Player, day: number): Promise<void> {
     log();
     await click(p, 'deposit');
     log();
+    expect(q(p, '.action-card')).not.toBeNull();
     await click(p, 'coach-next');
+    expect(q(p, '.action-card'), 'the notice does not cover the next step').toBeNull();
     log();
     await click(p, 'coach-next');
     log();

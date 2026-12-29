@@ -49,7 +49,10 @@ export function mountCoach(screen: HTMLElement, steps: CoachStep[], from: number
   const place = (): void => {
     const el = targetOf();
     layer.classList.toggle('coach-plain', el === null);
-    if (!el) return;
+    if (!el) {
+      bubble.classList.remove('coach-top');
+      return;
+    }
     const r = el.getBoundingClientRect();
     Object.assign(hole.style, { top: `${r.top - MARGIN}px`, left: `${r.left - MARGIN}px`, width: `${r.width + 2 * MARGIN}px`, height: `${r.height + 2 * MARGIN}px` });
     // Below by default; above when it would cover what it points at.
@@ -63,6 +66,8 @@ export function mountCoach(screen: HTMLElement, steps: CoachStep[], from: number
     layer.remove();
   };
   const go = (i: number): void => {
+    // The notice of the last operation has been read by now, and it could cover the next message.
+    screen.querySelector('.notice')?.remove();
     index = next(i);
     if (index >= steps.length) {
       close();
