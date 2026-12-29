@@ -308,6 +308,10 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .cero-mouth { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 .cero-happy { animation: pop 0.5s cubic-bezier(.3, 1.4, .6, 1) backwards; }
 
+/* ---- Invitation link ---- */
+.invite-link { display: grid; gap: 10px; }
+.invite-link .link { padding: 14px 16px; background: var(--sunk); border-radius: var(--r-field); overflow-wrap: anywhere; user-select: all; font-weight: 600; }
+
 /* ---- First survey: options as cards ---- */
 .survey-head { display: flex; align-items: center; gap: 16px; }
 .option-cards { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; animation: slide-in 0.3s ease-out; }
