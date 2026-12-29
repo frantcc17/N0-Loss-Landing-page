@@ -615,6 +615,11 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     netTodayCents: net,
     withdrewToday: withdrew,
     payrollClaimed: payroll.length > 0,
+    /** So far: what the savings earned (their value minus the participant's own net savings) and the prizes collected. */
+    totals: {
+      earnedCents: savings.valueCents - net - Number((await deps.db.query('select coalesce(sum(net_cents), 0) as net from month_results where participant_id = $1 and day < $2', [profile.participantId, day]))[0]?.net ?? 0),
+      ...(profile.group === 'league' ? { prizeCents: Number((await deps.db.query('select coalesce(sum(amount_cents), 0) as cents from claims where participant_id = $1 and claimed_at is not null', [profile.participantId]))[0]?.cents ?? 0) } : {}),
+    },
     /** Closed months and whether each was complied, for the 30-month dial of the web. */
     history: (await deps.db.query('select day, complied from month_results where participant_id = $1 order by day', [profile.participantId]))
       .map(r => ({ day: Number(r.day), complied: Boolean(r.complied) })),

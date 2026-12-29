@@ -202,6 +202,8 @@ export interface DemoState {
   netTodayCents: number;
   withdrewToday: boolean;
   payrollClaimed: boolean;
+  /** What the savings have earned so far and, in the league, the prizes collected. */
+  totals?: { earnedCents: number; prizeCents?: number };
   /** Closed months and whether each was complied. */
   history?: { day: number; complied: boolean }[];
   event: { type: Shock['type']; label: string; cents: number | null; bps: number | null } | null;

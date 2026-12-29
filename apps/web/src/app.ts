@@ -7,7 +7,7 @@ import { mountCoach } from './coach.js';
 import type { CoachStep } from './coach.js';
 import { h, nEUR, num, parseNEUR, pct } from './dom.js';
 import type { EventQueue } from './events.js';
-import { actionCard, adDots, cero, confetti, countdownRing, icon, meter, monthDial, rungLadder, savingsJar, shareCardSvg, shareSentence } from './widgets.js';
+import { actionCard, adDots, cero, confetti, countdownRing, icon, meter, monthDial, monthDots, rungLadder, shareCardSvg, shareSentence } from './widgets.js';
 import type { ActionCard } from './widgets.js';
 import { adManagerPlayer } from './ads.js';
 import type { AdPlayer } from './ads.js';
@@ -426,11 +426,11 @@ export class DemoApp {
     const saved = s.netTodayCents >= s.objectiveCents;
     return [
       { id: 'hello', title: '¡Hola! Soy Cero', text: 'Soy el 0 de N0Loss: aquí la idea es no perder ni un mes. Te enseño a jugar en un minuto.' },
-      { id: 'dial', target: '.hero-dial', title: 'Este es tu mes', text: `Cada casilla es un mes: tienes ${num(s.rules.days, 0)}. Hoy juegas ${this.monthLabel(s.day)}. Cuando ahorras tu objetivo, el círculo se llena.` },
+      { id: 'dial', target: '.month-dots', title: 'Tus meses', text: `Cada punto es un mes: tienes ${num(s.rules.days, 0)}. Hoy juegas ${this.monthLabel(s.day)}. Cuando ahorras tu objetivo, su punto se enciende en verde.` },
       { id: 'payroll', target: '[data-action="payroll"]', press: true, done: s.payrollClaimed, title: 'Cobra tu nómina', text: 'Pulsa el botón iluminado. El dinero de prueba llega a tu Cuenta.' },
       { id: 'amount', target: '[data-action="fill-goal"]', press: true, movesOn: true, done: saved, title: 'Elige cuánto ahorrar', text: 'Pulsa aquí y se escribe solo el importe de tu objetivo.' },
       { id: 'deposit', target: '[data-action="deposit"]', press: true, done: saved, title: 'Ahora, ahorra', text: 'Pulsa «Ahorrar»: el dinero pasa de tu Cuenta a tu Ahorro y cumples el mes.' },
-      { id: 'wallet', target: '.wallet', title: 'Tus dos bolsillos', text: 'La Cuenta es para tu día a día. El Ahorro crece poco a poco con un rendimiento simulado.' },
+      { id: 'wallet', target: '.tiles', title: 'Tus cifras', text: 'Arriba, lo que has ahorrado. «Para ti» es lo que genera, simulado. Abajo, lo que queda en tu Cuenta para el día a día.' },
       { id: 'tabs', target: 'nav.tabs', title: 'Aquí tienes lo demás', text: s.group === 'league' ? 'En Liga ves cómo vas y si optas al premio. En Movimientos, todo lo que has hecho.' : 'En Movimientos tienes todo lo que has hecho.' },
       { id: 'tomorrow', title: 'Y mañana, otro mes', text: 'Esta noche se cierra el mes. Vuelve mañana, cobra y ahorra: con un minuto al día basta.' },
     ];
@@ -697,7 +697,8 @@ export class DemoApp {
         void this.refresh();
       } }, cls === 'tab' ? icon(TAB_ICONS[t]) : null, h('span', {}, label));
     const head = h('header', { class: 'app-head' },
-      h('div', { class: 'app-who' },
+      // Hoy says who and which month in its own card.
+      this.tab === 'today' ? null : h('div', { class: 'app-who' },
         h('span', { class: 'app-alias' }, s.alias),
         h('span', { class: 'app-day' }, `${capitalize(this.monthLabel(s.day))}, mes ${num(s.day, 0)} de ${num(s.rules.days, 0)}`)),
       h('nav', { class: 'app-links', 'aria-label': 'Más' }, ...secondary.map(t => tabButton(t, 'link-tab')), this.exitButton('link-tab')));
@@ -719,6 +720,41 @@ export class DemoApp {
     const before = this.lastFigures.get(name);
     this.lastFigures.set(name, text);
     return h(tag, { 'data-figure': name, class: before !== undefined && before !== text ? 'figure bump' : 'figure' }, text);
+  }
+
+  /** An amount with its unit in small, so the figure leads. */
+  private money(name: string, cents: number): HTMLElement {
+    const el = this.figure(name, num(cents / 100, 2), 'strong');
+    el.append(h('small', {}, ' nEUR'));
+    return el;
+  }
+
+  /** The card of figures of the Hoy screen: months, savings and what they have given so far. */
+  private board(s: DemoState, reached: boolean): HTMLElement {
+    const qr = s.group === 'league' ? s.rules.quarterly : null;
+    const history = s.history ?? [];
+    const complied = history.filter(x => x.complied).length + (reached ? 1 : 0);
+    const tile = (cls: string, label: string, ...value: Node[]): HTMLElement => h('div', { class: `tile ${cls}`.trim() }, h('span', { class: 'tile-label' }, label), ...value);
+    const months = (s.streak ?? 0) + (reached ? 1 : 0);
+    const weight = qr?.rungs.filter(x => months > 0 && x.fromMonths <= months).at(-1)?.weight ?? null;
+    const stars = Object.values(s.stars ?? {}).reduce((sum, v) => sum + Number(v ?? 0), 0);
+    const earned = Math.round(s.totals?.earnedCents ?? 0) || 0;
+    return h('div', { class: 'board' },
+      h('div', { class: 'board-head' },
+        h('img', { src: '/favicon.svg', alt: '', width: 28, height: 28 }),
+        h('strong', { class: 'board-name' }, s.alias),
+        h('span', {}, `${num(s.day, 0)} de ${num(s.rules.days, 0)}`)),
+      monthDots({ day: s.day, days: s.rules.days, group: 3, history, reached }),
+      h('div', { class: 'tiles' },
+        tile('tile-wide', 'Has ahorrado', this.money('savings', s.savings.valueCents)),
+        qr ? tile('tile-dark', 'Escalón', this.figure('rung', weight === null ? '–' : `×${num(weight, 0)}`, 'strong'))
+          : tile('tile-dark', 'Cumplidos', this.figure('complied', num(complied, 0), 'strong')),
+        tile(earned < 0 ? 'tile-loss' : 'tile-yield', 'Para ti', this.money('earned', earned)),
+        qr ? tile('', 'Premios', this.money('prizes', s.totals?.prizeCents ?? 0)) : null,
+        qr ? tile('tile-stars', 'Estrellas', h('span', { class: 'tile-star' }, icon('star'), this.figure('stars', num(stars, 0), 'strong')))
+          : tile('tile-goal', 'Objetivo', this.money('objective', s.objectiveCents)),
+        h('div', { class: 'tile tile-account' }, this.money('account', s.accountCents), h('span', {}, 'en tu Cuenta'))),
+    );
   }
 
   private todayTab(): HTMLElement {
@@ -748,7 +784,6 @@ export class DemoApp {
     // Confetti only the first time the objective shows as reached that day.
     const celebrate = reached && !this.wasSeen(`goal-${s.day}`);
     if (celebrate) this.markSeen(`goal-${s.day}`);
-    const capShare = Math.max(0, Math.min(1, s.savings.valueCents / r.capCents));
     const payrollJustClaimed = s.payrollClaimed && this.lastFigures.get('payroll') === 'pending';
     this.lastFigures.set('payroll', s.payrollClaimed ? 'claimed' : 'pending');
 
@@ -790,31 +825,21 @@ export class DemoApp {
     );
     setMode(this.moneyMode);
 
-    const history = s.history ?? [];
-    const compliedMonths = history.filter(x => x.complied).length;
-    const hero = h('section', { class: reached ? 'hero reached' : 'hero', 'data-card': 'today-goal' },
+    const stage = h('section', { class: reached ? 'stage reached' : 'stage', 'data-card': 'today-goal' },
       celebrate ? confetti() : null,
-      h('div', { class: 'hero-dial' },
-        monthDial({
-          day: s.day, days: r.days, monthsPerQuarter: league && r.quarterly ? r.quarterly.monthsPerQuarter : null, history,
-          progress, center: `${num(progress * 100, 0)} %`, caption: reached ? 'cumplido' : 'del objetivo',
-        })),
-      h('div', { class: 'hero-text' },
-        h('h1', {}, reached ? '¡Objetivo cumplido!' : 'Tu objetivo de este mes'),
-        h('p', { class: 'hero-amount' }, this.figure('net-today', nEUR(s.netTodayCents), 'strong'), ` de ${nEUR(s.objectiveCents)}`),
-        reached ? null : h('p', { class: 'hero-sub' }, `Te faltan ${nEUR(toGoal)}.`),
-        s.objectiveNextCents !== null ? h('p', { class: 'hero-sub' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
-        h('p', { class: 'hero-sub' }, `Meses cumplidos: ${num(compliedMonths, 0)} de ${num(history.length, 0)} cerrados.`),
-      ),
+      h('span', { class: 'stage-pill' }, `${capitalize(this.monthLabel(s.day))} · mes ${num(s.day, 0)}`),
+      h('h1', {}, reached ? '¡Cumples!' : `Te faltan ${num(toGoal / 100, 2)} nEUR`),
+      h('div', { class: 'stage-goal' },
+        h('p', {}, this.figure('net-today', nEUR(s.netTodayCents), 'strong'), ` de ${nEUR(s.objectiveCents)}`),
+        h('div', { class: 'stage-bar', role: 'progressbar', 'aria-label': 'Progreso de tu objetivo de hoy', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
+          h('span', { style: `width: ${progress * 100}%` }))),
+      s.objectiveNextCents !== null ? h('p', { class: 'stage-note' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
+      this.board(s, reached),
       league && r.quarterly ? this.quarterStrip(s, r.quarterly) : null,
     );
 
     return h('div', { class: 'today' },
-      hero,
-      this.guideCard(s, reached),
-      league && !r.quarterly && s.calendarChallenge ? h('p', { class: 'challenge' },
-        `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
-        r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
+      // The first thing to do each day goes first.
       s.payrollClaimed
         ? h('p', { class: payrollJustClaimed ? 'payroll-done coin-drop' : 'payroll-done' }, h('span', { class: 'coin', 'aria-hidden': 'true' }), 'Nómina de hoy cobrada.')
         : h('section', { class: 'card payroll', 'data-guide': 'payroll' },
@@ -825,20 +850,11 @@ export class DemoApp {
             return { kind: 'payroll', text: res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.', cents: r.payrollCents + res.bonusCents, from: 'Nómina', to: 'Cuenta' };
           })),
         ),
-      h('section', { class: 'wallet' },
-        h('div', { class: 'pocket' },
-          h('span', { class: 'pocket-label' }, 'Cuenta'),
-          this.figure('account', nEUR(s.accountCents), 'strong'),
-          h('span', { class: 'help' }, 'Tu día a día: aquí llega la nómina.'),
-        ),
-        h('div', { class: 'pocket pocket-save' },
-          savingsJar(capShare),
-          h('div', {},
-            h('span', { class: 'pocket-label' }, 'Ahorro'),
-            this.figure('savings', nEUR(s.savings.valueCents), 'strong'),
-            h('span', { class: 'help' }, `${num(capShare * 100, 0)} % del tope de ${nEUR(r.capCents)}`)),
-        ),
-      ),
+      stage,
+      this.guideCard(s, reached),
+      league && !r.quarterly && s.calendarChallenge ? h('p', { class: 'challenge' },
+        `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
+        r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
       league ? this.chainCard(s) : null,
       s.event ? this.eventCard(s) : null,

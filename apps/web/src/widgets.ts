@@ -160,6 +160,19 @@ export function meter(fraction: number, label: string): HTMLElement {
     h('span', { style: `width:${Math.round(f * 100)}%` }));
 }
 
+/** One dot per month, grouped by quarter: complied, missed, today and to come. */
+export function monthDots(o: { day: number; days: number; group: number; history: { day: number; complied: boolean }[]; reached: boolean }): HTMLElement {
+  const complied = new Map(o.history.map(x => [x.day, x.complied]));
+  const state = (d: number): string => (complied.get(d) === true || (d === o.day && o.reached) ? 'done' : complied.has(d) ? 'missed' : d === o.day ? 'today' : 'next');
+  const done = o.history.filter(x => x.complied).length;
+  const groups = Array.from({ length: Math.ceil(o.days / o.group) }, (_, g) =>
+    h('span', { class: 'dot-group' }, ...Array.from({ length: Math.min(o.group, o.days - g * o.group) }, (__, i) => {
+      const s = state(g * o.group + i + 1);
+      return h('span', { class: `month-dot month-${s}` }, s === 'done' ? icon('check') : null);
+    })));
+  return h('div', { class: 'month-dots', role: 'img', 'aria-label': `Mes ${o.day} de ${o.days}. Has cumplido ${done} de ${o.history.length} meses cerrados.` }, ...groups);
+}
+
 /** What an operation did: money moving from one place to another. */
 export interface ActionCard {
   kind: 'payroll' | 'deposit' | 'withdrawal' | 'expense' | 'prize';
@@ -200,6 +213,7 @@ export function cero(lit: number, total: number, mood: 'calm' | 'happy' = 'calm'
 }
 
 const ICONS: Record<string, string> = {
+  check: 'm6 12.5 4 4 8-9',
   payroll: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   deposit: 'M12 4v11m-4-4 4 4 4-4M5 19h14',
   withdrawal: 'M12 15V4m-4 4 4-4 4 4M5 19h14',
