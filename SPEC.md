@@ -904,6 +904,8 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 | Cómo funciona | Reglas del trimestre, la escalera, el turno, el listón, el ahorro nuevo y las estrellas, con las cifras de los parámetros |
 | Final, día 30 | Estrellas en lugar de emblemas; comparación con un fondo al 3% |
 
+**Hoy, con el estilo de los vídeos.** Un panel oscuro mientras falta ahorrar y verde al cumplir, con el mes, el titular y el avance del objetivo. Dentro, la tarjeta de cifras: un punto por mes agrupado de tres en tres, lo ahorrado, el escalón (multiplicador de la racha), lo generado («Para ti», `totals.earnedCents`), los premios cobrados (`totals.prizeCents`), las estrellas y la Cuenta. El grupo de control ve meses cumplidos y objetivo en lugar de escalón, premios y estrellas.
+
 **Tarjetas y salida.** Cada operación (nómina, ahorro, retirada, imprevisto y cobro) muestra una tarjeta animada con el importe y de dónde a dónde va el dinero; desaparece sola. El resultado del mes abre con «Lo que te deja» el mes: rendimiento simulado, premio y estrellas; si hay premio, va antes en una tarjeta propia, con su botón «Reclamar». «Salir» está en todas las pantallas con sesión: cierra la sesión, no borra nada y avisa de que los meses se siguen cerrando. Con movimiento reducido no hay animaciones.
 
 La página pública de verificación muestra en los cierres de trimestre los aspirantes, las plazas de la liga y del patrocinador y, por participante, su escalón, sus trimestres sin premio y si aspiraba.

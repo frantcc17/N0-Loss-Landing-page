@@ -40,6 +40,7 @@ const seen: { gestureChildren: number[]; strip: Record<string, string> } = { ges
 const gains: { day: number; yield: string; prize: string; hero: boolean; claim: boolean }[] = [];
 const actions = new Set<string>();
 const profiles: string[] = [];
+const boards: Record<string, string[]> = { league: [], control: [] };
 const coached: Record<string, string[]> = { league: [], control: [] };
 const stripText = (p: Player): string => q(p, '[data-card="quarter"]')?.textContent ?? '';
 
@@ -143,6 +144,9 @@ async function playDay(p: Player, day: number): Promise<void> {
     await click(p, 'fill-goal');
     await click(p, 'deposit');
   }
+  boards[p.group]?.push([...p.root.querySelectorAll('.board .tile-label')].map(x => x.textContent).join('|'));
+  expect(p.root.querySelectorAll('.month-dot')).toHaveLength(DAYS);
+  expect(p.root.querySelectorAll('.month-done').length, `day ${day}`).toBeGreaterThanOrEqual(day - 2); // The withdrawal of day 10 loses that month.
   if (p.group === 'league' && day === 6) seen.strip['6-after'] = stripText(p);
   if (day === 10) {
     setValue(p, 'input[name="amount"]', '5');
@@ -312,9 +316,22 @@ describe('the whole reto through the web app, accelerated clock', () => {
   });
 
   it('the tutorial walks both groups through the first day, step by step', () => {
-    const steps = ['¡Hola! Soy Cero', 'Este es tu mes', 'Cobra tu nómina', 'Elige cuánto ahorrar', 'Ahora, ahorra', 'Tus dos bolsillos', 'Aquí tienes lo demás', 'Y mañana, otro mes'];
+    const steps = ['¡Hola! Soy Cero', 'Tus meses', 'Cobra tu nómina', 'Elige cuánto ahorrar', 'Ahora, ahorra', 'Tus cifras', 'Aquí tienes lo demás', 'Y mañana, otro mes'];
     expect(coached.league).toEqual(steps);
     expect(coached.control).toEqual(steps);
+  });
+
+  it('the board shows the league figures only to the league group', () => {
+    expect(new Set(boards.league)).toEqual(new Set(['Has ahorrado|Escalón|Para ti|Premios|Estrellas']));
+    expect(new Set(boards.control)).toEqual(new Set(['Has ahorrado|Cumplidos|Para ti|Objetivo']));
+  });
+
+  it('the board adds up: savings are the own net plus what they earned', async () => {
+    const id = (await db.query<{ user_id: number }>("select user_id from demo_profiles where experiment_group = 'league'"))[0]?.user_id;
+    const state = await new Api({ base, headers: { 'x-test-user': String(id) } }).state();
+    const net = Number((await db.query<{ n: number }>('select sum(r.net_cents) as n from month_results r join participants p on p.id = r.participant_id where p.user_id = $1', [id]))[0]?.n);
+    expect((state.totals?.earnedCents ?? 0) + net).toBeCloseTo(state.savings.valueCents, 4);
+    expect(state.totals?.prizeCents).toBeGreaterThan(0);
   });
 
   it('the panel compares outcomes by saver type', async () => {

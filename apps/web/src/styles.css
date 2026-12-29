@@ -113,19 +113,56 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .tabs { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10; width: min(524px, calc(100% - 24px));
   display: flex; gap: 4px; padding: 6px; background: rgba(16, 22, 15, 0.94); border-radius: 24px; box-shadow: 0 18px 40px -18px rgba(16, 22, 15, 0.7); backdrop-filter: blur(8px); }
 .tab { flex: 1; font: inherit; font-size: 12px; font-weight: 600; color: var(--live-soft); background: none; border: 0; border-radius: 18px; padding: 8px 4px 7px; min-height: 52px; cursor: pointer; display: grid; justify-items: center; gap: 3px; }
-.tab.active { background: var(--forest-2); color: var(--live); }
+.tab.active { background: var(--live); color: var(--ink); font-weight: 700; }
 .tab .icon svg { width: 22px; height: 22px; }
 
-/* ---- Hoy: the dial panel ---- */
+/* ---- Hoy: the stage. Dark while the month is pending, green once it is complied. ---- */
 .today { display: grid; gap: 16px; }
-.hero { position: relative; overflow: hidden; background: var(--forest); color: #F4F6EF; border-radius: var(--r-panel); padding: 22px 20px 20px; display: grid; gap: 16px; grid-template-columns: 168px 1fr; align-items: center; }
-.hero h1 { font-size: 24px; letter-spacing: -0.02em; color: #F4F6EF; }
-.hero.reached h1 { color: var(--live); }
-.hero-text { display: grid; gap: 6px; }
-.hero-amount { font-size: 15px; color: var(--live-soft); }
-.hero-amount strong { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -0.03em; color: #F4F6EF; }
-.hero-sub { font-size: 14px; color: var(--live-soft); }
-.hero .quarter-strip { grid-column: 1 / -1; background: var(--forest-2); border: 1px solid var(--forest-line); color: #E4ECE2; border-radius: var(--r-field); padding: 10px 14px; font-size: 14px; }
+.stage { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 16px 18px; border-radius: var(--r-panel); background: var(--forest); color: #F4F6EF; }
+.stage.reached { background: var(--live); color: var(--ink); }
+.stage-pill { justify-self: start; padding: 6px 14px; border-radius: 999px; background: var(--live); color: var(--ink); font-size: 14px; font-weight: 700; }
+.stage.reached .stage-pill { background: var(--ink); color: #F4F6EF; }
+.stage h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; }
+.stage-goal { display: grid; gap: 8px; font-size: 15px; }
+.stage-goal strong { font-size: 18px; }
+.stage-bar { height: 10px; border-radius: 999px; background: var(--forest-line); overflow: hidden; }
+.stage-bar span { display: block; height: 100%; border-radius: 999px; background: var(--live); transition: width 0.6s ease-out; }
+.stage.reached .stage-bar { background: rgba(16, 22, 15, 0.18); }
+.stage.reached .stage-bar span { background: var(--ink); }
+.stage-note { font-size: 14px; }
+.stage .quarter-strip { background: var(--forest); border: 1px solid var(--forest-line); color: #F4F6EF; border-radius: var(--r-field); padding: 12px 14px; font-size: 14px; }
+
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 24px; background: #FFFDF8; color: var(--ink); box-shadow: 0 14px 30px -14px rgba(16, 22, 15, 0.45); }
+.board-head { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-3); }
+.board-head img { border-radius: 8px; }
+.board-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--ink); }
+.month-dots { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.dot-group { display: flex; gap: 3px; }
+.month-dot { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: #E6E0D2; }
+.month-done { background: var(--live); animation: pop 0.4s ease-out backwards; }
+.month-done svg { width: 13px; height: 13px; stroke-width: 3; color: var(--ink); }
+.month-missed { background: #B9A98A; }
+.month-today { background: transparent; border: 3px solid var(--ink); animation: blink 1.6s ease-in-out infinite; }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.tile { grid-column: span 2; display: grid; gap: 6px; align-content: space-between; justify-items: center; text-align: center; min-height: 84px; padding: 12px 6px; border-radius: 18px; background: var(--paper); }
+.tile-label { font-size: 13px; color: var(--ink-3); }
+.tile strong { font-size: 19px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; white-space: nowrap; }
+.tile small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0; }
+.tile-wide small, .tile-account small { display: inline; }
+.tile-wide { grid-column: span 4; justify-items: start; text-align: left; padding: 12px 16px; }
+.tile-wide strong { font-size: clamp(26px, 7.6vw, 32px); }
+.tile-wide small { font-size: 14px; }
+.tile-dark { background: var(--ink); }
+.tile-dark .tile-label { color: #C9D3C6; }
+.tile-dark strong { font-size: 32px; color: var(--live); }
+.tile-yield strong { color: var(--green); }
+.tile-loss strong { color: var(--bad); }
+.tile-goal { grid-column: span 4; }
+.tile-star { display: flex; align-items: center; gap: 8px; }
+.tile-star svg { width: 24px; height: 24px; fill: #F2C75C; stroke: #F2C75C; }
+.tile-star strong { font-size: 24px; }
+.tile-account { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 0; padding: 14px 16px; background: var(--ink); color: #C9D3C6; font-size: 14px; }
+.tile-account strong { font-size: 24px; color: var(--live); }
 
 .dial { position: relative; width: 100%; aspect-ratio: 1; }
 .dial svg { width: 100%; height: 100%; overflow: visible; }
@@ -170,13 +207,6 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .coin.bounce { animation: coin-bounce 1.8s ease-in-out infinite; }
 .coin-drop .coin { animation: coin-drop 0.7s cubic-bezier(.3, 1.4, .6, 1); }
 
-.wallet { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
-.pocket { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px; display: grid; gap: 4px; align-content: start; }
-.pocket-save { grid-template-columns: auto 1fr; gap: 12px; align-items: center; background: var(--green-soft); border-color: transparent; }
-.pocket-save > div { display: grid; gap: 2px; }
-.pocket-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.pocket strong { font-size: 22px; letter-spacing: -0.02em; line-height: 1.15; }
-.pocket .help { font-size: 12.5px; }
 .figure.bump { animation: bump 0.6s ease-out; }
 
 .jar { width: 52px; height: 60px; }
@@ -392,10 +422,12 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 
 /* ---- Result of the month ---- */
 .result-head { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; background: var(--forest); color: #F4F6EF; border-radius: var(--r-panel); padding: 20px; }
-.result-head h1 { font-size: 24px; color: #F4F6EF; }
+.result-head h1 { font-size: 26px; letter-spacing: -0.035em; color: #F4F6EF; }
 .result-head p { color: var(--live-soft); }
 .result-badge { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 700; background: var(--forest-2); color: var(--live-soft); border: 2px solid var(--forest-line); }
-.result-head.ok .result-badge { background: var(--live); color: var(--forest); border-color: var(--live); }
+.result-head.ok { background: var(--live); }
+.result-head.ok h1, .result-head.ok p { color: var(--ink); }
+.result-head.ok .result-badge { background: var(--ink); color: var(--live); border-color: var(--ink); }
 .result-figures { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 16px 18px; }
 
 /* ---- Other screens ---- */
@@ -435,9 +467,6 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
   .confetti { display: none; }
 }
 @media (max-width: 400px) {
-  .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-  .hero .dial { width: 200px; }
-  .wallet { grid-template-columns: 1fr; }
   .totals dd { font-size: 14px; }
   .tab { font-size: 11px; }
 }
