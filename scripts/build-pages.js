@@ -110,6 +110,27 @@ const PAGES = [
   },
 ];
 
+// Documentos legales con URL propia. El texto está en los modales de frontend/index.html;
+// al cambiarlo allí, actualiza aquí la fecha.
+const LEGAL_PAGES = [
+  {
+    slug: 'privacidad',
+    modal: 'modal-privacy',
+    title: 'Política de privacidad | N0Loss',
+    description: 'Qué datos personales trata N0Loss, para qué, con quién los comparte, cuánto tiempo los conserva y cómo ejercer tus derechos.',
+    crumb: 'Política de privacidad',
+    updated: '2026-12-30',
+  },
+  {
+    slug: 'terminos',
+    modal: 'modal-terms',
+    title: 'Términos de servicio | N0Loss',
+    description: 'Términos de servicio de la web de N0Loss durante el pre-lanzamiento: fines informativos, sin servicios financieros ni depósitos reales.',
+    crumb: 'Términos de servicio',
+    updated: '2026-12-30',
+  },
+];
+
 // Llamada a la acción de las guías: el reto de 21 días (registro solo con email, sin código).
 const DEMO_CTA_HREF = '/cuenta?next=/reto';
 const DEMO_CTA_MICRO = 'Gratis y sin dinero real: usa euros de prueba sin valor en Stellar testnet. Solo necesitas un email, sin código de invitación.';
@@ -284,6 +305,16 @@ if (top.includes('<!-- LOADER:START')) {
 const bottom = index.slice(mainClose)
   .replace(/<!-- HOMEPAGE:(?:REFERRAL-RANKING|AFFILIATE-CODE):START -->[\s\S]*?<!-- HOMEPAGE:(?:REFERRAL-RANKING|AFFILIATE-CODE):END -->\s*/g, '');
 
+// Texto de un modal de la portada, sin el botón de cerrar ni el título, con los apartados como <h2>.
+function legalText(id) {
+  const [a, b] = between(index, `<div class="modal-bg" id="${id}"`, '\n  </div>\n', id);
+  const html = index.slice(a, b);
+  const inner = html.slice(html.indexOf('</h3>') + '</h3>'.length, html.lastIndexOf('\n    </div>'))
+    .replace(/^\s*<div class="modal-scroll">\n([\s\S]*)\n\s*<\/div>\s*$/, '$1')
+    .replace(/<(\/?)h4>/g, '<$1h2>');
+  return inner.replace(/^ +/gm, '').trim();
+}
+
 function seoBlock({ url, title, description, type, jsonld, noindex }) {
   return `  <!-- Generado por scripts/build-pages.js: no editar a mano -->
   <title>${esc(title)}</title>
@@ -378,6 +409,40 @@ for (const p of PAGES) {
     mainHtml: body,
   }));
   if (!p.noindex) sitemap.push({ loc: url, lastmod: p.updated });
+}
+
+// Páginas legales: el texto se toma de los modales de la portada, para que solo exista una versión.
+// Dan una URL propia a cada documento (la piden, por ejemplo, los mensajes de privacidad de AdSense).
+for (const p of LEGAL_PAGES) {
+  const url = `${SITE}/${p.slug}`;
+  write(`${p.slug}.html`, renderPage({
+    url,
+    seo: {
+      title: p.title,
+      description: p.description,
+      type: 'website',
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: p.title, description: p.description, inLanguage: 'es',
+            isPartOf: { '@id': `${SITE}/#website` }, dateModified: p.updated },
+          breadcrumbLd([['Inicio', `${SITE}/`], [p.crumb, url]]),
+        ],
+      },
+    },
+    mainHtml: `    <section class="sec page-sec">
+      <article class="guide">
+        ${crumbsHtml([['Inicio', '/'], [p.crumb, `/${p.slug}`]])}
+        <header class="guide-head">
+          <h1>${esc(p.crumb)}</h1>
+        </header>
+        <div class="prose">
+${indent(legalText(p.modal), 10, false)}
+        </div>
+      </article>
+    </section>`,
+  }));
+  sitemap.push({ loc: url, lastmod: p.updated });
 }
 
 // Índice de guías: guía completa destacada y artículos agrupados por bloque
