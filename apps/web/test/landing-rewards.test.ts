@@ -55,7 +55,7 @@ describe('AdSense', () => {
     const publisher = client.exec(page('index.html'))?.[1];
     expect(publisher).toBeDefined();
     for (const name of ['faq.html', 'ligas.html', 'guias/index.html']) expect(client.exec(page(name))?.[1], name).toBe(publisher);
-    expect(page('cuenta.html')).not.toContain('adsbygoogle');
+    for (const name of ['cuenta.html', 'privacidad.html', 'terminos.html']) expect(page(name), name).not.toContain('adsbygoogle');
     expect(page('ads.txt')).toBe(`google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`);
     expect(page('index.html')).not.toContain('No usamos ni planeamos usar cookies publicitarias');
   });

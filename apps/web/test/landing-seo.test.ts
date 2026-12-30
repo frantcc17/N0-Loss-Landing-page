@@ -173,6 +173,30 @@ describe('titles and internal links', () => {
     expect(policy).not.toContain('no se envían a nuestros servidores');
   });
 
+  it('the privacy policy lists Google among those who receive data', () => {
+    const policy = page('privacidad.html');
+    const sharing = policy.slice(policy.indexOf('<h2>¿Con quién compartimos tus datos?</h2>'), policy.indexOf('<h2>Transferencias internacionales</h2>'));
+    for (const name of ['Vercel', 'Resend', 'Google AdSense']) expect(sharing, name).toContain(name);
+  });
+
+  it('privacy policy and terms have their own page, with the text of the home modals', () => {
+    const home = page('index.html');
+    const words = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    for (const [slug, modal, title] of [['privacidad', 'modal-privacy', 'Política de privacidad'], ['terminos', 'modal-terms', 'Términos de servicio']] as const) {
+      const html = page(`${slug}.html`);
+      const from = home.indexOf('</h3>', home.indexOf(`id="${modal}"`));
+      const source = words(home.slice(from, home.indexOf('class="modal-bg"', from)).replace(/<div $/, ''));
+      expect(source.length, slug).toBeGreaterThan(300);
+      const body = article(html);
+      expect(words(body.slice(body.indexOf('</header>'))), slug).toBe(source);
+      expect(html).toContain(`<h1>${title}</h1>`);
+      expect(html).toContain(`<link rel="canonical" href="https://n0loss.com/${slug}">`);
+      expect(html).not.toContain('content="noindex"');
+      expect(page('sitemap.xml')).toContain(`<loc>https://n0loss.com/${slug}</loc>`);
+      for (const name of ['index.html', 'faq.html', 'guias/que-es-eurc.html']) expect(page(name), name).toContain(`href="/${slug}"`);
+    }
+  });
+
   it('the home page is findable as NoLoss', () => {
     const home = page('index.html');
     expect(home).toMatch(/<title>[^<]*NoLoss[^<]*<\/title>/);
