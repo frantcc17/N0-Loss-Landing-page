@@ -173,6 +173,12 @@ describe('titles and internal links', () => {
     expect(policy).not.toContain('no se envían a nuestros servidores');
   });
 
+  it('the privacy policy lists Google among those who receive data', () => {
+    const policy = page('privacidad.html');
+    const sharing = policy.slice(policy.indexOf('<h2>¿Con quién compartimos tus datos?</h2>'), policy.indexOf('<h2>Transferencias internacionales</h2>'));
+    for (const name of ['Vercel', 'Resend', 'Google AdSense']) expect(sharing, name).toContain(name);
+  });
+
   it('privacy policy and terms have their own page, with the text of the home modals', () => {
     const home = page('index.html');
     const words = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();

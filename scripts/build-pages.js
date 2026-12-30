@@ -305,6 +305,14 @@ if (top.includes('<!-- LOADER:START')) {
 const bottom = index.slice(mainClose)
   .replace(/<!-- HOMEPAGE:(?:REFERRAL-RANKING|AFFILIATE-CODE):START -->[\s\S]*?<!-- HOMEPAGE:(?:REFERRAL-RANKING|AFFILIATE-CODE):END -->\s*/g, '');
 
+// Quita el código de AdSense de la cabecera. Google pide que la página de la política de privacidad
+// enlazada en su mensaje de consentimiento no cargue scripts que necesiten ese consentimiento.
+function withoutAdSense(html) {
+  const [a, b] = between(html, '  <!-- Google AdSense:', 'adsbygoogle.js', 'código de AdSense');
+  const end = html.indexOf('</script>\n', b) + '</script>\n'.length;
+  return html.slice(0, a) + html.slice(end);
+}
+
 // Texto de un modal de la portada, sin el botón de cerrar ni el título, con los apartados como <h2>.
 function legalText(id) {
   const [a, b] = between(index, `<div class="modal-bg" id="${id}"`, '\n  </div>\n', id);
@@ -415,7 +423,7 @@ for (const p of PAGES) {
 // Dan una URL propia a cada documento (la piden, por ejemplo, los mensajes de privacidad de AdSense).
 for (const p of LEGAL_PAGES) {
   const url = `${SITE}/${p.slug}`;
-  write(`${p.slug}.html`, renderPage({
+  write(`${p.slug}.html`, withoutAdSense(renderPage({
     url,
     seo: {
       title: p.title,
@@ -441,7 +449,7 @@ ${indent(legalText(p.modal), 10, false)}
         </div>
       </article>
     </section>`,
-  }));
+  })));
   sitemap.push({ loc: url, lastmod: p.updated });
 }
 
