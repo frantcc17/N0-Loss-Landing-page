@@ -123,7 +123,7 @@ describe('the app with real ads', () => {
   }
 
   it('shows the videos and the Premio fundador to the control group too, without tying the prize to the videos', () => {
-    expect(root.querySelector('.card.ads')?.textContent).toContain('No suman a la bolsa, no dan estrellas ni emblemas y no cuentan para el Premio fundador.');
+    expect(root.querySelector('.fold-body.ads')?.textContent).toContain('No suman a la bolsa, no dan estrellas ni emblemas y no cuentan para el Premio fundador.');
     const card = root.querySelector('[data-card="founder-pot"]')?.textContent ?? '';
     expect(card).toContain('Premio fundador');
     expect(card).toContain('N0Loss lo anunciará antes del reparto');

@@ -62,8 +62,11 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .lede { font-size: 17px; color: var(--ink-2); max-width: 46ch; }
 .yield-notice { font-size: 13px; color: var(--ink-3); padding-left: 12px; border-left: 2px solid var(--green); }
 
-.notice { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; width: min(524px, calc(100% - 24px)); background: var(--forest); color: #F4F6EF; border-radius: var(--r-field); padding: 12px 16px; font-weight: 600; box-shadow: 0 14px 30px -16px rgba(16, 22, 15, 0.6); animation: toast 5s ease-out forwards; pointer-events: none; }
+.notice { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 20; width: min(524px, calc(100% - 24px)); background: var(--forest); color: #F4F6EF; border-radius: var(--r-field); padding: 12px 16px; font-weight: 600; box-shadow: 0 14px 30px -16px rgba(16, 22, 15, 0.6); animation: toast 5s ease-out forwards; pointer-events: none; }
 .notice-error { background: var(--bad); }
+/* At the bottom, over the tabs, so it covers neither the header nor the button of the day; on top while the tutorial speaks from below. */
+.with-tabs > .notice { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px); }
+[data-screen]:has(.coach) > .notice { top: 12px; bottom: auto; }
 
 /* ---- Cards and figures ---- */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px; display: grid; gap: 12px; }
@@ -122,7 +125,7 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .stage.reached { background: var(--live); color: var(--ink); }
 .stage-pill { justify-self: start; padding: 6px 14px; border-radius: 999px; background: var(--live); color: var(--ink); font-size: 14px; font-weight: 700; }
 .stage.reached .stage-pill { background: var(--ink); color: #F4F6EF; }
-.stage h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.02; font-weight: 700; letter-spacing: -0.045em; }
+.stage h1 { font-size: clamp(28px, 8vw, 38px); line-height: 1.06; font-weight: 700; letter-spacing: -0.045em; }
 .stage-goal { display: grid; gap: 8px; font-size: 15px; }
 .stage-goal strong { font-size: 18px; }
 .stage-bar { height: 10px; border-radius: 999px; background: var(--forest-line); overflow: hidden; }
@@ -130,6 +133,8 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .stage.reached .stage-bar { background: rgba(16, 22, 15, 0.18); }
 .stage.reached .stage-bar span { background: var(--ink); }
 .stage-note { font-size: 14px; }
+.stage-save { display: grid; gap: 8px; text-align: center; }
+.stage-save .btn { background: var(--live); color: var(--ink); min-height: 56px; font-size: 18px; }
 .stage .quarter-strip { background: var(--forest); border: 1px solid var(--forest-line); color: #F4F6EF; border-radius: var(--r-field); padding: 12px 14px; font-size: 14px; }
 
 .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 24px; background: #FFFDF8; color: var(--ink); box-shadow: 0 14px 30px -14px rgba(16, 22, 15, 0.45); }
@@ -201,10 +206,10 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 /* ---- Nómina, wallet and money ---- */
 .payroll { grid-template-columns: auto 1fr; align-items: center; border-color: var(--gold); }
 .payroll .btn { grid-column: 1 / -1; }
-.payroll-done { display: flex; align-items: center; gap: 10px; color: var(--green-dark); font-weight: 600; padding: 0 4px; }
+.payroll-done { display: flex; align-items: center; gap: 10px; color: var(--green-dark); font-weight: 600; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-field); }
+.payroll-done strong { margin-left: auto; white-space: nowrap; }
 .coin { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #F3D58A, #C99A3C 60%, #8F6A22); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); display: inline-block; flex: none; }
 .payroll-done .coin { width: 22px; height: 22px; }
-.coin.bounce { animation: coin-bounce 1.8s ease-in-out infinite; }
 .coin-drop .coin { animation: coin-drop 0.7s cubic-bezier(.3, 1.4, .6, 1); }
 
 .figure.bump { animation: bump 0.6s ease-out; }
@@ -232,7 +237,16 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .ad-dots .dot.done { background: var(--gold); }
 .ad-box { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 28px 18px; text-align: center; display: grid; gap: 10px; }
 .ad-creative { height: 130px; border-radius: var(--r-field); display: grid; place-items: center; font-weight: 700; color: #fff; background: var(--green-dark); }
-.objective-change summary { font-weight: 650; cursor: pointer; }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-weight: 650; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--ink-3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.fold[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+.fold-body { display: grid; gap: 12px; }
+.fold[open] > summary + * { margin-top: 14px; }
+.fold-body + .fold-body { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.fold > .help { margin-top: 12px; }
+.fold > .figures + .fold-body { margin-top: 16px; }
+.loss-figure { color: var(--bad); }
 .bar { height: 8px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--green); }
 
@@ -372,8 +386,8 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .coach-nav .btn { margin-left: auto; }
 
 /* ---- What an operation did, and what the month left ---- */
-.action-card { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r-card); }
-.action-card > .icon { width: 40px; height: 40px; border-radius: 50%; background: var(--live); color: var(--forest); animation: pop 0.5s cubic-bezier(.3, 1.4, .6, 1) 0.1s backwards; }
+.action-card { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; border-radius: var(--r-card); }
+.action-card > .icon { width: 34px; height: 34px; border-radius: 50%; background: var(--live); color: var(--forest); animation: pop 0.5s cubic-bezier(.3, 1.4, .6, 1) 0.1s backwards; }
 .action-expense > .icon, .action-prize > .icon { background: #F3D58A; }
 .action-main { display: grid; gap: 6px; min-width: 0; line-height: 1.3; }
 .action-flow { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--live-soft); }
@@ -452,7 +466,7 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 .verify-form .btn { grid-column: 1 / -1; }
 .leaves td:nth-child(2) { font-family: ui-monospace, monospace; }
 
-@keyframes toast { 0% { opacity: 0; transform: translate(-50%, -8px); } 6%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); visibility: hidden; } }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 8px); } 6%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 8px); visibility: hidden; } }
 @keyframes slide-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes bump { 30% { transform: scale(1.1); } }
 @keyframes blink { 50% { opacity: 0.35; } }
@@ -462,7 +476,6 @@ strong, .figure, dd { font-variant-numeric: tabular-nums; }
 @keyframes cero-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
 @keyframes pop { from { opacity: 0; transform: scale(0.7); } }
 @keyframes coin-travel { from { right: calc(100% - 14px); } }
-@keyframes coin-bounce { 50% { transform: translateY(-5px) rotateY(180deg); } }
 @keyframes coin-drop { from { transform: translateY(-30px) scale(0.6); opacity: 0; } }
 @keyframes confetti { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(200px) rotate(540deg); } }
 

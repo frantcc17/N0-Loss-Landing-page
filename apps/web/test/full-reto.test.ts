@@ -40,6 +40,8 @@ const seen: { gestureChildren: number[]; strip: Record<string, string> } = { ges
 const gains: { day: number; yield: string; prize: string; hero: boolean; claim: boolean }[] = [];
 const actions = new Set<string>();
 const profiles: string[] = [];
+const payrollRows: string[] = [];
+const losses: string[] = [];
 const boards: Record<string, string[]> = { league: [], control: [] };
 const coached: Record<string, string[]> = { league: [], control: [] };
 const stripText = (p: Player): string => q(p, '[data-card="quarter"]')?.textContent ?? '';
@@ -93,6 +95,7 @@ async function playDay(p: Player, day: number): Promise<void> {
       if (consent) consent.checked = true;
       await click(p, 'start');
     } else if (screen.startsWith('survey-') || screen === 'loss') {
+      if (screen === 'loss') losses.push([...p.root.querySelectorAll('.figures dt, .figures dd')].map(e => e.textContent).join('|'));
       answerAllSelects(p);
       await click(p, 'survey-submit');
     } else if (screen === 'profile') {
@@ -120,11 +123,9 @@ async function playDay(p: Player, day: number): Promise<void> {
     log();
     await click(p, 'coach-next');
     log();
-    await click(p, 'payroll');
+    await click(p, 'coach-next');
     log();
-    await click(p, 'fill-goal');
-    log();
-    await click(p, 'deposit');
+    await click(p, 'save-goal');
     log();
     expect(q(p, '.action-card')).not.toBeNull();
     await click(p, 'coach-next');
@@ -136,16 +137,25 @@ async function playDay(p: Player, day: number): Promise<void> {
     expect(q(p, '[data-card="coach"]')).toBeNull();
   } else expect(q(p, '[data-card="coach"]'), `day ${day}`).toBeNull();
   if (p.group === 'league' && (day === 5 || day === 6)) seen.strip[`${day}-before`] = stripText(p);
-  if (q(p, '[data-action="payroll"]')) await click(p, 'payroll');
+  // Entering is enough to receive the payroll: there is no button to press.
+  expect(q(p, '[data-action="payroll"]'), `day ${day}`).toBeNull();
+  payrollRows.push(q(p, '.payroll-done')?.textContent ?? '');
+  expect(q(p, '[data-fold="money"]')?.hasAttribute('open'), `day ${day}`).toBe(false);
   if (q(p, '[data-action="shock"]')) {
+    // The expense goes before the button to save: both use the money of the Cuenta.
+    const order = [...p.root.querySelectorAll('[data-event="expense"], [data-card="today-goal"]')].map(e => e.getAttribute('data-event') ?? 'goal');
+    expect(order).toEqual(['expense', 'goal']);
     // Pay the expense (day 7 with params v4) from the account (it has enough), nothing from savings.
     setValue(p, 'input[name="from-savings"]', '0');
     await click(p, 'shock');
   }
-  if (q(p, '[data-action="fill-goal"]')) {
-    await click(p, 'fill-goal');
-    await click(p, 'deposit');
+  // One tap complies the month; the tutorial already did it on day 1.
+  if (day > 1) {
+    expect(q(p, '[data-action="save-goal"]')?.textContent, `day ${day}`).toBe('Ahorrar 40 nEUR');
+    await click(p, 'save-goal');
   }
+  expect(q(p, '[data-card="today-goal"] h1')?.textContent, `day ${day}`).toBe('¡Cumples!');
+  expect(q(p, '[data-action="save-goal"]')).toBeNull();
   boards[p.group]?.push([...p.root.querySelectorAll('.board .tile-label')].map(x => x.textContent).join('|'));
   expect(p.root.querySelectorAll('.month-dot')).toHaveLength(DAYS);
   expect(p.root.querySelectorAll('.month-done').length, `day ${day}`).toBeGreaterThanOrEqual(day - 2); // The withdrawal of day 10 loses that month.
@@ -308,8 +318,27 @@ describe('the whole reto through the web app, accelerated clock', () => {
     expect(gains.some(g => g.hero)).toBe(true);
   });
 
-  it('payroll, saving, withdrawing, the expense and the prize show their animated card', () => {
-    expect([...actions].sort()).toEqual(['action-deposit', 'action-expense', 'action-payroll', 'action-prize', 'action-withdrawal']);
+  it('entering pays the payroll of each day, with the extra pay on its day', () => {
+    expect(payrollRows).toHaveLength(2 * DAYS);
+    expect(payrollRows.slice(0, 2)).toEqual(['Nómina de enero+100 nEUR', 'Nómina de enero+100 nEUR']);
+    expect(payrollRows.filter(t => t.includes('y paga extra+200 nEUR'))).toHaveLength(2);
+  });
+
+  it('the loss screen shows what was saved that day apart from what the strategy lost, and it adds up', () => {
+    expect(losses).toHaveLength(2);
+    const cents = (t: string | undefined): number => Math.round(Number((t ?? '').replace(' nEUR', '').replaceAll('.', '').replace(',', '.').replace('−', '-')) * 100);
+    for (const text of losses) {
+      const parts = text.split('|');
+      expect(parts.filter((_, i) => i % 2 === 0)).toEqual(['Tu Ahorro antes', 'Lo que ahorraste ese día', 'Resultado de la estrategia', 'Tu Ahorro ahora']);
+      const [before, saved, strategy, after] = parts.filter((_, i) => i % 2 === 1).map(cents);
+      expect(saved).toBe(4000);
+      expect(strategy).toBeLessThan(0);
+      expect((before ?? 0) + (saved ?? 0) + (strategy ?? 0)).toBe(after);
+    }
+  });
+
+  it('saving, withdrawing, the expense and the prize show their animated card', () => {
+    expect([...actions].sort()).toEqual(['action-deposit', 'action-expense', 'action-prize', 'action-withdrawal']);
   });
 
   it('the first survey gives a saver type and a tip that do not touch the prizes', () => {
@@ -318,7 +347,7 @@ describe('the whole reto through the web app, accelerated clock', () => {
   });
 
   it('the tutorial walks both groups through the first day, step by step', () => {
-    const steps = ['¡Hola! Soy Cero', 'Tus meses', 'Cobra tu nómina', 'Elige cuánto ahorrar', 'Ahora, ahorra', 'Tus cifras', 'Aquí tienes lo demás', 'Y mañana, otro mes'];
+    const steps = ['¡Hola! Soy Cero', 'Tus meses', 'Tu nómina ya está aquí', 'Ahora, ahorra', 'Tus cifras', 'Aquí tienes lo demás', 'Y mañana, otro mes'];
     expect(coached.league).toEqual(steps);
     expect(coached.control).toEqual(steps);
   });

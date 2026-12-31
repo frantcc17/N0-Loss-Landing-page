@@ -458,7 +458,7 @@ Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entr
 | Cohorte | Una liga nueva cada día a las 00:00 de Madrid. Quien se registra ese día entra en ella y su día 1 dura hasta el primer cierre. Los participantes simulados completan hasta 1.000 |
 | Grupo | Al empezar, sorteo con semilla: 50% liga, 50% control. Se guarda y no cambia |
 | Día y mes | El día n de la cohorte es el mes n de la simulación; el día 1 es enero |
-| Nómina | 100 nEUR a la Cuenta, una vez por día, al pulsar «Cobrar nómina». Si no entra, no cobra y su racha se corta si no cumple |
+| Nómina | 100 nEUR a la Cuenta, una vez por día, la primera vez que entra en el reto ese día, sin pulsar nada. Si no entra, no cobra y su racha se corta si no cumple |
 | Objetivo | Al empezar, mínimo 30 nEUR al mes. Puede subirlo cuando quiera; bajarlo solo vale desde el día siguiente |
 | Ahorro | Mover de la Cuenta al Ahorro. Tope de 1.000 nEUR en el Ahorro por persona. Se guarda la hora en que el ahorro neto del día alcanza el objetivo |
 | Retirada | Mover del Ahorro a la Cuenta, con motivo opcional. Resta del ahorro neto del día |
@@ -879,8 +879,8 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 
 | Pantalla | Contenido | Eventos |
 | --- | --- | --- |
-| Bienvenida | Inicio guiado en cuatro pasos: cada día es un mes, los tres gestos del día (nómina, ahorro, volver mañana), los imprevistos y que es dinero de prueba; en el último paso, objetivo inicial y consentimiento de métricas. Después, encuesta del día 1 | demo\_started, survey\_answered |
-| Hoy | Día y mes simulado; esfera de los 30 meses (cumplidos, no cumplidos, hoy y por venir, agrupados por trimestre en v3) con el progreso del objetivo de hoy en el centro; guía de los primeros días (hasta el día 3: cobrar la nómina, ahorrar el objetivo, ver Movimientos y, en la liga, ver Liga; se puede ocultar); botón «Cobrar nómina», Cuenta y Ahorro, evento del día, acceso a ahorrar y retirar | session\_started, payroll\_claimed, event\_viewed |
+| Bienvenida | Inicio guiado en cuatro pasos: cada día es un mes, cómo se cumple un mes (entrar y recibir la nómina, un toque en «Ahorrar», volver mañana), los imprevistos y que es dinero de prueba; en el último paso, objetivo inicial y consentimiento de métricas. Después, encuesta del día 1 | demo\_started, survey\_answered |
+| Hoy | Día y mes simulado; esfera de los 30 meses (cumplidos, no cumplidos, hoy y por venir, agrupados por trimestre en v3) con el progreso del objetivo de hoy en el centro; guía de los primeros días (hasta el día 3: ahorrar el objetivo, ver Movimientos y, en la liga, ver Liga; se puede ocultar); nómina del día ya ingresada, botón «Ahorrar» con lo que falta para el objetivo, Cuenta y Ahorro, evento del día, otro importe o retirar | session\_started, payroll\_claimed, event\_viewed |
 | Movimientos | Tus movimientos por mes con su importe y dirección (Cuenta, Ahorro), totales de lo que ha entrado, lo ahorrado neto y los imprevistos; con testnet activo, el enlace de cada transacción al explorador de Stellar testnet y de tu cuenta; si no, que el registro en testnet está en pausa. Los dos grupos | — |
 | Ahorrar y retirar | Importe con atajos (objetivo, todo), motivo de la retirada, aviso si se rompe la racha (solo liga) | deposit\_made, withdrawal\_made |
 | Liga (solo liga) | Puesto provisional, puntos por componente, distancia al corte, bolsa del mes por fuentes, tarjeta del patrocinador | league\_viewed, sponsor\_viewed, sponsor\_clicked |
@@ -888,7 +888,7 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 | Resultado del mes (solo liga) | Puntos, puesto, nivel, premio con botón «Reclamar», emblemas por origen, logros nuevos, reto | result\_viewed, prize\_claimed, emblem\_earned, achievement\_earned |
 | Emblemas (solo liga) | Saldo por categoría, logros conseguidos y pendientes; «no canjeables en la demo» | emblems\_viewed |
 | Imprevisto, día 8 | Explicación y elección de cómo pagarlo | shock\_resolved |
-| Pérdida, día 22 | Qué ha pasado, cuánto vale ahora tu Ahorro, qué es el modo pérdida; después, encuesta de 3 preguntas | loss\_viewed, survey\_answered |
+| Pérdida, día 22 | Qué ha pasado, tu Ahorro antes y ahora, con lo ahorrado ese día aparte del resultado de la estrategia, qué es el modo pérdida; después, encuesta de 3 preguntas | loss\_viewed, survey\_answered |
 | Invitar | Enlace personal y estado de cada invitación | invite\_sent, invite\_valid |
 | Cómo funciona | Reglas, reparto 60/30/10, que la liga se completa con participantes simulados, enlace a la verificación | howto\_viewed |
 | Final, día 30 | Resumen: ahorrado, rendimiento, premios, emblemas; comparación con un fondo al 4,5%; encuesta final e intención de depósito real | demo\_finished, survey\_answered, beta\_intent |
@@ -906,7 +906,9 @@ Móvil primero, español de España, con el sistema de diseño de N0Loss. Cada p
 
 **Hoy, con el estilo de los vídeos.** Un panel oscuro mientras falta ahorrar y verde al cumplir, con el mes, el titular y el avance del objetivo. Dentro, la tarjeta de cifras: un punto por mes agrupado de tres en tres, lo ahorrado, el escalón (multiplicador de la racha), lo generado («Para ti», `totals.earnedCents`), los premios cobrados (`totals.prizeCents`), las estrellas y la Cuenta. El grupo de control ve meses cumplidos y objetivo en lugar de escalón, premios y estrellas.
 
-**Tarjetas y salida.** Cada operación (nómina, ahorro, retirada, imprevisto y cobro) muestra una tarjeta animada con el importe y de dónde a dónde va el dinero; desaparece sola. El resultado del mes abre con «Lo que te deja» el mes: rendimiento simulado, premio y estrellas; si hay premio, va antes en una tarjeta propia, con su botón «Reclamar». «Salir» está en todas las pantallas con sesión: cierra la sesión, no borra nada y avisa de que los meses se siguen cerrando. Con movimiento reducido no hay animaciones.
+**Un toque al día** (decisión del fundador, 31 de diciembre de 2026). La nómina llega sola la primera vez que se entra cada día: la web la pide al cargar (`POST /demo/payroll`) y, si falla, ofrece volver a intentarlo. El panel de Hoy lleva un solo botón, «Ahorrar», con lo que falta para el objetivo o, si no cabe, lo que quede en la Cuenta o hasta el tope; ahorrar nunca es automático. Un imprevisto sin pagar va antes que ese botón. «Otro importe o retirar» y «Más» (vídeos, Premio fundador y cambiar el objetivo) están plegados. El resultado del mes enseña lo que deja el mes y «Continuar»; el resto va en «Ver detalle». Si la página sigue abierta de un día para otro, se recarga al volver a ella. Como la nómina es un movimiento, entrar ya cuenta como día activo para el Premio fundador, y la primera nómina del embudo mide la primera entrada.
+
+**Tarjetas y salida.** Cada operación (ahorro, retirada, imprevisto y cobro) muestra una tarjeta animada con el importe y de dónde a dónde va el dinero; sale abajo, sin tapar la cabecera, y desaparece sola. El resultado del mes abre con «Lo que te deja» el mes: rendimiento simulado, premio y estrellas; si hay premio, va antes en una tarjeta propia, con su botón «Reclamar». «Salir» está en todas las pantallas con sesión: cierra la sesión, no borra nada y avisa de que los meses se siguen cerrando. Con movimiento reducido no hay animaciones.
 
 La página pública de verificación muestra en los cierres de trimestre los aspirantes, las plazas de la liga y del patrocinador y, por participante, su escalón, sus trimestres sin premio y si aspiraba.
 
@@ -1085,7 +1087,7 @@ La encuesta del día 1 termina con el perfil: cuatro formas de ahorrar según la
 
 ### Tutorial
 
-Los primeros tres días, la primera vez que se abre Hoy, Cero (el 0 de N0Loss, con una casilla por mes) guía ocho pasos sobre la pantalla real: ilumina el botón, dice qué pulsar y qué ocurre. Las operaciones son las del participante. «Saltar tutorial» y Escape lo cierran, «Más tarde» pasa un paso y se puede repetir desde Cómo funciona. Es igual en los dos grupos, salvo la mención a la liga. Eventos: `tutorial_started`, `tutorial_step`, `tutorial_completed`, `tutorial_skipped` (con el paso) y `survey_skipped`.
+Los primeros tres días, la primera vez que se abre Hoy, Cero (el 0 de N0Loss, con una casilla por mes) guía siete pasos sobre la pantalla real: ilumina el botón, dice qué pulsar y qué ocurre. Las operaciones son las del participante. «Saltar tutorial» y Escape lo cierran, «Más tarde» pasa un paso y se puede repetir desde Cómo funciona. Es igual en los dos grupos, salvo la mención a la liga. Eventos: `tutorial_started`, `tutorial_step`, `tutorial_completed`, `tutorial_skipped` (con el paso) y `survey_skipped`.
 
 ## Textos obligatorios, privacidad y seguridad
 

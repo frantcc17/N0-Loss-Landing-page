@@ -11,10 +11,8 @@ export interface CoachStep {
   target?: string;
   title: string;
   text: string;
-  /** The participant has to press the lit element. */
+  /** The participant has to press the lit element; the step ends when `done` is true after the reload. */
   press?: boolean;
-  /** Pressing it is enough to move on; otherwise the step ends when `done` is true after the reload. */
-  movesOn?: boolean;
   /** Already done today: the step is passed over. */
   done?: boolean;
 }
@@ -62,7 +60,6 @@ export function mountCoach(screen: HTMLElement, steps: CoachStep[], from: number
     window.removeEventListener('scroll', place);
     window.removeEventListener('resize', place);
     document.removeEventListener('keydown', onKey);
-    screen.removeEventListener('click', onPress, true);
     layer.remove();
   };
   const go = (i: number): void => {
@@ -82,10 +79,6 @@ export function mountCoach(screen: HTMLElement, steps: CoachStep[], from: number
     on.onSkip(step);
   };
   const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') skip(); };
-  const onPress = (e: Event): void => {
-    const step = steps[index];
-    if (step?.movesOn && targetOf()?.contains(e.target as Node)) queueMicrotask(() => { if (layer.isConnected) go(index + 1); });
-  };
   function render(): void {
     const step = steps[index] as CoachStep;
     on.onStep(index);
@@ -111,7 +104,6 @@ export function mountCoach(screen: HTMLElement, steps: CoachStep[], from: number
   window.addEventListener('scroll', place, { passive: true });
   window.addEventListener('resize', place);
   document.addEventListener('keydown', onKey);
-  screen.addEventListener('click', onPress, true);
   render();
   return close;
 }

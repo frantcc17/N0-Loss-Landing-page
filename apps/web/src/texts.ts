@@ -165,7 +165,7 @@ export const chainNotice = (chain: NonNullable<Rules['chain']>): string =>
 
 /** The maintenance rule of the league for those at the cap (params v2). */
 export const MAINTENANCE_NOTICE =
-  'Tu Ahorro está en el tope: sigues en la liga con la regla de mantenimiento. Cumples cada mes si entras (cobras la nómina) y no retiras nada; ' +
+  'Tu Ahorro está en el tope: sigues en la liga con la regla de mantenimiento. Cumples cada mes si entras y no retiras nada; ' +
   'sumas constancia y racha, pero no mejora, así que compites por detrás de quien todavía está construyendo su ahorro.';
 
 /**

@@ -175,7 +175,7 @@ export function monthDots(o: { day: number; days: number; group: number; history
 
 /** What an operation did: money moving from one place to another. */
 export interface ActionCard {
-  kind: 'payroll' | 'deposit' | 'withdrawal' | 'expense' | 'prize';
+  kind: 'deposit' | 'withdrawal' | 'expense' | 'prize';
   text: string;
   cents: number;
   from: string;
@@ -192,7 +192,7 @@ export function actionCard(card: ActionCard): HTMLElement {
         h('span', {}, card.from),
         h('span', { class: 'action-track', 'aria-hidden': 'true' }, h('span', { class: 'coin' })),
         h('span', {}, card.to))),
-    h('strong', { class: 'action-amount', 'aria-hidden': 'true' }, nEUR(card.cents)));
+    h('strong', { class: 'action-amount' }, nEUR(card.cents)));
 }
 
 /**
