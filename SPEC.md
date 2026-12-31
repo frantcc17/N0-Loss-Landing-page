@@ -599,6 +599,8 @@ Decisión del fundador (28 de diciembre de 2026): las estrellas son lo único ca
 
 **Emblemas.** Se enseñan en la pestaña Estrellas, con los meses cumplidos y la racha del historial. No son dinero, no se transfieren, no se canjean y no se gastan, ni en el reto ni en el producto real. En el producto real, un premio exclusivo del catálogo pide un emblema y se canjea con estrellas. Por definir: qué premios son y qué emblema pide cada uno.
 
+**Invitaciones válidas.** Una invitación cuenta para la cola de la beta y el ranking cuando la persona invitada completa 7 días distintos del reto: días ya cerrados en los que ahorró (la nómina sola no cuenta). Los apunta el cierre nocturno en `challenge_period_days`, que también da el número de edición de Fundador por orden de llegada.
+
 **Imágenes.** Las estrellas son redondas y doradas (`frontend/estrellas/`); los emblemas, cuadrados (`frontend/emblemas/`), con su versión bloqueada si aún no se tienen.
 
 | Emblema | Cuándo |

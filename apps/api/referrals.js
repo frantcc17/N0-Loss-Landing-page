@@ -3,6 +3,8 @@
 'use strict';
 
 const SELF_REFERRAL_WINDOW_HOURS = 24;
+// Días distintos del reto, con ahorro, que completa la persona invitada para que la invitación cuente.
+const REFERRAL_PERIODS_REQUIRED = 7;
 
 // «r» es la persona invitada y «w» quien invita: misma IP en menos de 24 h no cuenta.
 const NOT_SELF_REFERRAL_SQL = `NOT (r.ip_address IS NOT NULL AND r.ip_address = w.ip_address
@@ -36,4 +38,4 @@ const REFERRAL_STATS_SQL = `WITH confirmed AS (
               ), 0)::int AS emblems_accumulated
        FROM ranked WHERE ref_code = $1`;
 
-module.exports = { SELF_REFERRAL_WINDOW_HOURS, NOT_SELF_REFERRAL_SQL, REFERRAL_STATS_SQL };
+module.exports = { REFERRAL_PERIODS_REQUIRED, SELF_REFERRAL_WINDOW_HOURS, NOT_SELF_REFERRAL_SQL, REFERRAL_STATS_SQL };

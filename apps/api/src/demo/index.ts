@@ -11,4 +11,5 @@ export * from './service.js';
 export * from './store.js';
 export * from './chain.js';
 export * from './cohort-start.js';
+export * from './referral-days.js';
 export { addDays, daysBetween, hoursSince, localDate, localMidnight } from './time.js';
