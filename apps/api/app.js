@@ -230,12 +230,12 @@ const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 // ---------------------------------------------------------------------
 // INVITACIONES VÁLIDAS
 // Una invitación cuenta cuando la persona invitada (r) ha confirmado su email,
-// tiene cuenta y ha completado 7 días distintos del reto (referral_qualified_at).
+// tiene cuenta y ha completado 7 días distintos del reto (referral_qualified_at, que
+// marca el cierre nocturno: apps/api/src/demo/referral-days.ts).
 // No cuentan los autorreferidos probables: misma IP que quien invita (w) y
 // alta con menos de 24 h de diferencia.
 // ---------------------------------------------------------------------
-const REFERRAL_PERIODS_REQUIRED = 7;
-const { NOT_SELF_REFERRAL_SQL, REFERRAL_STATS_SQL, SELF_REFERRAL_WINDOW_HOURS } = require('./referrals');
+const { REFERRAL_PERIODS_REQUIRED, NOT_SELF_REFERRAL_SQL, REFERRAL_STATS_SQL, SELF_REFERRAL_WINDOW_HOURS } = require('./referrals');
 
 // ¿El código pertenece a alguien que se dio de alta desde esta IP hace menos de 24 h?
 async function isLikelySelfReferral(connection, code, ip) {
@@ -694,58 +694,6 @@ router.get('/account/me', async (req, res) => {
   } catch (err) {
     console.error('[GET /account/me]', err.message);
     return res.status(500).json({ ok: false, message: 'No se pudo consultar la sesión.' });
-  }
-});
-
-// ---------------------------------------------------------------------
-// RETO DE TESTNET: registra que la persona ha cerrado un periodo hoy.
-// Cuenta como máximo un periodo por día natural (hora peninsular), aunque la
-// demo local permita cerrar varios seguidos. Al llegar a 7 días distintos,
-// sus invitaciones pasan a contar para quien la invitó.
-// ---------------------------------------------------------------------
-router.post('/account/challenge/period', checkLimiter, async (req, res) => {
-  try {
-    const account = await getAccountForSession(req);
-    if (!account) return res.status(401).json({ ok: false, message: 'Inicia sesión para registrar tu día del reto.' });
-
-    await db.query(
-      `INSERT INTO challenge_period_days (account_id, period_date)
-       VALUES ($1, (NOW() AT TIME ZONE 'Europe/Madrid')::date)
-       ON CONFLICT (account_id, period_date) DO NOTHING`,
-      [account.id]
-    );
-    const { rows } = await db.query(
-      'SELECT COUNT(*)::int AS days FROM challenge_period_days WHERE account_id = $1',
-      [account.id]
-    );
-    const days = rows[0].days;
-    if (days >= REFERRAL_PERIODS_REQUIRED) {
-      await db.query(
-        'UPDATE account_users SET referral_qualified_at = COALESCE(referral_qualified_at, NOW()) WHERE id = $1',
-        [account.id]
-      );
-    }
-    // Fundador: número de edición en orden de llegada al primer día cerrado.
-    // nextval solo se evalúa si la fila aún no tiene edición, así que no se gastan números.
-    await db.query(
-      `UPDATE account_users SET founder_testnet_edition = nextval('founder_testnet_edition_seq')
-       WHERE id = $1 AND founder_testnet_edition IS NULL`,
-      [account.id]
-    );
-    const { rows: founderRows } = await db.query(
-      'SELECT founder_testnet_edition AS edition FROM account_users WHERE id = $1',
-      [account.id]
-    );
-    return res.json({
-      ok: true,
-      challenge_days: days,
-      challenge_days_required: REFERRAL_PERIODS_REQUIRED,
-      qualified: days >= REFERRAL_PERIODS_REQUIRED,
-      founder_edition: founderRows[0].edition,
-    });
-  } catch (err) {
-    console.error('[POST /account/challenge/period]', err.message);
-    return res.status(500).json({ ok: false, message: 'No se pudo registrar el día del reto.' });
   }
 });
 

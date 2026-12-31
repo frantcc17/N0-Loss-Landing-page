@@ -6,7 +6,7 @@
 import { closeControlMonth, closeMonth, isQuarterly } from '@n0loss/league-engine';
 import { buildTree } from '@n0loss/merkle';
 import type { MonthResult } from '@n0loss/league-engine';
-import { addDays, awardEmbajadorBadges, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, openCohorts, simulatedAlias, ttlJob } from '@n0loss/api/demo';
+import { addDays, awardEmbajadorBadges, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, openCohorts, recordChallengeDays, simulatedAlias, ttlJob } from '@n0loss/api/demo';
 import type { Cohort, Db } from '@n0loss/api/demo';
 
 export type CloseStatus = 'closed' | 'skipped';
@@ -259,6 +259,12 @@ export async function runNightlyClose(db: Db, now: Date, options: CloseOptions =
     } catch (err) {
       report.error = err instanceof Error ? err.message : String(err);
     }
+  }
+  // Valid invitations. The months are already closed: a failure here is retried the next night.
+  try {
+    await recordChallengeDays(db, now);
+  } catch (err) {
+    console.error('[close] recordChallengeDays', err instanceof Error ? err.message : err);
   }
   return reports;
 }

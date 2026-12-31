@@ -121,7 +121,7 @@ ALTER TABLE beta_accounts ALTER COLUMN smart_account TYPE VARCHAR(56);
 ALTER TABLE beta_accounts ALTER COLUMN owner TYPE VARCHAR(56);
 
 -- Reto de testnet: un registro por persona y día natural (hora peninsular)
--- en el que cierra un periodo del reto. Solo se guarda la fecha.
+-- del reto ya cerrado en el que ahorró. Lo escribe el cierre nocturno. Solo se guarda la fecha.
 -- Una invitación cuenta cuando la persona invitada completa 7 días distintos:
 -- referral_qualified_at guarda cuándo llegó al séptimo.
 CREATE TABLE IF NOT EXISTS challenge_period_days (
