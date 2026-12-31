@@ -8,6 +8,7 @@ import {
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
+import { listTransactions } from './transactions.js';
 import { reservationCount } from './cohort-start.js';
 import type { Db } from './db.js';
 
@@ -116,6 +117,17 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
     try {
       res.setHeader('Cache-Control', 'public, max-age=60');
       res.json({ ok: true, ...(await reservationCount(options.db, options.now(), options.paramsVersion)) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Public: every testnet transaction of the reto, without saying whose it is.
+  router.get('/demo/transactions', async (req, res, next) => {
+    try {
+      const view = await listTransactions(options.db, { origin: req.query.origin, before: req.query.before });
+      res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=30');
+      res.json({ ok: true, ...view });
     } catch (err) {
       next(err);
     }
