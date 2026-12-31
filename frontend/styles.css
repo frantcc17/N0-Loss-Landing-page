@@ -1832,3 +1832,42 @@ input[type="range"] { display: block; width: 100%; height: 44px; margin: 0; acce
 .proof-list a { display: inline-block; padding: 4px 0; white-space: nowrap; }
 #verificalo .risk-block { margin: 32px 0; }
 #verificalo .risk-block h2 { font-size: 22px; }
+
+/* /transacciones: totals, filters and the list; .pt-open is its card on the home page */
+.tx-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tx-totals > div { display: grid; gap: 2px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.tx-totals strong { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.tx-totals span { font-size: 15px; color: var(--ink-2); }
+.tx-totals .tx-main { background: var(--green); border-color: var(--green); color: #fff; }
+.tx-totals .tx-main span { color: #fff; }
+.tx-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+.tx-filters button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.tx-filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tx-status { margin-top: 20px; color: var(--ink-2); }
+.tx-items { list-style: none; margin: 16px 0 0; padding: 0; }
+.tx-items li { display: grid; grid-template-columns: minmax(0, 1fr) auto 104px; align-items: center; gap: 16px; min-height: 64px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.tx-items li > div { display: grid; gap: 2px; }
+.tx-items strong { font-size: 16px; font-weight: 600; }
+.tx-items div span { font-size: 14px; color: var(--ink-2); }
+.tx-tag { padding: 4px 12px; border-radius: var(--r-pill); background: var(--surface-soft); color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.tx-people { background: var(--green-soft); color: var(--green-dark); }
+.tx-team { background: var(--gold-soft); color: var(--gold); }
+.tx-items a { padding: 12px 0; text-align: right; font-family: ui-monospace, monospace; font-size: 14px; color: var(--green); }
+.tx-more { margin-top: 20px; }
+#transacciones .risk-block { margin: 40px 0 32px; }
+#transacciones .risk-block h2 { font-size: 22px; }
+.pt-open { flex-direction: row; align-items: center; gap: 20px; }
+.pt-open h2 { margin: 0 0 4px; font-size: 24px; line-height: 1.2; letter-spacing: -.5px; }
+.pt-open .pt-btn { margin-left: auto; white-space: nowrap; }
+@media (max-width: 760px) {
+  .tx-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tx-totals > div { padding: 16px; }
+  .tx-totals strong { font-size: 26px; }
+  .tx-items li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+  .tx-items li > div { grid-row: span 2; }
+  .tx-items li > .tx-tag { justify-self: end; }
+  .tx-items li > .tx-tag:last-child { grid-row: span 2; }
+  .tx-items a { padding: 6px 0; }
+  .pt-open { flex-direction: column; align-items: flex-start; }
+  .pt-open .pt-btn { margin-left: 0; width: 100%; text-align: center; }
+}

@@ -1,0 +1,40 @@
+<section class="sec page-sec" id="transacciones">
+  <a class="view-back" href="/">← Volver al inicio</a>
+  <div class="sec-head">
+    <div class="eyebrow">Transparencia</div>
+    <h1>Las transacciones del reto</h1>
+    <p class="lead">Cada operación del reto se registra en Stellar testnet, una red pública de pruebas. Aquí están todas, con su enlace al explorador. El dinero es de prueba y no tiene valor.</p>
+  </div>
+
+  <div id="tx-list" data-tx-list>
+    <div class="tx-totals" aria-label="Totales">
+      <div class="tx-main"><strong data-tx-total="people">–</strong><span>de participantes</span></div>
+      <div><strong data-tx-total="savings">–</strong><span>de ellas, ahorros</span></div>
+      <div><strong data-tx-total="auto">–</strong><span>automáticas</span></div>
+      <div><strong data-tx-total="team">–</strong><span>del equipo</span></div>
+    </div>
+    <p class="ez-note">Una transacción no es una persona: cada participante genera varias. La nómina de prueba también cuenta y llega sola al entrar. Las automáticas son cierres, preparación de cuentas y mantenimiento, y existen aunque no participe nadie.</p>
+
+    <div class="tx-filters" role="group" aria-label="Filtrar las transacciones">
+      <button type="button" data-tx-filter="" aria-pressed="true">Todas</button>
+      <button type="button" data-tx-filter="people" aria-pressed="false">Participantes</button>
+      <button type="button" data-tx-filter="auto" aria-pressed="false">Automáticas</button>
+      <button type="button" data-tx-filter="team" aria-pressed="false">Equipo</button>
+    </div>
+    <p class="tx-status" data-tx-status role="status">Cargando transacciones…</p>
+    <ul class="tx-items" data-tx-items></ul>
+    <button class="btn tx-more" type="button" data-tx-more hidden>Ver más</button>
+  </div>
+
+  <div class="pending-block risk-block">
+    <div class="pending-tag">Cómo leer esta lista</div>
+    <h2>Lo que ves y lo que no</h2>
+    <ul class="risk-list">
+      <li><strong>Sin nombres:</strong> no mostramos emails ni alias. Al abrir una transacción sí se ven la cuenta de prueba y el importe, porque la red es pública.</li>
+      <li><strong>Los participantes simulados no están:</strong> existen solo fuera de la cadena.</li>
+      <li><strong>Las cuentas las gestiona N0Loss:</strong> en testnet firmamos por cada participante.</li>
+      <li><strong>Testnet se reinicia de vez en cuando:</strong> si ocurre, los enlaces anteriores dejan de funcionar.</li>
+    </ul>
+  </div>
+  <p>¿Quieres ver los contratos o comprobar un reparto? Está en <a href="/verificalo">Verifícalo tú mismo</a>.</p>
+</section>

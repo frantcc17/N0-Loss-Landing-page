@@ -67,6 +67,14 @@ const PAGES = [
     updated: '2026-12-29',
   },
   {
+    slug: 'transacciones',
+    content: 'pages/transacciones.html',
+    title: 'Transacciones del reto en Stellar testnet | N0Loss',
+    description: 'Todas las transacciones del reto de N0Loss en Stellar testnet, con enlace al explorador: las de participantes, separadas de las automáticas y las del equipo.',
+    crumb: 'Transacciones',
+    updated: '2026-12-31',
+  },
+  {
     slug: 'ligas',
     content: 'pages/ligas.html',
     title: 'Ligas de constancia | N0Loss',

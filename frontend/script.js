@@ -1098,6 +1098,7 @@ async function initPage() {
     initMobileCta,
     initCohortStart,
     initCeroReplay,
+    initTransactions,
   ];
 
   for (const step of steps) {
@@ -1151,6 +1152,112 @@ function renderCohortStart(section) {
       counter.hidden = false;
     })
     .catch(() => undefined);
+}
+
+/* =======================================================
+   TRANSACCIONES (/transacciones)
+   ======================================================= */
+const TX_EXPLORER = 'https://stellar.expert/explorer/testnet/tx/';
+const TX_KINDS = {
+  mint: 'Nómina de prueba',
+  burn: 'Pago de un imprevisto',
+  vault_deposit: 'Ahorro',
+  vault_withdraw: 'Retirada',
+  claim: 'Premio cobrado',
+  account_create: 'Cuenta de prueba creada',
+  account_trust: 'Cuenta preparada para nEUR',
+  vault_deploy: 'Hucha de la liga creada',
+  vault_seed_mint: 'Depósito inicial de la hucha',
+  vault_seed: 'Depósito inicial de la hucha',
+  close_mint_yield: 'Cierre: rendimiento simulado',
+  close_report_yield: 'Cierre: reparto del rendimiento',
+  close_loss: 'Cierre: pérdida simulada',
+  close_fund_mint: 'Cierre: fondos para premios',
+  close_fund: 'Cierre: bolsa de premios financiada',
+  close_publish: 'Cierre: lista de premios publicada',
+  ttl_extend: 'Mantenimiento de los contratos',
+};
+const TX_ORIGINS = { people: 'Participante', team: 'Equipo', auto: 'Automática' };
+
+function txItem(tx) {
+  const li = document.createElement('li');
+  const text = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = TX_KINDS[tx.kind] || 'Operación del reto';
+  const detail = document.createElement('span');
+  const when = tx.at ? new Date(tx.at).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  detail.textContent = [when, tx.league ? `Liga ${tx.league}` : ''].filter(Boolean).join(' · ');
+  text.append(title, detail);
+  const tag = document.createElement('span');
+  tag.className = `tx-tag tx-${tx.origin}`;
+  tag.textContent = TX_ORIGINS[tx.origin] || '';
+  li.append(text, tag);
+  // Solo se enlaza un identificador con la forma de una transacción de Stellar.
+  if (/^[0-9a-f]{64}$/i.test(tx.tx)) {
+    const link = document.createElement('a');
+    link.href = TX_EXPLORER + tx.tx;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = `${tx.tx.slice(0, 8)}…`;
+    link.setAttribute('aria-label', `Ver en el explorador: ${title.textContent}, ${tx.tx.slice(0, 8)}`);
+    li.append(link);
+  }
+  return li;
+}
+
+function initTransactions() {
+  const root = document.querySelector('[data-tx-list]');
+  if (!root) return;
+  const list = root.querySelector('[data-tx-items]');
+  const status = root.querySelector('[data-tx-status]');
+  const more = root.querySelector('[data-tx-more]');
+  let origin = '';
+  let next = null;
+  let request = 0;
+
+  const load = async fresh => {
+    const mine = ++request;
+    if (fresh) {
+      next = null;
+      list.replaceChildren();
+    }
+    more.hidden = true;
+    status.hidden = false;
+    status.textContent = 'Cargando transacciones…';
+    const params = new URLSearchParams();
+    if (origin) params.set('origin', origin);
+    if (next) params.set('before', next);
+    try {
+      const response = await fetch(`${API_BASE}/demo/transactions?${params}`);
+      if (!response.ok) throw new Error(String(response.status));
+      const result = await response.json();
+      if (mine !== request) return; // Se ha cambiado de filtro mientras cargaba.
+      root.querySelectorAll('[data-tx-total]').forEach(el => {
+        el.textContent = Number(result.totals[el.dataset.txTotal] || 0).toLocaleString('es-ES');
+      });
+      list.append(...result.items.map(txItem));
+      next = result.next;
+      more.textContent = 'Ver más';
+      more.hidden = !next;
+      status.textContent = list.children.length ? '' : 'Todavía no hay transacciones de este tipo.';
+      status.hidden = list.children.length > 0;
+    } catch {
+      if (mine !== request) return;
+      status.textContent = 'No hemos podido cargar las transacciones.';
+      more.textContent = 'Volver a intentarlo';
+      more.hidden = false;
+    }
+  };
+
+  root.querySelectorAll('[data-tx-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      origin = button.dataset.txFilter;
+      root.querySelectorAll('[data-tx-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      load(true);
+    });
+  });
+  more.addEventListener('click', () => load(false));
+  load(true);
 }
 
 document.addEventListener('DOMContentLoaded', initPage);
