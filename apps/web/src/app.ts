@@ -45,6 +45,9 @@ const spanishDay = (date: string): string => {
   return `${d ?? 1} de ${MONTHS[(m ?? 1) - 1] ?? ''}`;
 };
 
+/** Today's date in Madrid (YYYY-MM-DD). */
+const madridDate = (): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+
 /** Midnight of a date in Madrid, as epoch milliseconds (the offset comes from the browser's own rules). */
 function madridMidnight(date: string): number {
   const utc = Date.parse(`${date}T00:00:00Z`);
@@ -79,6 +82,13 @@ export class DemoApp {
   private notice: { text: string; error: boolean; card?: ActionCard } | null = null;
   /** Which form of the money card is open: save or withdraw. */
   private moneyMode: 'deposit' | 'withdraw' = 'deposit';
+  /** The folded blocks of Hoy, as the participant left them. */
+  private moneyOpen = false;
+  private moreOpen = false;
+  /** The payroll has just arrived and Hoy has not shown it yet. */
+  private payrollArrived = false;
+  /** Date in Madrid of the last load, to notice a new day when the page comes back. */
+  private loadedOn = '';
   /** Last value shown of each figure, so a changed one can pulse. */
   private readonly lastFigures = new Map<string, string>();
   private readonly seen = new Set<string>();
@@ -109,9 +119,15 @@ export class DemoApp {
     return this.busy(() => this.load());
   }
 
+  /** The page is visible again: on a new day it reloads, so the month and the payroll are today's. */
+  resume(): Promise<void> {
+    return this.state && this.loadedOn !== madridDate() ? this.refresh() : Promise.resolve();
+  }
+
   private async load(): Promise<void> {
+    this.loadedOn = madridDate();
     try {
-      this.state = await this.deps.api.state();
+      this.state = await this.receivePayroll(await this.deps.api.state());
     } catch (err) {
       this.state = null;
       if (err instanceof ApiError && err.status === 401) return this.show(this.loginScreen());
@@ -136,12 +152,28 @@ export class DemoApp {
     this.startCoach(s);
   }
 
+  /** Entering is what pays the payroll: the first visit of each day receives it. */
+  private async receivePayroll(s: DemoState): Promise<DemoState> {
+    if (s.reserved || s.finished || s.payrollClaimed) return s;
+    try {
+      await this.deps.api.payroll();
+      this.payrollArrived = true;
+    } catch (err) {
+      // Another tab got it first: the new state already has it. Otherwise Hoy offers to try again.
+      if (!(err instanceof ApiError && err.code === 'payroll_claimed')) return s;
+    }
+    return this.deps.api.state();
+  }
+
   // ------------------------------------------------------------------ plumbing
 
   private show(screen: HTMLElement): void {
     this.closeCoach?.();
     this.closeCoach = null;
+    const before = this.root.querySelector('[data-screen]')?.getAttribute('data-screen');
     this.root.replaceChildren(screen);
+    // A different screen starts at its top, so nothing that comes first (an expense to pay) stays out of sight.
+    if (before !== undefined && before !== screen.dataset.screen) document.documentElement.scrollTop = 0;
   }
 
   private key(name: string): string {
@@ -214,6 +246,9 @@ export class DemoApp {
       this.state = null;
       this.tab = 'today';
       this.moneyMode = 'deposit';
+      this.moneyOpen = false;
+      this.moreOpen = false;
+      this.payrollArrived = false;
       this.notice = null;
       this.sessionTracked = false;
       this.coachStep = null;
@@ -227,7 +262,7 @@ export class DemoApp {
   private exitedScreen(): HTMLElement {
     return this.frame('login', false,
       h('h1', {}, 'Has salido del reto'),
-      h('p', {}, 'Tu progreso está guardado. Los meses se siguen cerrando cada noche: vuelve mañana para cobrar tu nómina y mantener la racha.'),
+      h('p', {}, 'Tu progreso está guardado. Los meses se siguen cerrando cada noche: vuelve mañana para recibir tu nómina y mantener la racha.'),
       h('a', { class: 'btn btn-primary', href: this.deps.loginUrl, 'data-action': 'login' }, 'Volver a entrar'),
       h('a', { class: 'btn btn-secondary', href: '/', 'data-action': 'home' }, 'Ir a la página de inicio'),
     );
@@ -270,10 +305,10 @@ export class DemoApp {
     const steps: [string, string, Node][] = [
       ['Cada día real es un mes', 'En 21 días vives 21 meses de ahorro: siete trimestres. Entra una vez al día: con un minuto basta.',
         monthDial({ day: 1, days: 21, monthsPerQuarter: null, history: [], progress: 0.62, center: '21', caption: 'meses' })],
-      ['Tu día en tres gestos', 'Así se cumple un mes:',
+      ['Tu día, en un toque', 'Así se cumple un mes:',
         h('ol', { class: 'gestures' },
-          h('li', {}, h('span', {}, h('strong', {}, 'Cobra tu nómina. '), 'Llega a tu Cuenta cuando entras.')),
-          h('li', {}, h('span', {}, h('strong', {}, 'Pasa tu objetivo al Ahorro. '), 'Con eso cumples el mes.')),
+          h('li', {}, h('span', {}, h('strong', {}, 'Entra. '), 'Tu nómina llega sola a tu Cuenta.')),
+          h('li', {}, h('span', {}, h('strong', {}, 'Pulsa «Ahorrar». '), 'Tu objetivo pasa al Ahorro y cumples el mes.')),
           h('li', {}, h('span', {}, h('strong', {}, 'Vuelve mañana. '), 'Cada noche se cierra un mes y empieza el siguiente.')))],
       ['Como en la vida real', 'Habrá un gasto inesperado, una paga extra y un día en que la estrategia del Ahorro pierde valor. El reto entrena a reaccionar sin romper el hábito.',
         h('p', { class: 'safe-note' }, 'Usamos dinero de prueba (nEUR): no tiene valor y no hay dinero real en juego.')],
@@ -427,12 +462,11 @@ export class DemoApp {
     return [
       { id: 'hello', title: '¡Hola! Soy Cero', text: 'Soy el 0 de N0Loss: aquí la idea es no perder ni un mes. Te enseño a jugar en un minuto.' },
       { id: 'dial', target: '.month-dots', title: 'Tus meses', text: `Cada punto es un mes: tienes ${num(s.rules.days, 0)}. Hoy juegas ${this.monthLabel(s.day)}. Cuando ahorras tu objetivo, su punto se enciende en verde.` },
-      { id: 'payroll', target: '[data-action="payroll"]', press: true, done: s.payrollClaimed, title: 'Cobra tu nómina', text: 'Pulsa el botón iluminado. El dinero de prueba llega a tu Cuenta.' },
-      { id: 'amount', target: '[data-action="fill-goal"]', press: true, movesOn: true, done: saved, title: 'Elige cuánto ahorrar', text: 'Pulsa aquí y se escribe solo el importe de tu objetivo.' },
-      { id: 'deposit', target: '[data-action="deposit"]', press: true, done: saved, title: 'Ahora, ahorra', text: 'Pulsa «Ahorrar»: el dinero pasa de tu Cuenta a tu Ahorro y cumples el mes.' },
+      { id: 'payroll', target: '.payroll-done', title: 'Tu nómina ya está aquí', text: 'Llega sola la primera vez que entras cada día. Si un día no entras, ese mes no la recibes.' },
+      { id: 'deposit', target: '[data-action="save-goal"]', press: true, done: saved, title: 'Ahora, ahorra', text: 'Pulsa el botón iluminado: tu objetivo pasa de tu Cuenta a tu Ahorro y cumples el mes.' },
       { id: 'wallet', target: '.tiles', title: 'Tus cifras', text: 'Arriba, lo que has ahorrado. «Para ti» es lo que genera, simulado. Abajo, lo que queda en tu Cuenta para el día a día.' },
       { id: 'tabs', target: 'nav.tabs', title: 'Aquí tienes lo demás', text: s.group === 'league' ? 'En Liga ves cómo vas y si optas al premio. En Movimientos, todo lo que has hecho.' : 'En Movimientos tienes todo lo que has hecho.' },
-      { id: 'tomorrow', title: 'Y mañana, otro mes', text: 'Esta noche se cierra el mes. Vuelve mañana, cobra y ahorra: con un minuto al día basta.' },
+      { id: 'tomorrow', title: 'Y mañana, otro mes', text: 'Esta noche se cierra el mes. Vuelve mañana y ahorra: con un toque al día basta.' },
     ];
   }
 
@@ -472,12 +506,20 @@ export class DemoApp {
     const [before, after] = await Promise.all([this.deps.api.results(lossDay - 1), this.deps.api.results(lossDay)]);
     this.deps.events.track('loss_viewed', { day: lossDay });
     const lossBps = s.rules.shocks.find(x => x.type === 'vault_loss')?.bps ?? 0;
+    // The close also counts what was saved or withdrawn that day: shown apart, so the loss is not hidden by it.
+    const from = Math.floor(before.savingsCents);
+    const to = Math.floor(after.savingsCents);
+    const strategy = to - from - after.netCents;
+    const signed = (cents: number): string => `${cents > 0 ? '+' : ''}${nEUR(cents)}`;
     return this.frame('loss', true,
       h('h1', {}, 'La estrategia ha perdido valor'),
-      h('p', {}, `Al cierre del día ${lossDay}, la estrategia donde está el Ahorro de tu grupo ha perdido un ${pct(lossBps)} de su valor. Es una pérdida simulada para que veas cómo funciona el riesgo.`),
+      h('p', {}, `Al cierre del día ${lossDay}, la estrategia donde está el Ahorro de tu grupo ha perdido un ${pct(lossBps)} de su valor. En ella está el ${pct(s.rules.investedBps)} de tu Ahorro. Es una pérdida simulada para que veas cómo funciona el riesgo.`),
       h('dl', { class: 'figures' },
-        h('dt', {}, 'Tu Ahorro antes'), h('dd', {}, nEUR(Math.floor(before.savingsCents))),
-        h('dt', {}, 'Tu Ahorro ahora'), h('dd', {}, nEUR(Math.floor(after.savingsCents))),
+        h('dt', {}, 'Tu Ahorro antes'), h('dd', {}, nEUR(from)),
+        after.netCents !== 0 ? h('dt', {}, after.netCents > 0 ? 'Lo que ahorraste ese día' : 'Lo que sacaste ese día') : null,
+        after.netCents !== 0 ? h('dd', {}, signed(after.netCents)) : null,
+        h('dt', {}, 'Resultado de la estrategia'), h('dd', { class: 'loss-figure', 'data-figure': 'loss' }, signed(strategy)),
+        h('dt', {}, 'Tu Ahorro ahora'), h('dd', {}, nEUR(to)),
       ),
       h('p', {}, 'El Ahorro entra en modo pérdida: todo lo que se genere se queda en el Ahorro hasta recuperar el valor máximo anterior. Mientras tanto no se reparte nada a la bolsa de la liga ni a N0Loss.'),
       h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
@@ -607,31 +649,33 @@ export class DemoApp {
       (r.prizeCents ?? 0) > 0 ? closeText : null,
       (r.prizeCents ?? 0) > 0 ? this.claimSection(day, r, s.rules) : null,
       this.gainsCard(day, r, total),
-      q ? h('dl', { class: 'figures result-figures' },
-        h('dt', {}, 'Trimestre'), h('dd', {}, `${num(q.quarter, 0)} · mes ${num(q.month, 0)} de ${num(qr.monthsPerQuarter, 0)}`),
-        h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(q.compliedMonths, 0)} de ${num(q.month, 0)}`),
-        h('dt', {}, 'Escalón de racha'), h('dd', {}, q.rung > 0 ? `${num(q.rung, 0)} de ${num(qr.rungs.length, 0)}` : 'Aún sin escalón'),
-        h('dt', {}, 'Ahorro nuevo que cuenta'), h('dd', {}, nEUR(q.countedCents)),
-        q.recycledCents > 0 ? h('dt', {}, 'Pendiente de devolver') : null, q.recycledCents > 0 ? h('dd', {}, nEUR(q.recycledCents)) : null,
-      ) : null,
       closeText ? ((r.prizeCents ?? 0) > 0 ? null : closeText) : (q ? h('p', { class: 'help' }, q.compliedMonths === q.month
         ? `Vas cumpliendo todos los meses del trimestre. La bolsa se reparte en el cierre del día ${closeDay}.`
         : `Este trimestre ya no puedes aspirar al premio, pero tu racha y tus estrellas siguen contando. La bolsa se reparte en el cierre del día ${closeDay}.`) : null),
       (r.prizeCents ?? 0) > 0 ? null : this.claimSection(day, r, s.rules),
-      stars.length ? h('section', { class: 'card' },
-        h('h2', {}, 'Estrellas de este cierre'),
-        h('ul', {}, ...stars.map(([k, v]) => h('li', {}, `${STAR_LABELS[k] ?? k}: ${num(Number(v), 0)}`))),
-      ) : null,
-      r.complied ? this.shareSection(s, q?.close && q.compliedMonths === qr.monthsPerQuarter ? `Trimestre ${num(q.quarter, 0)} cumplido` : null) : null,
-      r.pool ? h('p', { class: 'help' }, r.pool.adsCents > 0
-        ? `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`
-        : `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null,
-      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
-      h('p', { class: 'help' }, STARS_NOTICE),
       this.button('Continuar', 'result-continue', () => {
         this.markSeen(`result-${day}`);
         void this.refresh();
       }),
+      h('details', { class: 'card fold', 'data-fold': 'result' },
+        h('summary', {}, 'Ver detalle'),
+        q ? h('dl', { class: 'figures result-figures' },
+          h('dt', {}, 'Trimestre'), h('dd', {}, `${num(q.quarter, 0)} · mes ${num(q.month, 0)} de ${num(qr.monthsPerQuarter, 0)}`),
+          h('dt', {}, 'Meses cumplidos del trimestre'), h('dd', {}, `${num(q.compliedMonths, 0)} de ${num(q.month, 0)}`),
+          h('dt', {}, 'Escalón de racha'), h('dd', {}, q.rung > 0 ? `${num(q.rung, 0)} de ${num(qr.rungs.length, 0)}` : 'Aún sin escalón'),
+          h('dt', {}, 'Ahorro nuevo que cuenta'), h('dd', {}, nEUR(q.countedCents)),
+          q.recycledCents > 0 ? h('dt', {}, 'Pendiente de devolver') : null, q.recycledCents > 0 ? h('dd', {}, nEUR(q.recycledCents)) : null,
+        ) : null,
+        stars.length ? h('section', { class: 'fold-body' },
+          h('h2', {}, 'Estrellas de este cierre'),
+          h('ul', {}, ...stars.map(([k, v]) => h('li', {}, `${STAR_LABELS[k] ?? k}: ${num(Number(v), 0)}`))),
+        ) : null,
+        r.pool ? h('p', { class: 'help' }, r.pool.adsCents > 0
+          ? `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, anuncios ${nEUR(r.pool.adsCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`
+          : `Bolsa del trimestre hasta hoy: ${nEUR(r.pool.totalCents)} (rendimiento del mes ${nEUR(r.pool.yieldCents)}, patrocinio ${nEUR(r.pool.sponsorCents)}).`) : null),
+      r.complied ? this.shareSection(s, q?.close && q.compliedMonths === qr.monthsPerQuarter ? `Trimestre ${num(q.quarter, 0)} cumplido` : null) : null,
+      h('p', { class: 'yield-notice' }, yieldNotice(s.rules)),
+      h('p', { class: 'help' }, STARS_NOTICE),
     );
   }
 
@@ -784,8 +828,6 @@ export class DemoApp {
     // Confetti only the first time the objective shows as reached that day.
     const celebrate = reached && !this.wasSeen(`goal-${s.day}`);
     if (celebrate) this.markSeen(`goal-${s.day}`);
-    const payrollJustClaimed = s.payrollClaimed && this.lastFigures.get('payroll') === 'pending';
-    this.lastFigures.set('payroll', s.payrollClaimed ? 'claimed' : 'pending');
 
     const setMode = (mode: 'deposit' | 'withdraw'): void => {
       this.moneyMode = mode;
@@ -802,10 +844,7 @@ export class DemoApp {
       h('p', { class: 'flow-hint' }, h('span', { class: 'pill' }, 'Cuenta'), h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→'), h('span', { class: 'pill pill-save' }, 'Ahorro')),
       this.button('Ahorrar', 'deposit', () => {
         const cents = readAmount();
-        if (cents !== null) void this.act(async () => {
-          const res = await this.deps.api.deposit(cents);
-          return { kind: 'deposit', text: res.objectiveReached ? `Has ahorrado ${nEUR(cents)}. ¡Objetivo cumplido!` : `Has ahorrado ${nEUR(cents)}.`, cents, from: 'Cuenta', to: 'Ahorro' };
-        });
+        if (cents !== null) void deposit(cents);
       }),
     );
     const withdrawPanel = h('div', { class: 'money-panel' },
@@ -819,87 +858,125 @@ export class DemoApp {
         const cents = readAmount();
         if (cents !== null) void this.act(async () => {
           await this.deps.api.withdraw(cents, reason.value);
-          return { kind: 'withdrawal', text: `Has retirado ${nEUR(cents)} a tu Cuenta.`, cents, from: 'Ahorro', to: 'Cuenta' };
+          this.moneyOpen = false;
+          return { kind: 'withdrawal', text: 'Has retirado.', cents, from: 'Ahorro', to: 'Cuenta' };
         });
       }, 'secondary'),
     );
     setMode(this.moneyMode);
 
+    // One tap complies the month: what is missing, or what still fits if the Cuenta or the cap fall short.
+    const quick = Math.min(toGoal, room);
+    const month = this.monthLabel(s.day);
+    const short = (cents: number): string => `${num(cents / 100, 2)} nEUR`;
+    const title = reached ? '¡Cumples!' : toGoal === s.objectiveCents && quick === toGoal ? `Ahorra ${short(toGoal)} y cumples ${month}` : `Te faltan ${short(toGoal)} para cumplir ${month}`;
+    const deposit = (cents: number): Promise<void> => this.act(async () => {
+      const res = await this.deps.api.deposit(cents);
+      this.moneyOpen = false;
+      return { kind: 'deposit', text: res.objectiveReached ? '¡Objetivo cumplido!' : 'Has ahorrado.', cents, from: 'Cuenta', to: 'Ahorro' };
+    });
     const stage = h('section', { class: reached ? 'stage reached' : 'stage', 'data-card': 'today-goal' },
       celebrate ? confetti() : null,
-      h('span', { class: 'stage-pill' }, `${capitalize(this.monthLabel(s.day))} · mes ${num(s.day, 0)}`),
-      h('h1', {}, reached ? '¡Cumples!' : `Te faltan ${num(toGoal / 100, 2)} nEUR`),
+      h('span', { class: 'stage-pill' }, `${capitalize(month)} · mes ${num(s.day, 0)}`),
+      h('h1', {}, title),
       h('div', { class: 'stage-goal' },
         h('p', {}, this.figure('net-today', nEUR(s.netTodayCents), 'strong'), ` de ${nEUR(s.objectiveCents)}`),
         h('div', { class: 'stage-bar', role: 'progressbar', 'aria-label': 'Progreso de tu objetivo de hoy', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
           h('span', { style: `width: ${progress * 100}%` }))),
+      reached
+        ? h('p', { class: 'stage-note' }, s.day === r.days ? 'Esta noche se cierra el último mes. Vuelve mañana a ver tu resultado.' : 'Esta noche se cierra el mes. Vuelve mañana.')
+        : quick > 0 ? h('div', { class: 'stage-save' },
+          this.button(`Ahorrar ${short(quick)}`, 'save-goal', () => void deposit(quick)),
+          h('p', { class: 'stage-note' }, `Tu Cuenta quedará en ${short(s.accountCents - quick)}.`)) : null,
       s.objectiveNextCents !== null ? h('p', { class: 'stage-note' }, `Desde mañana tu objetivo será ${nEUR(s.objectiveNextCents)}.`) : null,
       this.board(s, reached),
       league && r.quarterly ? this.quarterStrip(s, r.quarterly) : null,
     );
+    // An expense to pay goes before saving: it uses the same money.
+    const event = s.event ? this.eventCard(s) : null;
+    const eventFirst = s.event?.type === 'expense' && !s.eventResolved;
 
     return h('div', { class: 'today' },
-      // The first thing to do each day goes first.
-      s.payrollClaimed
-        ? h('p', { class: payrollJustClaimed ? 'payroll-done coin-drop' : 'payroll-done' }, h('span', { class: 'coin', 'aria-hidden': 'true' }), 'Nómina de hoy cobrada.')
-        : h('section', { class: 'card payroll', 'data-guide': 'payroll' },
-          h('span', { class: 'coin bounce', 'aria-hidden': 'true' }),
-          h('div', {}, h('h2', {}, 'Tu nómina de hoy'), h('p', { class: 'help' }, 'Entra cada día a cobrarla: sin nómina no hay mes.')),
-          this.button(`Cobrar nómina (${nEUR(r.payrollCents)})`, 'payroll', () => void this.act(async () => {
-            const res = await this.deps.api.payroll();
-            return { kind: 'payroll', text: res.bonusCents > 0 ? `Nómina cobrada, con una paga extra de ${nEUR(res.bonusCents)}.` : 'Nómina cobrada.', cents: r.payrollCents + res.bonusCents, from: 'Nómina', to: 'Cuenta' };
-          })),
-        ),
+      this.payrollRow(s),
+      eventFirst ? event : null,
       stage,
       this.guideCard(s, reached),
       league && !r.quarterly && s.calendarChallenge ? h('p', { class: 'challenge' },
-        `Reto de ${this.monthLabel(s.day)}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
+        `Reto de ${month}: ${s.calendarChallenge}. Cumple tu objetivo hoy sin retirar nada y suma ${r.calendarChallengeEmblems} emblemas.`,
         r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
-      h('p', { class: 'yield-notice' }, yieldNotice(r)),
       league ? this.chainCard(s) : null,
-      s.event ? this.eventCard(s) : null,
-      h('section', { class: 'card money', 'data-guide': 'save' },
-        h('h2', {}, 'Mover dinero'),
-        h('div', { class: 'segmented', role: 'group', 'aria-label': 'Ahorrar o retirar' }, depositTab, withdrawTab),
-        h('label', { class: 'field field-big' }, 'Importe (nEUR)', amount),
-        h('div', { class: 'shortcuts chips' },
-          toGoal > 0 && room > 0 ? this.button(`Mi objetivo (${nEUR(Math.min(toGoal, room))})`, 'fill-goal', () => { amount.value = num(Math.min(toGoal, room) / 100, 2); }, 'secondary') : null,
-          room > 0 ? this.button(`Todo (${nEUR(room)})`, 'fill-all', () => { amount.value = num(room / 100, 2); }, 'secondary') : null,
-        ),
-        depositPanel,
-        withdrawPanel,
-      ),
-      h('section', { class: 'card ads' },
-        h('div', { class: 'ads-head' },
-          h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
-          h('div', {}, h('h2', {}, 'Vídeos de anunciantes'), h('p', { class: 'help' }, league && r.adPoolCents > 0
-            ? `Hasta ${r.maxAdsPerDay} al día, si quieres. En el reto, cada vídeo suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
-            : `Hasta ${r.maxAdsPerDay} al día, si quieres. No suman a la bolsa, no dan ${r.quarterly ? 'estrellas ni emblemas' : 'puntos'} y no cuentan para el Premio fundador.`)),
-        ),
-        adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
-        (s.adsRemaining ?? 0) > 0
-          ? this.button(`Ver un vídeo (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd(), 'secondary')
-          : h('p', { class: 'help' }, 'Ya has visto los vídeos de hoy.'),
-      ),
-      this.founderPotCard(s),
-      h('details', { class: 'card objective-change' },
-        h('summary', {}, 'Cambiar el objetivo'),
-        h('label', { class: 'field' }, 'Nuevo objetivo al mes (nEUR)', objective),
-        h('p', { class: 'help' }, `Mínimo ${nEUR(r.minObjectiveCents)}. Subirlo cuenta desde hoy; bajarlo, desde mañana.`),
-        this.button('Guardar objetivo', 'objective', () => {
-          const cents = parseNEUR(objective.value);
-          if (cents === null) {
-            this.notice = { text: 'Escribe un objetivo válido.', error: true };
-            void this.refresh();
-            return;
-          }
-          void this.act(async () => {
-            const res = await this.deps.api.objective(cents);
-            return res.objectiveNextCents !== null ? `Tu objetivo bajará a ${nEUR(res.objectiveNextCents)} desde mañana.` : `Tu objetivo es ahora ${nEUR(res.objectiveCents)}.`;
-          });
-        }, 'secondary'),
-      ),
+      eventFirst ? null : event,
+      this.fold('money', 'Otro importe o retirar',
+        h('section', { class: 'fold-body money', 'data-guide': 'save' },
+          h('div', { class: 'segmented', role: 'group', 'aria-label': 'Ahorrar o retirar' }, depositTab, withdrawTab),
+          h('label', { class: 'field field-big' }, 'Importe (nEUR)', amount),
+          h('div', { class: 'shortcuts chips' },
+            quick > 0 ? this.button(`Mi objetivo (${nEUR(quick)})`, 'fill-goal', () => { amount.value = num(quick / 100, 2); }, 'secondary') : null,
+            room > 0 ? this.button(`Todo (${nEUR(room)})`, 'fill-all', () => { amount.value = num(room / 100, 2); }, 'secondary') : null,
+          ),
+          depositPanel,
+          withdrawPanel)),
+      this.fold('more', s.founderPot ? 'Más: vídeos, Premio fundador y objetivo' : 'Más: vídeos y objetivo',
+        h('section', { class: 'fold-body ads' },
+          h('div', { class: 'ads-head' },
+            h('span', { class: 'ad-icon', 'aria-hidden': 'true' }, '▶'),
+            h('div', {}, h('h2', {}, 'Vídeos de anunciantes'), h('p', { class: 'help' }, league && r.adPoolCents > 0
+              ? `Hasta ${r.maxAdsPerDay} al día, si quieres. En el reto, cada vídeo suma ${nEUR(r.adPoolCents)} a la bolsa de prueba de tu liga. ${r.quarterly ? 'No da estrellas.' : 'No da puntos.'}`
+              : `Hasta ${r.maxAdsPerDay} al día, si quieres. No suman a la bolsa, no dan ${r.quarterly ? 'estrellas ni emblemas' : 'puntos'} y no cuentan para el Premio fundador.`)),
+          ),
+          adDots(r.maxAdsPerDay - (s.adsRemaining ?? 0), r.maxAdsPerDay),
+          (s.adsRemaining ?? 0) > 0
+            ? this.button(`Ver un vídeo (quedan ${s.adsRemaining ?? 0})`, 'ad', () => void this.watchAd(), 'secondary')
+            : h('p', { class: 'help' }, 'Ya has visto los vídeos de hoy.')),
+        this.founderPotCard(s),
+        h('section', { class: 'fold-body objective-change' },
+          h('h2', {}, 'Cambiar el objetivo'),
+          h('label', { class: 'field' }, 'Nuevo objetivo al mes (nEUR)', objective),
+          h('p', { class: 'help' }, `Mínimo ${nEUR(r.minObjectiveCents)}. Subirlo cuenta desde hoy; bajarlo, desde mañana.`),
+          this.button('Guardar objetivo', 'objective', () => {
+            const cents = parseNEUR(objective.value);
+            if (cents === null) {
+              this.notice = { text: 'Escribe un objetivo válido.', error: true };
+              void this.refresh();
+              return;
+            }
+            void this.act(async () => {
+              const res = await this.deps.api.objective(cents);
+              return res.objectiveNextCents !== null ? `Tu objetivo bajará a ${nEUR(res.objectiveNextCents)} desde mañana.` : `Tu objetivo es ahora ${nEUR(res.objectiveCents)}.`;
+            });
+          }, 'secondary'))),
+      h('p', { class: 'yield-notice' }, yieldNotice(r)),
     );
+  }
+
+  /** The payroll of the day, received on entering. The button only shows if it could not arrive. */
+  private payrollRow(s: DemoState): HTMLElement {
+    const month = this.monthLabel(s.day);
+    if (!s.payrollClaimed) {
+      return h('section', { class: 'card payroll', 'data-guide': 'payroll' },
+        h('span', { class: 'coin', 'aria-hidden': 'true' }),
+        h('div', {}, h('h2', {}, 'Tu nómina no ha llegado'), h('p', { class: 'help' }, 'No hemos podido ingresarla. Prueba otra vez.')),
+        this.button('Volver a intentarlo', 'payroll', () => void this.refresh()));
+    }
+    const bonus = s.event?.type === 'bonus' ? s.event.cents ?? 0 : 0;
+    const fresh = this.payrollArrived;
+    this.payrollArrived = false;
+    return h('p', { class: fresh ? 'payroll-done coin-drop' : 'payroll-done', role: fresh ? 'status' : undefined },
+      h('span', { class: 'coin', 'aria-hidden': 'true' }),
+      h('span', {}, bonus > 0 ? `Nómina de ${month} y paga extra` : `Nómina de ${month}`),
+      h('strong', {}, `+${num((s.rules.payrollCents + bonus) / 100, 2)} nEUR`));
+  }
+
+  /** A block closed by default that stays as the participant left it when the screen reloads. */
+  private fold(name: 'money' | 'more', label: string, ...content: (Node | null)[]): HTMLElement {
+    const details = h('details', { class: 'card fold', 'data-fold': name }, h('summary', {}, label), ...content);
+    details.open = name === 'money' ? this.moneyOpen : this.moreOpen;
+    details.addEventListener('toggle', () => {
+      if (!details.isConnected) return;
+      if (name === 'money') this.moneyOpen = details.open;
+      else this.moreOpen = details.open;
+    });
+    return details;
   }
 
   /**
@@ -910,8 +987,7 @@ export class DemoApp {
     if (this.wasSeen('guide-hidden') || s.day > 3) return null;
     const league = s.group === 'league';
     const steps: { id: string; done: boolean; title: string; text: string; tab?: Tab }[] = [
-      { id: 'payroll', done: s.payrollClaimed, title: 'Cobra tu nómina', text: 'Llega a tu Cuenta. Sin nómina no hay mes.' },
-      { id: 'save', done: reached, title: 'Pasa tu objetivo al Ahorro', text: 'Pulsa «Mi objetivo» y luego «Ahorrar».' },
+      { id: 'save', done: reached, title: 'Pasa tu objetivo al Ahorro', text: 'Pulsa el botón grande de «Ahorrar».' },
       { id: 'moves', done: this.wasSeen('tab-moves'), title: 'Mira tus movimientos', text: 'Cada nómina y cada ahorro, con su registro.', tab: 'moves' },
       ...(league ? [{ id: 'league', done: this.wasSeen('tab-league'), title: 'Descubre tu liga', text: 'Cómo va tu trimestre y cuántas plazas hay.', tab: 'league' as Tab }] : []),
     ];
@@ -1156,7 +1232,7 @@ export class DemoApp {
         h('div', { class: 'reserved-count', role: 'timer', 'aria-label': 'Tiempo hasta el inicio' },
           h('div', {}, daysEl, h('span', {}, 'días')),
           h('div', {}, hoursEl, h('span', {}, 'horas'))),
-        h('p', { class: 'lede' }, `Empiezas a la vez que el resto de tu cohorte. Ese día te escribimos para que cobres tu primera nómina de prueba.`)),
+        h('p', { class: 'lede' }, `Empiezas a la vez que el resto de tu cohorte. Ese día te escribimos y, al entrar, recibes tu primera nómina de prueba.`)),
       h('section', { class: 'card' },
         h('h2', {}, 'Lo que ya tienes'),
         h('ul', { class: 'reserved-list' },
@@ -1207,7 +1283,7 @@ export class DemoApp {
       ),
       c.youCollectToday ? h('p', { class: 'ok' }, s.payrollClaimed && !s.withdrewToday
         ? 'Hoy es tu turno: cobras el bote en el cierre de esta noche.'
-        : 'Hoy es tu turno: cobra la nómina y no retires nada para cobrar el bote en el cierre.') : null,
+        : 'Hoy es tu turno: entra y no retires nada para cobrar el bote en el cierre.') : null,
       h('table', { class: 'ranking chain-members' }, h('caption', {}, 'Miembros de tu cadena'),
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Alias'), h('th', { scope: 'col' }, 'Turno'), h('th', { scope: 'col' }, 'Estado'))),
         h('tbody', {}, ...[...c.members].sort((a, b) => (a.turn ?? 99) - (b.turn ?? 99)).map(m => h('tr', { class: m.you ? 'you' : undefined },
@@ -1222,7 +1298,7 @@ export class DemoApp {
     const e = s.event;
     if (!e) return null;
     if (e.type === 'bonus') {
-      return h('section', { class: 'card event' }, h('h2', {}, e.label), h('p', {}, `Hoy cobras ${nEUR(e.cents ?? 0)} más con la nómina.`));
+      return h('section', { class: 'card event' }, h('h2', {}, e.label), h('p', {}, `Hoy recibes ${nEUR(e.cents ?? 0)} más con la nómina.`));
     }
     if (e.type === 'vault_loss') {
       return h('section', { class: 'card event' }, h('h2', {}, 'Aviso'), h('p', {}, 'Esta noche, al cierre del mes, verás cómo se comporta tu Ahorro ante una pérdida de la estrategia.'));
@@ -1256,14 +1332,14 @@ export class DemoApp {
     const pot = s.founderPot;
     if (!pot) return null;
     const progress = Math.min(1, pot.activeDays / pot.requiredActiveDays);
-    return h('section', { class: 'card founder-pot', 'data-card': 'founder-pot' },
+    return h('section', { class: 'fold-body founder-pot', 'data-card': 'founder-pot' },
       h('h2', {}, 'Premio fundador'),
       h('div', { class: 'founder-amount' },
         h('span', { class: 'help' }, 'Próximo premio'), h('strong', { 'data-figure': 'founder-pot' }, pot.amountCents === null ? 'N0Loss lo anunciará antes del reparto' : `${(pot.amountCents / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € (anunciado el ${new Date(`${pot.asOf ?? ''}T12:00:00Z`).toLocaleDateString('es-ES')})`),
       ),
       pot.eligible
         ? h('p', { class: 'ok' }, 'Ya cumples el requisito para optar al Premio fundador.')
-        : h('p', {}, `Para optar, haz algún movimiento en el reto al menos ${pot.requiredActiveDays} días distintos (ver vídeos no cuenta): llevas ${pot.activeDays}.`),
+        : h('p', {}, `Para optar, ahorra en el reto al menos ${pot.requiredActiveDays} días distintos (recibir la nómina o ver vídeos no cuenta): llevas ${pot.activeDays}.`),
       h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Días para optar al Premio fundador', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
         h('span', { style: `width:${Math.round(progress * 100)}%` })),
       h('p', { class: 'help' }, FOUNDER_POT_NOTICE, ' ', h('a', { href: '/bases#r15' }, 'Bases del Premio fundador'), '.'),
@@ -1424,7 +1500,7 @@ export class DemoApp {
       moves.length === 0
         ? h('section', { class: 'card empty' },
           h('h2', {}, 'Aún no hay movimientos'),
-          h('p', {}, 'Cobra tu nómina de hoy y aparecerá aquí.'),
+          h('p', {}, 'Tu nómina de hoy aparecerá aquí cuando llegue.'),
           this.button('Ir a Hoy', 'moves-today', () => {
             this.tab = 'today';
             void this.refresh();
@@ -1504,7 +1580,7 @@ export class DemoApp {
     return h('div', { class: 'howto' },
       h('h1', {}, 'Cómo funciona'),
       h('ol', {},
-        h('li', {}, `Cada día real es un mes. Al entrar cobras una nómina de prueba de ${nEUR(r.payrollCents)} en tu Cuenta.`),
+        h('li', {}, `Cada día real es un mes. La primera vez que entras cada día recibes una nómina de prueba de ${nEUR(r.payrollCents)} en tu Cuenta. Si no entras, no la recibes.`),
         h('li', {}, `Pasas a tu Ahorro lo que quieras, hasta ${nEUR(r.capCents)}. Tu objetivo mínimo es de ${nEUR(r.minObjectiveCents)} al mes.`),
         h('li', {}, `Lo que genera el Ahorro se reparte así: ${pct(r.split.userBps)} para ti, ${pct(r.split.poolBps)} para la bolsa de la liga y ${pct(r.split.treasuryBps)} para N0Loss.`),
         ...(s.group === 'league' && r.quarterly ? quarterlyHowto(r.quarterly).map(text => h('li', {}, text)) : []),

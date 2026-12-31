@@ -54,7 +54,7 @@ function founderPotSection(pot: NonNullable<AdminReport['founderPot']>, onPublis
     h('p', {}, pot.amountCents === null
       ? 'Todavía no se ha anunciado ningún importe.'
       : `Anunciado: ${num(pot.amountCents / 100, 2)} € a ${pot.asOf ?? '—'}${pot.note ? ` (${pot.note})` : ''}.`),
-    h('p', { class: 'help' }, `Vídeos completados en el reto: ${num(pot.totalViews, 0)}. Personas que ya cumplen el requisito (${pot.requiredActiveDays} días activos, sin cuentas del equipo): ${num(pot.qualified, 0)}.`),
+    h('p', { class: 'help' }, `Vídeos completados en el reto: ${num(pot.totalViews, 0)}. Personas que ya cumplen el requisito (${pot.requiredActiveDays} días con ahorro, sin cuentas del equipo): ${num(pot.qualified, 0)}.`),
     onPublish ? h('form', { class: 'shortcuts', onsubmit: (e: Event) => {
       e.preventDefault();
       const cents = Math.round(Number(amount.value.replace(',', '.')) * 100);
@@ -105,7 +105,7 @@ export function renderReport(report: AdminReport, filter: { cohort: string; chan
     h('h2', {}, 'Embudo por canal y campaña'),
     h('p', { class: 'help' }, `Lista de espera confirmada: ${report.funnel.confirmedWaitlist}. Las visitas están en Vercel Analytics.`),
     h('table', { class: 'ranking funnel' },
-      h('thead', {}, h('tr', {}, ...['Canal', 'Campaña', 'Inicio', 'Primera nómina', 'Primer ahorro', 'Día 7', 'Último día', 'Intención de beta'].map(t => h('th', { scope: 'col' }, t)))),
+      h('thead', {}, h('tr', {}, ...['Canal', 'Campaña', 'Inicio', 'Primera nómina (al entrar)', 'Primer ahorro', 'Día 7', 'Último día', 'Intención de beta'].map(t => h('th', { scope: 'col' }, t)))),
       h('tbody', {}, ...report.funnel.byChannel.map(r => h('tr', {},
         h('td', {}, r.channel), h('td', {}, r.campaign ?? '—'), h('td', {}, r.started), h('td', {}, r.firstPayroll),
         h('td', {}, r.firstDeposit), h('td', {}, r.day7), h('td', {}, r.day30), h('td', {}, r.betaIntent)))),

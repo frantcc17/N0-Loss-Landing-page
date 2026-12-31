@@ -33,5 +33,6 @@ if (root) {
   // Send pending metric events when the page is hidden or closed.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') void events.flush();
+    else void app.resume();
   });
 }

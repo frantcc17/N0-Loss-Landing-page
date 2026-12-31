@@ -76,7 +76,6 @@ beforeAll(async () => {
   consent.checked = true;
   await click('start');
   await open();
-  await click('payroll');
   const participant = await db.query<{ id: string }>('select id from participants where user_id = $1', [userId]);
   await db.query("insert into movements (participant_id, day, kind, cents, occurred_at) values ($1, 1, 'bonus', $2, $3)", [participant[0]?.id, params.caps.perAccountCents, now]);
   await open();
@@ -95,18 +94,18 @@ describe('chain at the cap in the web app', () => {
     await open();
     if (screen() === 'result') await click('result-continue');
     expect(screen()).toBe('today');
+    // The payroll of the day arrived on entering, with motion only the first time.
+    expect(root.querySelector('.payroll-done.coin-drop')).not.toBeNull();
+    expect(root.querySelector('[data-action="payroll"]')).toBeNull();
     const card = root.querySelector('.card.chain');
     expect(card?.textContent).toContain('Cadena del tope · mes 1 de 12');
     expect(card?.textContent).toContain('Elige el mes en que quieres cobrar el bote');
     expect(root.textContent).toContain('Si retiras cualquier importe, sales de la cadena del tope');
     await click('chain-turn-1');
     expect(root.textContent).toContain('Has elegido cobrar en el mes 1 de la cadena.');
+    expect(root.querySelector('.payroll-done.coin-drop')).toBeNull();
     expect(root.querySelector('[data-action="chain-turn-1"]')?.textContent).toBe('Mes 1 (tu turno)');
-    await click('payroll');
     expect(root.querySelector('.card.chain')?.textContent).toContain('cobras el bote en el cierre de esta noche');
-    // The payroll lands with motion: the coin drops and the account figure pulses.
-    expect(root.querySelector('.payroll-done.coin-drop')).not.toBeNull();
-    expect(root.querySelector('[data-figure="account"]')?.classList.contains('bump')).toBe(true);
     // Save or withdraw is one control: the withdraw form opens on demand.
     const panelOf = (action: string): HTMLElement | null | undefined => root.querySelector(`[data-action="${action}"]`)?.closest<HTMLElement>('.money-panel');
     expect([panelOf('deposit')?.hidden, panelOf('withdraw')?.hidden]).toEqual([false, true]);
