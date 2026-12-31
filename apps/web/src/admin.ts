@@ -54,7 +54,7 @@ function founderPotSection(pot: NonNullable<AdminReport['founderPot']>, onPublis
     h('p', {}, pot.amountCents === null
       ? 'Todavía no se ha anunciado ningún importe.'
       : `Anunciado: ${num(pot.amountCents / 100, 2)} € a ${pot.asOf ?? '—'}${pot.note ? ` (${pot.note})` : ''}.`),
-    h('p', { class: 'help' }, `Vídeos completados en el reto: ${num(pot.totalViews, 0)}. Personas que ya cumplen el requisito (${pot.requiredActiveDays} días activos, sin cuentas del equipo): ${num(pot.qualified, 0)}.`),
+    h('p', { class: 'help' }, `Vídeos completados en el reto: ${num(pot.totalViews, 0)}. Personas que ya cumplen el requisito (${pot.requiredActiveDays} días con ahorro, sin cuentas del equipo): ${num(pot.qualified, 0)}.`),
     onPublish ? h('form', { class: 'shortcuts', onsubmit: (e: Event) => {
       e.preventDefault();
       const cents = Math.round(Number(amount.value.replace(',', '.')) * 100);

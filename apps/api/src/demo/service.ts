@@ -411,10 +411,10 @@ async function latestFounderPot(db: Db): Promise<{ amountCents: number | null; a
   return r ? { amountCents: Number(r.amount_cents), asOf: String(r.as_of), note: r.note === null ? null : String(r.note) } : { amountCents: null, asOf: null, note: null };
 }
 
-/** Real days with activity: days of the challenge with a movement (payroll included). Ads never count: Google forbids rewarding a view with money. */
+/** Active days for the Premio fundador: days with a deposit into the Ahorro. The payroll does not count (it arrives by itself), nor do ads: Google forbids rewarding a view with money. */
 async function activeDaysOf(db: Db, participantId: string): Promise<number> {
   const rows = await db.query<{ n: number }>(
-    'select count(distinct day)::int as n from movements where participant_id = $1',
+    "select count(distinct day)::int as n from movements where participant_id = $1 and kind = 'deposit'",
     [participantId],
   );
   return Number(rows[0]?.n ?? 0);
@@ -871,7 +871,7 @@ export async function getAdminMetrics(deps: DemoDeps, email: string, filter: { c
   const qualified = (await deps.db.query<{ n: number }>(
     `select count(*)::int as n from (
        select p.id from participants p join demo_profiles d on d.user_id = p.user_id and d.cohort_id = p.cohort_id
-         left join movements a on a.participant_id = p.id
+         left join movements a on a.participant_id = p.id and a.kind = 'deposit'
         where not p.excluded_from_prizes group by p.id having count(distinct a.day) >= $1) q`,
     [required],
   ))[0];

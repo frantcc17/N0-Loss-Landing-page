@@ -129,7 +129,7 @@ describe('the app with real ads', () => {
     expect(card).toContain('N0Loss lo anunciará antes del reparto');
     expect(card).toContain('al menos una vez al año');
     expect(card).not.toContain('Vídeos vistos');
-    expect(root.querySelector('[data-card="founder-pot"]')?.textContent).toContain('Para optar, haz algún movimiento en el reto al menos 7 días distintos (ver vídeos no cuenta)');
+    expect(root.querySelector('[data-card="founder-pot"]')?.textContent).toContain('Para optar, ahorra en el reto al menos 7 días distintos (recibir la nómina o ver vídeos no cuenta)');
   });
 
   it('a video closed before the end does not count; a granted one does', async () => {

@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { applyMigrations, pgliteDb } from '../src/demo/db.js';
 import type { Db } from '../src/demo/db.js';
 import { loadParams } from '../src/demo/params.js';
-import { assignGroup, claimPayroll, completeAd, demoContext, founderPotView, getAdminMetrics, getState, setFounderPot, startAd, startDemo } from '../src/demo/service.js';
+import { assignGroup, claimPayroll, completeAd, demoContext, founderPotView, getAdminMetrics, getState, makeDeposit, setFounderPot, startAd, startDemo } from '../src/demo/service.js';
 import type { DemoDeps } from '../src/demo/service.js';
 import { localMidnight } from '../src/demo/time.js';
 
@@ -64,14 +64,17 @@ describe('videos of the reto (N0Loss income) and the Premio fundador', () => {
 });
 
 describe('who qualifies', () => {
-  it('needs 7 real days with a movement, and videos never count; the state shows the progress in both groups', async () => {
+  it('needs 7 real days with savings: neither the payroll nor the videos count; the state shows the progress in both groups', async () => {
     const view = async (user: number) => founderPotView(base(), await demoContext(base(), user));
     expect(await view(control)).toMatchObject({ activeDays: 0, requiredActiveDays: 7, eligible: false, myViews: 1, totalViews: 3, amountCents: null });
-    // The video seen on day 1 does not count: it takes seven days with a payroll each.
+    // Neither the video of day 1 nor the payrolls count: it takes seven days with a deposit each.
     for (let day = 2; day <= 8; day += 1) {
       await db.query('update cohorts set current_day = $1', [day]);
       now = new Date(now.getTime() + 86_400_000);
       await claimPayroll(base(), control);
+      expect(await view(control)).toMatchObject({ activeDays: day - 2, eligible: false });
+      await makeDeposit(base(), control, 1000);
+      await makeDeposit(base(), control, 1000); // Twice in a day is still one day.
     }
     expect(await view(control)).toMatchObject({ activeDays: 7, eligible: true });
     expect((await getState(base(), control)).founderPot).toMatchObject({ eligible: true });

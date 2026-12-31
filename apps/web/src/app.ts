@@ -1339,7 +1339,7 @@ export class DemoApp {
       ),
       pot.eligible
         ? h('p', { class: 'ok' }, 'Ya cumples el requisito para optar al Premio fundador.')
-        : h('p', {}, `Para optar, haz algún movimiento en el reto al menos ${pot.requiredActiveDays} días distintos (ver vídeos no cuenta): llevas ${pot.activeDays}.`),
+        : h('p', {}, `Para optar, ahorra en el reto al menos ${pot.requiredActiveDays} días distintos (recibir la nómina o ver vídeos no cuenta): llevas ${pot.activeDays}.`),
       h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'Días para optar al Premio fundador', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) },
         h('span', { style: `width:${Math.round(progress * 100)}%` })),
       h('p', { class: 'help' }, FOUNDER_POT_NOTICE, ' ', h('a', { href: '/bases#r15' }, 'Bases del Premio fundador'), '.'),
