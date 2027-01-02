@@ -39,7 +39,7 @@ const PAGES = [
     title: 'Preguntas frecuentes | N0Loss',
     description: 'Dudas sobre N0Loss: cómo funciona el ahorro, de dónde sale lo que genera tu ahorro, cómo funcionan las ligas de constancia, si tu dinero está garantizado y qué riesgos existen.',
     crumb: 'Preguntas frecuentes',
-    updated: '2026-11-23',
+    updated: '2027-01-02',
   },
   {
     slug: 'como-funciona',
@@ -80,7 +80,7 @@ const PAGES = [
     title: 'Ligas de constancia | N0Loss',
     description: 'Una liga hasta 1.000 € en testnet y beta. En mainnet se prevé ampliar el tope a 6.000 € y abrir dos ligas más, de 1.000 € a 3.000 € y de 3.000 € a 6.000 €.',
     crumb: 'Ligas',
-    updated: '2026-12-29',
+    updated: '2027-01-02',
   },
   {
     slug: 'nosotros',
@@ -105,7 +105,7 @@ const PAGES = [
     title: 'Tu plaza en la beta | N0Loss',
     description: 'Consulta tu posición en la cola de la beta de N0Loss y comparte tu enlace de invitación.',
     crumb: 'Tu plaza',
-    updated: '2026-10-29',
+    updated: '2027-01-02',
     noindex: true,
   },
   {
@@ -127,15 +127,15 @@ const LEGAL_PAGES = [
     title: 'Política de privacidad | N0Loss',
     description: 'Qué datos personales trata N0Loss, para qué, con quién los comparte, cuánto tiempo los conserva y cómo ejercer tus derechos.',
     crumb: 'Política de privacidad',
-    updated: '2026-12-30',
+    updated: '2027-01-02',
   },
   {
     slug: 'terminos',
     modal: 'modal-terms',
     title: 'Términos de servicio | N0Loss',
-    description: 'Términos de servicio de la web de N0Loss durante el pre-lanzamiento: fines informativos, sin servicios financieros ni depósitos reales.',
+    description: 'Términos de la web de N0Loss y del reto de 21 días con dinero de prueba: sin servicios financieros ni depósitos reales.',
     crumb: 'Términos de servicio',
-    updated: '2026-12-30',
+    updated: '2027-01-02',
   },
 ];
 

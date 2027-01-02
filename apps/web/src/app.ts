@@ -1156,7 +1156,7 @@ export class DemoApp {
           h('span', { class: 'star-count' }, n > 0 ? `${num(n, 0)} ${n === 1 ? 'estrella' : 'estrellas'}` : 'Aún no'),
           h('p', { class: 'help' }, rules.get(k) ?? ''));
       })),
-      h('p', { class: 'help' }, 'Las estrellas son lo único que se canjea. En la demo no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
+      h('p', { class: 'help' }, 'Las estrellas son lo único que se canjea. En el reto aún no se pueden canjear. En N0Loss se canjearán por premios, descuentos y mejoras en productos financieros de entidades socias.'),
       qr.badges ? this.badgesSection(s, qr) : null,
       h('p', { class: 'help' }, STARS_NOTICE),
     );
