@@ -215,7 +215,7 @@ Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se
     "sessionExpiryDays": 30,
     "participantsPerLeague": 1000,
     "cohortCadence": "daily",
-    "controlShareBps": 5000
+    "controlShareBps": 0
   },
   "yield": {
     "annualBps": 300,
@@ -307,7 +307,7 @@ Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se
     "sessionExpiryDays": 30,
     "participantsPerLeague": 1000,
     "cohortCadence": "daily",
-    "controlShareBps": 5000,
+    "controlShareBps": 0,
     "scheduledStart": "2027-01-01"
   },
   "yield": {
@@ -456,7 +456,7 @@ Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entr
 | Elemento | Regla |
 | --- | --- |
 | Cohorte | Una liga nueva cada día a las 00:00 de Madrid. Quien se registra ese día entra en ella y su día 1 dura hasta el primer cierre. Los participantes simulados completan hasta 1.000 |
-| Grupo | Al empezar, sorteo con semilla: 50% liga, 50% control. Se guarda y no cambia |
+| Grupo | Todo el mundo juega en la liga (desde el 2 de enero de 2027). Antes, sorteo con semilla: 50% liga, 50% control |
 | Día y mes | El día n de la cohorte es el mes n de la simulación; el día 1 es enero |
 | Nómina | 100 nEUR a la Cuenta, una vez por día, la primera vez que entra en el reto ese día, sin pulsar nada. Si no entra, no cobra y su racha se corta si no cumple |
 | Objetivo | Al empezar, mínimo 30 nEUR al mes. Puede subirlo cuando quiera; bajarlo solo vale desde el día siguiente |
@@ -471,6 +471,15 @@ Cada día real es un mes. El usuario tiene dos saldos: la **Cuenta**, donde entr
 | Pérdida del día 22 | En el cierre de ese día, el DemoVault de la cohorte pierde un 5% y entra en modo pérdida hasta recuperar su máximo |
 | Premio | Se reclama en el resultado del día y llega a la Cuenta. Plazo de 7 días en la demo |
 | Fin | Tras el cierre del día 30, pantalla final con resumen y encuesta. La sesión caduca a los 30 días de inactividad |
+
+**Sin grupo de control** (decisión del fundador, 2 de enero de 2027). Con pocos participantes la comparación no decía nada y la mitad se quedaba sin lo que anuncia la portada. `demo.controlShareBps` pasa a 0 en v3 y v4, así que todas las altas van a la liga. Quien ya estaba en control pasa a la liga en el cierre nocturno (`moveControlToLeague`), antes de cerrar el día:
+
+- Conserva el valor de su Ahorro (se redondea al céntimo hacia abajo) y sus meses cumplidos. Los meses cerrados se recalculan con el motor de la liga para darle la racha, el trimestre y las estrellas que habría tenido, sin premios de trimestres ya cerrados. Los resultados publicados de esos días no cambian.
+- En testnet se encolan dos operaciones por persona: `group_exit` saca todo de la hucha de control y `group_enter` ingresa el mismo importe en la de la liga.
+- Si falla, el día se cierra como siempre y se reintenta la noche siguiente. Repetirlo no cambia nada.
+- En Hoy ve una tarjeta que explica el cambio (`participants.league_from_day`).
+
+El panel deja de poder comparar grupos mientras esté así. Para recuperar el experimento basta con volver a subir `controlShareBps` en unos parámetros nuevos. Lo que sigue describe el grupo de control cuando existe.
 
 **Grupo de control.** Mismas pantallas y reglas de dinero, sin liga, ranking, premios, emblemas, logros ni reto. Su 30% del rendimiento va a una bolsa que no se reparte, para que su ahorro rinda lo mismo que el del grupo con liga.
 
@@ -754,6 +763,7 @@ create table participants (
   alias text not null,
   group_name text not null default 'league',
   joined_day int not null default 1,
+  league_from_day int,                     -- primer día en la liga de quien empezó en control; null si no cambió
   objective_cents int not null,
   shares numeric not null default 0,
   streak int not null default 0,

@@ -184,13 +184,13 @@ beforeAll(async () => {
   const [a, b] = await createAccounts(db, 2);
   const params = loadParams(CURRENT_PARAMS_VERSION);
   let seed = 1;
-  while (!(assignGroup(String(seed), a ?? 0, params) === 'league' && assignGroup(String(seed), b ?? 0, params) === 'control')) seed += 1;
+  while (!(assignGroup(String(seed), a ?? 0, params, 5000) === 'league' && assignGroup(String(seed), b ?? 0, params, 5000) === 'control')) seed += 1;
   const app = express();
   // The landing endpoints the web app also uses (account and invitations).
   app.get('/account/me', (_req, res) => { res.json({ ok: true, authenticated: true, email: null, ref_code: 'TESTCODE', challenge_days_required: 7 }); });
   app.get('/waitlist/referral', (_req, res) => { res.json({ ok: true, invited: 0 }); });
   app.use(createDemoRouter({
-    db, now: () => now, eventSalt: 'web-test', adminEmails: [], newSeed: () => String(seed), startEnabled: true,
+    db, now: () => now, eventSalt: 'web-test', adminEmails: [], newSeed: () => String(seed), controlShareBps: 5000, startEnabled: true,
     authenticate: async req => {
       const id = Number(req.header('x-test-user'));
       return id ? { userId: id, email: `user-${id}@example.com` } : null;
@@ -222,7 +222,7 @@ beforeAll(async () => {
       if (day === 1 && !rules) rules = (await new Api({ base, headers: { 'x-test-user': String(i === 0 ? a : b) } }).state()).rules;
     }
     now = new Date(localMidnight(addDays(START, day), TZ).getTime() + 5 * 60_000);
-    await runNightlyClose(db, now);
+    await runNightlyClose(db, now, { keepControl: true });
   }
   for (const p of players) {
     await p.app.refresh();

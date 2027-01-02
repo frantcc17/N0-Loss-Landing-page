@@ -193,6 +193,8 @@ export interface DemoState {
   alias: string;
   /** Team accounts (ADMIN_EMAILS, TEAM_EMAILS) never aspire to prizes. */
   teamAccount?: boolean;
+  /** First day in the league of whoever started without it. */
+  leagueFromDay?: number | null;
   /** Custodied testnet account, once created (phase 6). */
   stellarAccount?: string | null;
   accountCents: number;

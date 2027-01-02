@@ -6,7 +6,7 @@
 import { closeControlMonth, closeMonth, isQuarterly } from '@n0loss/league-engine';
 import { buildTree } from '@n0loss/merkle';
 import type { MonthResult } from '@n0loss/league-engine';
-import { addDays, awardEmbajadorBadges, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, openCohorts, recordChallengeDays, simulatedAlias, ttlJob } from '@n0loss/api/demo';
+import { addDays, awardEmbajadorBadges, buildCloseInputs, closeJobs, daysBetween, dayStart, enqueue, getCohort, loadParams, localDate, moveControlToLeague, openCohorts, recordChallengeDays, simulatedAlias, ttlJob } from '@n0loss/api/demo';
 import type { Cohort, Db } from '@n0loss/api/demo';
 
 export type CloseStatus = 'closed' | 'skipped';
@@ -16,6 +16,8 @@ const EPOCH_DAYS = 100;
 export interface CloseOptions {
   /** Testnet on: queue step 6 of the close (SPEC.md, phase 6). */
   chain?: boolean;
+  /** Keep the control group apart even if the params switch the experiment off (tests of the experiment). */
+  keepControl?: boolean;
 }
 
 export interface CohortCloseReport {
@@ -23,6 +25,8 @@ export interface CohortCloseReport {
   closedDays: number[];
   /** params v4: Embajador badges given after this night's closes. */
   embajador?: number;
+  /** People moved from the control group to the league tonight. */
+  movedToLeague?: number;
   error?: string;
 }
 
@@ -40,6 +44,8 @@ export async function closeCohortDay(db: Db, cohortId: string, day: number, now:
 
   try {
     return await db.transaction(async tx => {
+      // Same lock as moveControlToLeague, so nobody changes group halfway through a close.
+      await tx.query('select 1 from cohorts where id = $1 for update', [cohortId]);
       const locked = await tx.query<{ status: string }>('select status from close_runs where cohort_id = $1 and day = $2 for update', [cohortId, day]);
       if (locked[0]?.status !== 'running') return 'skipped';
       const cohort = await getCohort(tx, cohortId);
@@ -241,6 +247,16 @@ export async function runNightlyClose(db: Db, now: Date, options: CloseOptions =
   for (const initial of open) {
     const report: CohortCloseReport = { cohortId: initial.id, closedDays: [] };
     reports.push(report);
+    if (!options.keepControl) {
+      // Before closing, so the day that ends already counts in the league. If it fails, the day
+      // closes as always and the move is tried again the next night.
+      try {
+        const moved = await moveControlToLeague(db, initial.id, now, options);
+        if (moved > 0) report.movedToLeague = moved;
+      } catch (err) {
+        console.error('[close] moveControlToLeague', err instanceof Error ? err.message : err);
+      }
+    }
     try {
       let cohort: Cohort | null = initial;
       while (cohort && !cohort.closed && isDayOver(cohort, cohort.currentDay, now)) {

@@ -10,7 +10,7 @@
     "sessionExpiryDays": 30,
     "participantsPerLeague": 1000,
     "cohortCadence": "daily",
-    "controlShareBps": 5000
+    "controlShareBps": 0
   },
   "yield": {
     "annualBps": 300,
