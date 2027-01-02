@@ -5,7 +5,7 @@ import express from 'express';
 import { createDemoRouter, localMidnight } from '@n0loss/api/demo';
 import type { Db } from '@n0loss/api/demo';
 import { createAccounts, createTestDatabase } from '@n0loss/keeper/src/simulate.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Api } from '../src/api.js';
 import { DemoApp } from '../src/app.js';
 import { EventQueue } from '../src/events.js';
@@ -35,6 +35,8 @@ async function click(action: string): Promise<void> {
 }
 
 beforeAll(async () => {
+  // The countdown reads the browser clock: fixed, so the test does not depend on the day it runs.
+  vi.useFakeTimers({ toFake: ['Date'], now });
   db = await createTestDatabase();
   const [user] = await createAccounts(db, 1);
   const web = express();
@@ -54,6 +56,7 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(() => {
+  vi.useRealTimers();
   server.close();
 });
 
@@ -97,6 +100,7 @@ describe('the January cohort in the web app', () => {
 
   it('on 1 January the same user starts the reto with the first survey', async () => {
     now = new Date(localMidnight('2027-01-01', TZ).getTime() + 9 * 3_600_000);
+    vi.setSystemTime(now);
     await app.refresh();
     await settle();
     expect(screen()).toBe('survey-1');

@@ -1176,6 +1176,8 @@ const TX_KINDS = {
   close_fund: 'Cierre: bolsa de premios financiada',
   close_publish: 'Cierre: lista de premios publicada',
   ttl_extend: 'Mantenimiento de los contratos',
+  group_exit: 'Paso a la liga: salida de la hucha anterior',
+  group_enter: 'Paso a la liga: entrada en la nueva hucha',
 };
 const TX_ORIGINS = { people: 'Participante', team: 'Equipo', auto: 'Automática' };
 

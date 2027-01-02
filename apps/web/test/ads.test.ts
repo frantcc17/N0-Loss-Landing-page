@@ -78,10 +78,10 @@ describe('the app with real ads', () => {
     db = await createTestDatabase();
     const [userId = 0] = await createAccounts(db, 1);
     let seed = 1;
-    while (assignGroup(String(seed), userId, loadParams(CURRENT_PARAMS_VERSION)) !== 'control') seed += 1;
+    while (assignGroup(String(seed), userId, loadParams(CURRENT_PARAMS_VERSION), 5000) !== 'control') seed += 1;
     const app = express();
     app.use(createDemoRouter({
-      db, now: () => new Date(now.getTime() + minutes * 60_000), eventSalt: 's', adminEmails: [], newSeed: () => String(seed), startEnabled: true,
+      db, now: () => new Date(now.getTime() + minutes * 60_000), eventSalt: 's', adminEmails: [], newSeed: () => String(seed), controlShareBps: 5000, startEnabled: true,
       adProvider: { kind: 'ad_manager', unitPath: '/123/n0loss_reto', cmpPublisherId: null },
       authenticate: async () => ({ userId, email: 'x@example.com' }),
     }));

@@ -88,6 +88,8 @@ export interface DemoDeps {
   teamEmails?: readonly string[];
   /** Real rewarded ads (N0Loss income); without it, ads are simulated. */
   adProvider?: AdProvider;
+  /** Share of the control group; the params' by default. Tests of the experiment set it. */
+  controlShareBps?: number;
   /** Params version of new cohorts; CURRENT_PARAMS_VERSION by default. Tests of earlier versions set it. */
   paramsVersion?: string;
 }
@@ -146,9 +148,10 @@ function requireLeague(ctx: DemoContext): void {
 // ---------------------------------------------------------------- start
 
 /** Seeded 50/50 draw (SPEC.md, "Grupo"): reproducible from the cohort seed and the user id. */
-export function assignGroup(seed: string, userId: number, params: Params): Group {
+/** The draw of the experiment. With a control share of 0 (since 2 January 2027) everyone plays in the league. */
+export function assignGroup(seed: string, userId: number, params: Params, controlShareBps = params.demo.controlShareBps): Group {
   const draw = new Pcg64(parseSeed(seed), [1, userId]).random();
-  return draw < params.demo.controlShareBps / BPS ? 'control' : 'league';
+  return draw < controlShareBps / BPS ? 'control' : 'league';
 }
 
 /** Body of POST /demo/start; fields are validated in startDemo. */
@@ -166,7 +169,7 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
   const now = deps.now();
   // Before the joint start (params v4) this reserves a place in the cohort of that date.
   const cohort = await getOrCreateCohort(deps.db, startDateFor(params, now), version, deps.newSeed ?? newSeed);
-  const group = assignGroup(cohort.seed, userId, params);
+  const group = assignGroup(cohort.seed, userId, params, deps.controlShareBps);
   const alias = aliasFromNumber(randomBytes(4).readUInt32BE(0));
   const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 100) : null);
   // The custodied testnet account (SPEC.md, "API"): its secret is stored encrypted, never in clear.
@@ -606,6 +609,8 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     group: profile.group,
     alias: profile.alias,
     teamAccount: profile.excludedFromPrizes,
+    /** First day in the league of whoever started in the control group; null for the rest. */
+    leagueFromDay: profile.leagueFromDay,
     /** The custodied testnet account (phase 6), to look it up in an explorer. */
     stellarAccount: profile.stellarAccount,
     accountCents: await accountBalance(deps.db, profile.participantId),
@@ -815,7 +820,7 @@ export async function getVerification(deps: DemoDeps, cohortRef: string, day: un
     `select p.alias, p.sim_profile is not null as simulated, r.net_cents, r.savings_cents, r.complied, r.pts_constancy, r.pts_improvement,
             r.pts_streak, r.pts_total, r.rank, r.tier, r.prize_cents, r.emblems, r.quarter, r.stars
        from month_results r join participants p on p.id = r.participant_id
-      where p.cohort_id = $1 and p.group_name = 'league' and r.day = $2
+      where p.cohort_id = $1 and p.group_name = 'league' and r.day = $2 and r.day >= coalesce(p.league_from_day, 1)
       order by r.rank nulls last, p.alias`,
     [cohort.id, day],
   );

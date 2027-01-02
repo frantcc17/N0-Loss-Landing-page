@@ -33,14 +33,14 @@ beforeAll(async () => {
   const b = await account('c@example.com');
   const params = loadParams();
   for (let s = 1; ; s += 1) {
-    if (assignGroup(String(s), a, params) === 'league' && assignGroup(String(s), b, params) === 'control') {
+    if (assignGroup(String(s), a, params, 5000) === 'league' && assignGroup(String(s), b, params, 5000) === 'control') {
       seed = String(s);
       break;
     }
   }
   [league, control] = [a, b];
-  await startDemo(base(), league, { objectiveCents: 3000, consentMetrics: false });
-  await startDemo(base(), control, { objectiveCents: 3000, consentMetrics: false });
+  await startDemo({ ...base(), controlShareBps: 5000 }, league, { objectiveCents: 3000, consentMetrics: false });
+  await startDemo({ ...base(), controlShareBps: 5000 }, control, { objectiveCents: 3000, consentMetrics: false });
 }, 60_000);
 
 describe('videos of the reto (N0Loss income) and the Premio fundador', () => {
@@ -96,7 +96,7 @@ describe('the published amount', () => {
 describe('team accounts', () => {
   it('the state says when the account is the team\'s, so the web can explain why it never aspires', async () => {
     const boss = await account('boss@n0loss.com');
-    await startDemo(base(), boss, { objectiveCents: 3000, consentMetrics: false }, 'boss@n0loss.com');
+    await startDemo({ ...base(), controlShareBps: 5000 }, boss, { objectiveCents: 3000, consentMetrics: false }, 'boss@n0loss.com');
     expect(await getState(base(), boss)).toMatchObject({ teamAccount: true });
     expect(await getState(base(), league)).toMatchObject({ teamAccount: false });
   });

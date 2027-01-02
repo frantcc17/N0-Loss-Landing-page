@@ -13,4 +13,5 @@ export * from './chain.js';
 export * from './cohort-start.js';
 export * from './referral-days.js';
 export * from './transactions.js';
+export * from './group-move.js';
 export { addDays, daysBetween, hoursSince, localDate, localMidnight } from './time.js';

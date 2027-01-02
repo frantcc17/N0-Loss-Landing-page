@@ -897,6 +897,7 @@ export class DemoApp {
     const eventFirst = s.event?.type === 'expense' && !s.eventResolved;
 
     return h('div', { class: 'today' },
+      this.leagueNews(s),
       this.payrollRow(s),
       eventFirst ? event : null,
       stage,
@@ -947,6 +948,26 @@ export class DemoApp {
           }, 'secondary'))),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
     );
+  }
+
+  /** For whoever started without a league: what has changed, until they close it. */
+  private leagueNews(s: DemoState): HTMLElement | null {
+    if (s.group !== 'league' || !s.leagueFromDay || this.wasSeen('league-news')) return null;
+    const close = (): void => {
+      this.markSeen('league-news');
+      void this.refresh();
+    };
+    return h('section', { class: 'card league-news' },
+      h('h2', {}, 'Ahora juegas en la liga'),
+      h('p', {}, 'Conservas tu ahorro y los meses que has cumplido. Desde ahora ganas estrellas' + (s.teamAccount
+        ? ' y ves la liga entera. Las cuentas del equipo no optan a premios.'
+        : ' y, si cumples todo el trimestre, puedes optar a los premios.')),
+      h('div', { class: 'league-news-actions' },
+        this.button('Ver mi liga', 'league-news-open', () => {
+          this.tab = 'league';
+          close();
+        }),
+        this.button('Entendido', 'league-news-close', close, 'secondary')));
   }
 
   /** The payroll of the day, received on entering. The button only shows if it could not arrive. */

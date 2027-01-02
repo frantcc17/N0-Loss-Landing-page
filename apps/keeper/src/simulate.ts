@@ -61,11 +61,14 @@ export interface SimulationResult {
   closes: CohortCloseReport[][];
 }
 
+/** The simulation keeps the experiment (half in the control group) to exercise both paths, although the demo runs without it. */
+const CONTROL_SHARE_BPS = 5000;
+
 /** First seed (1, 2, 3...) that puts at least one user in each group, so both paths are exercised. */
 export function seedWithBothGroups(userIds: number[]): string {
   const params = loadParams(CURRENT_PARAMS_VERSION);
   for (let s = 1; ; s += 1) {
-    const groups = new Set(userIds.map(id => assignGroup(String(s), id, params)));
+    const groups = new Set(userIds.map(id => assignGroup(String(s), id, params, CONTROL_SHARE_BPS)));
     if (groups.size === 2) return String(s);
   }
 }
@@ -91,7 +94,7 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
   const userIds = await createAccounts(db, options.realUsers ?? 3);
   const seed = seedWithBothGroups(userIds);
   let now = new Date(localMidnight(startDate, tz).getTime() + 9 * HOUR);
-  const deps: DemoDeps = { db, now: () => now, eventSalt: 'simulation-salt', adminEmails: [], newSeed: () => seed };
+  const deps: DemoDeps = { db, now: () => now, eventSalt: 'simulation-salt', adminEmails: [], newSeed: () => seed, controlShareBps: CONTROL_SHARE_BPS };
   const at = (day: number, minutes: number): Date => new Date(localMidnight(addDays(startDate, day - 1), tz).getTime() + 9 * HOUR + minutes * MINUTE);
 
   const objectives = [5000, 3000, 4000];
@@ -147,7 +150,7 @@ export async function simulateCohort(options: SimulationOptions): Promise<Simula
     }
     await options.beforeClose?.(day, deps);
     now = new Date(localMidnight(addDays(startDate, day), tz).getTime() + 5 * MINUTE);
-    const reports = await runNightlyClose(db, now);
+    const reports = await runNightlyClose(db, now, { keepControl: true });
     closes.push(reports);
     await options.afterClose?.(day, reports);
   }

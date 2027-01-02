@@ -46,7 +46,7 @@ beforeAll(async () => {
   // A seed that puts the first user in the league and the second in control.
   const params = loadParams();
   for (let s = 1; ; s += 1) {
-    if (assignGroup(String(s), a, params) === 'league' && assignGroup(String(s), b, params) === 'control') {
+    if (assignGroup(String(s), a, params, 5000) === 'league' && assignGroup(String(s), b, params, 5000) === 'control') {
       seed = String(s);
       break;
     }
@@ -56,7 +56,7 @@ beforeAll(async () => {
   const emails = new Map([[a, 'a@example.com'], [b, 'admin@example.com']]);
   const app = express();
   app.use(createDemoRouter({
-    db, now: () => now, eventSalt: 'salt', adminEmails: ['ADMIN@example.com'], newSeed: () => seed,
+    db, now: () => now, eventSalt: 'salt', adminEmails: ['ADMIN@example.com'], newSeed: () => seed, controlShareBps: 5000,
     authenticate: async req => {
       const id = Number(req.header('x-test-user'));
       return emails.has(id) ? { userId: id, email: emails.get(id) ?? '' } : null;

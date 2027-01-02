@@ -20,7 +20,8 @@ export type JobKind =
   | 'account_create' | 'account_trust' | 'mint' | 'burn' | 'vault_deposit' | 'vault_withdraw'
   | 'vault_deploy' | 'vault_seed_mint' | 'vault_seed'
   | 'close_mint_yield' | 'close_report_yield' | 'close_loss' | 'close_fund_mint' | 'close_fund' | 'close_publish' | 'close_done'
-  | 'claim' | 'ttl_extend';
+  | 'claim' | 'ttl_extend'
+  | 'group_exit' | 'group_enter';
 
 export interface NewJob {
   lane: string;
@@ -84,6 +85,15 @@ export function cohortJobs(cohortId: string): NewJob[] {
 /** A movement of the Cuenta or the Ahorro, mirrored on testnet. */
 export function movementJob(participantId: string, movementId: string, kind: 'mint' | 'burn' | 'vault_deposit' | 'vault_withdraw', cents: number): NewJob {
   return { lane: laneOfParticipant(participantId), kind, payload: { participantId, movementId, cents }, uniqueKey: `movement:${movementId}` };
+}
+
+/** From the control vault to the league's: everything held there out, and the same value in. */
+export function groupMoveJobs(participantId: string, cents: number): NewJob[] {
+  const lane = laneOfParticipant(participantId);
+  return [
+    { lane, kind: 'group_exit', payload: { participantId, cents }, uniqueKey: `group_exit:${participantId}` },
+    { lane, kind: 'group_enter', payload: { participantId, cents }, uniqueKey: `group_enter:${participantId}` },
+  ];
 }
 
 /** Step 6 of the nightly close, in order (SPEC.md, "Cierre nocturno"). */
@@ -273,9 +283,19 @@ async function execute(db: Db, chain: ChainDeps, job: Job, onSubmitted: (hash: s
     case 'vault_deposit':
     case 'vault_withdraw': {
       const k = await participantKey(db, chain, str(p.participantId));
-      const vault = await vaultOf(db, k.cohortId, k.group);
+      // A movement queued before changing group says which vault it belongs to.
+      const vault = await vaultOf(db, k.cohortId, p.group === undefined ? k.group : str(p.group));
       const units = centsToUnits(num(p.cents));
       return one(job.kind === 'vault_deposit' ? g.deposit(k.secret, vault, units, onSubmitted) : g.withdraw(k.secret, vault, units, onSubmitted));
+    }
+    case 'group_exit': {
+      const k = await participantKey(db, chain, str(p.participantId));
+      // One cent more than the value, so rounding leaves nothing behind: it never takes more than what is held.
+      return one(g.withdraw(k.secret, await vaultOf(db, k.cohortId, 'control'), centsToUnits(num(p.cents) + 1), onSubmitted));
+    }
+    case 'group_enter': {
+      const k = await participantKey(db, chain, str(p.participantId));
+      return one(g.deposit(k.secret, await vaultOf(db, k.cohortId, 'league'), centsToUnits(num(p.cents)), onSubmitted));
     }
     case 'vault_deploy': {
       const cohort = await cohortOrThrow(db, str(p.cohortId));
