@@ -7,6 +7,7 @@ import migration001 from '../../../../db/migrations/001_demo.sql?raw';
 import migration002 from '../../../../db/migrations/002_chain.sql?raw';
 import migration003 from '../../../../db/migrations/003_chain_jobs.sql?raw';
 import migration008 from '../../../../db/migrations/008_league_from_day.sql?raw';
+import migration009 from '../../../../db/migrations/009_reto_emails.sql?raw';
 import migration004 from '../../../../db/migrations/004_idempotency.sql?raw';
 import migration005 from '../../../../db/migrations/005_founder_pot.sql?raw';
 import migration006 from '../../../../db/migrations/006_quarterly.sql?raw';
@@ -96,6 +97,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: '006_quarterly.sql', sql: migration006 },
   { name: '007_habit.sql', sql: migration007 },
   { name: '008_league_from_day.sql', sql: migration008 },
+  { name: '009_reto_emails.sql', sql: migration009 },
 ];
 
 /** Applies the migrations in name order, once each. */

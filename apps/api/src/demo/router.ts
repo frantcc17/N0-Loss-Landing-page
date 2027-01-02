@@ -4,12 +4,13 @@
 import express from 'express';
 import type { NextFunction, Request, Response, Router } from 'express';
 import {
-  DemoError, answerSurvey, changeObjective, chooseChainTurn, claimPrize, setFounderPot, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getMovements, getResults, getState,
+  DemoError, answerSurvey, changeEmailUpdates, changeObjective, chooseChainTurn, claimPrize, setFounderPot, claimPayroll, completeAd, deleteMyData, exportEventsCsv, getAdminMetrics, getLeague, getMovements, getResults, getState,
   getVerification, makeDeposit, makeWithdrawal, recordClientEvents, resolveShock, startAd, startDemo,
 } from './service.js';
 import type { DemoDeps } from './service.js';
 import { listTransactions } from './transactions.js';
 import { reservationCount } from './cohort-start.js';
+import { emailsOffPage, stopEmailsByToken } from './reto-emails.js';
 import type { Db } from './db.js';
 
 export interface SessionUser {
@@ -83,6 +84,7 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
   router.post('/demo/deposit', authed((req, u) => makeDeposit(options, u.userId, body(req).amountCents)));
   router.post('/demo/withdraw', authed((req, u) => makeWithdrawal(options, u.userId, body(req).amountCents, body(req).reason)));
   router.put('/demo/objective', authed((req, u) => changeObjective(options, u.userId, body(req).objectiveCents)));
+  router.put('/demo/emails', authed((req, u) => changeEmailUpdates(options, u.userId, body(req).enabled)));
   router.post('/demo/ads/:id/start', authed((req, u) => startAd(options, u.userId, param(req, 'id'))));
   router.post('/demo/ads/:id/complete', authed((req, u) => completeAd(options, u.userId, param(req, 'id'))));
   router.post('/demo/shock/resolve', authed((req, u) => resolveShock(options, u.userId, body(req).fromSavingsCents)));
@@ -107,6 +109,24 @@ export function createDemoRouter(options: DemoRouterOptions): Router {
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', 'attachment; filename="product_events.csv"');
       res.send(csv);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // From the link of an email. Opening it changes nothing (mail scanners open links): the button, or
+  // the one-click POST of the mail app (RFC 8058), turns the emails off.
+  router.get('/demo/emails/off', (_req, res) => {
+    // The landing sends «no-referrer», and with it the browser posts the form as «Origin: null», which CORS rejects.
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('html').send(emailsOffPage(false));
+  });
+  router.post('/demo/emails/off', async (req, res, next) => {
+    try {
+      await stopEmailsByToken(options.db, req.query.t);
+      res.setHeader('Cache-Control', 'no-store');
+      res.type('html').send(emailsOffPage(true));
     } catch (err) {
       next(err);
     }

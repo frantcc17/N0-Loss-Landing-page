@@ -30,7 +30,7 @@ async function sendBatch(emails) {
   const response = await fetch('https://api.resend.com/emails/batch', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(emails.map(({ to, subject, html, text }) => ({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }))),
+    body: JSON.stringify(emails.map(({ to, subject, html, text, headers }) => ({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text, ...(headers ? { headers } : {}) }))),
     signal: AbortSignal.timeout(20_000),
   });
   const result = await response.json().catch(() => ({}));
@@ -241,6 +241,78 @@ Dudas: ${REPLY_TO}`;
   return { subject, html, text };
 }
 
+const nEUR = cents => `${(cents / 100).toLocaleString('es-ES', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} nEUR`;
+const plural = (n, one, many) => `${n.toLocaleString('es-ES')} ${n === 1 ? one : many}`;
+
+// Los correos del reto solo van a quien los pide: todos llevan cómo dejar de recibirlos,
+// también con el botón del propio programa de correo (RFC 8058).
+function stopEmails(token) {
+  const link = `${SITE}/api/demo/emails/off?t=${encodeURIComponent(token)}`;
+  return {
+    headers: { 'List-Unsubscribe': `<${link}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+    html: `<p style="margin:20px 0 0;font-size:14px;color:#62665C">El reto usa nEUR de prueba, sin valor: no mueve dinero real. Recibes este correo porque lo pediste en el reto. <a href="${esc(link)}" style="color:#2E6B45">Dejar de recibir estos correos</a>.</p>`,
+    text: `El reto usa nEUR de prueba, sin valor: no mueve dinero real. Recibes este correo porque lo pediste en el reto.\nDejar de recibir estos correos: ${link}`,
+  };
+}
+
+// Por la tarde, a quien aún no ha ahorrado ese día.
+function retoReminderEmail({ token, day, days, objectiveCents, streak, closesQuarter }) {
+  const link = `${SITE}/reto`;
+  const stop = stopEmails(token);
+  const subject = day === days ? 'Hoy es el último día de tu reto' : 'Hoy aún no has ahorrado';
+  const why = [
+    streak > 0 ? `Llevas ${plural(streak, 'mes seguido', 'meses seguidos')}.` : '',
+    closesQuarter ? 'Esta noche se cierra el trimestre.' : '',
+  ].filter(Boolean).join(' ');
+  const main = `Es el día ${day} de ${days}. Tienes hasta las 00:00, hora peninsular, para ahorrar tu objetivo de ${nEUR(objectiveCents)}.`;
+  const html = layout({
+    preheader: main,
+    title: subject,
+    bodyHtml: `
+      <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">${esc(subject)}</h1>
+      <p style="margin:0 0 14px">${esc(main)}</p>
+      ${why ? `<p style="margin:0">${esc(why)}</p>` : ''}
+      ${button(link, 'Entrar y ahorrar')}
+      ${stop.html}`,
+  });
+  const text = `${subject}
+
+${main}${why ? `\n${why}` : ''}
+
+Entrar y ahorrar: ${link}
+
+${stop.text}`;
+  return { subject, html, text, headers: stop.headers };
+}
+
+// Al acabar los 21 días: el resultado y, si tiene código, el enlace para invitar.
+function retoFinishEmail({ token, days, complied, savingsCents, prizeCents, stars, inviteCode }) {
+  const stop = stopEmails(token);
+  const subject = `Tu reto ha terminado: ${complied} de ${days} meses cumplidos`;
+  const rows = [['Meses cumplidos', `${complied} de ${days}`], ['Tu Ahorro final', nEUR(savingsCents)], ['Premios', nEUR(prizeCents)], ['Estrellas', stars.toLocaleString('es-ES')]];
+  const invite = inviteCode ? inviteLink(inviteCode) : null;
+  const html = layout({
+    preheader: `Así te ha ido en los ${days} días del reto.`,
+    title: subject,
+    bodyHtml: `
+      <h1 style="margin:16px 0 12px;font-size:24px;line-height:1.25;color:#10160F">Has terminado el reto</h1>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px">${rows.map(([k, v]) => `
+        <tr><td style="padding:10px 0;border-bottom:1px solid #E4DED1">${esc(k)}</td><td align="right" style="padding:10px 0;border-bottom:1px solid #E4DED1;font-weight:bold;color:#10160F">${esc(v)}</td></tr>`).join('')}
+      </table>
+      ${button(`${SITE}/reto`, 'Ver mi resultado')}
+      ${invite ? `<p style="margin:0">¿Conoces a alguien a quien le vendría bien? Este es tu enlace para invitar: <a href="${esc(invite)}" style="color:#2E6B45;word-break:break-all">${esc(invite)}</a></p>` : ''}
+      ${stop.html}`,
+  });
+  const text = `Has terminado el reto
+
+${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}
+
+Ver mi resultado: ${SITE}/reto
+${invite ? `\n¿Conoces a alguien a quien le vendría bien? Tu enlace para invitar: ${invite}\n` : ''}
+${stop.text}`;
+  return { subject, html, text, headers: stop.headers };
+}
+
 function affiliateCodeEmail(code) {
   const subject = 'Tu código de afiliado de N0Loss';
   const link = inviteLink(code);
@@ -266,4 +338,4 @@ Dudas: ${REPLY_TO}`;
   return { subject, html, text };
 }
 
-module.exports = { sendEmail, sendBatch, confirmationEmail, accountConfirmationEmail, accountWelcomeEmail, reminderEmail, welcomeEmail, affiliateCodeEmail, retoStartEmail };
+module.exports = { sendEmail, sendBatch, confirmationEmail, accountConfirmationEmail, accountWelcomeEmail, reminderEmail, welcomeEmail, affiliateCodeEmail, retoStartEmail, retoReminderEmail, retoFinishEmail };

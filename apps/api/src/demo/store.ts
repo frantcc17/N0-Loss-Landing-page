@@ -38,6 +38,8 @@ export interface DemoProfile {
   /** Team accounts (ADMIN_EMAILS, TEAM_EMAILS) never aspire to prizes. */
   excludedFromPrizes: boolean;
   leagueFromDay: number | null;
+  /** Asked for the emails of the reto. */
+  emailUpdates: boolean;
 }
 
 export interface ParticipantMeta {
@@ -114,7 +116,7 @@ export async function openCohorts(db: Db): Promise<Cohort[]> {
 export async function getDemoProfile(db: Db, userId: number): Promise<DemoProfile | null> {
   const rows = await db.query(
     `select d.user_id, d.experiment_group, d.cohort_id, d.objective_cents, d.objective_next_cents, d.consent_metrics,
-            d.stellar_account, p.id as participant_id, p.alias, p.excluded_from_prizes, p.league_from_day
+            d.stellar_account, p.id as participant_id, p.alias, p.excluded_from_prizes, p.league_from_day, d.email_updates
        from demo_profiles d join participants p on p.cohort_id = d.cohort_id and p.user_id = d.user_id
       where d.user_id = $1`,
     [userId],
@@ -128,6 +130,7 @@ export async function getDemoProfile(db: Db, userId: number): Promise<DemoProfil
     stellarAccount: r.stellar_account === null ? null : String(r.stellar_account),
     excludedFromPrizes: Boolean(r.excluded_from_prizes),
     leagueFromDay: r.league_from_day === null || r.league_from_day === undefined ? null : num(r.league_from_day),
+    emailUpdates: Boolean(r.email_updates),
   };
 }
 

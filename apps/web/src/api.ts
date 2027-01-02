@@ -195,6 +195,8 @@ export interface DemoState {
   teamAccount?: boolean;
   /** First day in the league of whoever started without it. */
   leagueFromDay?: number | null;
+  /** Asked for the emails of the reto. */
+  emailUpdates?: boolean;
   /** Custodied testnet account, once created (phase 6). */
   stellarAccount?: string | null;
   accountCents: number;
@@ -335,12 +337,13 @@ export class Api {
   state = (): Promise<DemoState> => this.request('GET', '/demo/state');
   /** Public: places reserved for the joint start (homepage counter). */
   reservations = () => this.request<{ startsOn: string | null; count: number }>('GET', '/demo/reservations');
-  start = (objectiveCents: number, consentMetrics: boolean, utm: { source?: string; campaign?: string } = {}) =>
-    this.request<{ group: Group; day: number; startsOn?: string; reserved?: boolean }>('POST', '/demo/start', { objectiveCents, consentMetrics, utmSource: utm.source, utmCampaign: utm.campaign });
+  start = (objectiveCents: number, consentMetrics: boolean, utm: { source?: string; campaign?: string } = {}, emailUpdates = false) =>
+    this.request<{ group: Group; day: number; startsOn?: string; reserved?: boolean }>('POST', '/demo/start', { objectiveCents, consentMetrics, utmSource: utm.source, utmCampaign: utm.campaign, emailUpdates });
   payroll = () => this.request<{ accountCents: number; bonusCents: number }>('POST', '/demo/payroll');
   deposit = (amountCents: number) => this.request<{ accountCents: number; savingsCents: number; netTodayCents: number; objectiveReached: boolean }>('POST', '/demo/deposit', { amountCents });
   withdraw = (amountCents: number, reason: string) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/withdraw', { amountCents, reason });
   objective = (objectiveCents: number) => this.request<{ objectiveCents: number; objectiveNextCents: number | null }>('PUT', '/demo/objective', { objectiveCents });
+  emails = (enabled: boolean) => this.request<{ emailUpdates: boolean }>('PUT', '/demo/emails', { enabled });
   adStart = (adId: string) => this.request<{ viewId: string; minSeconds: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/start`);
   adComplete = (adId: string) => this.request<{ adsRemaining: number; poolCents: number }>('POST', `/demo/ads/${encodeURIComponent(adId)}/complete`);
   resolveShock = (fromSavingsCents: number) => this.request<{ accountCents: number; savingsCents: number }>('POST', '/demo/shock/resolve', { fromSavingsCents });

@@ -6,8 +6,8 @@
 import express from 'express';
 import type { Request, Router } from 'express';
 import { waitUntil } from '@vercel/functions';
-import { applyMigrations, createDemoRouter, pgDb, processChainJobs, sendStartEmails } from '@n0loss/api/demo';
-import type { ChainDeps, Db, SessionUser, StartEmail } from '@n0loss/api/demo';
+import { applyMigrations, createDemoRouter, pgDb, processChainJobs, sendRetoEmails, sendStartEmails } from '@n0loss/api/demo';
+import type { ChainDeps, Db, RetoEmail, SessionUser, StartEmail } from '@n0loss/api/demo';
 import { SorobanGateway, parseEncryptionKey, testnetConfigFromEnv } from '@n0loss/stellar-client';
 import { runNightlyClose } from './close.js';
 
@@ -23,6 +23,8 @@ export interface ProductionOptions {
   env: Record<string, string | undefined>;
   /** Sends «Hoy empieza tu reto» (the landing's mail.js); without it no start email goes out. */
   sendStartEmail?: (email: StartEmail) => Promise<void>;
+  /** Sends up to 100 emails of the reto at once; without it none goes out. */
+  sendRetoEmails?: (emails: RetoEmail[]) => Promise<void>;
 }
 
 /** Testnet settings from the environment, or null while TESTNET_ENABLED is not "true". */
@@ -51,7 +53,7 @@ export function createDemoApp(options: ProductionOptions): Router {
   const authorized = (header: string | undefined): boolean => Boolean(env.CRON_SECRET) && header === `Bearer ${env.CRON_SECRET ?? ''}`;
 
   const app = express.Router();
-  app.use(['/demo', '/events', '/verify', '/admin/metrics', '/cron/demo-close', '/cron/chain-jobs'], (_req, _res, next) => {
+  app.use(['/demo', '/events', '/verify', '/admin/metrics', '/cron/demo-close', '/cron/chain-jobs', '/cron/reto-emails'], (_req, _res, next) => {
     ensureMigrations().then(() => next(), next);
   });
 
@@ -63,6 +65,19 @@ export function createDemoApp(options: ProductionOptions): Router {
     }
     try {
       res.json({ ok: true, enabled: chain !== null, report: await runQueue(50_000) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Once a day, in the evening in Madrid: reminders and summaries, only to whoever asked for them.
+  app.get('/cron/reto-emails', async (req, res, next) => {
+    if (!authorized(req.headers.authorization)) {
+      res.status(401).json({ ok: false, message: 'No autorizado' });
+      return;
+    }
+    try {
+      res.json({ ok: true, report: options.sendRetoEmails ? await sendRetoEmails(db, new Date(), options.sendRetoEmails) : null });
     } catch (err) {
       next(err);
     }

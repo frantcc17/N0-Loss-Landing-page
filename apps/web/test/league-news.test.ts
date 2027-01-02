@@ -73,4 +73,22 @@ describe('from the control group to the league, in the app', () => {
     await settle();
     expect(root.textContent).not.toContain('Ahora juegas en la liga');
   });
+
+  it('the emails are offered only once today is done, and can be turned off in «Cómo funciona»', async () => {
+    const press = async (sel: string): Promise<void> => {
+      const el = root.querySelector<HTMLElement>(sel);
+      if (!el) throw new Error(`No ${sel}`);
+      el.click();
+      await settle();
+    };
+    expect(root.querySelector('.email-offer')).toBeNull();
+    await press('[data-action="save-goal"]');
+    await refresh();
+    expect(root.querySelector('.email-offer')?.textContent).toContain('solo los días que aún no hayas ahorrado');
+    await press('[data-action="emails-on"]');
+    expect(root.querySelector('.email-offer')).toBeNull();
+    await press('[data-tab="howto"]');
+    await press('[data-action="emails-off"]');
+    expect(root.querySelector('[data-action="emails-on"]')).not.toBeNull();
+  });
 });
