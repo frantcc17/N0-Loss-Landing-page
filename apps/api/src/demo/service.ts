@@ -17,6 +17,7 @@ import {
 import type { Cohort, DemoProfile, Group } from './store.js';
 import { computeMetrics, eventsCsv } from './metrics.js';
 import { quarterlyLeagueView, quarterlyRules, starTotals } from './quarterly.js';
+import { setEmailUpdates } from './reto-emails.js';
 import type { MetricsFilter } from './metrics.js';
 import { badgesOf, hasStarted, spanishDate, startDateFor } from './cohort-start.js';
 import { localDate } from './time.js';
@@ -155,7 +156,7 @@ export function assignGroup(seed: string, userId: number, params: Params, contro
 }
 
 /** Body of POST /demo/start; fields are validated in startDemo. */
-export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'utmSource' | 'utmCampaign', unknown>>;
+export type StartInput = Partial<Record<'objectiveCents' | 'consentMetrics' | 'utmSource' | 'utmCampaign' | 'emailUpdates', unknown>>;
 
 export async function startDemo(deps: DemoDeps, userId: number, input: StartInput, email?: string): Promise<{ group: Group; cohortId: string; day: number; startsOn: string; reserved: boolean }> {
   if (deps.startEnabled === false) throw new DemoError(403, 'demo_closed', 'La demo todavía no está abierta.');
@@ -190,9 +191,17 @@ export async function startDemo(deps: DemoDeps, userId: number, input: StartInpu
     // In the background: the cohort's vaults (once) and the participant's account.
     await queue(deps, tx, [...cohortJobs(cohort.id), ...accountJobs(String(inserted[0]?.id))]);
   });
+  if (input.emailUpdates === true) await setEmailUpdates(deps.db, userId, true);
   const ctx = await demoContext(deps, userId);
   await recordEvent(deps, ctx, 'demo_started', { objectiveCents: input.objectiveCents });
   return { group, cohortId: cohort.id, day: cohort.currentDay, startsOn: cohort.startDate, reserved: !hasStarted(cohort, params, now) };
+}
+
+/** The emails of the reto, on or off, from inside the app. */
+export async function changeEmailUpdates(deps: DemoDeps, userId: number, enabled: unknown): Promise<{ emailUpdates: boolean }> {
+  if (typeof enabled !== 'boolean') throw new DemoError(422, 'email_updates', 'Indica si quieres recibir los correos.');
+  if (!await setEmailUpdates(deps.db, userId, enabled)) throw new DemoError(404, 'no_demo', 'Todavía no has empezado el reto.');
+  return { emailUpdates: enabled };
 }
 
 // ---------------------------------------------------------------- money
@@ -611,6 +620,7 @@ export async function getState(deps: DemoDeps, userId: number): Promise<Record<s
     teamAccount: profile.excludedFromPrizes,
     /** First day in the league of whoever started in the control group; null for the rest. */
     leagueFromDay: profile.leagueFromDay,
+    emailUpdates: profile.emailUpdates,
     /** The custodied testnet account (phase 6), to look it up in an explorer. */
     stellarAccount: profile.stellarAccount,
     accountCents: await accountBalance(deps.db, profile.participantId),

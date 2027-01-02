@@ -447,6 +447,15 @@ Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se
 
 Respecto a v2 cambian también dos valores del mundo de la demo: el rendimiento supuesto baja al 3% anual (`yield.annualBps`), el del modelo económico, y el patrocinador de prueba aporta 150 nEUR al mes en lugar de 500 (`sponsor.monthlyCents`). Con 500 nEUR, el patrocinador compraba tantas plazas extra que cobraban casi todos los aspirantes y el reto no enseñaba la rotación. En las primeras semanas del reto el premio medio es tan pequeño que las plazas extra aún pueden llegar a todos los aspirantes: la web lo dice (FAQ, Ligas y reglas).
 
+**Correos del reto** (decisión del fundador, 2 de enero de 2027; migración `009_reto_emails.sql`). Solo a quien los pide, en la pantalla del objetivo (casilla sin marcar), en la tarjeta de Hoy tras cumplir o en «Cómo funciona».
+
+- `/cron/reto-emails` corre una vez al día a las 18:00 UTC (19:00 en Madrid en invierno, 20:00 en verano).
+- Aviso: a quien ese día no tiene ningún ahorro y no está en el tope. Uno al día como mucho. Tras 3 días seguidos sin entrar se dejan de enviar, hasta que vuelva a entrar.
+- Resultado: al terminar el reto, una vez, con los meses cumplidos, el Ahorro, los premios, las estrellas y el enlace para invitar.
+- Se marca antes de enviar, así que repetir la ejecución no duplica correos; si un lote falla, se desmarca: el resultado se reintenta hasta 2 días después y el aviso de ese día se pierde, salvo que se repita la ejecución.
+- Cada correo lleva un enlace para dejar de recibirlos sin iniciar sesión (`/demo/emails/off?t=…`) y las cabeceras de baja con un clic. Abrir el enlace no cambia nada: la baja es con el botón (POST).
+- API: `PUT /demo/emails` `{ enabled }`; `GET /demo/state` devuelve `emailUpdates`.
+
 **Nombres en la web** (2 de enero de 2027): el ranking de invitaciones da «puntos», no emblemas; los emblemas son solo los del reto (Punto de partida, Constelación, Fundador y Embajador). En la API y la base de datos siguen los nombres `emblems_*`. En los textos se dice «el reto», no «la demo».
 
 ## Mundo de la demo

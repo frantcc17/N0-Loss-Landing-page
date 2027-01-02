@@ -302,6 +302,7 @@ export class DemoApp {
   private welcomeScreen(): HTMLElement {
     const objective = h('input', { type: 'text', inputmode: 'decimal', name: 'objective', value: '30', 'aria-describedby': 'objective-help' });
     const consent = h('input', { type: 'checkbox', name: 'consent' });
+    const emails = h('input', { type: 'checkbox', name: 'emails' });
     const steps: [string, string, Node][] = [
       ['Cada día real es un mes', 'En 21 días vives 21 meses de ahorro: siete trimestres. Entra una vez al día: con un minuto basta.',
         monthDial({ day: 1, days: 21, monthsPerQuarter: null, history: [], progress: 0.62, center: '21', caption: 'meses' })],
@@ -336,7 +337,8 @@ export class DemoApp {
       h('p', { class: 'lede' }, 'Cuánto quieres ahorrar cada mes del reto. Mejor uno que puedas mantener que uno que impresione.'),
       h('label', { class: 'field field-big' }, 'Tu objetivo de ahorro al mes (nEUR)', objective),
       h('p', { id: 'objective-help', class: 'help' }, 'Puedes subirlo cuando quieras. Si lo bajas, el cambio cuenta desde el día siguiente.'),
-      h('label', { class: 'check' }, consent, ' Acepto que se registren métricas de uso anónimas para mejorar N0Loss. La demo funciona igual si no lo aceptas.'),
+      h('label', { class: 'check' }, emails, ' Avísame por correo los días que aún no haya ahorrado y mándame mi resultado al terminar. Puedo dejarlo cuando quiera.'),
+      h('label', { class: 'check' }, consent, ' Acepto que se registren métricas de uso anónimas para mejorar N0Loss. El reto funciona igual si no lo aceptas.'),
       h('div', { class: 'step-nav' },
         this.button('Atrás', `step-back-${total}`, () => go(total - 2), 'secondary'),
         this.button('Empezar el reto', 'start', () => {
@@ -347,7 +349,7 @@ export class DemoApp {
             return;
           }
           void this.act(async () => {
-            const res = await this.deps.api.start(cents, consent.checked, this.deps.utm);
+            const res = await this.deps.api.start(cents, consent.checked, this.deps.utm, emails.checked);
             return res.reserved && res.startsOn ? `Plaza reservada. Tu reto empieza el ${spanishDay(res.startsOn)}.` : '¡Empieza el reto! Hoy es tu mes de enero.';
           });
         })),
@@ -907,6 +909,7 @@ export class DemoApp {
         r.doubleEmblemDays.includes(s.day) ? ' Hoy los emblemas valen el doble.' : '') : null,
       league ? this.chainCard(s) : null,
       eventFirst ? null : event,
+      this.emailOffer(s, reached),
       this.fold('money', 'Otro importe o retirar',
         h('section', { class: 'fold-body money', 'data-guide': 'save' },
           h('div', { class: 'segmented', role: 'group', 'aria-label': 'Ahorrar o retirar' }, depositTab, withdrawTab),
@@ -962,12 +965,33 @@ export class DemoApp {
       h('p', {}, 'Conservas tu ahorro y los meses que has cumplido. Desde ahora ganas estrellas' + (s.teamAccount
         ? ' y ves la liga entera. Las cuentas del equipo no optan a premios.'
         : ' y, si cumples todo el trimestre, puedes optar a los premios.')),
-      h('div', { class: 'league-news-actions' },
+      h('div', { class: 'card-actions' },
         this.button('Ver mi liga', 'league-news-open', () => {
           this.tab = 'league';
           close();
         }),
         this.button('Entendido', 'league-news-close', close, 'secondary')));
+  }
+
+  /** Once today is done, offers the emails to whoever does not have them; closing it is for good. */
+  private emailOffer(s: DemoState, reached: boolean): HTMLElement | null {
+    if (!reached || s.emailUpdates !== false || s.day >= s.rules.days || this.wasSeen('email-offer')) return null;
+    return h('section', { class: 'card email-offer' },
+      h('h2', {}, '¿Te avisamos si un día se te pasa?'),
+      h('p', {}, 'Un correo por la tarde, solo los días que aún no hayas ahorrado, y tu resultado al terminar.'),
+      h('div', { class: 'card-actions' },
+        this.button('Sí, avisadme', 'emails-on', () => void this.setEmails(true)),
+        this.button('No, gracias', 'emails-no', () => {
+          this.markSeen('email-offer');
+          void this.refresh();
+        }, 'secondary')));
+  }
+
+  private async setEmails(enabled: boolean): Promise<void> {
+    await this.act(async () => {
+      await this.deps.api.emails(enabled);
+      return enabled ? 'Te avisaremos por correo. Puedes quitarlo en «Cómo funciona».' : 'No te enviaremos más correos del reto.';
+    });
   }
 
   /** The payroll of the day, received on entering. The button only shows if it could not arrive. */
@@ -1619,6 +1643,12 @@ export class DemoApp {
       h('p', {}, howItWorksNotice(r)),
       h('p', { class: 'yield-notice' }, yieldNotice(r)),
       s.group === 'league' ? h('p', { class: 'help' }, prizesNotice(r)) : null,
+      h('section', { class: 'card' },
+        h('h2', {}, 'Correos del reto'),
+        h('p', {}, s.emailUpdates ? 'Te escribimos los días que aún no has ahorrado y al terminar el reto.' : 'Podemos escribirte los días que aún no hayas ahorrado y mandarte tu resultado al terminar.'),
+        s.emailUpdates
+          ? this.button('Dejar de recibirlos', 'emails-off', () => void this.setEmails(false), 'secondary')
+          : this.button('Activar los correos', 'emails-on', () => void this.setEmails(true), 'secondary')),
       this.deleteDataSection(),
       verifyDay >= 1 ? h('p', {}, 'Puedes comprobar cada reparto: ',
         h('a', { href: `/reto/verificar?cohorte=${s.cohortSeq}&dia=${verifyDay}`, 'data-action': 'verify' }, `verifica el cierre del día ${verifyDay}`), '.') : null,

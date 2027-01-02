@@ -1213,6 +1213,10 @@ try {
     env: process.env,
     // «Hoy empieza tu reto» a quien reservó plaza para la cohorte del 1 de enero.
     sendStartEmail: async ({ email }) => { await mail.sendEmail({ to: email, ...mail.retoStartEmail() }); },
+    // Avisos diarios y resumen final, solo a quien los ha pedido.
+    sendRetoEmails: async emails => {
+      await mail.sendBatch(emails.map(e => ({ to: e.email, ...(e.kind === 'finish' ? mail.retoFinishEmail(e) : mail.retoReminderEmail(e)) })));
+    },
     authenticate: async req => {
       const account = await getAccountForSession(req);
       return account ? { userId: Number(account.id), email: account.email } : null;
