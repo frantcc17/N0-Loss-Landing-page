@@ -104,7 +104,7 @@
     <details class="ez-more" id="patrocinadores"><summary>¿Qué hacen los patrocinadores?</summary><p>Añaden plazas, no agrandan los premios: así cobra más gente. El {{param:sponsor.poolShareBps|pct}} de lo que aportan va a esas plazas y el resto, a operar N0Loss. Si faltan aspirantes, el dinero pasa al trimestre siguiente. <a href="/patrocinadores">Más para marcas</a></p></details>
     <details class="ez-more" id="historial"><summary>¿Para qué sirve mi historial?</summary><p>Reúne tus meses cumplidos, tu racha, tus escalones y tus premios. La idea es que puedas enseñarlo: primero como certificado de hábito y después para acceder a ofertas o préstamos de entidades autorizadas. N0Loss no presta. Nada de esto está disponible todavía.</p></details>
     <details class="ez-more"><summary>¿Es obligatorio participar?</summary><p>En el producto, no: las ligas serán voluntarias. En el reto, todo el mundo juega en una. Siempre una cuenta por persona.</p></details>
-    <details class="ez-more" id="reto-testnet"><summary>¿Qué cambia en el reto de 21 días?</summary><p>Va a cámara rápida: cada día es un mes. Cada día que entras recibes una nómina de prueba de {{param:demo.payrollCents|eur}}, y la liga se completa con participantes simulados hasta {{param:demo.participantsPerLeague}}.</p>
+    <details class="ez-more" id="reto-testnet"><summary>¿Qué cambia en el reto de 21 días?</summary><p>Va a cámara rápida: cada día es un mes. Cada día que entras recibes una nómina de prueba de {{param:demo.payrollCents|eur}}, y la liga se completa con participantes simulados hasta {{param:demo.participantsPerLeague}}. Un patrocinador de prueba compra plazas extra, así que en algunos trimestres cobran todos los que optan al premio.</p>
   <div class="prize-calc-table-wrap">
     <table class="prize-calc-table ez-table">
       <thead><tr><th scope="col">Regla</th><th scope="col">Producto</th><th scope="col">Reto de testnet</th></tr></thead>
@@ -113,6 +113,7 @@
         <tr><td>Trimestre: reparto de la bolsa</td><td>{{param:quarterly.monthsPerQuarter}} meses</td><td>{{param:quarterly.monthsPerQuarter}} días</td></tr>
         <tr><td>Una semana cuenta si…</td><td>ingresas al menos el {{param:quarterly.weeklyMinBps|pct}} de tu objetivo del mes</td><td>no hay semanas: un mes dura un día</td></tr>
         <tr><td>Cambiar tu objetivo</td><td>subirlo cuando quieras; bajarlo, desde el mes siguiente</td><td>subirlo cuando quieras; bajarlo, desde el día siguiente</td></tr>
+        <tr><td>Plazas con premio en la liga inicial</td><td>{{param:leagues.0.slotsBps|pct}} de la liga, más las de patrocinadores</td><td>{{param:leagues.0.slotsBps|pct}} de la liga, más las de un patrocinador de prueba</td></tr>
         <tr><td>Plazo para reclamar un premio</td><td>90 días (propuesta)</td><td>{{param:prizes.claimWindowDays}} días del reto desde cada reparto</td></tr>
         <tr><td>Ligas</td><td>tres, por saldo</td><td>solo la liga inicial: el tope es de {{param:caps.perAccountCents|eur}}</td></tr>
       </tbody>

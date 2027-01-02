@@ -445,7 +445,9 @@ Con `assignment` a `alternate_by_cohort`, los arreglos que lista `experiment` se
 }
 ```
 
-Respecto a v2 cambian también dos valores del mundo de la demo: el rendimiento supuesto baja al 3% anual (`yield.annualBps`), el del modelo económico, y el patrocinador de prueba aporta 150 nEUR al mes en lugar de 500 (`sponsor.monthlyCents`). Con 500 nEUR, el patrocinador compraba tantas plazas extra que cobraban casi todos los aspirantes y el reto no enseñaba la rotación.
+Respecto a v2 cambian también dos valores del mundo de la demo: el rendimiento supuesto baja al 3% anual (`yield.annualBps`), el del modelo económico, y el patrocinador de prueba aporta 150 nEUR al mes en lugar de 500 (`sponsor.monthlyCents`). Con 500 nEUR, el patrocinador compraba tantas plazas extra que cobraban casi todos los aspirantes y el reto no enseñaba la rotación. En las primeras semanas del reto el premio medio es tan pequeño que las plazas extra aún pueden llegar a todos los aspirantes: la web lo dice (FAQ, Ligas y reglas).
+
+**Nombres en la web** (2 de enero de 2027): el ranking de invitaciones da «puntos», no emblemas; los emblemas son solo los del reto (Punto de partida, Constelación, Fundador y Embajador). En la API y la base de datos siguen los nombres `emblems_*`. En los textos se dice «el reto», no «la demo».
 
 ## Mundo de la demo
 
@@ -651,7 +653,7 @@ Decisión del fundador (23 de diciembre de 2026): el reto pasa de 30 a 21 días.
 - Quien empieza el reto antes de `demo.scheduledStart` (2027-01-01, hora de Madrid) reserva plaza: se crea su perfil en la cohorte de esa fecha, pero nada se mueve hasta ese día. La API responde `409 not_started` («Tu reto empieza el 1 de enero.») a cualquier operación, y `GET /demo/state` devuelve `reserved: true`, `startsOn`, el objetivo y las reglas.
 - La web enseña la pantalla «Plaza reservada» con la cuenta atrás, el objetivo y el enlace para invitar.
 - El cierre nocturno de las 00:05 de Madrid del 1 de enero envía «Hoy empieza tu reto» a cada reserva, una vez (`demo_profiles.start_email_sent_at`). Si el envío falla, se reintenta en la siguiente ejecución, como mucho 2 días después.
-- `GET /demo/reservations` (público, sin sesión) devuelve `startsOn` y cuántas cuentas confirmadas tienen plaza. La portada lo enseña a partir de 100. Desde el 1 de enero devuelve `startsOn: null`.
+- `GET /demo/reservations` (público, sin sesión) devuelve `startsOn` y cuántas cuentas confirmadas tienen plaza. La portada lo enseñaba a partir de 100 hasta el 1 de enero; desde entonces devuelve `startsOn: null` y la web ya no lo usa.
 - Desde el 1 de enero, quien empieza lo hace ese mismo día, como antes.
 - Toda cuenta del reto ya está en la lista de espera: el alta de la cuenta crea su entrada (`source = 'account_signup'`, o `account_signup|ref:canal` si llegó con `?ref=` o `utm_source`) y confirmar la cuenta la confirma.
 

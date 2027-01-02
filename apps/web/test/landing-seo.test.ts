@@ -99,10 +99,8 @@ describe('titles and internal links', () => {
     expect(home).toContain('<p class="pt-caption">Ejemplo ilustrativo</p>');
   });
 
-  it('the January block counts reservations from the API and never shows a placeholder', () => {
+  it('the home page never shows a placeholder', () => {
     const home = page('index.html');
-    expect(home).toContain('data-cohort-start="2027-01-01"');
-    expect(home).toContain('<p class="pt-cta-count" data-reservations hidden></p>');
     // Pending texts stay out of the page: no bracketed placeholders.
     const visible = home.replace(/<!--[^]*?-->/g, '');
     expect(visible).not.toMatch(/\[(N|Tu historia)[^\]]*\]/);
@@ -115,27 +113,26 @@ describe('titles and internal links', () => {
       expect(html, name).not.toContain('waitlist-form');
       expect(html, name).not.toContain('waitlist-count');
       const block = html.slice(html.indexOf('id="waitlist"'), html.indexOf('id="avisos"'));
-      expect(block, name).toContain('Primera cohorte: 1 de enero');
+      expect(block, name).toContain('Reto de 21 días');
       expect(block, name).toContain('href="/cuenta?next=/reto"');
     }
   });
 
-  it('every cohort block changes its text on 1 January, Madrid time', () => {
-    const home = page('index.html');
-    const { initCohortStart } = new Function(`${script}\nreturn { initCohortStart };`)() as { initCohortStart: () => void };
-    const start = home.indexOf('<section class="cta-sec"');
-    const block = home.slice(start, home.indexOf('</section>', start) + '</section>'.length);
-    const hidden = (sel: string): boolean[] => [...document.querySelectorAll<HTMLElement>(sel)].map(e => e.hidden);
-    vi.useFakeTimers();
-    try {
-      for (const [now, started] of [['2026-12-31T22:59:00Z', false], ['2026-12-31T23:01:00Z', true]] as const) {
-        document.body.innerHTML = block + block;
-        vi.setSystemTime(new Date(now));
-        initCohortStart();
-        expect(hidden('[data-before-start]')).toEqual([started, started, started, started]);
-        expect(hidden('[data-after-start]')).toEqual([!started, !started, !started, !started]);
-      }
-    } finally { vi.useRealTimers(); }
+  it('no page still talks about the January start, and every one says the same about the reto', () => {
+    const names = ['index', 'faq', 'ligas', 'como-funciona', 'mi-plaza', 'terminos', 'privacidad', 'bases', 'nosotros', 'seguridad', 'transacciones', 'verificalo', 'cuenta'];
+    for (const name of names) {
+      const html = page(`${name}.html`);
+      expect(html, name).not.toMatch(/antes del 1 de enero|cohorte arranca|Reserva tu plaza en el reto|data-before-start/);
+      expect(html, name).not.toContain('viewAsMember');
+      expect(html, name).not.toContain('© 2026 N0Loss');
+    }
+    // The test sponsor adds places: whoever reads "30%" also reads why more people may be paid.
+    for (const name of ['faq', 'ligas', 'bases']) expect(page(`${name}.html`), name).toContain('patrocinador de prueba compra plazas extra');
+    expect(page('terminos.html')).toContain('reto de 21 días con dinero de prueba');
+    expect(page('bases.html')).not.toContain('smart account');
+    // Badges have a name and are earned by saving; inviting gives points.
+    const place = page('mi-plaza.html');
+    expect(place.slice(place.indexOf('<main'), place.indexOf('</main>'))).not.toMatch(/emblema/i);
   });
 
   it('an invitation link fills in the code of the sign-up form', () => {

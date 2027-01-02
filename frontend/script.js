@@ -261,7 +261,7 @@ async function initReferralRanking() {
           });
           return row;
         }));
-        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones válidas este mes. Puestos y emblemas son provisionales hasta el cierre; se actualiza cada pocos minutos.`;
+        status.textContent = `Top ${result.entries.length} de ${Number(result.total).toLocaleString('es-ES')} participantes con invitaciones válidas este mes. Puestos y puntos son provisionales hasta el cierre; se actualiza cada pocos minutos.`;
       });
     } catch (err) {
       console.error('[N0Loss] No se pudo cargar el ranking de referidos:', err);
@@ -1096,7 +1096,6 @@ async function initPage() {
     initSavingsCalculator,
     initMotion,
     initMobileCta,
-    initCohortStart,
     initCeroReplay,
     initTransactions,
   ];
@@ -1110,48 +1109,12 @@ async function initPage() {
   }
 }
 
-/* =======================================================
-   RETO DE ENERO (params v4): antes del 1 de enero, el bloque
-   «Empezar» habla de la cohorte y enseña cuántas plazas hay
-   reservadas; desde ese día, invita a empezar sin más.
-   ======================================================= */
-// Con pocas plazas el número resta en vez de sumar: no se enseña hasta esta cifra.
-const MIN_RESERVATIONS_SHOWN = 100;
-
 // Repite la animación de Cero: volver a insertar el dibujo reinicia sus animaciones CSS.
 function initCeroReplay() {
   document.getElementById('cero-replay')?.addEventListener('click', () => {
     const svg = document.querySelector('#cero svg');
     svg?.replaceWith(svg.cloneNode(true));
   });
-}
-
-function initCohortStart() {
-  document.querySelectorAll('[data-cohort-start]').forEach(renderCohortStart);
-}
-
-function renderCohortStart(section) {
-  const start = section.dataset.cohortStart;
-  // Fecha de hoy en Madrid (YYYY-MM-DD): el reto cierra y arranca a las 00:00 de Madrid.
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const started = today >= start;
-  section.querySelectorAll('[data-before-start]').forEach(el => { el.hidden = started; });
-  section.querySelectorAll('[data-after-start]').forEach(el => { el.hidden = !started; });
-  if (started) return;
-  const counter = section.querySelector('[data-reservations]');
-  if (!counter) return;
-  fetch(`${API_BASE}/demo/reservations`)
-    .then(response => (response.ok ? response.json() : null))
-    .then(result => {
-      if (!result || !result.startsOn || typeof result.count !== 'number' || result.count < MIN_RESERVATIONS_SHOWN) return;
-      const n = result.count.toLocaleString('es-ES');
-      counter.textContent = '';
-      const strong = document.createElement('strong');
-      strong.textContent = n;
-      counter.append(strong, result.count === 1 ? ' persona ya tiene plaza para el 1 de enero' : ' personas ya tienen plaza para el 1 de enero');
-      counter.hidden = false;
-    })
-    .catch(() => undefined);
 }
 
 /* =======================================================
